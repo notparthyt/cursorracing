@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CursorRacing — High-Speed. Multiplayer. Pure Adrenaline.</title>
+<meta name="description" content="CursorRacing is a fast-paced F1-style multiplayer racing game built in Unity. Download for Windows and Android. Race friends, climb the leaderboard, join the pit crew.">
+
+<!-- Open Graph -->
+<meta property="og:title" content="CursorRacing — High-Speed. Multiplayer. Pure Adrenaline.">
+<meta property="og:description" content="A fast-paced F1-style multiplayer racing game built in Unity. Free download for Windows &amp; Android.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/og-image.jpg">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CursorRacing — High-Speed. Multiplayer. Pure Adrenaline.">
+<meta name="twitter:description" content="A fast-paced F1-style multiplayer racing game built in Unity. Free download for Windows &amp; Android.">
+<meta name="twitter:image" content="images/og-image.jpg">
+
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ BACKDROP: animated track/grid ============ -->
+<div class="global-backdrop" aria-hidden="true">
+  <svg class="grid-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <pattern id="gridPattern" width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M 8 0 L 0 0 0 8" fill="none" stroke="currentColor" stroke-width="0.08"/>
+      </pattern>
+    </defs>
+    <rect width="100" height="100" fill="url(#gridPattern)"/>
+  </svg>
+</div>
+
+<!-- ============ NAV ============ -->
+<header class="site-nav" id="siteNav">
+  <div class="nav-inner">
+    <a href="#top" class="nav-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M4 22 L12 8 L20 8 L28 22" stroke="var(--cy)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 22 L14 12 L18 12 L24 22" stroke="var(--rd)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">CURSOR<em>RACING</em></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#showcase"><span class="nav-idx">S1</span>Showcase</a>
+      <a href="#downloads"><span class="nav-idx">S2</span>Downloads</a>
+      <a href="#team"><span class="nav-idx">S3</span>Pit Crew</a>
+      <a href="#changelog"><span class="nav-idx">S4</span>Changelog</a>
+      <a href="#docs"><span class="nav-idx">S5</span>Docs</a>
+      <a href="#contact"><span class="nav-idx">S6</span>Contact</a>
+    </nav>
+
+    <a href="#downloads" class="btn btn-nav-cta">
+      <span>Download</span>
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2v9M4 7l4 4 4-4M3 14h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+
+    <button class="nav-burger" id="navBurger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <nav class="nav-mobile" id="navMobile" aria-label="Mobile">
+    <a href="#downloads" class="nav-mobile-cta">Download CursorRacing</a>
+    <a href="#showcase">Showcase</a>
+    <a href="#downloads">Downloads</a>
+    <a href="#team">Pit Crew</a>
+    <a href="#changelog">Changelog</a>
+    <a href="#docs">Docs</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="speed-lines"></div>
+    <div class="hero-vignette"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow reveal-on-load" style="--d:0">
+      <span class="live-dot" aria-hidden="true"></span>
+      UNITY MULTIPLAYER &nbsp;/&nbsp; NIGHT CIRCUIT 01
+    </div>
+
+    <h1 class="hero-title reveal-on-load" style="--d:1">
+      <span class="title-line title-line-1">CURSOR<wbr><span class="t-red">RACING</span></span>
+    </h1>
+
+    <p class="hero-tagline reveal-on-load" style="--d:2">
+      HIGH-SPEED. <span class="t-cyan">MULTIPLAYER.</span><br>
+      PURE ADRENALINE.
+    </p>
+
+    <p class="hero-sub reveal-on-load" style="--d:3">
+      The night is yours to take. Lock in, find the apex,<br class="br-desktop">
+      and leave the grid in your dust.
+    </p>
+
+    <div class="hero-ctas reveal-on-load" style="--d:4">
+      <a href="#downloads" class="btn btn-primary btn-pulse">
+        Download Now
+        <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a href="#team" class="btn btn-outline-cyan">
+        Join the Pit Crew
+      </a>
+    </div>
+
+    <!-- SIGNATURE ELEMENT: live telemetry strip -->
+    <div class="telemetry-strip reveal-on-load" style="--d:5" aria-hidden="true">
+      <div class="tstat">
+        <span class="tstat-label">SPEED</span>
+        <span class="tstat-value" id="telSpeed">000</span>
+        <span class="tstat-unit">KM/H</span>
+      </div>
+      <div class="tstat">
+        <span class="tstat-label">GEAR</span>
+        <span class="tstat-value" id="telGear">N</span>
+        <span class="tstat-unit">&nbsp;</span>
+      </div>
+      <div class="tstat">
+        <span class="tstat-label">RPM</span>
+        <span class="tstat-value" id="telRpm">0</span>
+        <span class="tstat-unit">×1000</span>
+      </div>
+      <div class="tstat tstat-lap">
+        <span class="tstat-label">LAP DELTA</span>
+        <span class="tstat-value tstat-delta" id="telDelta">—</span>
+        <span class="tstat-unit">SEC</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-side-readout" aria-hidden="true">
+    <div class="readout-item"><span>03</span><small>LAPS TO GO</small></div>
+    <div class="readout-item"><span>04</span><small>PLAYER LOBBY</small></div>
+    <div class="readout-item"><span>∞</span><small>LATE NIGHTS</small></div>
+  </div>
+
+  <a href="#showcase" class="scroll-cue" aria-label="Scroll to showcase">
+    <span>SCROLL TO RACE</span>
+    <svg viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
+
+<!-- ============ SHOWCASE ============ -->
+<section class="section" id="showcase">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-tag reveal"><span class="tag-dot tag-dot-cy"></span>SECTOR 1 / THE EXPERIENCE</div>
+      <h2 class="section-title reveal">THE GRID<br><span class="t-red">AWAITS.</span></h2>
+      <p class="section-lede reveal">Race against friends or AI in high-stakes F1 action.<br>Every corner is a decision. Every straight is a chance.</p>
+    </div>
+
+    <div class="showcase-grid">
+      <article class="show-card show-card-lg reveal">
+        <div class="show-card-media">
+          <svg class="art-multiplayer" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice"><use href="#art-multiplayer"/></svg>
+        </div>
+        <div class="show-card-body">
+          <span class="show-card-idx">SEC. 01</span>
+          <h3>Multiplayer Racing</h3>
+          <p>Tight online grids. Zero room for hesitation.</p>
+        </div>
+      </article>
+
+      <article class="show-card reveal">
+        <div class="show-card-media">
+          <svg class="art-garage" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice"><use href="#art-garage"/></svg>
+        </div>
+        <div class="show-card-body">
+          <span class="show-card-idx">SEC. 02</span>
+          <h3>Choose Your Weapon</h3>
+          <p>Three machines. One perfect line.</p>
+        </div>
+      </article>
+
+      <article class="show-card reveal">
+        <div class="show-card-media">
+          <svg class="art-podium" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice"><use href="#art-podium"/></svg>
+        </div>
+        <div class="show-card-body">
+          <span class="show-card-idx">SEC. 03</span>
+          <h3>Own the Podium</h3>
+          <p>The only seat that matters is the one at the flag.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOWNLOADS ============ -->
+<section class="section section-alt" id="downloads">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-tag reveal"><span class="tag-dot tag-dot-rd"></span>SECTOR 2 / MAKE IT HOME</div>
+      <h2 class="section-title reveal">GET<br><span class="t-red">CURSOR</span><span class="t-cyan">RACING.</span></h2>
+      <p class="section-lede reveal">Pick your platform. Load in. The next race starts when you do.</p>
+    </div>
+
+    <div class="dl-grid">
+      <div class="dl-card reveal" data-platform="windows">
+        <div class="dl-card-top">
+          <div class="dl-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5L10 4.6V11.4H3V5.5ZM11 4.5L21 3V11.3H11V4.5ZM3 12.4H10V19.3L3 18.4V12.4ZM11 12.4H21V20.9L11 19.5V12.4Z"/></svg>
+          </div>
+          <div class="dl-heading">
+            <h3>Windows</h3>
+            <span class="dl-version">v1.0.0</span>
+          </div>
+          <span class="dl-status" aria-hidden="true">READY</span>
+        </div>
+
+        <div class="dl-filename">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M9.5 1.5H3.5a1 1 0 00-1 1v11a1 1 0 001 1h9a1 1 0 001-1V5L9.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.3 1.5V5h4" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          CursorRacing-Windows-v1.0.0.zip
+        </div>
+
+        <a href="downloads/CursorRacing-Windows-v1.0.0.zip" download class="btn btn-download btn-download-cyan">
+          Download for Windows
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 2v9M4 7l4 4 4-4M3 14h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <div class="dl-specs">
+          <span class="dl-specs-label">SYSTEM CHECK</span>
+          <ul>
+            <li><span>OS</span>Windows 10/11 (64-bit)</li>
+            <li><span>RAM</span>6GB min · 8GB recommended</li>
+            <li><span>STORAGE</span>2GB available space</li>
+            <li><span>GPU</span>DirectX 11 compatible</li>
+            <li><span>INPUT</span>Keyboard &amp; Mouse</li>
+            <li><span>NET</span>Broadband for multiplayer</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dl-card reveal" data-platform="android">
+        <div class="dl-card-top">
+          <div class="dl-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 8.5v6.2a1 1 0 001 1h.9v2.7a1.2 1.2 0 002.4 0v-2.7h1.4v2.7a1.2 1.2 0 002.4 0v-2.7h.9a1 1 0 001-1V8.5h-10zM5.4 8.5a1.1 1.1 0 00-1.1 1.1v4.4a1.1 1.1 0 002.2 0V9.6a1.1 1.1 0 00-1.1-1.1zm13.2 0a1.1 1.1 0 00-1.1 1.1v4.4a1.1 1.1 0 002.2 0V9.6a1.1 1.1 0 00-1.1-1.1zM8.4 4.1l-.9-1.6a.4.4 0 01.7-.4l.9 1.6a5.7 5.7 0 014.8 0l.9-1.6a.4.4 0 01.7.4l-.9 1.6a5 5 0 012.3 3.9H6.1a5 5 0 012.3-3.9zM9 6.4a.6.6 0 100-1.2.6.6 0 000 1.2zm6 0a.6.6 0 100-1.2.6.6 0 000 1.2z"/></svg>
+          </div>
+          <div class="dl-heading">
+            <h3>Android</h3>
+            <span class="dl-version">v1.0.0</span>
+          </div>
+          <span class="dl-status" aria-hidden="true">READY</span>
+        </div>
+
+        <div class="dl-filename">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M9.5 1.5H3.5a1 1 0 00-1 1v11a1 1 0 001 1h9a1 1 0 001-1V5L9.5 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.3 1.5V5h4" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          CursorRacing-Android-v1.0.0.apk
+        </div>
+
+        <a href="downloads/CursorRacing-Android-v1.0.0.apk" download class="btn btn-download btn-download-red">
+          Download APK
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 2v9M4 7l4 4 4-4M3 14h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+
+        <div class="dl-specs">
+          <span class="dl-specs-label">SYSTEM CHECK</span>
+          <ul>
+            <li><span>OS</span>Android 8.0+ (API 26)</li>
+            <li><span>RAM</span>6GB min · 8GB recommended</li>
+            <li><span>STORAGE</span>2GB available space</li>
+            <li><span>INPUT</span>Touch (future) / BT keyboard &amp; mouse</li>
+            <li><span>NET</span>WiFi / 4G for multiplayer</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="dl-footnote reveal">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 5.5v3.5M8 11h.01M14.5 8A6.5 6.5 0 111.5 8a6.5 6.5 0 0113 0z" stroke="currentColor" stroke-width="1.2"/></svg>
+      Downloads are placeholder-safe until the game build lands. Looking for iOS testers? <a href="mailto:cursorreach@outlook.com?subject=iOS%20Testing%20—%20CursorRacing">Contact us below</a>.
+    </p>
+  </div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section class="section" id="team">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-tag reveal"><span class="tag-dot tag-dot-cy"></span>SECTOR 3 / OPEN POSITIONS</div>
+      <h2 class="section-title reveal">JOIN THE PIT<br><span class="t-red">CREW.</span></h2>
+      <p class="section-lede reveal">We're building something special and looking for people who care about how the last lap feels.</p>
+    </div>
+
+    <div class="role-grid">
+      <article class="role-card reveal">
+        <div class="role-card-top">
+          <span class="role-idx">01 / ENGINEERING</span>
+          <svg class="role-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.8 3.6L18 7l-3 3 .7 4-3.7-2-3.7 2L9 10 6 7l4.2-.4L12 3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 20l4-4M20 20l-4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Unity Developer</h3>
+        <p>Help us optimize, add features, and push the engine further.</p>
+        <a href="mailto:cursorreach@outlook.com?subject=Application%20—%20Unity%20Developer" class="role-apply">
+          Apply for role
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+
+      <article class="role-card reveal">
+        <div class="role-card-top">
+          <span class="role-idx">02 / VISUALS</span>
+          <svg class="role-icon" viewBox="0 0 24 24" fill="none"><path d="M4 17L14 7l3 3-10 10H4v-3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M13 8l3 3" stroke="currentColor" stroke-width="1.3"/></svg>
+        </div>
+        <h3>3D Artist / Modeler</h3>
+        <p>Create stunning cars, tracks, and environments.</p>
+        <a href="mailto:cursorreach@outlook.com?subject=Application%20—%203D%20Artist%2FModeler" class="role-apply">
+          Apply for role
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+
+      <article class="role-card reveal">
+        <div class="role-card-top">
+          <span class="role-idx">03 / COMMS</span>
+          <svg class="role-icon" viewBox="0 0 24 24" fill="none"><circle cx="7" cy="8" r="2.6" stroke="currentColor" stroke-width="1.3"/><circle cx="17" cy="8" r="2.6" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 19c.6-3 2.2-4.6 4.5-4.6s3.9 1.6 4.5 4.6M12.5 19c.6-3 2.2-4.6 4.5-4.6s3.9 1.6 4.5 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Community Manager</h3>
+        <p>Grow our player base and manage Discord &amp; socials.</p>
+        <a href="mailto:cursorreach@outlook.com?subject=Application%20—%20Community%20Manager" class="role-apply">
+          Apply for role
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+    </div>
+
+    <div class="team-footer reveal">
+      <span class="team-footer-label">MAIN DEVELOPER</span>
+      <a href="https://instagram.com/notparthyt" target="_blank" rel="noopener" class="team-ig-link">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>
+        @notparthyt
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHANGELOG ============ -->
+<section class="section section-alt" id="changelog">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-tag reveal"><span class="tag-dot tag-dot-rd"></span>SECTOR 4 / BUILD LOG</div>
+      <h2 class="section-title reveal">CHANGELOG</h2>
+      <p class="section-lede reveal">A living record of the laps, fixes, and late nights behind the wheel.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-track" aria-hidden="true"></div>
+
+      <div class="tl-entry tl-right reveal">
+        <div class="tl-dot tl-dot-major" aria-hidden="true"></div>
+        <div class="tl-card">
+          <div class="tl-meta"><span class="tl-ver tl-ver-major">v1.0.0</span><span class="tl-date">CURRENT BUILD</span></div>
+          <h3>Initial Release</h3>
+          <p>Multiplayer lobby system, 3 F1 cars, full race mechanics, lap validation, recovery system, Windows &amp; Android builds.</p>
+        </div>
+      </div>
+
+      <div class="tl-entry tl-left reveal">
+        <div class="tl-dot tl-dot-minor" aria-hidden="true"></div>
+        <div class="tl-card">
+          <div class="tl-meta"><span class="tl-ver tl-ver-minor">v0.9.0 BETA</span></div>
+          <h3>Multiplayer Overhaul</h3>
+          <p>Fixed server countdown sync, car spawning, nametag sync, join flow validation.</p>
+        </div>
+      </div>
+
+      <div class="tl-entry tl-right reveal">
+        <div class="tl-dot tl-dot-minor" aria-hidden="true"></div>
+        <div class="tl-card">
+          <div class="tl-meta"><span class="tl-ver tl-ver-minor">v0.8.0 BETA</span></div>
+          <h3>Race Systems</h3>
+          <p>Added lap validator, race manager, parking system, offline/online hybrid spawner.</p>
+        </div>
+      </div>
+
+      <div class="tl-entry tl-left reveal">
+        <div class="tl-dot tl-dot-minor" aria-hidden="true"></div>
+        <div class="tl-card">
+          <div class="tl-meta"><span class="tl-ver tl-ver-minor">v0.7.0 ALPHA</span></div>
+          <h3>Core Gameplay</h3>
+          <p>Car controller, AI driver, waypoint pathing, camera follow, HUD.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="section" id="docs">
+  <div class="section-inner section-inner-narrow">
+    <div class="section-head">
+      <div class="section-tag reveal"><span class="tag-dot tag-dot-cy"></span>SECTOR 5 / DRIVER BRIEFING</div>
+      <h2 class="section-title reveal">DOCUMENTATION</h2>
+      <p class="section-lede reveal">Everything you need before the lights go out.</p>
+    </div>
+
+    <div class="accordion reveal" id="accordion">
+      <div class="acc-item">
+        <button class="acc-trigger" aria-expanded="false">
+          <span class="acc-trigger-left">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="5" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 9h1M9 9h1M12 9h2M6 12h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            How to Play
+          </span>
+          <svg class="acc-chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p><strong>Controls:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Arrow Keys to drive. <kbd>↑</kbd><kbd>↓</kbd> for gear shifts. <kbd>R</kbd> for DRS. <kbd>Space</kbd> for brake.</p>
+            <p><strong>Multiplayer:</strong> Create or join a lobby, pick your car, race.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-trigger" aria-expanded="false">
+          <span class="acc-trigger-left">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="6" cy="7" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="14" cy="7" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M2 17c.5-2.5 1.8-4 4-4s3.5 1.5 4 4M10 17c.5-2.5 1.8-4 4-4s3.5 1.5 4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Multiplayer Setup
+          </span>
+          <svg class="acc-chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p>Host creates a lobby → shares a 4-digit code → friends join → host starts the race. The server handles countdown, state sync, and lap counting.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-trigger" aria-expanded="false">
+          <span class="acc-trigger-left">
+            <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.3"/><path d="M10 6v4l2.5 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Troubleshooting
+          </span>
+          <svg class="acc-chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-panel-inner">
+            <p><strong>Android crash?</strong> Ensure 6GB+ RAM is available.</p>
+            <p><strong>Windows won't start?</strong> Install the latest DirectX and Visual C++ Redistributables.</p>
+            <p><strong>Controller not working?</strong> We currently support keyboard/mouse only.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CREDITS ============ -->
+<section class="section section-alt" id="credits">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="section-tag reveal"><span class="tag-dot tag-dot-rd"></span>SECTOR 6 / THE GARAGE</div>
+      <h2 class="section-title reveal">BUILT BY<br><span class="t-red">OBSESSION.</span></h2>
+      <p class="section-lede reveal">Small crew, big intent. Every surface has a reason to exist.</p>
+    </div>
+
+    <div class="credits-grid">
+      <div class="credit-col reveal">
+        <span class="credit-label">DEVELOPMENT</span>
+        <ul class="credit-list">
+          <li><span class="credit-role">Main Developer</span><a href="https://instagram.com/notparthyt" target="_blank" rel="noopener">@notparthyt<svg viewBox="0 0 12 12" fill="none"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        </ul>
+      </div>
+
+      <div class="credit-col reveal">
+        <span class="credit-label">3D MODELS <small>(CC BY 4.0)</small></span>
+        <ul class="credit-list">
+          <li><span class="credit-role">McLaren MCL60 F1 2023</span><a href="https://skfb.ly/oSCZS" target="_blank" rel="noopener">by Redgrund<svg viewBox="0 0 12 12" fill="none"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><span class="credit-role">F1 Mercedes W13 Concept</span><a href="https://skfb.ly/o6WMv" target="_blank" rel="noopener">by Nick Broad<svg viewBox="0 0 12 12" fill="none"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+          <li><span class="credit-role">F1 Redbull 2022</span><a href="https://sketchfab.com/Tyler_Dave" target="_blank" rel="noopener">by Dave Love<svg viewBox="0 0 12 12" fill="none"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></li>
+        </ul>
+      </div>
+
+      <div class="credit-col reveal">
+        <span class="credit-label">BUILT WITH</span>
+        <ul class="credit-list credit-list-plain">
+          <li>Unity 6</li>
+          <li>C# .NET</li>
+          <li>Python 3 Server</li>
+          <li class="credit-heart">Love &amp; Caffeine</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT / FOOTER ============ -->
+<section class="section contact-section" id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <div class="section-tag"><span class="tag-dot tag-dot-cy"></span>SECTOR 7 / COMMS OPEN</div>
+        <h2 class="section-title">MAKE YOUR<br><span class="t-red">MOVE.</span></h2>
+        <p class="section-lede">Have a question, a bug to flag, or a role in mind? Send it through.</p>
+
+        <div class="contact-meta">
+          <a href="mailto:cursorreach@outlook.com" class="contact-email">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 5.5L10 11l7.5-5.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            cursorreach@outlook.com
+          </a>
+
+          <div class="social-row">
+            <a href="https://discord.gg/9cd7Zq4pFZ" target="_blank" rel="noopener" aria-label="Discord" class="social-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 5.4A18 18 0 0016 4a12 12 0 00-.6 1.3 16.6 16.6 0 00-6.9 0A12 12 0 007.9 4a18 18 0 00-4.3 1.4C1.4 9 .8 12.5 1 16a18 18 0 005.5 2.8c.4-.6.8-1.3 1.1-2a11 11 0 01-1.8-.9l.4-.3a13 13 0 0011.6 0l.4.3a11 11 0 01-1.8.9c.3.7.7 1.4 1.1 2A18 18 0 0023 16c.3-4-.6-7.5-2.7-10.6zM8.7 13.9c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8z"/></svg>
+            </a>
+            <a href="https://instagram.com/notparthyt" target="_blank" rel="noopener" aria-label="Instagram" class="social-icon">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>
+            </a>
+            <a href="#" target="_blank" rel="noopener" aria-label="YouTube" class="social-icon">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5.5" width="19" height="13" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 9.3v5.4l4.7-2.7-4.7-2.7z" fill="currentColor"/></svg>
+            </a>
+            <a href="#" target="_blank" rel="noopener" aria-label="Twitter / X" class="social-icon">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <form class="contact-form reveal" id="contactForm">
+        <div class="form-row">
+          <label for="cf-name">Name</label>
+          <input type="text" id="cf-name" name="name" placeholder="Your name" required>
+        </div>
+        <div class="form-row">
+          <label for="cf-email">Email</label>
+          <input type="email" id="cf-email" name="email" placeholder="you@team.com" required>
+        </div>
+        <div class="form-row">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="message" rows="5" placeholder="Tell us what's on your mind…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-form-submit">
+          Send Message
+          <svg viewBox="0 0 16 16" fill="none"><path d="M14 2L2 7.5l4.8 1.7L8.5 14 14 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="form-note" id="formNote" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="#top" class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4 22 L12 8 L20 8 L28 22" stroke="var(--cy)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 22 L14 12 L18 12 L24 22" stroke="var(--rd)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        CURSOR<em>RACING</em>
+      </a>
+      <div class="footer-links">
+        <a href="mailto:cursorreach@outlook.com">cursorreach@outlook.com</a>
+        <a href="https://discord.gg/9cd7Zq4pFZ" target="_blank" rel="noopener">Discord</a>
+        <a href="https://instagram.com/notparthyt" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <p class="footer-copy">© 2026 CursorRacing. All rights reserved. &nbsp;|&nbsp; Built by @notparthyt</p>
+    </div>
+  </footer>
+</section>
+
+</main>
+
+<!-- Hidden SVG symbol defs for showcase art (referenced via <use>) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="art-multiplayer">
+      <rect width="480" height="320" fill="url(#gArtSky)"/>
+      <!-- distant skyline silhouette -->
+      <g fill="#12121c" opacity="0.9">
+        <rect x="0" y="70" width="26" height="70"/>
+        <rect x="30" y="50" width="18" height="90"/>
+        <rect x="52" y="85" width="30" height="55"/>
+        <rect x="400" y="60" width="22" height="80"/>
+        <rect x="426" y="90" width="28" height="50"/>
+        <rect x="458" y="45" width="22" height="95"/>
+      </g>
+      <!-- floodlight glow -->
+      <ellipse cx="240" cy="60" rx="180" ry="46" fill="#FF1A1A" opacity="0.10"/>
+      <ellipse cx="240" cy="60" rx="90" ry="24" fill="#FF1A1A" opacity="0.14"/>
+      <!-- track surface -->
+      <path d="M-20 210 Q 130 128 240 150 T 500 205 L500 320 L-20 320 Z" fill="#111119"/>
+      <path d="M-20 210 Q 130 128 240 150 T 500 205" stroke="#2c2c3a" stroke-width="2" fill="none"/>
+      <path d="M-20 226 Q 130 146 240 168 T 500 222" stroke="#252533" stroke-width="1" stroke-dasharray="14 12" fill="none" opacity="0.7"/>
+      <!-- kerb strips -->
+      <g opacity="0.85">
+        <rect x="60" y="140" width="16" height="7" fill="#FF1A1A" transform="rotate(-8 68 143)"/>
+        <rect x="78" y="137" width="16" height="7" fill="#e8e8ee" transform="rotate(-8 86 140)"/>
+        <rect x="96" y="135" width="16" height="7" fill="#FF1A1A" transform="rotate(-8 104 138)"/>
+      </g>
+      <!-- lead car: cyan, foreground -->
+      <g transform="translate(64,196)">
+        <ellipse cx="90" cy="76" rx="98" ry="10" fill="#000" opacity="0.35"/>
+        <path d="M4 58 L26 58 L34 44 Q40 36 52 36 L128 36 Q140 36 146 45 L156 58 L180 58 L180 68 L2 68 Z" fill="#0bd8e8"/>
+        <path d="M46 40 L134 40 L142 56 L38 56 Z" fill="#062226"/>
+        <rect x="60" y="44" width="60" height="8" rx="2" fill="#0a3438"/>
+        <path d="M2 58 L4 46 Q6 40 14 40 L28 40 L20 58 Z" fill="#08c4d2"/>
+        <circle cx="40" cy="70" r="15" fill="#0c0c12"/>
+        <circle cx="40" cy="70" r="7" fill="#1c1c26"/>
+        <circle cx="150" cy="70" r="15" fill="#0c0c12"/>
+        <circle cx="150" cy="70" r="7" fill="#1c1c26"/>
+        <rect x="150" y="52" width="26" height="6" rx="2" fill="#08c4d2"/>
+        <path d="M170 44 L182 40 L184 50 L172 54 Z" fill="#08c4d2"/>
+      </g>
+      <!-- mid car: red -->
+      <g transform="translate(224,222)" opacity="0.96">
+        <ellipse cx="76" cy="64" rx="84" ry="8" fill="#000" opacity="0.35"/>
+        <path d="M4 48 L22 48 L29 37 Q34 30 44 30 L108 30 Q118 30 123 38 L132 48 L152 48 L152 57 L2 57 Z" fill="#ff2626"/>
+        <path d="M40 33 L114 33 L120 46 L33 46 Z" fill="#3a0808"/>
+        <rect x="52" y="37" width="50" height="6" rx="2" fill="#4a0d0d"/>
+        <circle cx="34" cy="59" r="12.5" fill="#0c0c12"/>
+        <circle cx="34" cy="59" r="6" fill="#1c1c26"/>
+        <circle cx="128" cy="59" r="12.5" fill="#0c0c12"/>
+        <circle cx="128" cy="59" r="6" fill="#1c1c26"/>
+        <rect x="128" y="44" width="22" height="5" rx="2" fill="#ff2626"/>
+      </g>
+      <!-- speed lines -->
+      <g stroke="#08c4d2" stroke-linecap="round" opacity="0.55">
+        <line x1="0" y1="210" x2="48" y2="210" stroke-width="2.5"/>
+        <line x1="0" y1="224" x2="60" y2="224" stroke-width="1.5"/>
+        <line x1="10" y1="238" x2="55" y2="238" stroke-width="1.5"/>
+      </g>
+      <g stroke="#ff2626" stroke-linecap="round" opacity="0.5">
+        <line x1="330" y1="258" x2="392" y2="258" stroke-width="2"/>
+        <line x1="340" y1="270" x2="410" y2="270" stroke-width="1.4"/>
+      </g>
+      <!-- HUD corner readouts -->
+      <text x="18" y="26" font-family="JetBrains Mono, monospace" font-size="9" fill="#08c4d2" opacity="0.85">P1 · +0.42</text>
+      <text x="18" y="38" font-family="JetBrains Mono, monospace" font-size="9" fill="#ff5555" opacity="0.85">P2 · +1.18</text>
+      <defs>
+        <linearGradient id="gArtSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22101a"/>
+          <stop offset="45%" stop-color="#140d17"/>
+          <stop offset="100%" stop-color="#0A0A0F"/>
+        </linearGradient>
+      </defs>
+    </g>
+
+    <g id="art-garage">
+      <rect width="480" height="320" fill="#0e0e16"/>
+      <!-- back wall + roller door seams -->
+      <rect x="0" y="0" width="480" height="215" fill="#141420"/>
+      <g stroke="#1e1e2a" stroke-width="1">
+        <line x1="0" y1="40" x2="480" y2="40"/>
+        <line x1="0" y1="70" x2="480" y2="70"/>
+        <line x1="0" y1="100" x2="480" y2="100"/>
+      </g>
+      <!-- reflective floor -->
+      <rect x="0" y="215" width="480" height="105" fill="#08080d"/>
+      <g stroke="#1a1a26" stroke-width="1" opacity="0.9">
+        <line x1="0" y1="245" x2="480" y2="245"/>
+        <line x1="0" y1="278" x2="480" y2="278"/>
+      </g>
+      <!-- overhead rig lights -->
+      <g fill="#2a2a38">
+        <rect x="40" y="8" width="90" height="5" rx="2"/>
+        <rect x="350" y="8" width="90" height="5" rx="2"/>
+      </g>
+      <ellipse cx="85" cy="60" rx="70" ry="30" fill="#00F0FF" opacity="0.08"/>
+      <ellipse cx="395" cy="60" rx="70" ry="30" fill="#FF1A1A" opacity="0.08"/>
+
+      <!-- car 1: red, angled 3/4 -->
+      <g transform="translate(48,150)">
+        <ellipse cx="95" cy="98" rx="105" ry="11" fill="#000" opacity="0.4"/>
+        <path d="M6 66 L30 66 L40 50 Q46 41 60 41 L150 41 Q163 41 169 51 L180 66 L206 66 L206 78 L4 78 Z" fill="#ff2323"/>
+        <path d="M56 45 L156 45 L165 64 L46 64 Z" fill="#460a0a"/>
+        <rect x="72" y="49" width="70" height="9" rx="2" fill="#5a0f0f"/>
+        <path d="M4 66 L6 52 Q8 45 17 45 L34 45 L25 66 Z" fill="#e01c1c"/>
+        <circle cx="46" cy="80" r="17" fill="#0a0a10"/>
+        <circle cx="46" cy="80" r="8" fill="#1c1c26"/>
+        <circle cx="46" cy="80" r="8" fill="none" stroke="#3a3a46" stroke-width="1"/>
+        <circle cx="172" cy="80" r="17" fill="#0a0a10"/>
+        <circle cx="172" cy="80" r="8" fill="#1c1c26"/>
+        <rect x="172" y="60" width="30" height="7" rx="2" fill="#e01c1c"/>
+        <path d="M196 51 L210 46 L212 58 L198 62 Z" fill="#e01c1c"/>
+        <rect x="90" y="49" width="34" height="5" fill="#0a0a10" opacity="0.6"/>
+      </g>
+
+      <!-- car 2: silver/white -->
+      <g transform="translate(270,164)">
+        <ellipse cx="78" cy="82" rx="88" ry="9" fill="#000" opacity="0.4"/>
+        <path d="M4 54 L24 54 L32 41 Q37 34 49 34 L122 34 Q133 34 138 42 L147 54 L168 54 L168 64 L2 64 Z" fill="#d8dadf"/>
+        <path d="M45 38 L128 38 L135 53 L37 53 Z" fill="#2a2c30"/>
+        <rect x="58" y="41" width="58" height="7" rx="2" fill="#3a3c40"/>
+        <circle cx="38" cy="66" r="14" fill="#0a0a10"/>
+        <circle cx="38" cy="66" r="6.5" fill="#1c1c26"/>
+        <circle cx="140" cy="66" r="14" fill="#0a0a10"/>
+        <circle cx="140" cy="66" r="6.5" fill="#1c1c26"/>
+        <rect x="140" y="49" width="24" height="6" rx="2" fill="#00d8e8"/>
+      </g>
+
+      <!-- floor spec plaques -->
+      <rect x="26" y="20" width="76" height="42" rx="3" fill="none" stroke="#00F0FF" stroke-width="1" opacity="0.55"/>
+      <text x="64" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#00F0FF" opacity="0.85">GARAGE</text>
+      <text x="64" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#00F0FF" opacity="0.9">07</text>
+      <rect x="378" y="20" width="76" height="42" rx="3" fill="none" stroke="#FF1A1A" stroke-width="1" opacity="0.55"/>
+      <text x="416" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#FF1A1A" opacity="0.85">SESSION</text>
+      <text x="416" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#FF1A1A" opacity="0.9">LIVE</text>
+    </g>
+
+    <g id="art-podium">
+      <rect width="480" height="320" fill="url(#gArtPodiumSky)"/>
+      <!-- stadium light beams -->
+      <g opacity="0.45">
+        <polygon points="70,0 130,0 175,320 15,320" fill="#FF1A1A" opacity="0.09"/>
+        <polygon points="210,0 260,0 285,320 155,320" fill="#00F0FF" opacity="0.09"/>
+        <polygon points="360,0 415,0 460,320 300,320" fill="#FF1A1A" opacity="0.07"/>
+      </g>
+      <!-- crowd silhouette strip -->
+      <rect x="0" y="150" width="480" height="26" fill="#0c0c14" opacity="0.8"/>
+      <g fill="#08080e" opacity="0.7">
+        <circle cx="20" cy="152" r="5"/><circle cx="40" cy="150" r="5"/><circle cx="60" cy="153" r="5"/>
+        <circle cx="82" cy="149" r="5"/><circle cx="104" cy="152" r="5"/><circle cx="360" cy="150" r="5"/>
+        <circle cx="382" cy="153" r="5"/><circle cx="404" cy="150" r="5"/><circle cx="426" cy="152" r="5"/><circle cx="448" cy="149" r="5"/>
+      </g>
+
+      <!-- podium blocks -->
+      <rect x="60" y="212" width="110" height="46" fill="#17171f" stroke="#3a3a46" stroke-width="1"/>
+      <text x="115" y="242" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" fill="#c0c0c0" opacity="0.85">2</text>
+      <rect x="185" y="172" width="112" height="86" fill="#1c1c26" stroke="#00F0FF" stroke-width="1.4"/>
+      <text x="241" y="230" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="30" font-weight="700" fill="#00F0FF">1</text>
+      <rect x="312" y="228" width="108" height="30" fill="#151520" stroke="#3a3a46" stroke-width="1"/>
+      <text x="366" y="250" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#c0c0c0" opacity="0.7">3</text>
+
+      <!-- trophy -->
+      <g transform="translate(241,120)">
+        <path d="M-3 -46 L3 -46 L3 -6 L-3 -6 Z" fill="#f2c94c"/>
+        <path d="M-16 -6 L16 -6 L20 4 L-20 4 Z" fill="#e0ab2e"/>
+        <path d="M-22 8 L22 8 L22 12 L-22 12 Z" fill="#8a6a1a"/>
+        <path d="M-1 -46 Q-24 -46 -24 -30 Q-24 -16 -8 -14" stroke="#f2c94c" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <path d="M1 -46 Q24 -46 24 -30 Q24 -16 8 -14" stroke="#f2c94c" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="0" cy="-48" rx="8" ry="4" fill="#fbe08a"/>
+      </g>
+      <ellipse cx="241" cy="176" rx="30" ry="7" fill="#f2c94c" opacity="0.25"/>
+
+      <!-- confetti -->
+      <g opacity="0.95">
+        <rect x="130" y="40" width="5" height="9" fill="#FF1A1A" transform="rotate(24 132 44)"/>
+        <rect x="330" y="30" width="5" height="9" fill="#00F0FF" transform="rotate(-18 332 34)"/>
+        <rect x="260" y="55" width="4" height="8" fill="#FFFFFF" transform="rotate(40 262 59)"/>
+        <circle cx="105" cy="75" r="3" fill="#00F0FF"/>
+        <circle cx="365" cy="80" r="3" fill="#FF1A1A"/>
+        <rect x="200" y="25" width="4" height="8" fill="#FFFFFF" transform="rotate(-30 202 29)"/>
+        <rect x="395" y="60" width="5" height="9" fill="#FFFFFF" transform="rotate(15 397 64)"/>
+        <circle cx="150" cy="95" r="2.4" fill="#FFFFFF"/>
+        <rect x="290" y="90" width="4" height="8" fill="#FF1A1A" transform="rotate(50 292 94)"/>
+        <circle cx="70" cy="50" r="2.6" fill="#FF1A1A"/>
+        <circle cx="410" cy="35" r="2.6" fill="#00F0FF"/>
+        <rect x="175" y="70" width="4" height="7" fill="#00F0FF" transform="rotate(-45 177 73)"/>
+      </g>
+
+      <defs>
+        <linearGradient id="gArtPodiumSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1c0e16"/>
+          <stop offset="55%" stop-color="#120c16"/>
+          <stop offset="100%" stop-color="#0A0A0F"/>
+        </linearGradient>
+      </defs>
+    </g>
+  </defs>
+</svg>
+
+<script src="js/main.js"></script>
+</body>
+</html>
