@@ -1,0 +1,994 @@
+{
+  "chang": {
+    "folder": "chang",
+    "name": "Chang International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Thailand",
+    "city": "Buriram",
+    "baseAltitudeM": 165,
+    "credit": {
+      "title": "Chang International Circuit",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/chang-international-circuit.20997/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/chang-international-circuit.20997/"
+    }
+  },
+  "okayama": {
+    "folder": "okayama",
+    "name": "Okayama International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Japan",
+    "city": "Mimasaka, Okayama",
+    "baseAltitudeM": 260,
+    "credit": {
+      "title": "Okayama International Circuit",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/okayama-international-circuit.15846/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/okayama-international-circuit.15846/"
+    }
+  },
+  "okayama_piper": {
+    "folder": "okayama",
+    "name": "Okayama International Circuit",
+    "layout": "Piper course",
+    "country": "Japan",
+    "city": "Mimasaka, Okayama",
+    "baseAltitudeM": 260,
+    "credit": {
+      "title": "Okayama International Circuit",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/okayama-international-circuit.15846/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/okayama-international-circuit.15846/"
+    }
+  },
+  "okayama_drift": {
+    "folder": "okayama",
+    "name": "Okayama International Circuit",
+    "layout": "Formula Drift layout",
+    "country": "Japan",
+    "city": "Mimasaka, Okayama",
+    "baseAltitudeM": 260,
+    "credit": {
+      "title": "Okayama International Circuit",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/okayama-international-circuit.15846/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/okayama-international-circuit.15846/"
+    }
+  },
+  "spielberg": {
+    "folder": "spielberg_ver2",
+    "name": "Red Bull Ring",
+    "layout": "Grand Prix layout",
+    "country": "Austria",
+    "city": "Spielberg, Styria",
+    "baseAltitudeM": 677,
+    "credit": {
+      "title": "Spielberg (Red Bull Ring)",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/spielberg.6437/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/spielberg.6437/"
+    }
+  },
+  "spielberg_south": {
+    "folder": "spielberg_ver2",
+    "name": "Red Bull Ring",
+    "layout": "South course",
+    "country": "Austria",
+    "city": "Spielberg, Styria",
+    "baseAltitudeM": 677,
+    "credit": {
+      "title": "Spielberg (Red Bull Ring)",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/spielberg.6437/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/spielberg.6437/"
+    }
+  },
+  "spielberg_inner": {
+    "folder": "spielberg_ver2",
+    "name": "Red Bull Ring",
+    "layout": "Inner skill course",
+    "country": "Austria",
+    "city": "Spielberg, Styria",
+    "baseAltitudeM": 677,
+    "credit": {
+      "title": "Spielberg (Red Bull Ring)",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/spielberg.6437/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/spielberg.6437/"
+    }
+  },
+  "monaco": {
+    "folder": "monaco_v101",
+    "name": "Circuit de Monaco",
+    "layout": "Grand Prix layout",
+    "country": "Monaco",
+    "city": "Monte Carlo",
+    "baseAltitudeM": 15,
+    "credit": {
+      "title": "Monaco",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/monaco.3340/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/monaco.3340/"
+    },
+    "type": "street"
+  },
+  "dunsfold": {
+    "folder": "topgear",
+    "name": "Dunsfold Aerodrome",
+    "layout": "Full lap",
+    "country": "United Kingdom",
+    "city": "Dunsfold, Surrey",
+    "baseAltitudeM": 50,
+    "credit": {
+      "title": "Dunsfold Aerodrome",
+      "author": "ACU",
+      "url": "",
+      "short": null,
+      "license": "",
+      "licenseUrl": ""
+    }
+  },
+  "istanbul_park": {
+    "folder": "istanbul_park",
+    "name": "Istanbul Park",
+    "layout": "Grand Prix layout",
+    "country": "Turkey",
+    "city": "Tuzla, Istanbul",
+    "baseAltitudeM": 140,
+    "credit": {
+      "title": "Intercity Istanbul Park",
+      "author": "Enver Bozkaya (SRTR)",
+      "url": "http://www.simracerstr.net/forum/viewtopic.php?t=903",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "http://www.simracerstr.net/forum/viewtopic.php?t=903"
+    }
+  },
+  "oschersleben": {
+    "folder": "oschersleben",
+    "name": "Motorsport Arena Oschersleben",
+    "layout": "Grand Prix layout",
+    "country": "Germany",
+    "city": "Oschersleben, Saxony-Anhalt",
+    "baseAltitudeM": 88,
+    "credit": {
+      "title": "Oschersleben",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/oschersleben.4549/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/oschersleben.4549/"
+    }
+  },
+  "grobnik": {
+    "folder": "grobnik",
+    "name": "Automotodrom Grobnik",
+    "layout": "Full circuit",
+    "country": "Croatia",
+    "city": "Rijeka",
+    "baseAltitudeM": 300,
+    "credit": {
+      "title": "Automotodrom Grobnik",
+      "author": "Mitja Bonca",
+      "url": "https://www.overtake.gg/downloads/automotodrom-grobnik.4835/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/automotodrom-grobnik.4835/"
+    }
+  },
+  "barbagallo": {
+    "folder": "barbagallo",
+    "name": "Barbagallo Raceway",
+    "layout": "Long circuit",
+    "country": "Australia",
+    "city": "Wanneroo, Western Australia",
+    "baseAltitudeM": 78,
+    "credit": {
+      "title": "Barbagallo Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/barbagallo-raceway.4407/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/barbagallo-raceway.4407/"
+    }
+  },
+  "vir": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "Full course",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "le_mans_82": {
+    "folder": "le_mans_82",
+    "name": "Circuit de la Sarthe 1982",
+    "layout": "Full circuit",
+    "country": "France",
+    "city": "Le Mans",
+    "baseAltitudeM": 66,
+    "credit": {
+      "title": "Le Mans 1982",
+      "author": "gunnar333",
+      "url": "https://www.overtake.gg/downloads/le-mans-1982.52192/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/le-mans-1982.52192/"
+    }
+  },
+  "sachsenring": {
+    "folder": "g333_sachsenring_2022",
+    "name": "Sachsenring",
+    "layout": "Grand Prix layout",
+    "country": "Germany",
+    "city": "Hohenstein-Ernstthal, Saxony",
+    "baseAltitudeM": 335,
+    "credit": {
+      "title": "Sachsenring 2022",
+      "author": "gunnar333",
+      "url": "https://www.overtake.gg/downloads/sachsenring-2022.41511/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/sachsenring-2022.41511/"
+    }
+  },
+  "sachsenring_short": {
+    "folder": "g333_sachsenring_2022",
+    "name": "Sachsenring",
+    "layout": "Short course",
+    "country": "Germany",
+    "city": "Hohenstein-Ernstthal, Saxony",
+    "baseAltitudeM": 335,
+    "credit": {
+      "title": "Sachsenring 2022",
+      "author": "gunnar333",
+      "url": "https://www.overtake.gg/downloads/sachsenring-2022.41511/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/sachsenring-2022.41511/"
+    }
+  },
+  "norisring": {
+    "folder": "norisring",
+    "name": "Norisring",
+    "layout": "Street circuit",
+    "country": "Germany",
+    "city": "Nuremberg, Bavaria",
+    "baseAltitudeM": 323,
+    "credit": {
+      "title": "Norisring 2009",
+      "author": "gunnar333",
+      "url": "https://www.overtake.gg/downloads/norisring-2009.27646/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/norisring-2009.27646/"
+    },
+    "type": "street"
+  },
+  "borgloh": {
+    "folder": "g333_borgloh_2024",
+    "name": "Borgloh",
+    "layout": "Osnabrück hill climb",
+    "country": "Germany",
+    "city": "Borgloh, Lower Saxony",
+    "baseAltitudeM": 91,
+    "credit": {
+      "title": "Borgloh 2024",
+      "author": "gunnar333",
+      "url": "https://www.overtake.gg/downloads/borgloh-2024.18393/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/borgloh-2024.18393/"
+    },
+    "type": "hillclimb"
+  },
+  "goodwood": {
+    "folder": "g333_goodwood_hillclimb",
+    "name": "Goodwood",
+    "layout": "Festival of Speed hill climb",
+    "country": "United Kingdom",
+    "city": "Chichester, West Sussex",
+    "baseAltitudeM": 55,
+    "credit": {
+      "title": "Goodwood Festival of Speed 2017",
+      "author": "gunnar333",
+      "url": "https://www.overtake.gg/downloads/goodwood-festival-of-speed-2017.26839/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/goodwood-festival-of-speed-2017.26839/"
+    },
+    "type": "hillclimb"
+  },
+  "vir_north": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "North course",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "vir_south": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "South course",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "vir_grand_east": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "Grand East course",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "vir_grand_west": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "Grand West course",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "vir_patriot": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "Patriot course",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "vir_patriot_reverse": {
+    "folder": "vir",
+    "name": "Virginia International Raceway",
+    "layout": "Patriot course reversed",
+    "country": "United States",
+    "city": "Alton, Virginia",
+    "baseAltitudeM": 128,
+    "credit": {
+      "title": "Virginia International Raceway",
+      "author": "dazzyb2k3",
+      "url": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/virginia-international-raceway.11892/"
+    }
+  },
+  "bridgehampton": {
+    "folder": "bridgehampton",
+    "name": "Bridgehampton Race Circuit",
+    "layout": "Full circuit",
+    "country": "United States",
+    "city": "Bridgehampton, New York",
+    "baseAltitudeM": 70,
+    "credit": {
+      "title": "Bridgehampton Race Circuit",
+      "author": "LilSki",
+      "authorUrl": "https://www.overtake.gg/members/lilski.218202/",
+      "url": "https://www.overtake.gg/downloads/bridgehampton-race-circuit.6604/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/bridgehampton-race-circuit.6604/"
+    }
+  },
+  "speedvegas": {
+    "folder": "speedvegas",
+    "name": "SpeedVegas",
+    "layout": "Full circuit",
+    "country": "United States",
+    "city": "Las Vegas, Nevada",
+    "baseAltitudeM": 822,
+    "credit": {
+      "title": "SpeedVegas",
+      "author": "Gogol",
+      "authorUrl": "https://www.overtake.gg/members/gogol-the-chaos.153450/",
+      "url": "https://www.overtake.gg/downloads/speedvegas-2025.86996/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/speedvegas-2025.86996/"
+    }
+  },
+  "riverside": {
+    "folder": "riverside",
+    "name": "Riverside International Raceway",
+    "layout": "Long course",
+    "country": "United States",
+    "city": "Riverside, California",
+    "baseAltitudeM": 494,
+    "credit": {
+      "title": "Riverside International Raceway",
+      "author": "LilSki",
+      "authorUrl": "https://www.overtake.gg/members/lilski.218202/",
+      "url": "https://www.overtake.gg/downloads/riverside-international-raceway.9492/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/riverside-international-raceway.9492/"
+    }
+  },
+  "riverside_short": {
+    "folder": "riverside",
+    "name": "Riverside International Raceway",
+    "layout": "Short course",
+    "country": "United States",
+    "city": "Riverside, California",
+    "baseAltitudeM": 494,
+    "credit": {
+      "title": "Riverside International Raceway",
+      "author": "LilSki",
+      "authorUrl": "https://www.overtake.gg/members/lilski.218202/",
+      "url": "https://www.overtake.gg/downloads/riverside-international-raceway.9492/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/riverside-international-raceway.9492/"
+    }
+  },
+  "riverside_nascar": {
+    "folder": "riverside",
+    "name": "Riverside International Raceway",
+    "layout": "NASCAR course",
+    "country": "United States",
+    "city": "Riverside, California",
+    "baseAltitudeM": 494,
+    "credit": {
+      "title": "Riverside International Raceway",
+      "author": "LilSki",
+      "authorUrl": "https://www.overtake.gg/members/lilski.218202/",
+      "url": "https://www.overtake.gg/downloads/riverside-international-raceway.9492/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/riverside-international-raceway.9492/"
+    }
+  },
+  "watkins_glen": {
+    "folder": "lilski_watkins_glen",
+    "name": "Watkins Glen International",
+    "layout": "Grand Prix course",
+    "country": "United States",
+    "city": "Watkins Glen, New York",
+    "baseAltitudeM": 484,
+    "credit": {
+      "title": "Watkins Glen International",
+      "author": "LilSki",
+      "authorUrl": "https://www.overtake.gg/members/lilski.218202/",
+      "url": "https://www.overtake.gg/downloads/watkins-glen-international.20204/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/watkins-glen-international.20204/"
+    }
+  },
+  "watkins_glen_short": {
+    "folder": "lilski_watkins_glen",
+    "name": "Watkins Glen International",
+    "layout": "Short course",
+    "country": "United States",
+    "city": "Watkins Glen, New York",
+    "baseAltitudeM": 484,
+    "credit": {
+      "title": "Watkins Glen International",
+      "author": "LilSki",
+      "authorUrl": "https://www.overtake.gg/members/lilski.218202/",
+      "url": "https://www.overtake.gg/downloads/watkins-glen-international.20204/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/watkins-glen-international.20204/"
+    }
+  },
+  "willow_springs": {
+    "folder": "willow_springs",
+    "name": "Willow Springs International Raceway",
+    "layout": "Big Willow",
+    "country": "United States",
+    "city": "Rosamond, California",
+    "baseAltitudeM": 740,
+    "credit": {
+      "title": "Willow Springs - Big Willow",
+      "author": "Nukedrop",
+      "url": "https://www.overtake.gg/downloads/willow-springs-big-willow.32338/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/willow-springs-big-willow.32338/"
+    }
+  },
+  "las_vegas": {
+    "folder": "lasvegas23",
+    "name": "Las Vegas Strip Circuit",
+    "layout": "Grand Prix layout",
+    "country": "United States",
+    "city": "Las Vegas, Nevada",
+    "baseAltitudeM": 610,
+    "credit": {
+      "title": "Las Vegas 2023",
+      "author": "Nukedrop",
+      "url": "https://www.patreon.com/cw/nukedrop/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.patreon.com/cw/nukedrop/",
+      "note": "UI by Fanapryde; helicopters by Mascot."
+    },
+    "type": "street"
+  },
+  "jeddah": {
+    "folder": "jeddah21",
+    "name": "Jeddah Corniche Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Saudi Arabia",
+    "city": "Jeddah",
+    "baseAltitudeM": 5,
+    "credit": {
+      "title": "Jeddah Corniche Circuit",
+      "author": "Nukedrop",
+      "url": "https://www.patreon.com/cw/nukedrop/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.patreon.com/cw/nukedrop/",
+      "note": "Logo, UI and sections by Fanapryde."
+    },
+    "type": "street"
+  },
+  "road_america": {
+    "folder": "lilski_road_america",
+    "name": "Road America",
+    "layout": "Full circuit",
+    "country": "United States",
+    "city": "Elkhart Lake, Wisconsin",
+    "baseAltitudeM": 310,
+    "credit": {
+      "title": "Road America",
+      "author": "LilSki and Johnr777",
+      "url": "https://www.overtake.gg/downloads/road-america.32732/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/road-america.32732/",
+      "note": "Circuit by LilSki, buildings and objects by Johnr777, TV cameras by Leonardo Ratafiá. Used with permission."
+    }
+  },
+  "road_america_moto": {
+    "folder": "lilski_road_america",
+    "name": "Road America",
+    "layout": "Motorcycle course",
+    "country": "United States",
+    "city": "Elkhart Lake, Wisconsin",
+    "baseAltitudeM": 310,
+    "credit": {
+      "title": "Road America",
+      "author": "LilSki and Johnr777",
+      "url": "https://www.overtake.gg/downloads/road-america.32732/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/road-america.32732/",
+      "note": "Circuit by LilSki, buildings and objects by Johnr777, TV cameras by Leonardo Ratafiá. Used with permission."
+    }
+  },
+  "speedvegas_kart": {
+    "folder": "speedvegas_kart_v4_6",
+    "name": "SpeedVegas",
+    "layout": "Kart track",
+    "country": "United States",
+    "city": "Las Vegas, Nevada",
+    "baseAltitudeM": 822,
+    "credit": {
+      "title": "SpeedVegas Kart",
+      "author": "Gogol",
+      "authorUrl": "https://www.overtake.gg/members/gogol-the-chaos.153450/",
+      "url": "https://www.overtake.gg/downloads/speedvegas-kart-track-las-vegas.87320/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/speedvegas-kart-track-las-vegas.87320/"
+    }
+  },
+  "sebring": {
+    "folder": "circuit_sebring2021",
+    "name": "Sebring International Raceway",
+    "layout": "Full circuit",
+    "country": "United States",
+    "city": "Sebring, Florida",
+    "baseAltitudeM": 18,
+    "credit": {
+      "title": "Sebring 2021",
+      "author": "MadBrain",
+      "url": "https://www.overtake.gg/downloads/sebring-2021.51408/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/sebring-2021.51408/"
+    }
+  },
+  "interlagos_f1_2023": {
+    "folder": "vhe_interlagos",
+    "name": "Autódromo José Carlos Pace",
+    "layout": "F1 2023 layout",
+    "country": "Brazil",
+    "city": "São Paulo",
+    "baseAltitudeM": 760,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "Interlagos F1 2023",
+      "author": "VheEth; Pyyer (2023 extension); original circuit by Reiza Studios; AI by KevinK2; cameras by DaBaeda; trees/RainFX by TheRealCeeBee; grid/pit/sectors by slider666 and norms; camerafacing by Ema",
+      "url": "https://www.mediafire.com/file/er3p9u015xjsusy/vhe_interlagos_1.1.rar/file",
+      "short": null,
+      "license": "Permission unverified; private local conversion only",
+      "licenseUrl": null
+    }
+  },
+  "yas_marina_2021": {
+    "folder": "abu_dhabi_2021_chq",
+    "name": "Yas Marina Circuit",
+    "layout": "2021 Grand Prix layout",
+    "country": "United Arab Emirates",
+    "city": "Abu Dhabi",
+    "baseAltitudeM": 10,
+    "credit": {
+      "title": "Abu Dhabi 2021 CHQ v0.9",
+      "author": "CHiQuiFReaKy",
+      "url": "https://www.overtake.gg/downloads/categories/ac-tracks.8/",
+      "short": null,
+      "license": "Permission unverified; private local conversion only",
+      "licenseUrl": null
+    },
+    "defaultTimeOfDay": "night"
+  },
+  "sepang_chq_2026": {
+    "folder": "chq_sepang",
+    "name": "Sepang International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Malaysia",
+    "city": "Sepang",
+    "baseAltitudeM": 20,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "CHQ Sepang 2.0 - 2026",
+      "author": "CHiQuiFReaKy",
+      "authorUrl": "https://www.youtube.com/channel/UC4Wtx3ivRyBx6IUe7K72HUQ",
+      "url": "https://www.patreon.com/CHiQuiFReaKy",
+      "short": "https://mega.nz/file/ReZGyLab#kjpqtdDD-A5VDqRtYAMcmdszCveRXc3WLPVbr-0Z46M",
+      "license": "Used with creator permission; credit required",
+      "licenseUrl": "https://www.patreon.com/CHiQuiFReaKy"
+    }
+  },
+  "spa_fenryr_2025": {
+    "folder": "fn_spa",
+    "name": "Circuit de Spa-Francorchamps",
+    "layout": "2025 Grand Prix layout",
+    "country": "Belgium",
+    "city": "Stavelot",
+    "baseAltitudeM": 420,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "Spa-Francorchamps 2025",
+      "author": "@fenryr",
+      "authorUrl": "https://www.assetto-fr.com/asphalt/belgium/",
+      "url": "https://www.assetto-fr.com/asphalt/belgium/",
+      "short": null,
+      "license": "Non-commercial use with creator permission; credit @fenryr",
+      "licenseUrl": "https://www.assetto-fr.com/asphalt/belgium/"
+    }
+  },
+  "shanghai_blckbox_2021": {
+    "folder": "blckbox_shanghai",
+    "name": "Shanghai International Circuit",
+    "layout": "Grand Prix layout (Advanced)",
+    "country": "China",
+    "city": "Shanghai",
+    "baseAltitudeM": 5,
+    "credit": {
+      "title": "BLCKBOX Shanghai International Circuit - Advanced (2021)",
+      "author": "BLCKBOX, Bug3721",
+      "authorUrl": "http://www.trmod.top/author/bug3721",
+      "url": "http://www.trmod.top/426.html",
+      "short": null,
+      "license": "Non-commercial conversion and play permitted by AssettoCorsaOfficial; source URLs required",
+      "licenseUrl": "http://www.trmod.top/426.html",
+      "note": "The archive credits BLCKBOX and Bug3721 and lists https://simracing.blckbox.net as its URL. The linked TRMOD entry is the earlier v1.2 base-track page."
+    },
+    "pitStopsAvailable": true
+  },
+  "monaco_asw_2022": {
+    "folder": "monaco_gp22",
+    "name": "Circuit de Monaco",
+    "layout": "2022 Grand Prix layout",
+    "country": "Monaco",
+    "city": "Monte Carlo",
+    "baseAltitudeM": 15,
+    "credit": {
+      "title": "2022 Monaco F1 Grand Prix",
+      "author": "Pyyer (track), Blackcelica (skins), KevenK2 and TheRealCeeBee (extensions)",
+      "authorUrl": "https://www.patreon.com/pyyer",
+      "url": "https://www.patreon.com/pyyer",
+      "short": null,
+      "license": "Non-commercial conversion and play permitted by AssettoCorsaOfficial; source URLs required",
+      "licenseUrl": "https://www.patreon.com/pyyer",
+      "note": "The archive README also credits Cozy61 for the included AI instructions; the bundled DYNAMIC_OBJECT is omitted because runtime placement is not supported in the static conversion."
+    },
+    "type": "street"
+  },
+  "singapore_2020": {
+    "folder": "singapore_2020",
+    "name": "Singapore Grand Prix",
+    "layout": "Marina Bay 2020",
+    "country": "Singapore",
+    "city": "Singapore",
+    "baseAltitudeM": 10,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "Singapore Marina Bay 2020",
+      "author": "Source archive (original author not identified)",
+      "url": "https://www.overtake.gg/downloads/categories/ac-tracks.8/",
+      "short": "OverTake.gg AC Tracks",
+      "license": "Not specified in archive; local conversion only",
+      "licenseUrl": "",
+      "note": "The supplied archive lists no author or source URL. Kept local pending confirmation; not redistributed."
+    },
+    "type": "street",
+    "defaultTimeOfDay": "night"
+  },
+  "zandvoort_euroracers": {
+    "folder": "zandvoort_euroracers",
+    "name": "Circuit Zandvoort",
+    "layout": "Grand Prix layout",
+    "country": "Netherlands",
+    "city": "Zandvoort",
+    "baseAltitudeM": 6,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "Dutch GP - Zandvoort",
+      "author": "EuroRacers (archive author unspecified)",
+      "url": "https://www.overtake.gg/downloads/categories/ac-tracks.8/",
+      "short": "OverTake.gg AC Tracks",
+      "license": "Not specified in archive; local conversion only",
+      "licenseUrl": "",
+      "note": "The supplied archive names EuroRacers in its description but lists no author or source URL. Kept local pending confirmation; not redistributed."
+    }
+  },
+  "baku_f1_2022": {
+    "folder": "baku_2019",
+    "name": "Baku City Circuit",
+    "layout": "Grand Prix 2022",
+    "country": "Azerbaijan",
+    "city": "Baku",
+    "baseAltitudeM": -28,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "Baku F1 2022",
+      "author": "Pyyer (2022 event update)",
+      "authorUrl": "https://www.patreon.com/pyyer",
+      "url": "https://www.patreon.com/pyyer",
+      "license": "Source licence unverified; local conversion only",
+      "licenseUrl": "",
+      "note": "The archive credits Pyyer for the 2022 event update. Attribution and redistribution rights for the underlying circuit model are unverified; kept local."
+    },
+    "type": "street"
+  },
+  "jeddah_f1_2024": {
+    "folder": "jeddah_2021_chq",
+    "name": "Jeddah Corniche Circuit",
+    "layout": "Grand Prix 2024",
+    "country": "Saudi Arabia",
+    "city": "Jeddah",
+    "baseAltitudeM": 12,
+    "credit": {
+      "title": "Jeddah F1 2024",
+      "author": "Pyyer (2024 event update)",
+      "authorUrl": "https://www.patreon.com/pyyer",
+      "url": "https://www.patreon.com/pyyer",
+      "license": "Source licence unverified; local conversion only",
+      "licenseUrl": "",
+      "note": "The archive credits Pyyer for the 2024 event update. Attribution and redistribution rights for the underlying circuit model are unverified; kept local."
+    },
+    "type": "street",
+    "pitStopsAvailable": true,
+    "defaultTimeOfDay": "night"
+  },
+  "madrid_2026": {
+    "folder": "madrid_2026",
+    "name": "Madrid Grand Prix Circuit",
+    "layout": "Grand Prix 2026",
+    "country": "Spain",
+    "city": "Madrid",
+    "baseAltitudeM": 650,
+    "pitStopsAvailable": true,
+    "credit": {
+      "title": "Madrid 2026",
+      "author": "Nukedrop",
+      "url": "https://www.patreon.com/nukedrop",
+      "license": "Source licence unverified; local conversion only",
+      "licenseUrl": "",
+      "note": "The archive lists Nukedrop as its author. Redistribution rights are unverified; kept local."
+    },
+    "type": "street"
+  },
+  "monza_f1_2023": {
+    "folder": "monza",
+    "name": "Autodromo Nazionale Monza",
+    "layout": "Grand Prix 2023",
+    "country": "Italy",
+    "city": "Monza",
+    "baseAltitudeM": 163,
+    "credit": {
+      "title": "Monza F1 2023",
+      "author": "Original track author unverified; 2023 update by Pyyer",
+      "authorUrl": "https://www.patreon.com/pyyer",
+      "url": "https://www.patreon.com/pyyer",
+      "license": "Source licence unverified; local conversion only",
+      "licenseUrl": "",
+      "note": "The archive identifies Pyyer as the 2023 update author but does not identify the underlying track author or state redistribution rights. Kept local pending confirmation; not redistributed."
+    },
+    "pitStopsAvailable": true
+  },
+  "mexico_city": {
+    "name": "Mexico City Grand Prix Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Mexico",
+    "city": "Mexico City",
+    "baseAltitudeM": 2230,
+    "scale": 1.0,
+    "trace": [139],
+    "road": [],
+    "kerb": [7],
+    "notRoad": ["MI_Background_Asphalt", "MI_Background_AsphaltDark"],
+    "start": [-386.738, -329.644],
+    "ahead": [-398.592, -331.507],
+    "realLengthM": 4304.0,
+    "credit": {
+      "title": "Mexico City Grand Prix Circuit",
+      "author": "CursorRacing (AI-generated with code and Python GLB tools)",
+      "url": "",
+      "short": null,
+      "license": "Created for CursorRacing",
+      "licenseUrl": "",
+      "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
+    },
+    "type": "permanent"
+  },
+  "lusail": {
+    "name": "Lusail International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Qatar",
+    "city": "Lusail",
+    "baseAltitudeM": 10,
+    "scale": 1.0,
+    "trace": [63],
+    "road": [],
+    "kerb": [],
+    "notRoad": ["runoff"],
+    "ignoreNodes": ["pitlane/asphalt"],
+    "start": [-406.492, 155.597],
+    "ahead": [-416.492, 155.597],
+    "realLengthM": 5419.0,
+    "defaultTimeOfDay": "night",
+    "nightLighting": {
+      "lampSpacingM": 46,
+      "lampHeightM": 13
+    },
+    "credit": {
+      "title": "Lusail International Circuit",
+      "author": "CursorRacing (AI-generated with code and Python GLB tools)",
+      "url": "",
+      "short": null,
+      "license": "Created for CursorRacing",
+      "licenseUrl": "",
+      "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
+    },
+    "type": "permanent"
+  },
+  "melbourne": {
+    "name": "Australian Grand Prix Circuit",
+    "layout": "Albert Park Grand Prix layout",
+    "country": "Australia",
+    "city": "Melbourne",
+    "baseAltitudeM": 0,
+    "scale": 1.0,
+    "trace": [311],
+    "road": [],
+    "kerb": [7, 8, 18],
+    "notRoad": ["GRASS", "RDRACEOFF_ROADA_WET"],
+    "ignoreNodes": ["scenery_000", "scenery_003"],
+    "start": [-120.913, 406.106],
+    "ahead": [-110.913, 406.106],
+    "realLengthM": 5278.0,
+    "credit": {
+      "title": "Australian Grand Prix Circuit",
+      "author": "CursorRacing (AI-generated with code and Python GLB tools)",
+      "url": "",
+      "short": null,
+      "license": "Created for CursorRacing",
+      "licenseUrl": "",
+      "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
+    },
+    "type": "permanent"
+  },
+  "cota": {
+    "name": "Circuit of The Americas",
+    "layout": "Grand Prix layout",
+    "country": "United States",
+    "city": "Austin, Texas",
+    "baseAltitudeM": 200,
+    "scale": 1.0,
+    "trace": [152],
+    "road": [],
+    "kerb": [64, 65],
+    "notRoad": ["Tarmac_Runoff", "Tarmac_Runoff_green", "Kerbs", "Kerb_sausage", "curb_orange"],
+    "start": [-611.439, 321.123],
+    "ahead": [-599.439, 321.123],
+    "waypoints": [
+      [-191.31, 593.44],
+      [-158.3, 276.0],
+      [943.2, -446.6],
+      [-648.3, 14.9]
+    ],
+    "realLengthM": 5513.0,
+    "credit": {
+      "title": "Circuit of The Americas",
+      "author": "CursorRacing (AI-generated with code and Python GLB tools)",
+      "url": "",
+      "short": null,
+      "license": "Created for CursorRacing",
+      "licenseUrl": "",
+      "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
+    },
+    "type": "permanent"
+  }
+}
