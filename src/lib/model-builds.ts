@@ -23,7 +23,7 @@ export const MODEL_BUILDS: readonly ModelBuild[] = [
 
 /** The rebuilt model that stands in for a circuit model, if there is one (relative to the base path) */
 export function modelBuildUrl(model: string | undefined): string | undefined {
-  if (!model) return undefined;
+  if (!model || process.env.NEXT_PUBLIC_DISABLE_MODEL_BUILDS === "1") return undefined;
   const entry = MODEL_BUILDS.find((m) => m.model === model);
   return entry ? model.replace(/\.glb$/, `.${entry.build}.glb`) : undefined;
 }

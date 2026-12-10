@@ -25,7 +25,7 @@ export type { RawTrackJson };
  * The circuit the game opens first: RISE Motordrome's short lap. Hosted on librecorsa.org like every other circuit, so
  * it is fetched as they are (track-registry.ts `activateTrack`).
  */
-export const DEFAULT_TRACK_ID = "rwanda_official_short";
+export const DEFAULT_TRACK_ID = process.env.NEXT_PUBLIC_DEFAULT_TRACK_ID || "rwanda_official_short";
 
 /** Where the default circuit's track data sits on disk, from the repository root: hosted, so only where it was put */
 export const DEFAULT_TRACK_FILE = `public/tracks/${DEFAULT_TRACK_ID}/track_data.json`;

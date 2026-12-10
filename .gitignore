@@ -64,11 +64,31 @@ UI-RESEARCH-*.md
 /docs/ai/
 /scripts/__*
 
-# Hosted-only cars and circuits: served on librecorsa.org from the librecorsa-assets R2 bucket
-# (npm run upload-hosted), never committed. The repository carries no car and no circuit
-# (src/lib/hosted-content.ts); `npm run fetch-dev-content` puts RISE Motordrome, the LC26 and the LC25 here for the scripts
+# Only the listed local circuits are bundled in the CursorRacing Pages build; hosted-only content stays ignored.
 /public/tracks/*
 !/public/tracks/index.json
+!/public/tracks/baku_f1_2022/
+!/public/tracks/cota/
+!/public/tracks/interlagos_f1_2023/
+!/public/tracks/jeddah_f1_2024/
+!/public/tracks/las_vegas/
+!/public/tracks/lusail/
+!/public/tracks/madrid_2026/
+!/public/tracks/melbourne/
+!/public/tracks/mexico_city/
+!/public/tracks/monaco/
+!/public/tracks/monaco_asw_2022/
+!/public/tracks/monza_f1_2023/
+!/public/tracks/sepang_chq_2026/
+!/public/tracks/shanghai_blckbox_2021/
+!/public/tracks/singapore_2020/
+!/public/tracks/spa_fenryr_2025/
+!/public/tracks/yas_marina_2021/
+!/public/tracks/zandvoort_euroracers/
+public/tracks/*/*
+!/public/tracks/*/*.glb
+!/public/tracks/*/track_data.json
+/public/tracks/las_vegas/las_vegas.25c79e3f.glb
 /public/cars/*
 !/public/cars/f12026/
 # The locally shipped RB22's skin-picker previews (all other hosted car assets stay in R2)

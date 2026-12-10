@@ -3,15 +3,15 @@
 <img src="public/branding/cursor-racing-banner.jpg" alt="CursorRacing: F1-inspired sim racing" width="100%" />
 
 <p>
-  <a href="https://librecorsa.org/"><b>▶&nbsp; Play in your browser</b></a>
+  <a href="https://notparthyt.github.io/cursorracing/"><b>▶&nbsp; Play in your browser</b></a>
   &nbsp;·&nbsp;
-  <a href="https://librecorsa.org/download">Download</a>
+  <a href="https://notparthyt.github.io/cursorracing/download/">Download</a>
   &nbsp;·&nbsp;
-  <a href="https://librecorsa.org/cars">Cars</a>
+  <a href="https://notparthyt.github.io/cursorracing/cars/">Cars</a>
   &nbsp;·&nbsp;
-  <a href="https://librecorsa.org/circuits">Circuits</a>
+  <a href="https://notparthyt.github.io/cursorracing/circuits/">Circuits</a>
   &nbsp;·&nbsp;
-  <a href="https://librecorsa.org/stats">Stats</a>
+  <a href="https://notparthyt.github.io/cursorracing/stats/">Stats</a>
   &nbsp;·&nbsp;
   <a href="https://docs.librecorsa.org/">Docs</a>
   &nbsp;·&nbsp;
@@ -29,7 +29,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/KhazP/librecorsa/actions/workflows/deploy-pages.yml"><img alt="Build and deploy" src="https://github.com/KhazP/librecorsa/actions/workflows/deploy-pages.yml/badge.svg" /></a>
+  <a href="https://github.com/notparthyt/CursorRacing/actions/workflows/deploy-cursorracing-pages.yml"><img alt="Build and deploy" src="https://github.com/notparthyt/CursorRacing/actions/workflows/deploy-cursorracing-pages.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="AGPL-3.0 license" src="https://img.shields.io/badge/code-AGPL--3.0-ED1C24?labelColor=08090D" /></a>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-F5F7FA?labelColor=08090D&logo=nextdotjs&logoColor=white" />
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-WebGL2-FF7417?labelColor=08090D&logo=threedotjs&logoColor=white" />
@@ -39,9 +39,9 @@
 
 </div>
 
-**CursorRacing** is a non-commercial, F1-inspired racing game featuring the CursorRacing RB22 and 13 selected circuits. It builds on an existing open-source racing simulator template, with a new car, livery, physics and game improvements. Race against AI, chase lap records, or play online. The browser game is hosted as a static site with an optional Cloudflare Worker for online features; desktop and Android wrappers open the hosted game.
+**CursorRacing** is a non-commercial, F1-inspired racing game featuring the CursorRacing RB22 and 18 local circuits. It builds on an existing open-source racing simulator template, with a new car, livery, physics and game improvements. Race against AI or chase lap records. The browser game is hosted as a static GitHub Pages site; online services that require a Cloudflare Worker are unavailable in this build.
 
-**CursorRacing** is an independent, non-commercial fan project built on the open-source LibreCorsa racing simulator. It adds a selectable RB22, local circuits and presentation changes while retaining the upstream simulator?s physics and online features. It has 500 Hz vehicle dynamics, a thermal tyre model, 2026-, 2025- and 2007-regulation open-wheelers, two GT3 cars, two prototypes, six classic racing cars and two road cars. There are twenty-four circuits (40 layouts) and two hill climbs, career mode, time trials, AI races with pit stops, ghosts, lap telemetry and replays, peer-to-peer multiplayer, an open online race every 20 minutes, and 12 languages. It works with a keyboard, gamepad, touch screen or a force-feedback wheel, with optional triple-monitor and WebXR VR support. Nothing to install: the game is a static site, and an optional Cloudflare Worker runs the online side. This integration also includes the selectable RB22 and local Interlagos, Yas Marina, Shanghai, Monaco, Sepang and Spa conversions; see CREDITS.md for their specific permissions and attribution.
+**CursorRacing** is an independent, non-commercial fan project built on an open-source racing simulator, retaining its physics while adding a selectable RB22, local circuits and presentation changes. The broader game catalogue includes 2026-, 2025- and 2007-regulation open-wheelers, GT3 cars, prototypes, classic racing cars and road cars. This GitHub Pages build bundles the 18 track models available in this repository; the RISE Motordrome and SpeedVegas assets are not included. See CREDITS.md for asset permissions and attribution.
 
 <p align="center">
   <img src="docs/media/race-grid-rise.jpg" alt="Lined up on the grid at RISE Motordrome against five AI cars" width="100%" />
@@ -62,13 +62,13 @@
 
 > CursorRacing is an independent fan project. It is not affiliated with Formula 1, the FIA, any team or any circuit.
 >
-> The only official site is [librecorsa.org](https://librecorsa.org/). librecorsa.com and other sites using the name are not mine.
+> The CursorRacing browser build is hosted at [notparthyt.github.io/cursorracing](https://notparthyt.github.io/cursorracing/).
 
 ---
 
 ## Download apps
 
-You can play in a modern browser at **[librecorsa.org](https://librecorsa.org/)** or install the optional desktop launcher and Android app from the [download page](https://librecorsa.org/download) / [GitHub Releases](https://github.com/KhazP/librecorsa/releases). The desktop launcher supports offline play and updates; the Android wrapper opens the hosted game. See [Desktop and Android apps](docs/DOWNLOADS.md) for details.
+You can play in a modern browser at **[CursorRacing on GitHub Pages](https://notparthyt.github.io/cursorracing/)**. Desktop and Android wrappers are not published from this repository yet.
 
 | Platform | Package | Notes |
 | :-- | :-- | :-- |
@@ -110,7 +110,7 @@ The short version. The [full feature list](docs/FEATURES.md) has every detail, a
 Each car has its own cockpit, steering wheel, shift lights and multi-layer sound bank.
 
 ### Circuits
-Twenty-four circuits (40 layouts) and two hill climbs. **RISE Motordrome**, the default, is the project's own: my reading of the circuit planned beside Lake Kidogo at Bugesera, Rwanda, with a short lap and a Grand Prix lap. The others are their authors' circuits, converted for LibreCorsa and [credited below](#license--credits).
+This GitHub Pages build bundles 18 local circuits: Baku, COTA, Interlagos, Jeddah, Las Vegas, Lusail, Madrid, Melbourne, Mexico City, Monaco, Monaco 2022, Monza, Sepang, Shanghai, Singapore, Spa, Yas Marina and Zandvoort. The RISE Motordrome and SpeedVegas models are not available in this checkout. Other circuits in the full-project catalogue below require separately hosted assets and are not included in this Pages build. Track conversions are credited below.
 
 <details>
 <summary><b>All circuits and hill climbs</b></summary>

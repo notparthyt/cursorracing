@@ -6,6 +6,7 @@ import { maskContentKeys } from "./src/lib/content-key-mask";
 import { devTestContentRewrites } from "./scripts/lib/dev-test-content";
 
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
+const githubPages = process.env.NEXT_PUBLIC_GITHUB_PAGES === "1";
 
 // Other machines on the LAN testing `next dev` (e.g. NEXT_DEV_ORIGINS=192.168.1.196): Next blocks their dev requests otherwise
 const devOrigins = (process.env.NEXT_DEV_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
@@ -53,6 +54,7 @@ const nextConfig = (phase: string): NextConfig => ({
   turbopack: turbopackRoot ? { root: turbopackRoot } : {},
   ...(devOrigins.length ? { allowedDevOrigins: devOrigins } : {}),
   output: "export",
+  trailingSlash: githubPages,
   env: { LC_CONTENT_SEAL: contentSeal },
   webpack: (config: { resolve: { alias: Record<string, unknown> } }) => {
     config.resolve.alias = { ...config.resolve.alias, ...oneThree };

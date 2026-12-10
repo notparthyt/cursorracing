@@ -1,0 +1,110 @@
+name: Deploy CursorRacing to GitHub Pages
+
+on:
+  push:
+    branches: ["performance/cursorracing-publication"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cursorracing-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_name == 'performance/cursorracing-publication'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NEXT_PUBLIC_BASE_PATH: "/cursorracing"
+      NEXT_PUBLIC_GITHUB_PAGES: "1"
+      NEXT_PUBLIC_SITE_URL: "https://notparthyt.github.io/cursorracing"
+      NEXT_PUBLIC_BUILD: ${{ github.sha }}
+      NEXT_PUBLIC_ONLINE_API: ""
+      NEXT_PUBLIC_HOSTED_CONTENT: "0"
+      NEXT_PUBLIC_TRACK_ALLOW: "baku_f1_2022,cota,interlagos_f1_2023,jeddah_f1_2024,las_vegas,lusail,madrid_2026,melbourne,mexico_city,monaco,monaco_asw_2022,monza_f1_2023,sepang_chq_2026,shanghai_blckbox_2021,singapore_2020,spa_fenryr_2025,yas_marina_2021,zandvoort_euroracers"
+      NEXT_PUBLIC_DEFAULT_TRACK_ID: "interlagos_f1_2023"
+      NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1"
+    permissions:
+      contents: read
+      pages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Verify AI opponent synchronization
+        run: npm run verify -- room-ai
+
+      - name: Verify RB22 wheel and tire visuals
+        run: node --test test/rb22-arm.test.mjs
+
+      - name: Verify all published track assets are present
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const ids = process.env.NEXT_PUBLIC_TRACK_ALLOW.split(",");
+            if (ids.length !== 18) throw new Error(`Expected 18 tracks, found ${ids.length}`);
+            for (const id of ids) {
+              for (const file of [`public/tracks/${id}/${id}.glb`, `public/tracks/${id}/track_data.json`]) {
+                if (!fs.existsSync(file)) throw new Error(`Missing track asset: ${file}`);
+              }
+            }
+            console.log(`Verified ${ids.length} tracks and their model/data files`);
+          '
+
+      - name: Compress available track models
+        run: npm run compress-tracks -- --all
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Prepare and check Pages artifact
+        run: |
+          # The rebuilt Las Vegas file is byte-identical to its base model; Pages needs only the base copy.
+          rm -f out/tracks/las_vegas/las_vegas.25c79e3f.glb
+          touch out/.nojekyll
+          size=$(du -sb out | cut -f1)
+          echo "Static site size: $size bytes"
+          if [ "$size" -gt 995000000 ]; then
+            echo "::error::GitHub Pages has a 1 GB site limit; this export is too large."
+            exit 1
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./out
+
+  deploy:
+    if: github.ref_name == 'performance/cursorracing-publication'
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

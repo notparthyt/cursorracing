@@ -3,6 +3,9 @@
  * the licensed hosted catalogue and can narrow it for store builds with NEXT_PUBLIC_HOSTED_ALLOW.
  */
 const HOSTED_LISTED = process.env.NEXT_PUBLIC_HOSTED_CONTENT === "1";
+const TRACK_ALLOW: ReadonlySet<string> | null = process.env.NEXT_PUBLIC_TRACK_ALLOW
+  ? new Set(process.env.NEXT_PUBLIC_TRACK_ALLOW.split(",").map((id) => id.trim()).filter(Boolean))
+  : null;
 
 /**
  * With hosted content enabled, an allowlist (comma-separated car and circuit ids) lists only cleared hosted content.
@@ -91,6 +94,7 @@ export const carListed = (id: string): boolean => {
 
 /** Whether this copy lists a circuit */
 export const trackListed = (id: string): boolean => {
+  if (TRACK_ALLOW !== null) return TRACK_ALLOW.has(id);
   if (HOSTED_EXCLUDED_TRACK_IDS.has(id)) return !HOSTED_LISTED && repoOrDevTrack(id);
   return HOSTED_ALLOW === null ? repoOrDevTrack(id) || hostedListed(id) : hostedListed(id);
 };
