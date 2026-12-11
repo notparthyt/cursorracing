@@ -122,6 +122,15 @@ export interface InterpolatedPeerState {
   /** Car model to render (undefined: the AMR / F1Physics2026 car, as the AI field drives) */
   vehicle?: VehicleModelId;
   tireCompound?: TireCompound;
+  /** Pit lane position and service progress for locally simulated AI cars */
+  pitLane?: {
+    laneM: number;
+    offsetM: number;
+    inLimitZone: boolean;
+    phase?: "in" | "service" | "out";
+    atBox?: boolean;
+    serviceProgress?: number;
+  } | null;
   /** Sender's circuit, when it reports one */
   trackId?: string;
   position: THREE.Vector3;

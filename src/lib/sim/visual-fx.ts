@@ -1673,6 +1673,7 @@ export class SimVisualFxManager {
 
       // One telemetry object per opponent, refreshed in place (it was a ~70-field literal per car per frame)
       const syntheticTelemetry = (entry.telemetry ??= createPeerTelemetry());
+      const crewWasInPitLane = Boolean(syntheticTelemetry.pitLane);
       const speedMs = peer.speedKmh / 3.6;
       syntheticTelemetry.speedKmh = peer.speedKmh;
       syntheticTelemetry.speedMs = speedMs;
@@ -1696,6 +1697,7 @@ export class SimVisualFxManager {
       const bt = syntheticTelemetry.brakeTempsC;
       for (let i = 0; i < 4; i++) bt[i] = heat.tempsC[i];
       syntheticTelemetry.trackDistanceM = peer.trackS;
+      syntheticTelemetry.pitLane = peer.pitLane ?? null;
 
       let wheels: WheelSeating | undefined;
       const isLow = this.graphicsQuality === 'low';
@@ -1735,10 +1737,12 @@ export class SimVisualFxManager {
       const ownBody = (entry.ownBody ??= Boolean(opponentSkin(peer.vehicle, liveryCodeOf(peer))?.modelUrl));
       const poolEnter = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_ENTER_M : POOL_ENTER_M;
       const poolExit = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_EXIT_M : POOL_EXIT_M;
-      const pooled = this.carPoolOn && !entry.ghost && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
+      const pooled = this.carPoolOn && !entry.ghost && !peer.pitLane && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
       if (entry.pooled && !pooled) this.carPool.release(carRig.root);
       entry.pooled = pooled;
-      if (!skipFarAnimation) carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels);
+      if (!skipFarAnimation || peer.pitLane || crewWasInPitLane) {
+        carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels);
+      }
       // Dirt from the surfaces under its wheels (a ghost stays clean)
       if (!skipFarAnimation) {
         if (!entry.ghost) updateCarSurface(carRig.root, { surfaces: peer.wheelFx?.surface, speedMs, mud: this.wetness }, dt, performance.now());

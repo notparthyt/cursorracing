@@ -4892,6 +4892,26 @@ export class AiOpponentField implements AiRace {
     // and the last whole step drawn as is lurched every few frames (#65). A field in the worker steps whole steps: none
     p.position.copy(sim.worldPosition).addScaledVector(sim.worldVelocity ?? p.linearVelocity, sim.renderLeadS ?? 0);
     p.quaternion.copy(sim.worldQuaternion);
+    const pitRun = car.pitRun;
+    if (pitRun) {
+      p.pitLane = {
+        laneM: pitRun.laneM,
+        offsetM: pitRun.poseAt(pitRun.laneM).offsetM,
+        inLimitZone: pitRun.laneM >= pitRun.lane.limitStartM && pitRun.laneM <= pitRun.lane.limitEndM,
+        phase: pitRun.phase,
+        atBox: Boolean(
+          pitRun.box &&
+            pitRun.laneM >=
+              pitRun.box.laneM - Math.max(22, Math.abs(pitRun.box.offsetM) * 2.4)
+        ),
+        serviceProgress:
+          pitRun.phase === 'service'
+            ? 1 - pitRun.serviceLeftS / Math.max(0.001, pitRun.serviceTotalS)
+            : undefined,
+      };
+    } else {
+      p.pitLane = sim.telemetry.pitLane ?? null;
+    }
     // The rig seats the wheels on the road under each corner, as the player's: the body keeps its heave
     if (sim.tyreVisuals) {
       p.wheels ??= { tyres: sim.tyreVisuals, ground: null };

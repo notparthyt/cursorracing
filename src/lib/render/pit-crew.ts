@@ -308,6 +308,8 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     setWheels,
     update,
     dispose: () => {
+      for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;
+      if (chassisGroup) chassisGroup.position.y = chassisBaseY;
       group.removeFromParent();
       for (const geometry of ownedGeometries) geometry.dispose();
       for (const material of ownedMaterials) material.dispose();

@@ -88,14 +88,22 @@ for (const id of tracks) {
   const inPitSince = new Map<string, number>();
   const longestStopS = new Map<string, number>();
   const stopsSeen = new Map<string, number>();
+  const pitLaneTelemetrySeen = new Set<string>();
+  const pitServiceTelemetrySeen = new Set<string>();
+  const pitBoxCrewTelemetrySeen = new Set<string>();
   while (field.phase !== "finished" && t < limitS) {
     env.update(DT, field.sims());
     field.update(DT);
     t += DT;
     const st = field.status();
+    const peers = new Map(field.aiSlots().map((slot) => [slot.peer.driverCode, slot.peer]));
     for (const row of st.standings) {
       if (row.isPlayer) continue;
       if (row.inPit) {
+        const pitLane = peers.get(row.driverCode)?.pitLane;
+        if (pitLane) pitLaneTelemetrySeen.add(row.driverCode);
+        if (pitLane?.atBox || pitLane?.phase === "service") pitBoxCrewTelemetrySeen.add(row.driverCode);
+        if (row.pitBox && typeof pitLane?.serviceProgress === "number") pitServiceTelemetrySeen.add(row.driverCode);
         if (!inPitSince.has(row.driverCode)) {
           inPitSince.set(row.driverCode, t);
           if (verbose) console.log(`      ${id} ${t.toFixed(1)} s: ${row.driverCode} into the pits (lap ${row.lap})`);
@@ -114,6 +122,9 @@ for (const id of tracks) {
   const results = st.results ?? [];
   for (const row of st.standings) {
     if (row.isPlayer) continue;
+    if (!pitLaneTelemetrySeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not publish pit-lane state for its crew`);
+    if (!pitBoxCrewTelemetrySeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not publish its crew's box state`);
+    if (!pitServiceTelemetrySeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not publish service progress for its crew`);
     const stops = stopsSeen.get(row.driverCode) ?? 0;
     if (stops < 1) fail(`${id}: ${row.driverCode} made no stop`);
     if (inPitSince.has(row.driverCode)) fail(`${id}: ${row.driverCode} still in the pit lane at the end`);

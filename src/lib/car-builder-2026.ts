@@ -998,13 +998,47 @@ export function createF1Car2026(
   /** LC26 mod model; replaces the procedural car once loaded (see the end of this function) */
   let lc26: Lc26ModelInstance | null = null;
   let pitCrew: PitCrew | null = null;
-  const ensurePitCrew = (wheels: readonly THREE.Object3D[]) => {
-    if (!pitCrew && !options.opponent) {
+  const updatePitCrew = (
+    telemetry: CarTelemetry,
+    dtSeconds: number,
+    wheels: readonly THREE.Object3D[]
+  ) => {
+    const playerStanding = telemetry.race?.standings.find((standing) => standing.isPlayer);
+    const pitLane = telemetry.pitLane;
+    if (!pitLane && !playerStanding?.inPit) {
+      pitCrew?.dispose();
+      pitCrew = null;
+      return;
+    }
+    if (!pitCrew) {
       pitCrew = createPitCrew(chassisGroup);
       pitCrew.setWheels(wheels);
       root.add(pitCrew.group);
     }
-    return pitCrew;
+    const pitPhase =
+      telemetry.pit?.phase === "servicing" ||
+      pitLane?.phase === "service" ||
+      typeof pitLane?.serviceProgress === "number" ||
+      telemetry.race?.pitStop?.phase === "service"
+        ? "service"
+        : telemetry.pit?.phase === "box"
+          ? "box_entry"
+          : pitLane?.phase === "out"
+            ? pitLane.inLimitZone
+              ? "box_exit"
+              : "exit"
+            : pitLane?.phase === "in"
+              ? pitLane.atBox
+                ? "box_entry"
+                : "lane"
+              : telemetry.race?.pitStop?.phase ?? "lane";
+    const racePitBox = playerStanding?.pitBox;
+    const serviceProgress =
+      telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
+        ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
+        : pitLane?.serviceProgress ??
+          (racePitBox && racePitBox.totalS > 0 ? racePitBox.elapsedS / racePitBox.totalS : undefined);
+    pitCrew.update(pitPhase, dtSeconds, serviceProgress);
   };
 
   const modelCarId = modelUrl === LC25_MODEL_URL ? "lc25" as const : "lc26" as const;
@@ -1032,6 +1066,7 @@ export function createF1Car2026(
         lc26 = attachLc26Model(template, root, chassisGroup, attachOpts);
         lc26.setTireCompound(currentCompound);
         lc26.setLivery(currentLivery);
+        pitCrew?.setWheels(lc26.pitWheels);
       } else {
         // GLB failed to load: fall back to the procedural F1 build so opponents never stay invisible
         fallbackRig = createF1Car2026(currentLivery, currentCompound, "", { ...options, opponent: false });
@@ -1081,12 +1116,15 @@ export function createF1Car2026(
         }
         chassisGroup.rotation.x = pitchRad;
         chassisGroup.rotation.z = rollRad;
+        updatePitCrew(telemetry, dtSeconds, lc26?.pitWheels ?? []);
         if (lc26) {
           lc26.update(telemetry, wheelRotationRad, dtSeconds > 0 && dtSeconds < 0.25 ? dtSeconds : 1 / 60, wheels);
         }
       },
       dispose: () => {
         rigDisposed = true;
+        pitCrew?.dispose();
+        pitCrew = null;
         lc26?.dispose();
         fallbackRig?.dispose();
         dummyGeo.dispose();
@@ -2895,27 +2933,7 @@ export function createF1Car2026(
     chassisGroup.rotation.x = pitchRad;
     chassisGroup.rotation.z = rollRad;
     const dtSeconds = _dtOrOffset > 0 && _dtOrOffset < 0.25 ? _dtOrOffset : 1 / 60;
-    const pitPhase =
-      telemetry.pit?.phase === "servicing"
-        ? "service"
-        : telemetry.pit?.phase === "released"
-          ? "released"
-          : telemetry.race?.pitStop?.phase ?? "idle";
-    if (
-      !pitCrew &&
-      !options.opponent &&
-      (pitPhase === "box_entry" || pitPhase === "service" || pitPhase === "box_exit")
-    ) {
-      ensurePitCrew(lc26?.pitWheels ?? pitWheels);
-    }
-    const racePitBox = telemetry.race?.standings.find((standing) => standing.isPlayer)?.pitBox;
-    const serviceProgress =
-      telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
-        ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
-        : racePitBox && racePitBox.totalS > 0
-          ? racePitBox.elapsedS / racePitBox.totalS
-          : undefined;
-    pitCrew?.update(pitPhase, dtSeconds, serviceProgress);
+    updatePitCrew(telemetry, dtSeconds, lc26?.pitWheels ?? pitWheels);
     if (lc26) {
       lc26.update(telemetry, wheelRotationRad, dtSeconds, wheels);
       return;
@@ -3041,6 +3059,7 @@ export function createF1Car2026(
       rigDisposed = true;
       lc26?.dispose();
       pitCrew?.dispose();
+      pitCrew = null;
       root.removeFromParent();
     },
   };

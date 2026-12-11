@@ -12,6 +12,9 @@ const crew = createPitCrew(chassis);
 crew.setWheels(wheels);
 assert.equal(crew.group.visible, false, "the crew is hidden outside a pit stop");
 
+crew.update("lane", 1 / 60);
+assert.equal(crew.group.visible, false, "the crew waits until the car reaches its box");
+
 crew.update("stop_go", 1 / 60);
 assert.equal(crew.group.visible, false, "a stop-and-go penalty does not summon the crew");
 
@@ -40,7 +43,11 @@ assert.equal(crew.group.visible, true, "the crew lowers the car on release");
 for (let i = 0; i < 5; i++) crew.update("idle", 0.1);
 assert.equal(crew.group.visible, false, "the crew clears when the stop ends");
 assert.equal(chassis.position.y, 0, "the car returns to its normal ride height");
+crew.update("service", 0.1, 0.5);
+assert.equal(wheels[0].visible, false, "the wheel is removed before crew teardown");
 crew.dispose();
 assert.equal(crew.group.parent, null, "disposing the crew detaches its group");
+assert.equal(wheels[0].visible, true, "disposing the crew restores the wheel");
+assert.equal(chassis.position.y, 0, "disposing the crew restores chassis ride height");
 
 console.log("Pit crew phase and animation checks passed");
