@@ -1673,6 +1673,10 @@ export class SimVisualFxManager {
 
       // One telemetry object per opponent, refreshed in place (it was a ~70-field literal per car per frame)
       const syntheticTelemetry = (entry.telemetry ??= createPeerTelemetry());
+      const pitLaneForCrew =
+        peer.pitLane && (!this.playerPosValid || distToPlayer <= OPPONENT_PIT_CREW_REACH_M)
+          ? peer.pitLane
+          : null;
       const crewWasInPitLane = Boolean(syntheticTelemetry.pitLane);
       const speedMs = peer.speedKmh / 3.6;
       syntheticTelemetry.speedKmh = peer.speedKmh;
@@ -1697,7 +1701,7 @@ export class SimVisualFxManager {
       const bt = syntheticTelemetry.brakeTempsC;
       for (let i = 0; i < 4; i++) bt[i] = heat.tempsC[i];
       syntheticTelemetry.trackDistanceM = peer.trackS;
-      syntheticTelemetry.pitLane = peer.pitLane ?? null;
+      syntheticTelemetry.pitLane = pitLaneForCrew;
 
       let wheels: WheelSeating | undefined;
       const isLow = this.graphicsQuality === 'low';
@@ -1737,10 +1741,10 @@ export class SimVisualFxManager {
       const ownBody = (entry.ownBody ??= Boolean(opponentSkin(peer.vehicle, liveryCodeOf(peer))?.modelUrl));
       const poolEnter = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_ENTER_M : POOL_ENTER_M;
       const poolExit = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_EXIT_M : POOL_EXIT_M;
-      const pooled = this.carPoolOn && !entry.ghost && !peer.pitLane && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
+      const pooled = this.carPoolOn && !entry.ghost && !pitLaneForCrew && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
       if (entry.pooled && !pooled) this.carPool.release(carRig.root);
       entry.pooled = pooled;
-      if (!skipFarAnimation || peer.pitLane || crewWasInPitLane) {
+      if (!skipFarAnimation || pitLaneForCrew || crewWasInPitLane) {
         carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels);
       }
       // Dirt from the surfaces under its wheels (a ghost stays clean)
@@ -1834,6 +1838,7 @@ const OPPONENT_LOD1_EXIT_M = 42;
 const OPPONENT_LOD1_LOW_ENTER_M = 12;
 const OPPONENT_LOD1_LOW_EXIT_M = 8;
 const OPPONENT_FAR_ANIMATION_SKIP_M = 220;
+const OPPONENT_PIT_CREW_REACH_M = 160;
 
 function tyreDetailAt(distanceM: number): 0 | 1 | 2 {
   return distanceM < 60 ? 2 : distanceM < 150 ? 1 : 0;

@@ -24,6 +24,7 @@ interface CrewMember {
   wheelAnchor: THREE.Object3D | null;
   handPosition: THREE.Vector3;
   wheelPosition: THREE.Vector3;
+  retiredTyrePosition: THREE.Vector3;
   index: number;
   side: -1 | 1;
   jackHandler: boolean;
@@ -89,8 +90,8 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
   ) => {
     ownedGeometries.add(geometry);
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
     parent.add(mesh);
     return mesh;
   };
@@ -161,6 +162,7 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
       wheelAnchor: null,
       handPosition: new THREE.Vector3(side * 0.2, 0.52, 0.14),
       wheelPosition: new THREE.Vector3(),
+      retiredTyrePosition: new THREE.Vector3(side * 0.98, 0.18, 0.1),
       index,
       side,
       jackHandler,
@@ -280,16 +282,11 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
       if (worker.jackHandler) continue;
       const oldTyre = worker.oldTyre;
       const newTyre = worker.newTyre;
-      const oldProgress = smooth((progress - 0.24) / 0.14);
       const oldSettled = smooth((progress - 0.48) / 0.08);
       const newProgress = smooth((progress - 0.54) / 0.26);
-      const newSettled = smooth((progress - 0.80) / 0.05);
       if (oldTyre) {
         oldTyre.visible = servicing && progress >= 0.25 && progress < 0.84;
-        oldTyre.position.copy(worker.wheelPosition).lerp(
-          new THREE.Vector3(worker.side * 0.98, 0.18, 0.1),
-          oldSettled
-        );
+        oldTyre.position.copy(worker.wheelPosition).lerp(worker.retiredTyrePosition, oldSettled);
       }
       if (newTyre) {
         newTyre.visible = servicing && progress >= 0.54 && progress < 0.84;
