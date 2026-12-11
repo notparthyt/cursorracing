@@ -1005,6 +1005,20 @@ export function createF1Car2026(
   ) => {
     const playerStanding = telemetry.race?.standings.find((standing) => standing.isPlayer);
     const pitLane = telemetry.pitLane;
+    const pitService =
+      pitLane?.phase === "service" ||
+      typeof pitLane?.serviceProgress === "number" ||
+      telemetry.pit?.phase === "servicing" ||
+      telemetry.race?.pitStop?.phase === "service";
+    const aiCrewEligible = Boolean(options.opponent && pitLane && (pitLane.atBox || pitService));
+    if (options.opponent && !aiCrewEligible) {
+      if (pitLane && pitCrew) pitCrew.update("exit", dtSeconds);
+      if (!pitLane) {
+        pitCrew?.dispose();
+        pitCrew = null;
+      }
+      return;
+    }
     if (!pitLane && !playerStanding?.inPit) {
       pitCrew?.dispose();
       pitCrew = null;
@@ -1016,10 +1030,7 @@ export function createF1Car2026(
       root.add(pitCrew.group);
     }
     const pitPhase =
-      telemetry.pit?.phase === "servicing" ||
-      pitLane?.phase === "service" ||
-      typeof pitLane?.serviceProgress === "number" ||
-      telemetry.race?.pitStop?.phase === "service"
+      pitService
         ? "service"
         : telemetry.pit?.phase === "box"
           ? "box_entry"

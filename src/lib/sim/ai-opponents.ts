@@ -4894,6 +4894,10 @@ export class AiOpponentField implements AiRace {
     p.quaternion.copy(sim.worldQuaternion);
     const pitRun = car.pitRun;
     if (pitRun) {
+      const boxDistanceM = pitRun.laneM - (pitRun.box?.laneM ?? Infinity);
+      const boxApproachM = pitRun.box
+        ? Math.max(22, Math.abs(pitRun.box.offsetM) * 2.4)
+        : 0;
       p.pitLane = {
         laneM: pitRun.laneM,
         offsetM: pitRun.poseAt(pitRun.laneM).offsetM,
@@ -4901,8 +4905,9 @@ export class AiOpponentField implements AiRace {
         phase: pitRun.phase,
         atBox: Boolean(
           pitRun.box &&
-            pitRun.laneM >=
-              pitRun.box.laneM - Math.max(22, Math.abs(pitRun.box.offsetM) * 2.4)
+            (pitRun.phase === "service" ||
+              (pitRun.phase === "in" && boxDistanceM >= -boxApproachM && boxDistanceM <= 1) ||
+              (pitRun.phase === "out" && Math.abs(boxDistanceM) <= 22))
         ),
         serviceProgress:
           pitRun.phase === 'service'

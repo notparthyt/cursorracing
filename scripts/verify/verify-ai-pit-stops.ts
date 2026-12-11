@@ -91,6 +91,7 @@ for (const id of tracks) {
   const pitLaneTelemetrySeen = new Set<string>();
   const pitServiceTelemetrySeen = new Set<string>();
   const pitBoxCrewTelemetrySeen = new Set<string>();
+  const approachStateSeen = new Set<string>();
   while (field.phase !== "finished" && t < limitS) {
     env.update(DT, field.sims());
     field.update(DT);
@@ -102,6 +103,7 @@ for (const id of tracks) {
       if (row.inPit) {
         const pitLane = peers.get(row.driverCode)?.pitLane;
         if (pitLane) pitLaneTelemetrySeen.add(row.driverCode);
+        if (pitLane?.phase === "in" && !pitLane.atBox) approachStateSeen.add(row.driverCode);
         if (pitLane?.atBox || pitLane?.phase === "service") pitBoxCrewTelemetrySeen.add(row.driverCode);
         if (row.pitBox && typeof pitLane?.serviceProgress === "number") pitServiceTelemetrySeen.add(row.driverCode);
         if (!inPitSince.has(row.driverCode)) {
@@ -123,6 +125,7 @@ for (const id of tracks) {
   for (const row of st.standings) {
     if (row.isPlayer) continue;
     if (!pitLaneTelemetrySeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not publish pit-lane state for its crew`);
+    if (!approachStateSeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not keep its crew off before reaching the box`);
     if (!pitBoxCrewTelemetrySeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not publish its crew's box state`);
     if (!pitServiceTelemetrySeen.has(row.driverCode)) fail(`${id}: ${row.driverCode} did not publish service progress for its crew`);
     const stops = stopsSeen.get(row.driverCode) ?? 0;

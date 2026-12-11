@@ -325,6 +325,9 @@ export class SimVisualFxManager {
       focusFrame?: number;
       /** Its livery brings its own body (ownBodyRigs): drawn by its own meshes */
       ownBody?: boolean;
+      /** Previous frame's pit state, so crew geometry is updated only at the box and on teardown */
+      pitLaneLastFrame?: boolean;
+      pitCrewWasAtBox?: boolean;
     }
   >();
   /** Lights-only CarHeadlights (front/rear flares + cloned emissive lenses, zero SpotLights) attached to solid opponent rigs */
@@ -1673,11 +1676,14 @@ export class SimVisualFxManager {
 
       // One telemetry object per opponent, refreshed in place (it was a ~70-field literal per car per frame)
       const syntheticTelemetry = (entry.telemetry ??= createPeerTelemetry());
+      const wasInPitLane = entry.pitLaneLastFrame === true;
+      const crewWasAtBox = entry.pitCrewWasAtBox === true;
+      const atPitBox = Boolean(peer.pitLane && (peer.pitLane.atBox || peer.pitLane.phase === "service"));
+      const withinPitCrewReach =
+        this.playerPosValid && distToPlayer <= OPPONENT_PIT_CREW_REACH_M;
       const pitLaneForCrew =
-        peer.pitLane && (!this.playerPosValid || distToPlayer <= OPPONENT_PIT_CREW_REACH_M)
-          ? peer.pitLane
-          : null;
-      const crewWasInPitLane = Boolean(syntheticTelemetry.pitLane);
+        peer.pitLane && withinPitCrewReach ? peer.pitLane : null;
+      const pitCrewRendering = Boolean(pitLaneForCrew && atPitBox);
       const speedMs = peer.speedKmh / 3.6;
       syntheticTelemetry.speedKmh = peer.speedKmh;
       syntheticTelemetry.speedMs = speedMs;
@@ -1702,6 +1708,8 @@ export class SimVisualFxManager {
       for (let i = 0; i < 4; i++) bt[i] = heat.tempsC[i];
       syntheticTelemetry.trackDistanceM = peer.trackS;
       syntheticTelemetry.pitLane = pitLaneForCrew;
+      entry.pitLaneLastFrame = Boolean(peer.pitLane);
+      entry.pitCrewWasAtBox = pitCrewRendering;
 
       let wheels: WheelSeating | undefined;
       const isLow = this.graphicsQuality === 'low';
@@ -1741,10 +1749,10 @@ export class SimVisualFxManager {
       const ownBody = (entry.ownBody ??= Boolean(opponentSkin(peer.vehicle, liveryCodeOf(peer))?.modelUrl));
       const poolEnter = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_ENTER_M : POOL_ENTER_M;
       const poolExit = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_EXIT_M : POOL_EXIT_M;
-      const pooled = this.carPoolOn && !entry.ghost && !pitLaneForCrew && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
+      const pooled = this.carPoolOn && !entry.ghost && !pitCrewRendering && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
       if (entry.pooled && !pooled) this.carPool.release(carRig.root);
       entry.pooled = pooled;
-      if (!skipFarAnimation || pitLaneForCrew || crewWasInPitLane) {
+      if (!skipFarAnimation || pitCrewRendering || crewWasAtBox || (wasInPitLane && !peer.pitLane)) {
         carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels);
       }
       // Dirt from the surfaces under its wheels (a ghost stays clean)
@@ -1838,7 +1846,7 @@ const OPPONENT_LOD1_EXIT_M = 42;
 const OPPONENT_LOD1_LOW_ENTER_M = 12;
 const OPPONENT_LOD1_LOW_EXIT_M = 8;
 const OPPONENT_FAR_ANIMATION_SKIP_M = 220;
-const OPPONENT_PIT_CREW_REACH_M = 160;
+const OPPONENT_PIT_CREW_REACH_M = 80;
 
 function tyreDetailAt(distanceM: number): 0 | 1 | 2 {
   return distanceM < 60 ? 2 : distanceM < 150 ? 1 : 0;
