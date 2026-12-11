@@ -39,8 +39,6 @@ const ENTRY_DECEL_MAX = 16;
 const RELEASE_PAST_M = 25;
 /** Speed it rejoins at, at most (m/s) */
 const EXIT_SPEED_MS = 33;
-/** Held at the end of the zone for traffic, at most (s) */
-const MAX_HOLD_S = 8;
 /**
  * Worn tyres call a stop when the most worn tread band will have reached its compound's grip cliff by the next turn-off
  * (`SimulatorCar.tyreWearToCliff`, 1: at the cliff), with this many laps still to go
@@ -195,14 +193,14 @@ export class AiPitRun {
       // Out: up to the limit in the zone, a wait for traffic at its end, then up to speed
       const zoneEnd = lane.limitEndM;
       if (m < zoneEnd - 5) v = Math.min(this.limitMs, v + PULL_AWAY * dt);
-      else if (!exitClear && this.holdS < MAX_HOLD_S && m < zoneEnd) {
+      else if (!exitClear) {
         this.holdS += dt;
         v = Math.max(0, Math.min(v, Math.sqrt(2 * BOX_DECEL * Math.max(0, zoneEnd - m))));
       } else v = Math.min(EXIT_SPEED_MS, v + EXIT_ACCEL * dt);
     }
     this.speedMs = v;
     this.laneM = Math.min(lane.lengthM, m + v * dt);
-    const release = this.phase === "out" && this.laneM >= this.releaseM;
+    const release = this.phase === "out" && this.laneM >= this.releaseM && exitClear;
     return { pose: this.poseAt(this.laneM), serviced, release };
   }
 

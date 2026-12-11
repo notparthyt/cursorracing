@@ -71,6 +71,8 @@ export interface Lc26CameraAnchor {
 
 export interface Lc26ModelInstance {
   bodyGroup: THREE.Group;
+  /** Per-corner wheel assemblies (front-left, front-right, rear-left, rear-right) for pit-stop visuals */
+  pitWheels: THREE.Object3D[];
   cameraAnchors: Record<
     "cockpit" | "shoulder" | "tcam" | "dash" | "bumper" | "nearChase" | "farChase",
     Lc26CameraAnchor
@@ -687,5 +689,14 @@ export function attachLc26Model(
     for (const c of corners) c.steer.removeFromParent();
   };
 
-  return { bodyGroup, cameraAnchors, update, setTireCompound, setLivery, ensureShadowTwin, dispose };
+  return {
+    bodyGroup,
+    pitWheels: corners.map((corner) => corner.steer),
+    cameraAnchors,
+    update,
+    setTireCompound,
+    setLivery,
+    ensureShadowTwin,
+    dispose,
+  };
 }

@@ -4718,10 +4718,27 @@ export class AiOpponentField implements AiRace {
     return true;
   }
 
-  /** No car close behind at the lane's rejoin point: a car leaving the pits may go */
+  /** No car close behind on the road, or ahead in the pit-lane merge: a car may leave the pits */
   private pitExitClear(car: FieldCar): boolean {
     const lane = this.pitLane;
     if (!lane) return true;
+    const ownRun = car.isPlayer ? this.playerPitRun : car.pitRun;
+    if (ownRun) {
+      for (const other of this.cars) {
+        if (other === car || other.retired) continue;
+        const otherRun = other.isPlayer ? this.playerPitRun : other.pitRun;
+        if (
+          !otherRun ||
+          otherRun.laneM < lane.rejoinM - 90 ||
+          otherRun.laneM > lane.rejoinM + 25
+        ) {
+          continue;
+        }
+        const ahead = otherRun.laneM > ownRun.laneM + 2;
+        const tiedButFirst = Math.abs(otherRun.laneM - ownRun.laneM) <= 2 && other.code < car.code;
+        if (ahead || tiedButFirst) return false;
+      }
+    }
     const L = this.track.totalLengthM;
     for (const o of this.cars) {
       if (o === car || this.offRoad(o) || o.retired) continue;

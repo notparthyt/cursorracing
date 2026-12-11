@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
 import { vehicleModelSpec } from "../../src/lib/cars/vehicle-models";
 import { aiDriversFor, AiOpponentField } from "../../src/lib/sim/ai-opponents";
+import { AiPitRun } from "../../src/lib/sim/pit/ai-pit";
 import { TrackEnvironment } from "../../src/lib/sim/track-environment";
 import { DEFAULT_SESSION_CONDITIONS } from "../../src/lib/sim/weather";
 import type { VehicleModelId } from "../../src/types/f1";
@@ -51,6 +52,22 @@ for (const id of tracks) {
     fail(`${id}: no pit lane`);
     continue;
   }
+  const lanePoint = lane.pointAt(lane.leaveM + 10);
+  const safetyRun = new AiPitRun(
+    lane,
+    null,
+    { x: lanePoint.x, z: lanePoint.z, speedMs: 0 },
+    { compound: "medium", repairS: 0 },
+    () => 0
+  );
+  safetyRun.phase = "out";
+  safetyRun.laneM = lane.limitEndM;
+  safetyRun.speedMs = 0;
+  for (let second = 0; second < 10; second++) {
+    const result = safetyRun.step(1, false);
+    if (result.release) fail(`${id}: pit exit released while traffic remained unsafe`);
+  }
+  if (safetyRun.holdS < 9) fail(`${id}: pit exit did not continue holding beyond the previous timeout`);
   const root = loadGlbGeometry(`public${track.meshUrl}`);
   const template = vehicleModelSpec(carKind).createSim(track, root);
   const env = new TrackEnvironment(track, { ...DEFAULT_SESSION_CONDITIONS });

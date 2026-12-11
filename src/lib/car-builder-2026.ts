@@ -1760,7 +1760,7 @@ export function createF1Car2026(
   helmetGroup.position.set(0, 0.625, 0.24);
   const helmetBaseY = helmetGroup.position.y;
   const driverHeadMotion = new DriverHeadMotion();
-  const pitCrew: PitCrew | null = options.opponent ? null : createPitCrew();
+  const pitCrew: PitCrew | null = options.opponent ? null : createPitCrew(chassisGroup);
 
   const helmetShell = new THREE.Mesh(
     new THREE.SphereGeometry(0.136, 28, 24),
@@ -2845,6 +2845,7 @@ export function createF1Car2026(
   rearRightWheel.position.set(-0.76, 0.365, -1.48);
   root.add(rearRightWheel);
   addSuspensionWishbones(-0.12, -0.64, -1.48, 0.38, 0.22);
+  pitCrew?.setWheels([frontLeftSteerPivot, frontRightSteerPivot, rearLeftWheel, rearRightWheel]);
 
   let currentLivery = initialLivery;
   if (initialLivery.visual?.rimColor) rimMat.color.set(initialLivery.visual.rimColor);
@@ -2887,7 +2888,20 @@ export function createF1Car2026(
     chassisGroup.rotation.x = pitchRad;
     chassisGroup.rotation.z = rollRad;
     const dtSeconds = _dtOrOffset > 0 && _dtOrOffset < 0.25 ? _dtOrOffset : 1 / 60;
-    pitCrew?.update(telemetry.race?.pitStop?.phase ?? "idle", dtSeconds);
+    const pitPhase =
+      telemetry.pit?.phase === "servicing"
+        ? "service"
+        : telemetry.pit?.phase === "released"
+          ? "released"
+          : telemetry.race?.pitStop?.phase ?? "idle";
+    const racePitBox = telemetry.race?.standings.find((standing) => standing.isPlayer)?.pitBox;
+    const serviceProgress =
+      telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
+        ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
+        : racePitBox && racePitBox.totalS > 0
+          ? racePitBox.elapsedS / racePitBox.totalS
+          : undefined;
+    pitCrew?.update(pitPhase, dtSeconds, serviceProgress);
     if (lc26) {
       lc26.update(telemetry, wheelRotationRad, dtSeconds, wheels);
       return;
@@ -2980,6 +2994,7 @@ export function createF1Car2026(
     lc26 = attachLc26Model(template, root, chassisGroup, attachOpts);
     lc26.setTireCompound(currentCompound);
     lc26.setLivery(currentLivery);
+    pitCrew?.setWheels(lc26.pitWheels);
     // Never shown again, so freed rather than hidden: this runs for the player's car and every F1 opponent and ghost
     // rig, each with its own 25 canvas textures (13 of them the steering wheel's button caps)
     freeProceduralParts(proceduralParts, root);
