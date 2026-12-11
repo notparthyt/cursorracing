@@ -997,6 +997,15 @@ export function createF1Car2026(
   root.add(chassisGroup);
   /** LC26 mod model; replaces the procedural car once loaded (see the end of this function) */
   let lc26: Lc26ModelInstance | null = null;
+  let pitCrew: PitCrew | null = null;
+  const ensurePitCrew = (wheels: readonly THREE.Object3D[]) => {
+    if (!pitCrew && !options.opponent) {
+      pitCrew = createPitCrew(chassisGroup);
+      pitCrew.setWheels(wheels);
+      root.add(pitCrew.group);
+    }
+    return pitCrew;
+  };
 
   const modelCarId = modelUrl === LC25_MODEL_URL ? "lc25" as const : "lc26" as const;
   const attachOpts = { ...options, carId: modelCarId };
@@ -1760,8 +1769,6 @@ export function createF1Car2026(
   helmetGroup.position.set(0, 0.625, 0.24);
   const helmetBaseY = helmetGroup.position.y;
   const driverHeadMotion = new DriverHeadMotion();
-  const pitCrew: PitCrew | null = options.opponent ? null : createPitCrew(chassisGroup);
-
   const helmetShell = new THREE.Mesh(
     new THREE.SphereGeometry(0.136, 28, 24),
     primaryPaintMat
@@ -2845,7 +2852,7 @@ export function createF1Car2026(
   rearRightWheel.position.set(-0.76, 0.365, -1.48);
   root.add(rearRightWheel);
   addSuspensionWishbones(-0.12, -0.64, -1.48, 0.38, 0.22);
-  pitCrew?.setWheels([frontLeftSteerPivot, frontRightSteerPivot, rearLeftWheel, rearRightWheel]);
+  const pitWheels = [frontLeftSteerPivot, frontRightSteerPivot, rearLeftWheel, rearRightWheel];
 
   let currentLivery = initialLivery;
   if (initialLivery.visual?.rimColor) rimMat.color.set(initialLivery.visual.rimColor);
@@ -2894,6 +2901,13 @@ export function createF1Car2026(
         : telemetry.pit?.phase === "released"
           ? "released"
           : telemetry.race?.pitStop?.phase ?? "idle";
+    if (
+      !pitCrew &&
+      !options.opponent &&
+      (pitPhase === "box_entry" || pitPhase === "service" || pitPhase === "box_exit")
+    ) {
+      ensurePitCrew(lc26?.pitWheels ?? pitWheels);
+    }
     const racePitBox = telemetry.race?.standings.find((standing) => standing.isPlayer)?.pitBox;
     const serviceProgress =
       telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
@@ -2986,7 +3000,6 @@ export function createF1Car2026(
 
   // Swap in the 3D model when available (public/cars/f12026/model/f12026.glb); without it the procedural car stays
   const proceduralParts = [...chassisGroup.children, ...root.children.filter((c) => c !== chassisGroup)];
-  if (pitCrew) root.add(pitCrew.group);
   if (options.opponent) disableCarCastShadow(root);
   let rigDisposed = false;
   void loadLc26Template(modelUrl).then((template) => {
