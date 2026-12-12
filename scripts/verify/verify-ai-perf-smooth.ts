@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { F12026CarSim } from "../../src/lib/sim/f12026-car/F12026CarSim";
-import { FIELD_POSE_STRIDE, FieldPeers } from "../../src/lib/sim/runtime/field-frame";
+import { FIELD_POSE_STRIDE, FieldPeers, packFieldPoses } from "../../src/lib/sim/runtime/field-frame";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
 import { loadGlbGeometry } from "../lib/glb-geometry";
 import { missingCircuitFile } from "../lib/hosted-files";
@@ -94,6 +94,38 @@ const check = (name: string, ok: boolean, detail = "") => {
     Math.abs(afterHit - 100.2) < 1e-3,
     `z=${afterHit.toFixed(3)} m (wall at 100.200 m)`
   );
+
+  const pitPeer = {
+    peerId: "ai-pit",
+    driverCode: "PIT",
+    teamColorHex: "#ffffff",
+    position: new THREE.Vector3(),
+    quaternion: new THREE.Quaternion(),
+    linearVelocity: new THREE.Vector3(),
+    steerAngle: 0,
+    wheelRPMs: [0, 0, 0, 0] as [number, number, number, number],
+    throttle: 0,
+    brake: 0,
+    trackS: 0,
+    speedKmh: 0,
+    isAiPeer: true,
+    pitLane: { laneM: 120, offsetM: 2, inLimitZone: true, phase: "service" as const, atBox: true, serviceProgress: 0.6 },
+  };
+  const pitPeers = new FieldPeers(
+    [{ peerId: "ai-pit", driverCode: "PIT", teamColorHex: "#ffffff", vehicle: "f12026-car" as const }],
+    null
+  );
+  const pitPacked = packFieldPoses([{ peer: pitPeer, sim: { yawRateRadS: 0 }, removed: false }], null);
+  pitPeers.apply(pitPacked);
+  const pitState = pitPeers.shownAt(0)[0]?.pitLane;
+  check(
+    "AI pit-lane state survives worker pose transport",
+    pitState?.phase === "service" && pitState.atBox === true && pitState.serviceProgress === 0.6
+  );
+  pitPeers.apply(
+    packFieldPoses([{ peer: { ...pitPeer, pitLane: null }, sim: { yawRateRadS: 0 }, removed: false }], pitPacked)
+  );
+  check("AI pit-lane state clears after worker reports pit exit", pitPeers.shownAt(0)[0]?.pitLane === null);
 }
 
 // ---- 2. AI-lite physics isolation, stability, and pace parity on graded GLB colliders

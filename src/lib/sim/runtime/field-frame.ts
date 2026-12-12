@@ -13,19 +13,23 @@ import type { TireCompound } from "@/types/f1";
 
 /**
  * Numbers per car: pose (10), yaw rate, steer, wheel rpm (4), pedals, lap position, speed, rpm, gear, flags, tyres,
- * then each wheel's skid-mark level and surface code for the track's state map (visual only; NaN: none)
+ * wheel effects, compound, and pit-lane state
  */
 const TYRE = 10;
 const TYRES_AT = 25;
 const WHEEL_FX_AT = TYRES_AT + 4 * TYRE;
 const COMPOUND_AT = WHEEL_FX_AT + 8;
+const PIT_LANE_AT = COMPOUND_AT + 1;
 const TIRE_COMPOUNDS: readonly TireCompound[] = ["soft", "medium", "hard", "intermediate", "wet"];
-export const FIELD_POSE_STRIDE = COMPOUND_AT + 1;
+export const FIELD_POSE_STRIDE = PIT_LANE_AT + 6;
+
+const pitPhaseCode = (phase: "in" | "service" | "out" | undefined): number =>
+  phase === "in" ? 1 : phase === "service" ? 2 : phase === "out" ? 3 : 4;
 
 /** What the worker's field gives for each AI car (`AiOpponentField.aiSlots`) */
 export interface FieldSlot {
   readonly peer: InterpolatedPeerState;
-  readonly sim: SimulatorCar;
+  readonly sim: Pick<SimulatorCar, "yawRateRadS">;
   readonly removed: boolean;
 }
 
@@ -65,6 +69,13 @@ export function packFieldPoses(slots: readonly FieldSlot[], out: Float64Array | 
     const tyres = p.wheels?.tyres;
     a[o + 24] = tyres ? 1 : 0;
     a[o + COMPOUND_AT] = TIRE_COMPOUNDS.indexOf(p.tireCompound ?? "medium");
+    const pitLane = p.pitLane;
+    a[o + PIT_LANE_AT] = pitLane?.laneM ?? NaN;
+    a[o + PIT_LANE_AT + 1] = pitLane?.offsetM ?? NaN;
+    a[o + PIT_LANE_AT + 2] = pitLane?.inLimitZone ? 1 : 0;
+    a[o + PIT_LANE_AT + 3] = pitLane ? pitPhaseCode(pitLane.phase) : 0;
+    a[o + PIT_LANE_AT + 4] = pitLane?.atBox ? 1 : 0;
+    a[o + PIT_LANE_AT + 5] = pitLane?.serviceProgress ?? NaN;
     if (!tyres) continue;
     for (let i = 0; i < 4; i++) {
       const t = tyres[i];
@@ -194,6 +205,25 @@ export class FieldPeers {
       p.contact = a[o + 22] === 1;
       s.removed = a[o + 23] === 1;
       p.tireCompound = TIRE_COMPOUNDS[Math.round(a[o + COMPOUND_AT])] ?? "medium";
+      const pitLaneM = a[o + PIT_LANE_AT];
+      const pitPhase = a[o + PIT_LANE_AT + 3];
+      p.pitLane = Number.isNaN(pitLaneM) || pitPhase === 0
+        ? null
+        : {
+            laneM: pitLaneM,
+            offsetM: Number.isNaN(a[o + PIT_LANE_AT + 1]) ? 0 : a[o + PIT_LANE_AT + 1],
+            inLimitZone: a[o + PIT_LANE_AT + 2] === 1,
+            phase:
+              pitPhase === 1
+                ? "in"
+                : pitPhase === 2
+                  ? "service"
+                  : pitPhase === 3
+                    ? "out"
+                    : undefined,
+            atBox: a[o + PIT_LANE_AT + 4] === 1,
+            serviceProgress: Number.isNaN(a[o + PIT_LANE_AT + 5]) ? undefined : a[o + PIT_LANE_AT + 5],
+          };
       if (Number.isNaN(a[o + WHEEL_FX_AT])) p.wheelFx = undefined;
       else {
         const fx = (p.wheelFx ??= { mark: [0, 0, 0, 0], surface: [0, 0, 0, 0] });

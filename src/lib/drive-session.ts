@@ -302,6 +302,7 @@ import { AERIAL_IDLE_MS } from "@/lib/render/menu-aerial";
 import { ShowroomDirector, type ShowroomState } from "@/lib/render/showroom-camera";
 import { ShowroomGarage } from "@/lib/render/showroom-garage";
 import { webHidFfb, wheelFfb } from "@/lib/input/wheel-ffb";
+import { steeringRemote } from "@/lib/input/steering-remote";
 import { simMode } from "@/lib/sim/runtime/sim-mode";
 import { createSimHost } from "@/lib/sim/runtime/sim-host";
 import { WorkerAiField } from "@/lib/sim/runtime/worker-ai-field";
@@ -6863,6 +6864,8 @@ export class DriveSession {
       // The headset's hand controllers drive as a pad of their own, after any pad plugged in (vr/xr-pad.ts)
       const vrPad = vr.readPad();
       const device = deviceInput.read(vrPad ? [...pads, vrPad] : pads, settings, dtSeconds, vehicleNow, gyroSteer);
+      steeringRemote.connect(nowMs);
+      const phoneControllerConnected = steeringRemote.hasController();
       const appPhase = appPhaseNow;
       const inMenu = appPhase !== "driving";
       // Only the title screen counts its idle time: back on it from anywhere else, the clock starts over
@@ -6884,7 +6887,7 @@ export class DriveSession {
       // The wheel unplugged: pause rather than hand the car to whatever pad is left (no input this frame). In a replay
       // the replay pauses with it; in the menus it waits for the car, unless by then the wheel is back (or unbound) or
       // the player has picked another device to drive with.
-      if (device.wheelLost) wheelLostPending = true;
+      if (device.wheelLost && !phoneControllerConnected) wheelLostPending = true;
       else if (wheelLostPending) {
         const w = settingsNow.wheel;
         const missing =
@@ -6892,7 +6895,7 @@ export class DriveSession {
           (!findPad(pads, w.steer.padId) ||
             (w.throttle !== null && !findPad(pads, w.throttle.padId)) ||
             (w.brake !== null && !findPad(pads, w.brake.padId)));
-        if (!missing || settingsNow.device !== "wheel") wheelLostPending = false;
+        if (phoneControllerConnected || !missing || settingsNow.device !== "wheel") wheelLostPending = false;
       }
       if (wheelLostPending && !inMenu) {
         wheelLostPending = false;
@@ -6918,7 +6921,8 @@ export class DriveSession {
       const showHold = preRaceShow.playing;
       const pauseHold = this.snapshot.paused || this.snapshot.seatPanel || gpuLost;
       const frozen = pauseHold || showHold;
-      const driving = !inMenu && !frozen && !replaying && !device.wheelLost;
+      const driving = !inMenu && !frozen && !replaying && (!device.wheelLost || phoneControllerConnected);
+      const steeringInput = driving ? steeringRemote.read(nowMs) : null;
       hudCuesHeard = driving;
       // Handed back: the driving keys still down hold from this frame, not from the browser's first key repeat
       if (frozenLastFrame && !frozen && driving && !podium.playing) restoreHeldKeys();
@@ -7231,30 +7235,32 @@ export class DriveSession {
       // stick (steering-assist.ts: a pressed key takes over, and hands back once its ramp is at centre)
       const directSteer = freeCamControl
         ? undefined
-        : settings.mouseSteer
+        : steeringInput
+          ? steeringInput.steer
+          : settings.mouseSteer
           ? mouseSteerValue
           : touchSteering
             ? touch.steer
             : gamepadSteer;
 
       const inputs: ControlInputs = {
-        // Every device at once: the one pressing furthest wins
-        throttle: Math.max(kb.throttle * kbThrottleScale, gamepadThrottle, touch?.throttle ?? 0, mousePedal.throttle),
-        brake: Math.max(kb.brake * kbBrakeScale, gamepadBrake, touch?.brake ?? 0, autoBrake, mousePedal.brake),
+        // A live phone controller owns the three analogue axes; otherwise the local devices keep their existing mix.
+        throttle: steeringInput ? steeringInput.throttle : Math.max(kb.throttle * kbThrottleScale, gamepadThrottle, touch?.throttle ?? 0, mousePedal.throttle),
+        brake: steeringInput ? steeringInput.brake : Math.max(kb.brake * kbBrakeScale, gamepadBrake, touch?.brake ?? 0, autoBrake, mousePedal.brake),
         steerLeft: 0,
         steerRight: 0,
         analogSteer: directSteer,
         // A bound steering wheel's rim turns the rack at the speed of the driver's hands; a mouse, the touch pad and
         // an unbound device keep the car's limit on how fast the rack turns
-        steerRim: device.source === "wheel" && !settings.mouseSteer && !touchSteering,
+        steerRim: steeringInput !== null || (device.source === "wheel" && !settings.mouseSteer && !touchSteering),
         kbSteer: kbSteerDir,
         padSteer: directSteer === undefined ? gamepadStick : undefined,
         manualOverride:
-          heldKeys.boostHold || this.snapshot.boostLatch || gamepadBoost,
-        overtake: heldKeys.overtake,
+          steeringInput?.boost || heldKeys.boostHold || this.snapshot.boostLatch || gamepadBoost,
+        overtake: steeringInput?.overtake || heldKeys.overtake,
         toggleXMode: heldKeys.toggleX,
-        shiftUp: heldKeys.shiftUp && !startClutch.active,
-        shiftDown: heldKeys.shiftDown,
+        shiftUp: (steeringInput?.shiftUp ?? false) || (heldKeys.shiftUp && !startClutch.active),
+        shiftDown: (steeringInput?.shiftDown ?? false) || heldKeys.shiftDown,
         neutral: heldKeys.neutral,
         selectGear,
         clutchBound,
@@ -7930,6 +7936,13 @@ export class DriveSession {
       }
 
       // Telemetry out (UDP via the bridge) for dashboards and motion rigs
+      steeringRemote.publishTelemetry(
+        physics.telemetry,
+        Math.max(physics.telemetry.f12026?.wallImpact?.speedMs ?? 0, physics.telemetry.carContact?.speedMs ?? 0),
+        vehicleModelSpec(vehicleNow).telemetryMaxRpm,
+        revRangeFor(vehicleNow),
+        lapDelta.delta(physics.telemetry)
+      );
       if (settingsNow.wheel.telemetryOut && nowMs - lastTelemetryOutMs >= 1000 / TELEMETRY_OUT_HZ) {
         lastTelemetryOutMs = nowMs;
         wheelFfb.sendTelemetry(
@@ -9966,6 +9979,7 @@ export class DriveSession {
       opponentAudio.dispose();
       menuIdle.dispose();
       wheelFfb.dispose();
+      steeringRemote.dispose();
       wheelFfb.attachWorker(null);
       simHost?.dispose();
       onlineTail = [];
