@@ -1599,16 +1599,14 @@ export class SimVisualFxManager {
   private updateOpponentCars(dt: number, peers: InterpolatedPeerState[]): void {
     const activeIds = new Set<string>();
     const pitCrewCandidates: { peerId: string; distanceM: number; atBox: boolean; servicing: boolean }[] = [];
-    if (this.playerPosValid) {
-      for (const peer of peers) {
-        const pitLane = peer.pitLane;
-        if (!pitLane) continue;
-        const servicing = pitLane.phase === 'service' || typeof pitLane.serviceProgress === 'number';
-        const atBox = Boolean(pitLane.atBox);
-        if (!atBox && !servicing) continue;
-        const distanceM = peer.position.distanceTo(this.playerPos);
-        if (distanceM <= AI_PIT_CREW_REACH_M) pitCrewCandidates.push({ peerId: peer.peerId, distanceM, atBox, servicing });
-      }
+    for (const peer of peers) {
+      const pitLane = peer.pitLane;
+      if (!pitLane) continue;
+      const servicing = pitLane.phase === 'service' || typeof pitLane.serviceProgress === 'number';
+      const atBox = Boolean(pitLane.atBox);
+      if (!atBox && !servicing) continue;
+      const distanceM = this.playerPosValid ? peer.position.distanceTo(this.playerPos) : 0;
+      if (distanceM <= AI_PIT_CREW_REACH_M) pitCrewCandidates.push({ peerId: peer.peerId, distanceM, atBox, servicing });
     }
     const activeAiPitCrewIds = selectActiveAiPitCrews(pitCrewCandidates);
 

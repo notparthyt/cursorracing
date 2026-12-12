@@ -71,6 +71,15 @@ if (
   console.log("ok    AI pit-crew rendering prioritizes the nearest service and caps GPU-active crews");
 }
 
+const fallbackCrewIds = selectActiveAiPitCrews([
+  { peerId: "fallback-service", distanceM: 0, atBox: true, servicing: true },
+]);
+if (fallbackCrewIds.size !== 1 || !fallbackCrewIds.has("fallback-service")) {
+  fail("AI pit-crew rendering did not fall back when the player's position was not ready");
+} else {
+  console.log("ok    AI pit-crew rendering selects a service before the player's position is ready");
+}
+
 for (const id of tracks) {
   const dataPath = `public/tracks/${id}/track_data.json`;
   if (!existsSync(dataPath)) {
