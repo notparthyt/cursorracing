@@ -256,7 +256,12 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     lastPhase = phase;
 
     const releaseActive = releaseElapsedS >= 0;
-    const visible = phase === "box_entry" || phase === "service" || phase === "box_exit" || releaseActive;
+    const visible =
+      phase === "lane" ||
+      phase === "box_entry" ||
+      phase === "service" ||
+      phase === "box_exit" ||
+      releaseActive;
     group.visible = visible;
     if (!visible) {
       for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;

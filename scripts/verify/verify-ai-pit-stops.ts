@@ -10,6 +10,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
 import { vehicleModelSpec } from "../../src/lib/cars/vehicle-models";
+import { createPitCrew } from "../../src/lib/render/pit-crew";
 import { selectActiveAiPitCrews } from "../../src/lib/render/pit-crew-budget";
 import { aiDriversFor, AiOpponentField } from "../../src/lib/sim/ai-opponents";
 import { AiPitRun } from "../../src/lib/sim/pit/ai-pit";
@@ -35,6 +36,22 @@ const fail = (msg: string) => {
   failures++;
   console.log(`FAIL  ${msg}`);
 };
+
+const playerCrew = createPitCrew();
+playerCrew.update("lane", 1 / 60);
+const playerCrewVisible = playerCrew.group.visible;
+const playerCrewBodyVisible = playerCrew.group.getObjectByName("PIT_CREW_TYRE_0")?.visible === true;
+playerCrew.update("service", 1 / 60, 0.1);
+const playerCrewGunVisible =
+  playerCrew.group.getObjectByName("PIT_CREW_IMPACT_GUN_0")?.visible === true;
+playerCrew.dispose();
+if (!playerCrewVisible || !playerCrewBodyVisible) {
+  fail("the player's pit crew did not become visible when entering the pit lane");
+} else if (!playerCrewGunVisible) {
+  fail("the player's impact gun did not become visible during a service drill");
+} else {
+  console.log("ok    player pit crew loads in the lane and shows its impact gun during service");
+}
 
 const activeCrewIds = selectActiveAiPitCrews([
   { peerId: "approaching", distanceM: 2, atBox: true, servicing: false },
