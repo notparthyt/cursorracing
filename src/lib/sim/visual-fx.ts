@@ -53,6 +53,7 @@ import { poolCarFx } from '@/lib/render/car-fx-slots';
 import { CarHeadlights, type HeadlightBeam } from '@/lib/render/car-headlights';
 import { makeWetLamp, type WetLamp } from '@/lib/render/wet-road-lamps';
 import { TyreSpray } from '@/lib/render/tyre-spray';
+import { AI_PIT_CREW_REACH_M, selectActiveAiPitCrews } from '@/lib/render/pit-crew-budget';
 import type { EffectsGpu } from '@/lib/render/effects-gpu';
 import { disposeTree } from '@/lib/render/dispose-tree';
 import { LIVERIES, liveryForDriverCode, resolveLivery } from '@/lib/track-data';
@@ -1597,6 +1598,19 @@ export class SimVisualFxManager {
 
   private updateOpponentCars(dt: number, peers: InterpolatedPeerState[]): void {
     const activeIds = new Set<string>();
+    const pitCrewCandidates: { peerId: string; distanceM: number; atBox: boolean; servicing: boolean }[] = [];
+    if (this.playerPosValid) {
+      for (const peer of peers) {
+        const pitLane = peer.pitLane;
+        if (!pitLane) continue;
+        const servicing = pitLane.phase === 'service' || typeof pitLane.serviceProgress === 'number';
+        const atBox = Boolean(pitLane.atBox);
+        if (!atBox && !servicing) continue;
+        const distanceM = peer.position.distanceTo(this.playerPos);
+        if (distanceM <= AI_PIT_CREW_REACH_M) pitCrewCandidates.push({ peerId: peer.peerId, distanceM, atBox, servicing });
+      }
+    }
+    const activeAiPitCrewIds = selectActiveAiPitCrews(pitCrewCandidates);
 
     for (const peer of peers) {
       activeIds.add(peer.peerId);
@@ -1678,12 +1692,8 @@ export class SimVisualFxManager {
       const syntheticTelemetry = (entry.telemetry ??= createPeerTelemetry());
       const wasInPitLane = entry.pitLaneLastFrame === true;
       const crewWasAtBox = entry.pitCrewWasAtBox === true;
-      const atPitBox = Boolean(peer.pitLane && (peer.pitLane.atBox || peer.pitLane.phase === "service"));
-      const withinPitCrewReach =
-        this.playerPosValid && distToPlayer <= OPPONENT_PIT_CREW_REACH_M;
-      const pitLaneForCrew =
-        peer.pitLane && withinPitCrewReach ? peer.pitLane : null;
-      const pitCrewRendering = Boolean(pitLaneForCrew && atPitBox);
+      const pitLaneForCrew = activeAiPitCrewIds.has(peer.peerId) ? peer.pitLane : null;
+      const pitCrewRendering = pitLaneForCrew !== null;
       const speedMs = peer.speedKmh / 3.6;
       syntheticTelemetry.speedKmh = peer.speedKmh;
       syntheticTelemetry.speedMs = speedMs;
@@ -1846,7 +1856,6 @@ const OPPONENT_LOD1_EXIT_M = 42;
 const OPPONENT_LOD1_LOW_ENTER_M = 12;
 const OPPONENT_LOD1_LOW_EXIT_M = 8;
 const OPPONENT_FAR_ANIMATION_SKIP_M = 220;
-const OPPONENT_PIT_CREW_REACH_M = 80;
 
 function tyreDetailAt(distanceM: number): 0 | 1 | 2 {
   return distanceM < 60 ? 2 : distanceM < 150 ? 1 : 0;

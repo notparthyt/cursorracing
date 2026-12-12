@@ -10,6 +10,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
 import { vehicleModelSpec } from "../../src/lib/cars/vehicle-models";
+import { selectActiveAiPitCrews } from "../../src/lib/render/pit-crew-budget";
 import { aiDriversFor, AiOpponentField } from "../../src/lib/sim/ai-opponents";
 import { AiPitRun } from "../../src/lib/sim/pit/ai-pit";
 import { TrackEnvironment } from "../../src/lib/sim/track-environment";
@@ -34,6 +35,24 @@ const fail = (msg: string) => {
   failures++;
   console.log(`FAIL  ${msg}`);
 };
+
+const activeCrewIds = selectActiveAiPitCrews([
+  { peerId: "approaching", distanceM: 2, atBox: true, servicing: false },
+  { peerId: "service-far", distanceM: 40, atBox: false, servicing: true },
+  { peerId: "service-near", distanceM: 20, atBox: true, servicing: true },
+  { peerId: "outside-reach", distanceM: 90, atBox: true, servicing: true },
+  { peerId: "not-at-box", distanceM: 1, atBox: false, servicing: false },
+]);
+if (
+  activeCrewIds.size !== 2 ||
+  !activeCrewIds.has("service-near") ||
+  !activeCrewIds.has("service-far") ||
+  activeCrewIds.has("approaching")
+) {
+  fail("AI pit-crew rendering did not prioritize service while respecting its reach and instance cap");
+} else {
+  console.log("ok    AI pit-crew rendering prioritizes service and caps nearby crews");
+}
 
 for (const id of tracks) {
   const dataPath = `public/tracks/${id}/track_data.json`;

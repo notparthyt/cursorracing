@@ -1010,7 +1010,7 @@ export function createF1Car2026(
       typeof pitLane?.serviceProgress === "number" ||
       telemetry.pit?.phase === "servicing" ||
       telemetry.race?.pitStop?.phase === "service";
-    const aiCrewEligible = Boolean(options.opponent && pitLane && (pitLane.atBox || pitService));
+    const aiCrewEligible = Boolean(options.opponent && pitLane && pitService);
     if (options.opponent && !aiCrewEligible) {
       if (pitLane && pitCrew) pitCrew.update("exit", dtSeconds);
       if (!pitLane) {
