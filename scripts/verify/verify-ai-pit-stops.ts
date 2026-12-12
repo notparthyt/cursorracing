@@ -61,14 +61,14 @@ const activeCrewIds = selectActiveAiPitCrews([
   { peerId: "not-at-box", distanceM: 1, atBox: false, servicing: false },
 ]);
 if (
-  activeCrewIds.size !== 2 ||
+  activeCrewIds.size !== 1 ||
   !activeCrewIds.has("service-near") ||
-  !activeCrewIds.has("service-far") ||
+  activeCrewIds.has("service-far") ||
   activeCrewIds.has("approaching")
 ) {
-  fail("AI pit-crew rendering did not prioritize service while respecting its reach and instance cap");
+  fail("AI pit-crew rendering did not prioritize the nearest service while respecting its reach and GPU cap");
 } else {
-  console.log("ok    AI pit-crew rendering prioritizes service and caps nearby crews");
+  console.log("ok    AI pit-crew rendering prioritizes the nearest service and caps GPU-active crews");
 }
 
 for (const id of tracks) {

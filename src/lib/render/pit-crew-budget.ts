@@ -1,5 +1,5 @@
 export const AI_PIT_CREW_REACH_M = 80;
-export const MAX_ACTIVE_AI_PIT_CREWS = 2;
+export const MAX_ACTIVE_AI_PIT_CREWS = 1;
 
 export interface AiPitCrewCandidate {
   peerId: string;

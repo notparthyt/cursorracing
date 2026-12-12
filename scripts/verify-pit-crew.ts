@@ -13,7 +13,7 @@ crew.setWheels(wheels);
 assert.equal(crew.group.visible, false, "the crew is hidden outside a pit stop");
 
 crew.update("lane", 1 / 60);
-assert.equal(crew.group.visible, false, "the crew waits until the car reaches its box");
+assert.equal(crew.group.visible, true, "the crew loads as soon as the car enters the pit lane");
 
 crew.update("stop_go", 1 / 60);
 assert.equal(crew.group.visible, false, "a stop-and-go penalty does not summon the crew");
@@ -49,5 +49,23 @@ crew.dispose();
 assert.equal(crew.group.parent, null, "disposing the crew detaches its group");
 assert.equal(wheels[0].visible, true, "disposing the crew restores the wheel");
 assert.equal(chassis.position.y, 0, "disposing the crew restores chassis ride height");
+
+const secondCrew = createPitCrew();
+const firstTyre = crew.group.getObjectByName("PIT_CREW_OLD_TYRE_0");
+const secondTyre = secondCrew.group.getObjectByName("PIT_CREW_OLD_TYRE_0");
+assert.ok(firstTyre && secondTyre, "both crews build their tyre props");
+const firstTyreMesh = firstTyre.children[0] as THREE.Mesh;
+const secondTyreMesh = secondTyre.children[0] as THREE.Mesh;
+assert.equal(
+  firstTyreMesh.geometry,
+  secondTyreMesh.geometry,
+  "pit crews share cached geometry instead of allocating duplicate GPU buffers"
+);
+assert.equal(
+  firstTyreMesh.material,
+  secondTyreMesh.material,
+  "pit crews share cached materials instead of compiling duplicate GPU programs"
+);
+secondCrew.dispose();
 
 console.log("Pit crew phase and animation checks passed");

@@ -43,41 +43,43 @@ const smooth = (value: number) => {
   return t * t * (3 - 2 * t);
 };
 
+const geometryCache = new Map<string, THREE.BufferGeometry>();
+const materialCache = new Map<string, THREE.Material>();
+
+const cachedGeometry = (key: string, create: () => THREE.BufferGeometry): THREE.BufferGeometry => {
+  const existing = geometryCache.get(key);
+  if (existing) return existing;
+  const geometry = create();
+  geometryCache.set(key, geometry);
+  return geometry;
+};
+
+const cachedMaterial = <T extends THREE.Material>(key: string, create: () => T): T => {
+  const existing = materialCache.get(key) as T | undefined;
+  if (existing) return existing;
+  const material = create();
+  materialCache.set(key, material);
+  return material;
+};
+
 export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
   const group = new THREE.Group();
   group.name = "PIT_CREW";
   group.visible = false;
 
-  const suit = new THREE.MeshStandardMaterial({ color: 0x182431, roughness: 0.82 });
-  const accent = new THREE.MeshStandardMaterial({ color: 0x32d4e8, roughness: 0.58, metalness: 0.08 });
-  const helmet = new THREE.MeshStandardMaterial({ color: 0xe7edf2, roughness: 0.34 });
-  const visor = new THREE.MeshStandardMaterial({ color: 0x14384a, roughness: 0.18, metalness: 0.38 });
-  const tireMaterial = new THREE.MeshStandardMaterial({ color: 0x111315, roughness: 0.94 });
-  const rimMaterial = new THREE.MeshStandardMaterial({ color: 0x89949c, roughness: 0.35, metalness: 0.82 });
-  const toolMaterial = new THREE.MeshStandardMaterial({ color: 0x253542, roughness: 0.4, metalness: 0.5 });
-  const jackMaterial = new THREE.MeshStandardMaterial({ color: 0x263542, roughness: 0.42, metalness: 0.58 });
-  const bodyGeometry = new THREE.CapsuleGeometry(0.13, 0.38, 4, 8);
-  const limbGeometry = new THREE.CapsuleGeometry(0.045, 0.35, 3, 6);
-  const headGeometry = new THREE.SphereGeometry(0.105, 10, 8);
-  const visorGeometry = new THREE.SphereGeometry(0.078, 8, 6, 0, Math.PI, 0.55, 0.46);
-  const armGeometry = new THREE.CapsuleGeometry(0.038, 0.27, 3, 6);
-  const ownedGeometries = new Set<THREE.BufferGeometry>([
-    bodyGeometry,
-    limbGeometry,
-    headGeometry,
-    visorGeometry,
-    armGeometry,
-  ]);
-  const ownedMaterials = new Set<THREE.Material>([
-    suit,
-    accent,
-    helmet,
-    visor,
-    tireMaterial,
-    rimMaterial,
-    toolMaterial,
-    jackMaterial,
-  ]);
+  const suit = cachedMaterial("suit", () => new THREE.MeshStandardMaterial({ color: 0x182431, roughness: 0.82 }));
+  const accent = cachedMaterial("accent", () => new THREE.MeshStandardMaterial({ color: 0x32d4e8, roughness: 0.58, metalness: 0.08 }));
+  const helmet = cachedMaterial("helmet", () => new THREE.MeshStandardMaterial({ color: 0xe7edf2, roughness: 0.34 }));
+  const visor = cachedMaterial("visor", () => new THREE.MeshStandardMaterial({ color: 0x14384a, roughness: 0.18, metalness: 0.38 }));
+  const tireMaterial = cachedMaterial("tire", () => new THREE.MeshStandardMaterial({ color: 0x111315, roughness: 0.94 }));
+  const rimMaterial = cachedMaterial("rim", () => new THREE.MeshStandardMaterial({ color: 0x89949c, roughness: 0.35, metalness: 0.82 }));
+  const toolMaterial = cachedMaterial("tool", () => new THREE.MeshStandardMaterial({ color: 0x253542, roughness: 0.4, metalness: 0.5 }));
+  const jackMaterial = cachedMaterial("jack", () => new THREE.MeshStandardMaterial({ color: 0x263542, roughness: 0.42, metalness: 0.58 }));
+  const bodyGeometry = cachedGeometry("body", () => new THREE.CapsuleGeometry(0.13, 0.38, 4, 8));
+  const limbGeometry = cachedGeometry("limb", () => new THREE.CapsuleGeometry(0.045, 0.35, 3, 6));
+  const headGeometry = cachedGeometry("head", () => new THREE.SphereGeometry(0.105, 10, 8));
+  const visorGeometry = cachedGeometry("visor", () => new THREE.SphereGeometry(0.078, 8, 6, 0, Math.PI, 0.55, 0.46));
+  const armGeometry = cachedGeometry("arm", () => new THREE.CapsuleGeometry(0.038, 0.27, 3, 6));
   const workers: CrewMember[] = [];
   const wheelAnchors: THREE.Object3D[] = [];
   const wheelVisibility = new Map<THREE.Object3D, boolean>();
@@ -88,7 +90,6 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     geometry: THREE.BufferGeometry,
     material: THREE.Material
   ) => {
-    ownedGeometries.add(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = false;
     mesh.receiveShadow = false;
@@ -99,8 +100,8 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
   const makeTyre = (name: string) => {
     const tyre = new THREE.Group();
     tyre.name = name;
-    addMesh(tyre, new THREE.TorusGeometry(0.29, 0.075, 10, 24), tireMaterial);
-    const rim = addMesh(tyre, new THREE.CylinderGeometry(0.18, 0.18, 0.09, 18), rimMaterial);
+    addMesh(tyre, cachedGeometry("tyre", () => new THREE.TorusGeometry(0.29, 0.075, 10, 24)), tireMaterial);
+    const rim = addMesh(tyre, cachedGeometry("rim", () => new THREE.CylinderGeometry(0.18, 0.18, 0.09, 18)), rimMaterial);
     rim.rotation.x = Math.PI / 2;
     tyre.visible = false;
     return tyre;
@@ -113,7 +114,7 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
 
     const torso = addMesh(worker, bodyGeometry, suit);
     torso.position.y = 0.78;
-    const stripe = addMesh(worker, new THREE.BoxGeometry(0.16, 0.045, 0.145), accent);
+    const stripe = addMesh(worker, cachedGeometry("stripe", () => new THREE.BoxGeometry(0.16, 0.045, 0.145)), accent);
     stripe.position.set(0, 0.81, 0.11);
     const head = addMesh(worker, headGeometry, helmet);
     head.position.y = 1.18;
@@ -138,10 +139,10 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     const drill = jackHandler ? null : new THREE.Group();
     if (drill) {
       drill.name = `PIT_CREW_IMPACT_GUN_${index}`;
-      const barrel = addMesh(drill, new THREE.CylinderGeometry(0.035, 0.045, 0.25, 8), toolMaterial);
+      const barrel = addMesh(drill, cachedGeometry("drill-barrel", () => new THREE.CylinderGeometry(0.035, 0.045, 0.25, 8)), toolMaterial);
       barrel.rotation.x = Math.PI / 2;
       barrel.position.z = 0.12;
-      const grip = addMesh(drill, new THREE.BoxGeometry(0.06, 0.12, 0.07), accent);
+      const grip = addMesh(drill, cachedGeometry("drill-grip", () => new THREE.BoxGeometry(0.06, 0.12, 0.07)), accent);
       grip.position.set(0, -0.085, 0.045);
       worker.add(drill);
       drill.position.set(side * 0.17, 0.55, 0.2);
@@ -178,14 +179,14 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     jack.name = z > 0 ? "PIT_CREW_FRONT_JACK" : "PIT_CREW_REAR_JACK";
     jack.position.set(0, 0.08, z);
     group.add(jack);
-    const base = addMesh(jack, new THREE.BoxGeometry(0.48, 0.08, 0.72), jackMaterial);
+    const base = addMesh(jack, cachedGeometry("jack-base", () => new THREE.BoxGeometry(0.48, 0.08, 0.72)), jackMaterial);
     base.position.y = 0.02;
     const lift = new THREE.Group();
     lift.name = "PIT_CREW_JACK_LIFT";
     jack.add(lift);
-    const arm = addMesh(lift, new THREE.BoxGeometry(0.12, 0.52, 0.08), accent);
+    const arm = addMesh(lift, cachedGeometry("jack-arm", () => new THREE.BoxGeometry(0.12, 0.52, 0.08)), accent);
     arm.position.y = 0.28;
-    const pad = addMesh(lift, new THREE.BoxGeometry(0.38, 0.07, 0.16), jackMaterial);
+    const pad = addMesh(lift, cachedGeometry("jack-pad", () => new THREE.BoxGeometry(0.38, 0.07, 0.16)), jackMaterial);
     pad.position.y = 0.55;
     jackLifts.push(lift);
   }
@@ -313,8 +314,6 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
       for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;
       if (chassisGroup) chassisGroup.position.y = chassisBaseY;
       group.removeFromParent();
-      for (const geometry of ownedGeometries) geometry.dispose();
-      for (const material of ownedMaterials) material.dispose();
     },
   };
 }
