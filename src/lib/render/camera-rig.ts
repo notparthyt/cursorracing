@@ -12,6 +12,12 @@ import { type AerialPose, MenuAerial } from "./menu-aerial";
 import { FreeLookHead, HelmetCam } from "./head-motion";
 import { CAMERA_FEEL_MICRO_GAIN, cameraBuffet, type CameraBuffetOutput, type CameraFeelFrame } from "./camera-feel";
 
+declare global {
+  interface Window {
+    __crTcamOffset?: { forward?: number; up?: number; right?: number };
+  }
+}
+
 const TWO_PI = Math.PI * 2;
 const RAD2DEG = 180 / Math.PI;
 const DEG2RAD = Math.PI / 180;
@@ -567,6 +573,12 @@ const CAM_FORWARD_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vecto
 const CAM_X_AXIS = new THREE.Vector3(1, 0, 0);
 const ONBOARD_FORWARD_SHIFT_M = 0.1;
 
+function tcamOffset(axis: "forward" | "up" | "right"): number {
+  if (typeof window === "undefined") return 0;
+  const value = window.__crTcamOffset?.[axis];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
 /** What the view camera reads from the player's car */
 export type CameraRigCar = Pick<
   SimulatorCar,
@@ -887,9 +899,9 @@ export class CameraRig {
       // Broadcast Roll-Hoop T-Cam mounted at front lens of T-Cam pod looking down over painted helmet #16, butterfly wheel + gloved hand, Halo arch, mirrors, wheel brows & nose cone
       camera.position
         .copy(renderCarPos)
-        .addScaledVector(carForward, -0.06 + ONBOARD_FORWARD_SHIFT_M)
-        .addScaledVector(carRight, -0.02 - physics.rollRad * 0.3)
-        .addScaledVector(carUp, 0.905 + physics.rideHeightOffsetM + kerbShake * 0.4);
+        .addScaledVector(carForward, -0.06 + ONBOARD_FORWARD_SHIFT_M + tcamOffset("forward"))
+        .addScaledVector(carRight, -0.02 - physics.rollRad * 0.3 + tcamOffset("right"))
+        .addScaledVector(carUp, 0.905 + physics.rideHeightOffsetM + kerbShake * 0.4 + tcamOffset("up"));
       camera.up
         .copy(carUp)
         .addScaledVector(carRight, -physics.rollRad * 0.25)
