@@ -76,7 +76,6 @@ export class OnboardViews {
   ): Lc26CameraAnchor | null {
     const view = CAMERA_MODES[mode];
     if (!anchors || !view.anchor) return null;
-    if (car === "hyper-rb22" && mode === "tv_pod") return null;
     let base: Lc26CameraAnchor;
     if (view.anchor === "overWheel") {
       // From the eye before the player's cockpit nudge: moving one view leaves the other where it was
