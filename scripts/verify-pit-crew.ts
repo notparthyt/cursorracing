@@ -7,9 +7,11 @@ import * as THREE from "three";
 import { F12026CarSim } from "../src/lib/sim/f12026-car/F12026CarSim";
 import { createPitCrew } from "../src/lib/render/pit-crew";
 import {
+  alignPitCrewFeetToBase,
   anchorPitCrewAtBox,
   createGltfPitCrew,
   createPitCrewLivery,
+  setPitCrewBoxGroundHeight,
 } from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
 
@@ -136,18 +138,30 @@ teamLiveryA.dispose();
 teamLiveryB.dispose();
 
 const anchorParent = new THREE.Group();
+const authoredCrew = new THREE.Group();
+const boot = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial());
+boot.name = "Pits_FJ:boots_x0_SUITS_0";
+boot.position.y = 0.6;
+authoredCrew.add(boot);
+authoredCrew.scale.setScalar(0.01);
+alignPitCrewFeetToBase(authoredCrew);
+const bootBounds = new THREE.Box3().setFromObject(boot, true);
+assert.ok(Math.abs(bootBounds.min.y) < 1e-6, "GLTF boot soles sit on the pit-box base without scaling the crew");
+assert.equal(authoredCrew.scale.y, 0.01, "grounding preserves the crew's authored scale");
+
 const movingCar = new THREE.Group();
 const anchoredCrew = new THREE.Group();
 anchorParent.add(movingCar);
 movingCar.add(anchoredCrew);
-const pitBoxPose = { x: 14, y: 1.5, z: -28, yawRad: 0.6 };
+const pitBoxPose = { index: 0, x: 14, y: 1.5, z: -28, yawRad: 0.6, laneM: 0, offsetM: 0 };
+setPitCrewBoxGroundHeight(pitBoxPose, 0.75);
 anchorPitCrewAtBox(anchoredCrew, anchorParent, pitBoxPose);
 movingCar.position.set(100, 0, 100);
 anchorParent.updateMatrixWorld(true);
 assert.equal(anchoredCrew.parent, anchorParent, "pit crew is parented outside the moving car");
 assert.ok(
-  anchoredCrew.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(pitBoxPose.x, pitBoxPose.y, pitBoxPose.z)) < 1e-6,
-  "pit crew remains at its world-space pit box when the car moves"
+  anchoredCrew.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(pitBoxPose.x, 0.75, pitBoxPose.z)) < 1e-6,
+  "pit crew uses the ground-seated pit-box height when the car moves"
 );
 assert.ok(
   Math.abs(anchoredCrew.rotation.y - pitBoxPose.yawRad) < 1e-6,

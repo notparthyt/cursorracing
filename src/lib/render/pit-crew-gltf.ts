@@ -4,6 +4,7 @@ import { createPitCrew, type PitCrew, type PitCrewPhase } from "@/lib/render/pit
 import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { withBasePath } from "@/lib/base-path";
 import { getTrackData } from "@/lib/track-data";
+import type { PitBox } from "@/lib/sim/pit/pit-lane";
 import type { CarTelemetry } from "@/types/f1";
 
 const PIT_CREW_URL = "/cars/pit-stop/pit-stop.glb";
@@ -16,6 +17,11 @@ interface PitCrewTemplate {
 
 let templatePromise: Promise<PitCrewTemplate> | null = null;
 let preloadScheduled = false;
+const pitBoxGroundHeights = new WeakMap<object, number>();
+
+export function setPitCrewBoxGroundHeight(box: PitBox, height: number): void {
+  if (Number.isFinite(height)) pitBoxGroundHeights.set(box, height);
+}
 
 export function pitCrewBoxForTelemetry(telemetry: CarTelemetry, opponent: boolean) {
   const boxes = getTrackData().pitLane?.boxes;
@@ -42,8 +48,24 @@ export function anchorPitCrewAtBox(
   yawOffset = 0
 ): void {
   if (crew.parent !== parent) parent.add(crew);
-  crew.position.set(box.x, box.y, box.z);
+  crew.position.set(box.x, pitBoxGroundHeights.get(box) ?? box.y, box.z);
   crew.rotation.set(0, box.yawRad + yawOffset, 0);
+}
+
+export function alignPitCrewFeetToBase(model: THREE.Group): void {
+  model.updateWorldMatrix(true, true);
+  const feetBounds = new THREE.Box3();
+  model.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.isMesh && /boots/i.test(mesh.name)) {
+      const skinnedMesh = mesh as THREE.SkinnedMesh;
+      if (skinnedMesh.isSkinnedMesh) skinnedMesh.skeleton.update();
+      feetBounds.expandByObject(mesh, true);
+    }
+  });
+  if (feetBounds.isEmpty()) throw new Error("Pit crew model has no boot meshes to align with the pit-box ground");
+  model.position.y -= feetBounds.min.y;
+  model.updateWorldMatrix(true, true);
 }
 
 export function createPitCrewLivery(model: THREE.Group) {
@@ -203,6 +225,7 @@ export function createGltfPitCrew(
       model = cloneSkinned(template.scene) as THREE.Group;
       model.name = "PIT_CREW_GLTF";
       model.scale.setScalar(0.01);
+      alignPitCrewFeetToBase(model);
       modelLivery = createPitCrewLivery(model);
       group.add(model);
       mixer = new THREE.AnimationMixer(model);

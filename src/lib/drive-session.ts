@@ -303,7 +303,7 @@ import { AERIAL_IDLE_MS } from "@/lib/render/menu-aerial";
 import { ShowroomDirector, type ShowroomState } from "@/lib/render/showroom-camera";
 import { ShowroomGarage } from "@/lib/render/showroom-garage";
 import { webHidFfb, wheelFfb } from "@/lib/input/wheel-ffb";
-import { preloadPitCrewGltf } from "@/lib/render/pit-crew-gltf";
+import { preloadPitCrewGltf, setPitCrewBoxGroundHeight } from "@/lib/render/pit-crew-gltf";
 import { steeringRemote } from "@/lib/input/steering-remote";
 import { simMode } from "@/lib/sim/runtime/sim-mode";
 import { createSimHost } from "@/lib/sim/runtime/sim-host";
@@ -2534,7 +2534,13 @@ export class DriveSession {
     const pitGroundHit = createGroundHit();
     const seatPitBox = () => {
       const ground = physics.groundQuery;
-      if (!pitBoxVisual || !ground) return;
+      if (!ground) return;
+      for (const box of track.pitLane?.boxes ?? []) {
+        if (ground.query(box.x, box.z, box.y + 4, pitGroundHit)) {
+          setPitCrewBoxGroundHeight(box, pitGroundHit.height);
+        }
+      }
+      if (!pitBoxVisual) return;
       pitBoxVisual.seatOnGround((x, z) => (ground.query(x, z, (pitStop.box?.y ?? 0) + 4, pitGroundHit) ? pitGroundHit.height : null));
     };
     // A circuit raced under lights: its floodlit night (masts, lit tunnels, the model's glowing light sources),
