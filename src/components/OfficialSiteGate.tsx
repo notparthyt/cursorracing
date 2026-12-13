@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl/react";
 import { Button } from "@/components/ui";
 import { Icon } from "@/components/ui/icons";
@@ -12,11 +12,8 @@ const SITE_HOST = new URL(SITE_URL).host;
 
 type Where = "pending" | "own" | "embedded";
 
-// Being framed never changes while the page is open
-const subscribe = () => () => {};
 const where = (): Where => (inForeignEmbed() ? "embedded" : "own");
 // The static page decides nothing: the game mounts once the browser has said where it is
-const notYet = (): Where => "pending";
 
 /**
  * The game, unless another site holds it in a frame: then a card sends the player to librecorsa.org instead, before
@@ -24,7 +21,8 @@ const notYet = (): Where => "pending";
  * the browser's answer costs no first paint.
  */
 export function OfficialSiteGate({ children }: { children: React.ReactNode }) {
-  const state = useSyncExternalStore(subscribe, where, notYet);
+  const [state, setState] = useState<Where>("pending");
+  useEffect(() => setState(where()), []);
   if (state === "pending") return null;
   if (state === "own") return <>{children}</>;
   return <EmbeddedNotice />;
