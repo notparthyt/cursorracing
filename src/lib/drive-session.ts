@@ -303,7 +303,7 @@ import { AERIAL_IDLE_MS } from "@/lib/render/menu-aerial";
 import { ShowroomDirector, type ShowroomState } from "@/lib/render/showroom-camera";
 import { ShowroomGarage } from "@/lib/render/showroom-garage";
 import { webHidFfb, wheelFfb } from "@/lib/input/wheel-ffb";
-import { preloadPitCrewGltf, setPitCrewBoxGroundHeight } from "@/lib/render/pit-crew-gltf";
+import { pitBoxGroundHeight, preloadPitCrewGltf, setPitCrewBoxGroundHeight } from "@/lib/render/pit-crew-gltf";
 import { steeringRemote } from "@/lib/input/steering-remote";
 import { simMode } from "@/lib/sim/runtime/sim-mode";
 import { createSimHost } from "@/lib/sim/runtime/sim-host";
@@ -328,6 +328,7 @@ import { PitStopManager } from "@/lib/sim/pit/pit-stop";
 import { withPlayerPit } from "@/lib/broadcast/player-pit";
 import { pitBoxIndex } from "@/lib/sim/pit/ai-pit";
 import { createPitBoxVisual } from "@/lib/render/pit-box-visual";
+import type { PitBox } from "@/lib/sim/pit/pit-lane";
 import { createPitGuideVisual } from "@/lib/render/pit-guide-visual";
 import { pitGuideWanted } from "@/lib/sim/pit/pit-guide";
 import { VrPresenter } from "@/lib/vr/vr-presenter";
@@ -2535,13 +2536,24 @@ export class DriveSession {
     const seatPitBox = () => {
       const ground = physics.groundQuery;
       if (!ground) return;
+      const pitLane = track.pitLane;
+      const laneHeightAt = (box: PitBox) => pitLane?.pointAt(box.laneM).y ?? box.y;
+      const groundedHeightAt = (box: PitBox) => {
+        const laneHeight = laneHeightAt(box);
+        const hasGround = ground.query(box.x, box.z, box.y + 4, pitGroundHit);
+        return pitBoxGroundHeight(box, laneHeight, hasGround ? pitGroundHit.height : undefined);
+      };
       for (const box of track.pitLane?.boxes ?? []) {
-        if (ground.query(box.x, box.z, box.y + 4, pitGroundHit)) {
-          setPitCrewBoxGroundHeight(box, pitGroundHit.height);
-        }
+        setPitCrewBoxGroundHeight(box, groundedHeightAt(box));
       }
       if (!pitBoxVisual) return;
-      pitBoxVisual.seatOnGround((x, z) => (ground.query(x, z, (pitStop.box?.y ?? 0) + 4, pitGroundHit) ? pitGroundHit.height : null));
+      const selectedBox = pitStop.box;
+      const laneHeight = selectedBox ? laneHeightAt(selectedBox) : null;
+      pitBoxVisual.seatOnGround((x, z) => {
+        const hasGround = ground.query(x, z, (selectedBox?.y ?? 0) + 4, pitGroundHit);
+        if (!selectedBox || laneHeight === null) return hasGround ? pitGroundHit.height : null;
+        return pitBoxGroundHeight(selectedBox, laneHeight, hasGround ? pitGroundHit.height : undefined);
+      });
     };
     // A circuit raced under lights: its floodlit night (masts, lit tunnels, the model's glowing light sources),
     // or one whose own model has lamps (street lamps, light poles): they glow and light the ground round them

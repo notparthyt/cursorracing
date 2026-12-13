@@ -9,6 +9,8 @@ import type { CarTelemetry } from "@/types/f1";
 
 const PIT_CREW_URL = "/cars/pit-stop/pit-stop.glb";
 const ANIMATION_DURATION_S = 4;
+// Reject a nearby wall or mismatched box elevation; the lane centreline is the reliable local ground datum.
+const PIT_BOX_GROUND_SNAP_M = 0.75;
 
 interface PitCrewTemplate {
   scene: THREE.Group;
@@ -21,6 +23,12 @@ const pitBoxGroundHeights = new WeakMap<object, number>();
 
 export function setPitCrewBoxGroundHeight(box: PitBox, height: number): void {
   if (Number.isFinite(height)) pitBoxGroundHeights.set(box, height);
+}
+
+export function pitBoxGroundHeight(box: Pick<PitBox, "y">, laneHeight: number, sampledHeight?: number): number {
+  const baseHeight = Number.isFinite(laneHeight) ? laneHeight : box.y;
+  if (sampledHeight === undefined || !Number.isFinite(sampledHeight)) return baseHeight;
+  return Math.abs(sampledHeight - baseHeight) <= PIT_BOX_GROUND_SNAP_M ? sampledHeight : baseHeight;
 }
 
 export function pitCrewBoxForTelemetry(telemetry: CarTelemetry, opponent: boolean) {

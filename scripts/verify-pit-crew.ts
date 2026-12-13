@@ -11,6 +11,7 @@ import {
   anchorPitCrewAtBox,
   createGltfPitCrew,
   createPitCrewLivery,
+  pitBoxGroundHeight,
   setPitCrewBoxGroundHeight,
 } from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
@@ -154,6 +155,8 @@ const anchoredCrew = new THREE.Group();
 anchorParent.add(movingCar);
 movingCar.add(anchoredCrew);
 const pitBoxPose = { index: 0, x: 14, y: 1.5, z: -28, yawRad: 0.6, laneM: 0, offsetM: 0 };
+assert.equal(pitBoxGroundHeight(pitBoxPose, 0.75, 1.95), 0.75, "a high nearby surface does not lift the pit crew");
+assert.equal(pitBoxGroundHeight(pitBoxPose, 0.75, 0.9), 0.9, "a matching ground sample seats the pit crew precisely");
 setPitCrewBoxGroundHeight(pitBoxPose, 0.75);
 anchorPitCrewAtBox(anchoredCrew, anchorParent, pitBoxPose);
 movingCar.position.set(100, 0, 100);
