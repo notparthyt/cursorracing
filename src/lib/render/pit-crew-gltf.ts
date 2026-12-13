@@ -30,12 +30,14 @@ const PIT_CREW_OLD_TIRE_HANDOFF_WINDOW = [0.08, 0.48] as const;
 const PIT_CREW_STAGE_OFFSET_M = 0.72;
 const PIT_CREW_WORK_OFFSET_M = 1.15;
 const PIT_CREW_FRONT_CLEAR_OFFSET_M = 0.8;
+const PIT_CREW_REAR_ENTRY_SHIFT_M = 0.24;
+const PIT_CREW_MOVEMENT_THRESHOLD_MPS = 0.025;
 
 interface PitCrewTemplate {
   scene: THREE.Group;
   animation: THREE.AnimationClip;
   tireAnimation: THREE.AnimationClip | null;
-  gaitAnimation: THREE.AnimationClip | null;
+  gaitAnimations: { prefix: string; clip: THREE.AnimationClip }[];
 }
 
 interface PitCrewTireProps {
@@ -61,7 +63,7 @@ interface WorkerRepositioner {
     clearingProgress: number,
     garageSideSign: -1 | 1,
     dtSeconds: number
-  ) => number;
+  ) => Map<string, number>;
   ground: () => void;
 }
 
@@ -200,12 +202,42 @@ export function movePitCrewWorkerRoot(
   return dtSeconds > 0 ? before.distanceTo(after) / dtSeconds : 0;
 }
 
+export function setPitCrewSkinnedFrustumCulling(model: THREE.Object3D, enabled: boolean): void {
+  model.updateWorldMatrix(true, true);
+  model.traverse((object) => {
+    const mesh = object as THREE.SkinnedMesh;
+    if (!mesh.isSkinnedMesh) return;
+    if (enabled) {
+      mesh.skeleton.update();
+      mesh.computeBoundingBox();
+      mesh.computeBoundingSphere();
+    }
+    mesh.frustumCulled = enabled;
+  });
+}
+
 export function pitCrewFrontClearProgress(
   state: PitCrewChoreographyState,
   progress: number
 ): number {
   if (state === "DONE") return 1;
   return state === "CLEARING_FRONT_AND_RELEASE" ? THREE.MathUtils.clamp(progress, 0, 1) : 0;
+}
+
+export function pitCrewRearEntryShiftProgress(
+  state: PitCrewChoreographyState,
+  openingProgress: number,
+  alignmentProgress: number
+): number {
+  if (state === "OPENING_SPACE") return THREE.MathUtils.clamp(openingProgress, 0, 1);
+  if (state === "ALIGNING") return 1 - THREE.MathUtils.clamp(alignmentProgress, 0, 1);
+  return 0;
+}
+
+export function pitCrewGaitWeight(speedMps: number): number {
+  return speedMps > PIT_CREW_MOVEMENT_THRESHOLD_MPS
+    ? 0.7 * THREE.MathUtils.clamp(speedMps / 0.5, 0.2, 1)
+    : 0;
 }
 
 function collectPitCrewTireProps(model: THREE.Object3D): PitCrewTireProps {
@@ -314,15 +346,25 @@ function loadTemplate(): Promise<PitCrewTemplate> {
           ? new THREE.AnimationClip(`${source.name}_tires`, source.duration, tireTracks)
           : null;
         const legTracks = crewTracks.filter((track) => /thigh|calf|shin|foot|toe/i.test(track.name));
-        const gaitSource = new THREE.AnimationClip(`${source.name}_legs`, source.duration, legTracks);
-        const gaitAnimation = legTracks.length
-          ? THREE.AnimationUtils.subclip(gaitSource, "PitCrewGait", 22, 30, 30)
-          : null;
+        const legTracksByWorker = new Map<string, THREE.KeyframeTrack[]>();
+        for (const track of legTracks) {
+          const boneStart = track.name.indexOf("Bip01");
+          if (boneStart < 0) continue;
+          const prefix = track.name.slice(0, boneStart).replace(/[:.]+$/, "");
+          const tracks = legTracksByWorker.get(prefix);
+          if (tracks) tracks.push(track);
+          else legTracksByWorker.set(prefix, [track]);
+        }
+        const gaitAnimations = [...legTracksByWorker].flatMap(([prefix, tracks]) => {
+          const sourceClip = new THREE.AnimationClip(`${source.name}_${prefix}_legs`, source.duration, tracks);
+          const clip = THREE.AnimationUtils.subclip(sourceClip, `PitCrewGait_${prefix}`, 22, 30, 30);
+          return clip.duration > 0 ? [{ prefix, clip }] : [];
+        });
         return {
           scene: gltf.scene,
           animation,
           tireAnimation,
-          gaitAnimation: gaitAnimation && gaitAnimation.duration > 0 ? gaitAnimation : null,
+          gaitAnimations,
         };
       })
       .catch((error: unknown) => {
@@ -360,12 +402,12 @@ function makeWorkerRepositioner(
   crewModel.traverse((object) => {
     const marker = object.name.toLowerCase().indexOf("boots");
     if (marker < 0 || object.type !== "Group") return;
-    bootGroups.set(object.name.slice(0, marker), object);
+    bootGroups.set(object.name.slice(0, marker).replace(/[:.]+$/, ""), object);
   });
 
   crewModel.traverse((root) => {
     if (!root.name.endsWith("Bip01_Master") || !root.parent) return;
-    const prefix = root.name.slice(0, -"Bip01_Master".length);
+    const prefix = root.name.slice(0, -"Bip01_Master".length).replace(/[:.]+$/, "");
     const bootGroup = bootGroups.get(prefix);
     if (!bootGroup) throw new Error(`Pit crew worker ${prefix} has no matching authored boot group`);
     const boots: THREE.SkinnedMesh[] = [];
@@ -420,11 +462,11 @@ function makeWorkerRepositioner(
         worker.root.position.copy(pose.position);
         worker.root.quaternion.copy(pose.rotation);
       }
-      return 0;
+      return new Map();
     }
 
     const wheels = wheelAnchors().slice(0, 4);
-    if (!workers.length || !wheels.length) return 0;
+    if (!workers.length || !wheels.length) return new Map();
     group.updateWorldMatrix(true, true);
     const wheelPositions = wheels.map((wheel) => {
       wheel.updateWorldMatrix(true, false);
@@ -441,7 +483,7 @@ function makeWorkerRepositioner(
         ? 1
         : 0;
     const stepAlpha = 1 - Math.exp(-Math.max(0, dtSeconds) / 0.16);
-    let movementSpeed = 0;
+    const movementSpeeds = new Map<string, number>();
 
     for (const worker of workers) {
       let nearestIndex = 0;
@@ -478,21 +520,26 @@ function makeWorkerRepositioner(
 
       const approachFoot = worker.footLocal.clone().lerp(stagedFoot, opening);
       const targetFoot = approachFoot.lerp(workFoot, align);
+      if (worker.prefix.startsWith("Pits_R")) {
+        targetFoot.addScaledVector(
+          outward,
+          PIT_CREW_REAR_ENTRY_SHIFT_M *
+            pitCrewRearEntryShiftProgress(state, opening, align)
+        );
+      }
       const frontClearProgress = pitCrewFrontClearProgress(state, clearingProgress);
       if (isFrontWorker && frontClearProgress > 0) targetFoot.lerp(clearedFoot, frontClearProgress);
 
       const targetWorld = group.localToWorld(targetFoot);
-      movementSpeed = Math.max(
-        movementSpeed,
-        movePitCrewWorkerRoot(
-          worker.root,
-          worker.home,
-          worker.parentFoot,
-          targetWorld,
-          stepAlpha,
-          dtSeconds
-        )
+      const movementSpeed = movePitCrewWorkerRoot(
+        worker.root,
+        worker.home,
+        worker.parentFoot,
+        targetWorld,
+        stepAlpha,
+        dtSeconds
       );
+      movementSpeeds.set(worker.prefix, movementSpeed);
 
       const faceYaw = Math.atan2(-outward.x, -outward.z);
       const targetRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(
@@ -517,7 +564,7 @@ function makeWorkerRepositioner(
         ])
       );
     }
-    return movementSpeed;
+    return movementSpeeds;
   };
 
   const ground = () => {
@@ -549,8 +596,9 @@ export function createGltfPitCrew(
   let mixer: THREE.AnimationMixer | null = null;
   let action: THREE.AnimationAction | null = null;
   let tireAction: THREE.AnimationAction | null = null;
-  let gaitAction: THREE.AnimationAction | null = null;
+  let gaitActions = new Map<string, THREE.AnimationAction>();
   let tireProps: PitCrewTireProps | null = null;
+  let crewFrustumCullingEnabled: boolean | null = null;
   let modelReady = false;
   let disposed = false;
   let primary = initialPrimary;
@@ -568,7 +616,7 @@ export function createGltfPitCrew(
   const applyAnimation = (
     state: PitCrewChoreographyState,
     dtSeconds: number,
-    movementSpeed: number
+    movementSpeeds: ReadonlyMap<string, number>
   ) => {
     if (!mixer || !action || !model) return;
     const changingTires = state === "CHANGING_TIRES";
@@ -594,17 +642,13 @@ export function createGltfPitCrew(
           : PIT_CREW_NEUTRAL_ANIMATION_S;
     }
 
-    if (changingTires) {
-      gaitAction?.stop();
-    } else if (gaitAction) {
+    for (const [prefix, gaitAction] of gaitActions) {
+      const speed = changingTires ? 0 : movementSpeeds.get(prefix) ?? 0;
+      const gaitWeight = pitCrewGaitWeight(speed);
       gaitAction.enabled = true;
-      if (!gaitAction.isRunning()) {
-        gaitAction.reset().play();
-        gaitAction.setLoop(THREE.LoopPingPong, Number.POSITIVE_INFINITY);
-        gaitAction.setEffectiveWeight(0.7);
-      }
-      gaitAction.paused = movementSpeed < 0.025;
-      gaitAction.timeScale = THREE.MathUtils.clamp(movementSpeed / 0.8, 0.35, 1.2);
+      gaitAction.paused = gaitWeight === 0;
+      gaitAction.setEffectiveWeight(gaitWeight);
+      gaitAction.timeScale = THREE.MathUtils.clamp(speed / 0.8, 0.35, 1.2);
     }
     if (changingTires) completedTireChange = false;
     else if (state === "WAITING_FOR_TRAFFIC" || state === "CLEARING_FRONT_AND_RELEASE") {
@@ -622,16 +666,22 @@ export function createGltfPitCrew(
     const distanceM = Number.isFinite(lastContext.distanceM)
       ? Math.max(0, lastContext.distanceM as number)
       : Number.POSITIVE_INFINITY;
-    const movementSpeed = workerReposition.move(
+    const movementSpeeds = workerReposition.move(
       state,
       distanceM,
       choreography.stateProgress,
       lastContext.garageSideSign ?? 1,
       dtSeconds
     );
-    applyAnimation(state, dtSeconds, movementSpeed);
+    applyAnimation(state, dtSeconds, movementSpeeds);
     model.updateWorldMatrix(true, true);
     workerReposition.ground();
+    const shouldCull = state === "IDLE" &&
+      [...movementSpeeds.values()].every((speed) => speed <= PIT_CREW_MOVEMENT_THRESHOLD_MPS);
+    if (shouldCull !== crewFrustumCullingEnabled) {
+      setPitCrewSkinnedFrustumCulling(model, shouldCull);
+      crewFrustumCullingEnabled = shouldCull;
+    }
   };
 
   void loadTemplate()
@@ -645,10 +695,19 @@ export function createGltfPitCrew(
       updatePitCrewTireVisibility(tireProps, "IDLE", 0, false);
       modelLivery = createPitCrewLivery(model);
       group.add(model);
-      mixer = new THREE.AnimationMixer(model);
-      action = mixer.clipAction(template.animation);
-      tireAction = template.tireAnimation ? mixer.clipAction(template.tireAnimation) : null;
-      gaitAction = template.gaitAnimation ? mixer.clipAction(template.gaitAnimation) : null;
+      const crewMixer = new THREE.AnimationMixer(model);
+      mixer = crewMixer;
+      action = crewMixer.clipAction(template.animation);
+      tireAction = template.tireAnimation ? crewMixer.clipAction(template.tireAnimation) : null;
+      gaitActions = new Map();
+      for (const { prefix, clip } of template.gaitAnimations) {
+        const gaitAction = crewMixer.clipAction(clip);
+        gaitAction.setLoop(THREE.LoopPingPong, Number.POSITIVE_INFINITY);
+        gaitAction.setEffectiveWeight(0);
+        gaitAction.play();
+        gaitAction.paused = true;
+        gaitActions.set(prefix, gaitAction);
+      }
       action.play();
       action.paused = true;
       action.time = PIT_CREW_NEUTRAL_ANIMATION_S;
@@ -694,7 +753,7 @@ export function createGltfPitCrew(
       disposed = true;
       action?.stop();
       tireAction?.stop();
-      gaitAction?.stop();
+      for (const gaitAction of gaitActions.values()) gaitAction.stop();
       mixer?.stopAllAction();
       modelLivery?.dispose();
       model?.removeFromParent();

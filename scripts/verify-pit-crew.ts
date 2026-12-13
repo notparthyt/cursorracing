@@ -17,8 +17,11 @@ import {
   pitCrewAlignmentApproachProgress,
   pitCrewApproachProgress,
   pitCrewFrontClearProgress,
+  pitCrewGaitWeight,
   pitCrewGarageSideSign,
   pitCrewIsOnApproach,
+  pitCrewRearEntryShiftProgress,
+  setPitCrewSkinnedFrustumCulling,
   setPitCrewBoxGroundHeight,
   setPitCrewTireVisibility,
 } from "../src/lib/render/pit-crew-gltf";
@@ -64,6 +67,12 @@ assert.equal(choreography.state, "DONE", "the crew completes its release choreog
 assert.equal(pitCrewFrontClearProgress("CLEARING_FRONT_AND_RELEASE", 0.6), 0.6);
 assert.equal(pitCrewFrontClearProgress("DONE", 0), 1, "the front crew stays clear after the release animation");
 assert.equal(pitCrewFrontClearProgress("WAITING_FOR_TRAFFIC", 1), 0);
+assert.equal(pitCrewRearEntryShiftProgress("OPENING_SPACE", 0.5, 0), 0.5);
+assert.equal(pitCrewRearEntryShiftProgress("ALIGNING", 0, 0.25), 0.75);
+assert.equal(pitCrewRearEntryShiftProgress("CHANGING_TIRES", 1, 1), 0);
+assert.equal(pitCrewGaitWeight(0), 0, "stationary workers have no gait animation weight");
+assert.equal(pitCrewGaitWeight(0.025), 0, "sub-threshold movement does not animate the legs");
+assert.ok(pitCrewGaitWeight(0.2) > 0, "a moving worker receives gait animation weight");
 assert.equal(
   choreography.update("lane", frame, undefined, { distanceM: 36 }),
   "IDLE",
@@ -172,6 +181,26 @@ for (let frameIndex = 0; frameIndex < 30; frameIndex++) {
 const finalWorkerWorld = movingWorkerRoot.getWorldPosition(new THREE.Vector3());
 assert.ok(finalWorkerWorld.distanceTo(workerTargetWorld) < 0.001, "crew roots move to their world-space foot target");
 assert.ok(maximumWorldSpeed > 1 && maximumWorldSpeed < 25, "gait speed uses meters-per-second world displacement");
+
+const skinnedGeometry = new THREE.BoxGeometry(1, 1, 1);
+const skinnedVertexCount = skinnedGeometry.getAttribute("position").count;
+const skinIndices = new Uint16Array(skinnedVertexCount * 4);
+const skinWeights = new Float32Array(skinnedVertexCount * 4);
+for (let vertex = 0; vertex < skinnedVertexCount; vertex++) skinWeights[vertex * 4] = 1;
+skinnedGeometry.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(skinIndices, 4));
+skinnedGeometry.setAttribute("skinWeight", new THREE.Float32BufferAttribute(skinWeights, 4));
+const cullingRig = new THREE.Group();
+const cullingBone = new THREE.Bone();
+const cullingMesh = new THREE.SkinnedMesh(skinnedGeometry, new THREE.MeshBasicMaterial());
+cullingRig.add(cullingMesh);
+cullingMesh.add(cullingBone);
+cullingMesh.bind(new THREE.Skeleton([cullingBone]));
+setPitCrewSkinnedFrustumCulling(cullingRig, false);
+assert.equal(cullingMesh.frustumCulled, false, "animated crew meshes skip stale-bound culling");
+setPitCrewSkinnedFrustumCulling(cullingRig, true);
+assert.equal(cullingMesh.frustumCulled, true, "static crew meshes use refreshed frustum culling");
+assert.ok(cullingMesh.boundingBox && !cullingMesh.boundingBox.isEmpty(), "skinned mesh bounds are refreshed before culling");
+assert.ok(cullingMesh.boundingSphere && !cullingMesh.boundingSphere.isEmpty(), "skinned mesh sphere is refreshed before culling resumes");
 
 const tireModel = new THREE.Group();
 const oldTire = new THREE.Group();
@@ -291,6 +320,17 @@ void (async () => {
   assert.ok(animationChannels.some((channel) => /Pits_Tyre(New|Old)|OLD_wheel/.test(channel.getTargetNode()?.getName() ?? "")));
   assert.ok(animationChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FJ:")));
   assert.ok(animationChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FrontGuns:")));
+  const gaitWorkerPrefixes = new Set(
+    animationChannels
+      .map((channel) => channel.getTargetNode()?.getName() ?? "")
+      .filter((name) => /thigh|calf|shin|foot|toe/i.test(name))
+      .map((name) => name.slice(0, name.indexOf("Bip01")).replace(/[:.]+$/, ""))
+  );
+  assert.deepEqual(
+    [...gaitWorkerPrefixes].sort(),
+    workerPrefixes.map((prefix) => prefix.replace(/[:.]+$/, "")).sort(),
+    "leg animation tracks are partitionable into one gait clip per authored worker"
+  );
   const pitCrewMaterials = new Set(pitCrewDoc.getRoot().listMaterials().map((material) => material.getName()));
   assert.ok(pitCrewMaterials.has("SUITS"), "the pit crew has a team-suit material");
   assert.ok(pitCrewMaterials.has("KIT"), "the pit crew has a team-kit material");

@@ -2030,7 +2030,7 @@ export class DriveSession {
     const camera = new THREE.PerspectiveCamera(
       FALLBACK_COCKPIT_FOV_DEG,
       container.clientWidth / Math.max(1, container.clientHeight),
-      0.12,
+      0.05,
       5500
     );
     // The view camera also draws the driving aids (the racing line) and close-range details left out of probe/mirrors
