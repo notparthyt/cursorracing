@@ -12,9 +12,20 @@ import {
   type ReplayLapMarker,
 } from "@/lib/sim/replay-buffer";
 import type { ReplayFrame } from "@/lib/sim/lap-types";
+import {
+  CLIP_WIPE_CUT_S,
+  CLIP_WIPE_END_S,
+  drawClipWipe,
+  drawTitleWipe,
+  drawTimingTower,
+  getBroadcastFontFamily,
+  INTRO_FROM_S,
+  OUTRO_END_S,
+  TITLE_WIPE_END_S,
+  type TowerRow,
+} from "@/lib/sim/cr-broadcast";
 import type { CameraMode } from "@/types/f1";
 import type { ReplayAudioSource, ReplayCarOption } from "@/lib/drive-session";
-import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/icons/Icon";
 
 declare global {
@@ -47,8 +58,12 @@ interface ActiveExport {
   source: HTMLCanvasElement;
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
-  previous: HTMLCanvasElement;
-  transitionAt: number | null;
+  wipe: {
+    kind: "clip" | "intro" | "outro";
+    startedAt: number;
+    label: string;
+    cut: boolean;
+  } | null;
   chunks: Blob[];
   frame: number;
   saved: { timeS: number; speed: number; playing: boolean; focusId: string; cameraMode: CameraMode };
@@ -97,58 +112,13 @@ function drawLeaderboard(
   frame: ReplayFrame | null,
   cars: readonly ReplayCarOption[]
 ): void {
-  const order = replayOrder(frame, cars).slice(0, 22);
-  if (!order.length) return;
-  const scale = canvas.width / 1920;
-  const left = Math.round(28 * scale);
-  const top = Math.round(28 * scale);
-  const width = Math.min(canvas.width - left * 2, Math.round(320 * scale));
-  const header = Math.round(50 * scale);
-  const row = Math.round(27 * scale);
-  context.fillStyle = "rgba(6, 9, 14, 0.9)";
-  context.fillRect(left, top, width, header + order.length * row + Math.round(8 * scale));
-  context.fillStyle = "#f4f6f8";
-  context.font = `800 ${Math.round(20 * scale)}px system-ui, sans-serif`;
-  context.textBaseline = "middle";
-  context.fillText("CR  RACE", left + Math.round(14 * scale), top + Math.round(18 * scale));
-  context.textAlign = "right";
-  context.fillStyle = "#dfff00";
-  context.font = `700 ${Math.round(16 * scale)}px system-ui, sans-serif`;
   const lap = frame?.cars.find((car) => car.id === "player")?.lap;
-  context.fillText(lap ? `LAP ${lap}` : "LIVE", left + width - Math.round(14 * scale), top + Math.round(18 * scale));
-  context.textAlign = "left";
-  context.fillStyle = "rgba(255,255,255,0.12)";
-  context.fillRect(left, top + header, width, Math.max(1, Math.round(scale)));
-  order.forEach((car, index) => {
-    const rowTop = top + header + index * row;
-    if (car.isPlayer) {
-      context.fillStyle = "rgba(223, 255, 0, 0.18)";
-      context.fillRect(left, rowTop, width, row);
-    }
-    context.fillStyle = car.color;
-    context.fillRect(left, rowTop, Math.max(3, Math.round(4 * scale)), row);
-    context.fillStyle = index < 3 ? ["#f4d45c", "#d7e0e7", "#d68f62"][index] : "#c8d0d8";
-    context.font = `700 ${Math.round(14 * scale)}px system-ui, sans-serif`;
-    context.fillText(`P${index + 1}`, left + Math.round(12 * scale), rowTop + row / 2);
-    context.fillStyle = "#ffffff";
-    context.font = `${car.isPlayer ? "800" : "600"} ${Math.round(14 * scale)}px system-ui, sans-serif`;
-    context.fillText(car.label, left + Math.round(66 * scale), rowTop + row / 2);
-  });
-  const playerPosition = order.findIndex((car) => car.id === "player");
-  const badgeWidth = Math.round(116 * scale);
-  const badgeHeight = Math.round(58 * scale);
-  const badgeLeft = canvas.width - badgeWidth - Math.round(28 * scale);
-  context.fillStyle = "rgba(6, 9, 14, 0.9)";
-  context.fillRect(badgeLeft, top, badgeWidth, badgeHeight);
-  context.strokeStyle = "#dfff00";
-  context.lineWidth = Math.max(2, Math.round(3 * scale));
-  context.strokeRect(badgeLeft, top, badgeWidth, badgeHeight);
-  context.fillStyle = "#dfff00";
-  context.font = `900 ${Math.round(34 * scale)}px system-ui, sans-serif`;
-  context.textAlign = "center";
-  context.fillText(playerPosition >= 0 ? `P${playerPosition + 1}` : "P--", badgeLeft + badgeWidth / 2, top + badgeHeight / 2);
-  context.textAlign = "left";
-  context.textBaseline = "alphabetic";
+  const rows: TowerRow[] = replayOrder(frame, cars).slice(0, 22).map((car) => ({
+    label: car.label,
+    color: car.color,
+    isPlayer: car.isPlayer,
+  }));
+  drawTimingTower(context, canvas.width, rows, lap ? `LAP ${lap}` : "LIVE");
 }
 
 async function createAudioCapture(sources: readonly ReplayAudioSource[]): Promise<ExportAudio> {
@@ -285,6 +255,13 @@ function cameraFor(clip: ReplayHighlight, index: number): CameraMode {
   return EXPORT_CAMERAS[index % EXPORT_CAMERAS.length];
 }
 
+function labelFor(clip: ReplayHighlight): string {
+  if (clip.kind === "best-lap") return "BEST LAP";
+  if (clip.kind === "incident") return "INCIDENT";
+  if (clip.kind === "race-finish") return "THE FINISH";
+  return "REPLAY";
+}
+
 export function RaceHighlightExport(props: Props) {
   const [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState("");
@@ -317,25 +294,51 @@ export function RaceHighlightExport(props: Props) {
 
   useEffect(() => {
     const active = activeRef.current;
-    if (!active?.active || !active.armed) return;
+    if (!active?.active || !active.armed || active.wipe) return;
     const clip = active.clips[active.index];
-    if (!clip || props.timeS < clip.endS - 0.05) return;
-    if (active.index + 1 >= active.clips.length) {
-      stop();
-      return;
-    }
-    const transition = active.previous.getContext("2d");
-    if (transition) {
-      transition.drawImage(active.source, 0, 0, active.previous.width, active.previous.height);
-      active.transitionAt = performance.now();
-    }
-    active.index++;
-    const next = active.clips[active.index];
-    latest.current.onSeek(next.startS);
-    latest.current.onFocusCar(next.highlight.focusCarId);
-    latest.current.onSelectCamera(cameraFor(next.highlight, active.index));
-    latest.current.onSpeed(1);
+    if (!clip || props.timeS < clip.endS - CLIP_WIPE_CUT_S) return;
+    const next = active.clips[active.index + 1];
+    active.wipe = {
+      kind: next ? "clip" : "outro",
+      startedAt: performance.now(),
+      label: next ? labelFor(next.highlight) : "CURSOR RACING",
+      cut: false,
+    };
   }, [props.timeS, exporting]);
+
+  const cutToNext = (active: ActiveExport) => {
+    const next = active.clips[active.index + 1];
+    if (!next) return;
+    active.index++;
+    const current = latest.current;
+    current.onSeek(Math.max(current.startS, next.startS - (CLIP_WIPE_END_S - CLIP_WIPE_CUT_S) / 2));
+    current.onFocusCar(next.highlight.focusCarId);
+    current.onSelectCamera(cameraFor(next.highlight, active.index));
+    current.onSpeed(1);
+    if (!current.playing) current.onTogglePlay();
+  };
+
+  const drawWipe = (active: ActiveExport) => {
+    const wipe = active.wipe;
+    if (!wipe) return;
+    const { context, canvas } = active;
+    const elapsed = (performance.now() - wipe.startedAt) / 1000;
+    if (wipe.kind === "clip") {
+      if (!wipe.cut && elapsed >= CLIP_WIPE_CUT_S) {
+        wipe.cut = true;
+        cutToNext(active);
+      }
+      if (elapsed >= CLIP_WIPE_END_S) active.wipe = null;
+      else drawClipWipe(context, canvas.width, canvas.height, elapsed, wipe.label);
+    } else if (wipe.kind === "intro") {
+      const t = INTRO_FROM_S + elapsed;
+      if (t >= TITLE_WIPE_END_S) active.wipe = null;
+      else drawTitleWipe(context, canvas.width, canvas.height, t, wipe.label);
+    } else {
+      drawTitleWipe(context, canvas.width, canvas.height, Math.min(elapsed, OUTRO_END_S), wipe.label);
+      if (elapsed >= OUTRO_END_S + 0.4) stop();
+    }
+  };
 
   useEffect(() => () => {
     const active = activeRef.current;
@@ -391,9 +394,6 @@ export function RaceHighlightExport(props: Props) {
       setError("Could not create the highlight export canvas.");
       return;
     }
-    const previous = document.createElement("canvas");
-    previous.width = width;
-    previous.height = height;
     let audio: ExportAudio = { stream: null, dispose: () => {} };
     let stream: MediaStream | null = null;
     try {
@@ -418,8 +418,7 @@ export function RaceHighlightExport(props: Props) {
         source,
         canvas,
         context,
-        previous,
-        transitionAt: null,
+        wipe: { kind: "intro", startedAt: performance.now(), label: "HIGHLIGHTS", cut: true },
         chunks: [],
         frame: 0,
         saved: {
@@ -434,18 +433,12 @@ export function RaceHighlightExport(props: Props) {
       const draw = () => {
         if (!active.active) return;
         context.drawImage(source, 0, 0, width, height);
-        if (active.transitionAt !== null) {
-          const progress = (performance.now() - active.transitionAt) / 650;
-          if (progress >= 1) active.transitionAt = null;
-          else {
-            context.globalAlpha = 1 - Math.max(0, progress);
-            context.drawImage(previous, 0, 0, width, height);
-            context.globalAlpha = 1;
-          }
-        }
         drawLeaderboard(context, canvas, latest.current.getReplayFrameAt(latest.current.timeS), latest.current.cars);
+        drawWipe(active);
         active.frame = requestAnimationFrame(draw);
       };
+      await document.fonts.load(`italic 900 100px ${getBroadcastFontFamily()}`).catch(() => []);
+      active.wipe!.startedAt = performance.now();
       draw();
       recorder.ondataavailable = (event) => {
         if (event.data.size) active.chunks.push(event.data);
@@ -492,7 +485,7 @@ export function RaceHighlightExport(props: Props) {
       recorder.start(1000);
       setExporting(true);
       setStatus(`Recording ${Math.round(clips.reduce((sum, clip) => sum + clip.endS - clip.startS, 0) / 60)} minutes of race highlights...`);
-      props.onSeek(clips[0].startS);
+      props.onSeek(Math.max(props.startS, clips[0].startS - 1));
       props.onFocusCar(clips[0].highlight.focusCarId);
       props.onSelectCamera(cameraFor(clips[0].highlight, 0));
       props.onSpeed(1);
@@ -512,16 +505,18 @@ export function RaceHighlightExport(props: Props) {
   const availableS = props.endS - (props.raceStartS ?? props.startS);
   return (
     <div className="flex items-center gap-2">
-      <Button
-        variant="secondary"
-        size="sm"
-        icon={<Icon name="download" />}
+      <button
+        type="button"
         disabled={!exporting && availableS < MIN_HIGHLIGHT_EXPORT_SECONDS}
         onClick={exporting ? stop : begin}
-        title={`Export a 4–8 minute MP4 race edit with the recorded car liveries and race audio. Requires 4 minutes recorded.`}
+        title="Export a 4–8 minute MP4 race edit with the recorded car liveries and race audio. Requires 4 minutes recorded."
+        className="-skew-x-12 border-l-4 border-white bg-[#e10000] px-4 py-1.5 text-xs font-black uppercase italic tracking-wider text-white transition hover:bg-[#ff1a1a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:border-white/30 disabled:bg-[#0b0b0e] disabled:text-white/40"
       >
-        {exporting ? `Exporting ${Math.min((activeRef.current?.index ?? 0) + 1, activeRef.current?.clips.length ?? 1)}/${activeRef.current?.clips.length ?? 1}` : "Export highlights"}
-      </Button>
+        <span className="flex skew-x-12 items-center gap-2">
+          <Icon name="download" />
+          {exporting ? `Exporting ${Math.min((activeRef.current?.index ?? 0) + 1, activeRef.current?.clips.length ?? 1)}/${activeRef.current?.clips.length ?? 1}` : "Export highlights"}
+        </span>
+      </button>
       {error ? <span role="alert" className="max-w-64 text-[11px] text-red-300">{error}</span> : null}
       {status ? <span role="status" className="max-w-64 text-[11px] text-lc-fog">{status}</span> : null}
       {!exporting && availableS < MIN_HIGHLIGHT_EXPORT_SECONDS ? (
