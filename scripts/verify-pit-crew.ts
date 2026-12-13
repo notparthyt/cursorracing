@@ -154,6 +154,16 @@ groundPitCrewWorkerToSurface(
   0.75
 );
 assert.equal(groundedWorkerRoot.position.y, groundedWorkerY, "repeated grounding does not accumulate drift");
+groundPitCrewWorkerToSurface(
+  groundedWorkerRoot,
+  new THREE.Box3(new THREE.Vector3(-1, 1, -1), new THREE.Vector3(1, 2, 1)),
+  0.75
+);
+assert.equal(
+  groundedWorkerRoot.position.y,
+  groundedWorkerY,
+  "grounding does not move the whole worker root to follow animated boot poses"
+);
 
 const motionParent = new THREE.Group();
 motionParent.scale.setScalar(0.01);

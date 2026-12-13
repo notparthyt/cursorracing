@@ -70,6 +70,7 @@ interface WorkerRepositioner {
 let templatePromise: Promise<PitCrewTemplate> | null = null;
 let preloadScheduled = false;
 const pitBoxGroundHeights = new WeakMap<object, number>();
+const groundedPitCrewWorkers = new WeakSet<THREE.Object3D>();
 
 export function setPitCrewBoxGroundHeight(box: PitBox, height: number): void {
   if (Number.isFinite(height)) pitBoxGroundHeights.set(box, height);
@@ -168,9 +169,11 @@ export function groundPitCrewWorkerToSurface(
   feetBounds: THREE.Box3,
   groundY: number
 ): void {
+  if (groundedPitCrewWorkers.has(root)) return;
   if (!root.parent) throw new Error("Pit crew worker must belong to a scene before grounding");
   if (feetBounds.isEmpty()) throw new Error("Pit crew worker has no boot bounds to ground");
   if (!Number.isFinite(groundY)) throw new Error("Pit crew ground height must be finite");
+  groundedPitCrewWorkers.add(root);
   const correction = groundY - feetBounds.min.y;
   if (Math.abs(correction) < 0.001) return;
 
@@ -445,6 +448,7 @@ function makeWorkerRepositioner(
     const t = THREE.MathUtils.clamp(value, 0, 1);
     return t * t * (3 - 2 * t);
   };
+  let grounded = false;
   let releasedPose: Map<THREE.Object3D, { position: THREE.Vector3; rotation: THREE.Quaternion }> | null = null;
 
   const move = (
@@ -568,6 +572,7 @@ function makeWorkerRepositioner(
   };
 
   const ground = () => {
+    if (grounded) return;
     const groundY = group.getWorldPosition(new THREE.Vector3()).y;
     for (const worker of workers) {
       group.updateWorldMatrix(true, true);
@@ -579,6 +584,7 @@ function makeWorkerRepositioner(
       groundPitCrewWorkerToSurface(worker.root, feet, groundY);
     }
     group.updateWorldMatrix(true, true);
+    grounded = true;
   };
 
   return { move, ground };
@@ -663,6 +669,7 @@ export function createGltfPitCrew(
 
   const updateModel = (state: PitCrewChoreographyState, dtSeconds: number) => {
     if (!modelReady || !model || !workerReposition) return;
+    workerReposition.ground();
     const distanceM = Number.isFinite(lastContext.distanceM)
       ? Math.max(0, lastContext.distanceM as number)
       : Number.POSITIVE_INFINITY;
@@ -675,7 +682,6 @@ export function createGltfPitCrew(
     );
     applyAnimation(state, dtSeconds, movementSpeeds);
     model.updateWorldMatrix(true, true);
-    workerReposition.ground();
     const shouldCull = state === "IDLE" &&
       [...movementSpeeds.values()].every((speed) => speed <= PIT_CREW_MOVEMENT_THRESHOLD_MPS);
     if (shouldCull !== crewFrustumCullingEnabled) {
