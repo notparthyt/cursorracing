@@ -12,12 +12,15 @@ import {
   anchorPitCrewAtBox,
   createPitCrewLivery,
   groundPitCrewWorkerToSurface,
+  movePitCrewWorkerRoot,
   pitBoxGroundHeight,
   pitCrewAlignmentApproachProgress,
   pitCrewApproachProgress,
+  pitCrewFrontClearProgress,
   pitCrewGarageSideSign,
   pitCrewIsOnApproach,
   setPitCrewBoxGroundHeight,
+  setPitCrewTireVisibility,
 } from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
 
@@ -58,6 +61,9 @@ assert.equal(
 );
 for (let i = 0; i < 7; i++) choreography.update("service", frame, 1, { trafficAhead: false });
 assert.equal(choreography.state, "DONE", "the crew completes its release choreography");
+assert.equal(pitCrewFrontClearProgress("CLEARING_FRONT_AND_RELEASE", 0.6), 0.6);
+assert.equal(pitCrewFrontClearProgress("DONE", 0), 1, "the front crew stays clear after the release animation");
+assert.equal(pitCrewFrontClearProgress("WAITING_FOR_TRAFFIC", 1), 0);
 assert.equal(
   choreography.update("lane", frame, undefined, { distanceM: 36 }),
   "IDLE",
@@ -140,10 +146,63 @@ groundPitCrewWorkerToSurface(
 );
 assert.equal(groundedWorkerRoot.position.y, groundedWorkerY, "repeated grounding does not accumulate drift");
 
+const motionParent = new THREE.Group();
+motionParent.scale.setScalar(0.01);
+const movingWorkerRoot = new THREE.Group();
+motionParent.add(movingWorkerRoot);
+motionParent.updateMatrixWorld(true);
+const initialWorkerWorld = movingWorkerRoot.getWorldPosition(new THREE.Vector3());
+const workerHome = movingWorkerRoot.position.clone();
+const workerParentFoot = motionParent.worldToLocal(initialWorkerWorld.clone());
+const workerTargetWorld = initialWorkerWorld.clone().add(new THREE.Vector3(1, 0, 0.75));
+let maximumWorldSpeed = 0;
+for (let frameIndex = 0; frameIndex < 30; frameIndex++) {
+  maximumWorldSpeed = Math.max(
+    maximumWorldSpeed,
+    movePitCrewWorkerRoot(
+      movingWorkerRoot,
+      workerHome,
+      workerParentFoot,
+      workerTargetWorld,
+      0.25,
+      1 / 60
+    )
+  );
+}
+const finalWorkerWorld = movingWorkerRoot.getWorldPosition(new THREE.Vector3());
+assert.ok(finalWorkerWorld.distanceTo(workerTargetWorld) < 0.001, "crew roots move to their world-space foot target");
+assert.ok(maximumWorldSpeed > 1 && maximumWorldSpeed < 25, "gait speed uses meters-per-second world displacement");
+
+const tireModel = new THREE.Group();
+const oldTire = new THREE.Group();
+oldTire.name = "Pits_TyreOld_FRFrontTyre_AnimBone01";
+const replacementTire = new THREE.Group();
+replacementTire.name = "Pits_TyreNew_FRFrontTyre_AnimBone01";
+const unrelatedAsset = new THREE.Group();
+unrelatedAsset.name = "Pits_FrontGuns:pitstopkit_gantry_a_root";
+tireModel.add(oldTire, replacementTire, unrelatedAsset);
+setPitCrewTireVisibility(tireModel, "OPENING_SPACE", 0.3);
+assert.equal(oldTire.visible, false, "removed tire props stay hidden before service");
+assert.equal(replacementTire.visible, false, "replacement tires stay hidden during approach");
+setPitCrewTireVisibility(tireModel, "CHANGING_TIRES", 0.3);
+assert.equal(oldTire.visible, true, "removed tires follow the authored handoff window");
+assert.equal(replacementTire.visible, false, "replacement tires remain hidden while the car is stopped");
+setPitCrewTireVisibility(tireModel, "CHANGING_TIRES", 1);
+assert.equal(replacementTire.visible, false, "replacement tires do not appear before the change finishes");
+setPitCrewTireVisibility(tireModel, "WAITING_FOR_TRAFFIC", 1);
+assert.equal(replacementTire.visible, true, "replacement tires appear after the baked tire change completes");
+assert.equal(unrelatedAsset.visible, true, "crew and other imported assets are never hidden with the tires");
+setPitCrewTireVisibility(tireModel, "DONE", 1);
+assert.equal(replacementTire.visible, false, "retirement does not mark a tire change as completed");
+setPitCrewTireVisibility(tireModel, "DONE", 1, true);
+assert.equal(replacementTire.visible, true, "completed tires stay staged until the crew resets");
+setPitCrewTireVisibility(tireModel, "IDLE", 0);
+assert.equal(replacementTire.visible, false, "replacement tire props reset before the next approach");
+
 assert.doesNotMatch(
   readFileSync("src/lib/render/pit-crew-gltf.ts", "utf8"),
-  /\.visible\s*=/,
-  "pit-crew choreography never toggles visibility to hide crew or asset meshes"
+  /group\.visible\s*=/,
+  "pit-crew choreography never hides the crew group"
 );
 
 const sourceSuit = new THREE.MeshStandardMaterial({ map: new THREE.Texture() });
@@ -225,6 +284,10 @@ void (async () => {
   assert.equal(pitCrewDoc.getRoot().listAnimations().length, 1, "the optimized pit crew has one animation");
   assert.equal(pitCrewDoc.getRoot().listAnimations()[0].getName(), "Take 001", "the pit crew keeps its authored animation");
   const animationChannels = pitCrewDoc.getRoot().listAnimations()[0].listChannels();
+  assert.ok(
+    !animationChannels.some((channel) => channel.getTargetNode()?.getName().endsWith("Bip01_Master")),
+    "crew root motion is code-driven and cannot be canceled by the baked clip"
+  );
   assert.ok(animationChannels.some((channel) => /Pits_Tyre(New|Old)|OLD_wheel/.test(channel.getTargetNode()?.getName() ?? "")));
   assert.ok(animationChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FJ:")));
   assert.ok(animationChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FrontGuns:")));
