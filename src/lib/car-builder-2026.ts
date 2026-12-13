@@ -1079,6 +1079,7 @@ export function createF1Car2026(
       {
         distanceM: distanceM ?? Number.POSITIVE_INFINITY,
         trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
+        replayPlayback: telemetry.replayPlayback === true,
       }
     );
   };

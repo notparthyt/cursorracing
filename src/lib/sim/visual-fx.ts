@@ -1727,6 +1727,7 @@ export class SimVisualFxManager {
       for (let i = 0; i < 4; i++) bt[i] = heat.tempsC[i];
       syntheticTelemetry.trackDistanceM = peer.trackS;
       syntheticTelemetry.pitLane = pitLaneForCrew;
+      syntheticTelemetry.replayPlayback = peer.replayPlayback === true;
       entry.pitLaneLastFrame = Boolean(peer.pitLane);
       entry.pitCrewWasAtBox = pitCrewRendering;
 

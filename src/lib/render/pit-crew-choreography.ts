@@ -52,6 +52,21 @@ export class PitCrewChoreography {
       return this.currentState;
     }
 
+    if (context.replayPlayback) {
+      this.trafficClearS = 0;
+      this.elapsedS = 0;
+      if (phase === "service") {
+        this.currentState = progress >= 1 ? "WAITING_FOR_TRAFFIC" : "CHANGING_TIRES";
+      } else if (exitPhases.has(phase)) {
+        this.currentState = "CLEARING_FRONT_AND_RELEASE";
+      } else if (approachPhases.has(phase) && distanceM <= PIT_CREW_APPROACH_REACH_M) {
+        this.currentState = distanceM <= PIT_CREW_ALIGNMENT_REACH_M ? "ALIGNING" : "OPENING_SPACE";
+      } else {
+        this.currentState = "IDLE";
+      }
+      return this.currentState;
+    }
+
     switch (this.currentState) {
       case "IDLE":
         if (phase === "service") this.enter("CHANGING_TIRES");

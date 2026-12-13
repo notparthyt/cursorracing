@@ -4864,6 +4864,7 @@ export class DriveSession {
         isAiPeer: look?.isAiPeer ?? true,
         ...(car.pitLane ? { pitLane: car.pitLane } : {}),
         ...(car.pit ? { inPit: true } : {}),
+        replayPlayback: true,
         // The frames hold the body's pose: the rig rests the wheels on the road under each corner
         wheels: { ground: physics.groundQuery ?? null },
       };

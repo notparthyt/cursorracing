@@ -132,6 +132,7 @@ export interface InterpolatedPeerState {
     serviceProgress?: number;
     trafficAhead?: boolean;
   } | null;
+  replayPlayback?: boolean;
   /** Sender's circuit, when it reports one */
   trackId?: string;
   position: THREE.Vector3;

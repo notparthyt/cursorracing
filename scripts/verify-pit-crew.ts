@@ -64,6 +64,27 @@ assert.equal(
   "the choreography resets for the next stop"
 );
 
+const replayChoreography = new PitCrewChoreography();
+replayChoreography.update("service", frame, 1);
+replayChoreography.update("exit", frame, undefined);
+for (let i = 0; i < 7; i++) replayChoreography.update("exit", frame, undefined);
+assert.equal(replayChoreography.state, "DONE", "the live sequence has finished before replay begins");
+assert.equal(
+  replayChoreography.update("service", frame, 0.42, { replayPlayback: true }),
+  "CHANGING_TIRES",
+  "replay seeking into service restores the baked tire-change animation from a completed live state"
+);
+assert.equal(
+  replayChoreography.update("service", frame, 0.8, { replayPlayback: true }),
+  "CHANGING_TIRES",
+  "replay service animation follows the recorded tire-change progress"
+);
+assert.equal(
+  replayChoreography.update("service", frame, 1, { replayPlayback: true }),
+  "WAITING_FOR_TRAFFIC",
+  "replay reaches the completed service pose at the recorded end of the tire change"
+);
+
 const pitBoxPose = { index: 0, x: 14, y: 1.5, z: -28, yawRad: 0.6, laneM: 0, offsetM: 0 };
 const laneApproach = { laneM: 20, offsetM: 0, phase: "in" as const, inLimitZone: true };
 assert.ok(pitCrewIsOnApproach(laneApproach, pitBoxPose), "the crew becomes visible during the pit-box approach");

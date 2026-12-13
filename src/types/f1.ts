@@ -793,6 +793,8 @@ export interface CarTelemetry {
     trafficAhead?: boolean;
     boxIndex?: number;
   } | null;
+  /** True when pit-lane state is being sampled from replay frames rather than live simulation */
+  replayPlayback?: boolean;
   /** The player's pit stop: limiter, the way to the box, the crew's work (pit/pit-stop.ts); absent where there are none */
   pit?: PitTelemetry;
   /** Verdict on the lap that was just completed (set together with `lapCount` / `lastLapTimeMs`) */

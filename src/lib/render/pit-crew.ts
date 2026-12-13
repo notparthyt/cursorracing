@@ -27,6 +27,7 @@ export interface PitCrewMotionContext {
   distanceM?: number;
   trafficAhead?: boolean;
   retired?: boolean;
+  replayPlayback?: boolean;
 }
 
 export interface PitCrew {

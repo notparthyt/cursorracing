@@ -811,6 +811,7 @@ export function sanitizeReplayTelemetry(base: CarTelemetry): CarTelemetry {
     race: base.race ? { ...base.race, pitStop: undefined } : base.race,
     pit: undefined,
     pitLane: undefined,
+    replayPlayback: true,
     longitudinalG: 0,
     lateralG: 0,
     verticalG: 1,
@@ -850,6 +851,7 @@ export function applyReplayCarTelemetry(target: CarTelemetry, car: ReplayCarStat
   target.turboBoostBar = 1 + throttle * 2;
   target.pit = undefined;
   target.pitLane = car.pitLane ?? null;
+  target.replayPlayback = true;
   target.onKerbLeft = false;
   target.onKerbRight = false;
   target.engineStalled = false;
