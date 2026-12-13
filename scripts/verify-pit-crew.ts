@@ -8,11 +8,32 @@ import { F12026CarSim } from "../src/lib/sim/f12026-car/F12026CarSim";
 import { createPitCrew } from "../src/lib/render/pit-crew";
 import {
   anchorPitCrewAtBox,
+  createGltfPitCrew,
   createPitCrewLivery,
 } from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
 
 const chassis = new THREE.Group();
+const lightweightCrew = createGltfPitCrew(chassis, "#ff0000", "#ffffff", { animated: false });
+assert.ok(
+  lightweightCrew.group.getObjectByName("PIT_CREW_TYRE_0"),
+  "Low-quality crews use the lightweight procedural model"
+);
+assert.equal(
+  lightweightCrew.group.getObjectByName("PIT_CREW_GLTF"),
+  undefined,
+  "Low-quality crews do not instantiate the animated GLTF"
+);
+lightweightCrew.update("idle", 1 / 60);
+assert.equal(lightweightCrew.group.visible, true, "the lightweight crew stays visible at its pit box");
+const lightweightWorker = lightweightCrew.group.getObjectByName("PIT_CREW_TYRE_0");
+assert.ok(lightweightWorker, "the lightweight crew contains a tyre technician");
+const lightweightSuit = lightweightWorker.children[0];
+assert.ok(lightweightSuit instanceof THREE.Mesh, "the lightweight crew has a suit mesh");
+assert.ok(lightweightSuit.material instanceof THREE.MeshStandardMaterial, "the suit uses a standard material");
+assert.equal(lightweightSuit.material.color.getHexString(), "ff0000", "the lightweight crew keeps the team livery");
+lightweightCrew.dispose();
+
 const wheels = Array.from({ length: 4 }, (_, index) => {
   const wheel = new THREE.Group();
   wheel.position.set(index % 2 === 0 ? 0.77 : -0.77, 0.36, index < 2 ? 1.42 : -1.48);

@@ -1343,7 +1343,7 @@ export class SimVisualFxManager {
     const rb22 = this.rb22ForAi && peer.isAiPeer && rigKind(peer.vehicle) === 'f1';
     const skin = ghost ? null : rb22 ? rb22OpponentSkin(peer.visualLiveryCode) : opponentSkin(peer.vehicle, liveryCodeOf(peer), roomAiSlotOf(peer));
     const pooled = this.pool.get(poolKey(peer.vehicle, ghost, rb22))?.pop();
-    const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin, ghost, rb22);
+    const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin, ghost, rb22, this.graphicsQuality !== 'low');
     if (!ghost && !this.rigHeadlights.has(rig)) {
       const carId = rb22 ? 'hyper-rb22' : peer.vehicle ? carForVehicle(peer.vehicle).id : 'lc26';
       const hl = new CarHeadlights(carId, { lightsOnly: true, pooledFlares: true });
@@ -1550,7 +1550,7 @@ export class SimVisualFxManager {
   /** One parked rig for the pool, out of sight (its model attaches a task later, from the cached template) */
   private buildParked(b: PrewarmBuild): SimCarRig {
     const { vehicle, livery, skin, ghost, rb22 = false } = b;
-    const rig = buildOpponentRig(vehicle, livery, skin, ghost, rb22);
+    const rig = buildOpponentRig(vehicle, livery, skin, ghost, rb22, this.graphicsQuality !== 'low');
     if (!ghost) {
       const carId = rb22 ? 'hyper-rb22' : vehicle ? carForVehicle(vehicle).id : 'lc26';
       const hl = new CarHeadlights(carId, { lightsOnly: true, pooledFlares: true });
@@ -2040,17 +2040,22 @@ function buildOpponentRig(
   livery: LiveryConfig,
   skin: PortedSkin | null,
   ghost: boolean,
-  rb22 = false
+  rb22 = false,
+  animatedPitCrew = true
 ): SimCarRig {
   let rig: SimCarRig;
   const kind = rigKind(vehicle);
   if (kind === 'f1' && rb22) {
     const model = vehicleModelSpec(vehicle ?? 'lc26');
-    rig = createRB22CarRig(model.rigConfig.chassis, livery, 'opponents', skin);
+    rig = createRB22CarRig(model.rigConfig.chassis, livery, 'opponents', skin, animatedPitCrew);
   } else if (kind === 'f1') {
-    rig = createF1Car2026(livery, 'medium', undefined, { opponent: true });
+    rig = createF1Car2026(livery, 'medium', undefined, { opponent: true, animatedPitCrew });
   } else if (kind === 'lc25') {
-    rig = createF1Car2026(livery, 'medium', LC25_MODEL_URL, { opponent: true, chassis: LC25_CAR_CONFIG.chassis });
+    rig = createF1Car2026(livery, 'medium', LC25_MODEL_URL, {
+      opponent: true,
+      chassis: LC25_CAR_CONFIG.chassis,
+      animatedPitCrew,
+    });
   } else {
     const own = PORTED_ONLY[kind];
     rig = createPortedCarRig({

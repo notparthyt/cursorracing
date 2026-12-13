@@ -91,6 +91,7 @@ export function createRB22CarRig(
   initialLivery: LiveryConfig,
   assetTask: AssetTaskId = "car",
   initialSkin?: PortedSkin | null,
+  animatedPitCrew = true,
 ): SimCarRig {
   const root = new THREE.Group();
   root.name = "RB22_RIG";
@@ -299,7 +300,9 @@ export function createRB22CarRig(
                 : telemetry.race?.pitStop?.phase ?? "lane";
       if (!pitCrew && opponent && pitPhase === "lane") return;
       if (!pitCrew) {
-        pitCrew = createGltfPitCrew(chassisGroup, livery.primary, livery.accent);
+        pitCrew = createGltfPitCrew(chassisGroup, livery.primary, livery.accent, {
+          animated: animatedPitCrew,
+        });
         pitCrew.setWheels(pitWheels);
       }
       const crewParent = root.parent;

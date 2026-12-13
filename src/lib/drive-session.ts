@@ -2949,8 +2949,9 @@ export class DriveSession {
       const def = carById(car);
       const model = rigModel(car);
       carRigBody = skinFor(car)?.modelUrl ?? null;
+      const animatedPitCrew = settings.graphics.quality !== "low";
       const rig = def.id === "hyper-rb22"
-        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car))
+        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car), animatedPitCrew)
         : def.modelUrl
           ? createPortedCarRig({
             url: def.modelUrl,
@@ -2980,7 +2981,11 @@ export class DriveSession {
               physics.tireCompound,
               def.physics === "lc25" ? LC25_MODEL_URL : LC26_MODEL_URL,
               // WebGL: the model's rigid bodywork casts through a simplified twin, as a ported car's
-              { ...(def.physics === "lc25" ? { chassis: model.rigConfig.chassis } : {}), shadowTwin: !prepared && settings.graphics.quality !== "low" }
+              {
+                ...(def.physics === "lc25" ? { chassis: model.rigConfig.chassis } : {}),
+                shadowTwin: !prepared && settings.graphics.quality !== "low",
+                animatedPitCrew,
+              }
             );
       rig.setLivery(livery);
       rig.setTireCompound(physics.tireCompound);
@@ -5644,7 +5649,7 @@ export class DriveSession {
     const settleWarmup = () => {
       if (warmupSettled || disposed) return;
       warmupSettled = true;
-      preloadPitCrewGltf();
+      if (settings.graphics.quality !== "low") preloadPitCrewGltf();
       setMenuReady(true);
       setCircuitWarming(false);
       const nowMs = performance.now();

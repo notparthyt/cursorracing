@@ -131,8 +131,21 @@ export function preloadPitCrewGltf(): void {
 export function createGltfPitCrew(
   chassisGroup?: THREE.Group,
   initialPrimary = "#182431",
-  initialAccent = "#32d4e8"
+  initialAccent = "#32d4e8",
+  options: { animated?: boolean } = {}
 ): PitCrew {
+  if (options.animated === false) {
+    const crew = createPitCrew(chassisGroup);
+    crew.setTeamColor(initialPrimary, initialAccent);
+    return {
+      ...crew,
+      update: (phase, dtSeconds, serviceProgress) => {
+        crew.update(phase, dtSeconds, serviceProgress);
+        if (phase === "idle") crew.group.visible = true;
+      },
+    };
+  }
+
   const group = new THREE.Group();
   group.name = "PIT_CREW";
   group.visible = false;
