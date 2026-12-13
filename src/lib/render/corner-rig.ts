@@ -496,7 +496,6 @@ export function updateCorners(
     const amount = THREE.MathUtils.smoothstep(Math.abs(speedMs), BLUR_ON_MS, BLUR_FULL_MS);
     for (const c of corners) if (c.blur) updateWheelBlur(c.blur, amount);
   }
-  const visualRotationRad = wheelVisualRotationRad(wheelRotationRad);
   if (wheels) _carQInv.copy(wheels.quaternion).invert();
   let detail = wheels?.detail ?? 2;
   if (
@@ -521,7 +520,7 @@ export function updateCorners(
         c.steer.rotation.y = roadWheelRad * (inside ? ACKERMANN_INSIDE : ACKERMANN_OUTSIDE);
       }
     }
-    c.spin.rotation.x = visualRotationRad;
+    c.spin.rotation.x = wheelRotationRad;
     if (!wheels) continue;
     const roadY = cornerRoadHeight(c, wheels, _normal);
     if (!state || !c.tyre) {
@@ -532,6 +531,6 @@ export function updateCorners(
     const look = wheels.look?.[i];
     if (look) c.tyre.setLook(look);
     if (_normal.lengthSq() === 0) contactsNormal(c, wheels.tyres, _normal);
-    seatTyre(c, c.tyre, state, wheels, roadY, _normal, detail, visualRotationRad);
+    seatTyre(c, c.tyre, state, wheels, roadY, _normal, detail, wheelRotationRad);
   }
 }
