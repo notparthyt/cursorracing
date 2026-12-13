@@ -520,7 +520,7 @@ export function updateCorners(
         c.steer.rotation.y = roadWheelRad * (inside ? ACKERMANN_INSIDE : ACKERMANN_OUTSIDE);
       }
     }
-    c.spin.rotation.x = wheelRotationRad;
+    c.spin.rotation.x = wheelVisualRotationRad(wheelRotationRad);
     if (!wheels) continue;
     const roadY = cornerRoadHeight(c, wheels, _normal);
     if (!state || !c.tyre) {
