@@ -565,7 +565,6 @@ function followDamped3(cur: THREE.Vector3, vel: THREE.Vector3, prev: THREE.Vecto
 // Rotates a camera (which looks down -Z) to look along the car's +Z forward axis
 const CAM_FORWARD_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 const CAM_X_AXIS = new THREE.Vector3(1, 0, 0);
-const COCKPIT_FORWARD_SHIFT_M = 0.5;
 
 /** What the view camera reads from the player's car */
 export type CameraRigCar = Pick<
@@ -823,7 +822,6 @@ export class CameraRig {
       // model's position, pitch and field of view
       f.chassis.updateWorldMatrix(true, false);
       camera.position.copy(anchor.pos);
-      if (mode === "cockpit") camera.position.z += COCKPIT_FORWARD_SHIFT_M;
       camera.position.applyMatrix4(f.chassis.matrixWorld);
       f.chassis.getWorldQuaternion(camera.quaternion);
       camera.quaternion.multiply(CAM_FORWARD_FLIP);
@@ -928,7 +926,7 @@ export class CameraRig {
       // Reference Image 3: Driver Eye-Point Camera inside cockpit framing full Butterfly Steering Wheel OLED, Labeled Buttons, Rotary Dials, 3D Gloved Hands, Wing Mirrors & Wheel Brows under Halo
       camera.position
         .copy(renderCarPos)
-        .addScaledVector(carForward, 0.21 - physics.pitchRad * 0.2 + COCKPIT_FORWARD_SHIFT_M)
+        .addScaledVector(carForward, 0.21 - physics.pitchRad * 0.2)
         .addScaledVector(carRight, -physics.rollRad * 0.22)
         .addScaledVector(carUp, 0.675 + physics.rideHeightOffsetM + kerbShake * 0.32);
       camera.up
