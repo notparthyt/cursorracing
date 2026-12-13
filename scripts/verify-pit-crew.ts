@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { NodeIO } from "@gltf-transform/core";
+import { NodeIO, type Node as GltfNode } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
@@ -140,6 +140,23 @@ void (async () => {
     .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
   const pitCrewDoc = await io.readBinary(readFileSync("public/cars/pit-stop/pit-stop.glb"));
   const pitCrewNodes = new Set(pitCrewDoc.getRoot().listNodes().map((node) => node.getName()));
+  const pitCrewScene = pitCrewDoc.getRoot().listScenes()[0];
+  assert.ok(pitCrewScene, "the pit crew has a default scene");
+  const sceneNodes = new Set<GltfNode>();
+  const collectSceneNodes = (node: GltfNode): void => {
+    if (sceneNodes.has(node)) return;
+    sceneNodes.add(node);
+    for (const child of node.listChildren()) collectSceneNodes(child);
+  };
+  for (const child of pitCrewScene.listChildren()) collectSceneNodes(child);
+  for (const node of sceneNodes) {
+    const skin = node.getSkin();
+    if (!skin) continue;
+    assert.ok(
+      skin.listJoints().every((joint) => sceneNodes.has(joint)),
+      `skinned node "${node.getName()}" has all of its bones in the default scene`
+    );
+  }
   assert.equal(pitCrewDoc.getRoot().listAnimations().length, 1, "the optimized pit crew has one animation");
   assert.equal(pitCrewDoc.getRoot().listAnimations()[0].getName(), "Take 001", "the pit crew keeps its authored animation");
   const animationChannels = pitCrewDoc.getRoot().listAnimations()[0].listChannels();

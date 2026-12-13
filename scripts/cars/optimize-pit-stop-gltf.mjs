@@ -66,6 +66,28 @@ for (const child of [...rootNode.listChildren()]) {
   if (!KEEP_ROOTS.has(child.getName())) rootNode.removeChild(child);
 }
 
+const sceneNodes = new Set();
+const collectSceneNodes = (parent) => {
+  for (const child of parent.listChildren()) {
+    if (sceneNodes.has(child)) continue;
+    sceneNodes.add(child);
+    collectSceneNodes(child);
+  }
+};
+collectSceneNodes(scene);
+const removeOrphanedSkinnedMeshes = (parent) => {
+  for (const child of [...parent.listChildren()]) {
+    const skin = child.getSkin();
+    if (skin && skin.listJoints().some((joint) => !sceneNodes.has(joint))) {
+      console.warn(`Removing skinned mesh "${child.getName()}" with joints outside the active scene`);
+      parent.removeChild(child);
+      continue;
+    }
+    removeOrphanedSkinnedMeshes(child);
+  }
+};
+removeOrphanedSkinnedMeshes(scene);
+
 const keptNodes = new Set();
 const keepDescendants = (node) => {
   keptNodes.add(node);
