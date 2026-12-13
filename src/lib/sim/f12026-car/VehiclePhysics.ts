@@ -1616,6 +1616,16 @@ export class VehiclePhysics {
   /** Ground-level origin of the car model (body point straight below the CG at static height) */
   public readonly modelPosition = new THREE.Vector3();
 
+  /** Holds the car exactly in place for a pit service, clearing motion carried by the previous sub-step. */
+  public holdInPlace(position: THREE.Vector3, quaternion: THREE.Quaternion): void {
+    this.position.copy(position);
+    this.quaternion.copy(quaternion);
+    this.velocity.set(0, 0, 0);
+    this.angularVelocity.set(0, 0, 0);
+    this.prevVelocity.set(0, 0, 0);
+    for (const wheel of this.wheels) wheel.omega = 0;
+  }
+
   public readonly wheels: [WheelState, WheelState, WheelState, WheelState];
   public readonly telemetry: VehicleTelemetry;
 

@@ -7425,6 +7425,7 @@ export class DriveSession {
           }
           if (step.serviced) servicePitStop(step.serviced.compound, step.serviced.repair);
           physics.telemetry.pit = pitStop.enabled ? step.telemetry : undefined;
+          physics.pitHold = pitStop.enabled && pitStop.controlsLocked;
           // At the flag: a required stop not made is time added (30 s each); open-wheel dry races also require two dry compounds
           const status = physics.telemetry.race;
           const missing = pitStop.stopsRequired - step.telemetry.stopsMade;
@@ -7438,6 +7439,7 @@ export class DriveSession {
             }
           }
         }
+        if (!pitStop.lane) physics.pitHold = false;
         const rollingPaceMs =
           !physics.telemetry.pitLane && physics.telemetry.race?.phase === "racing"
             ? physics.telemetry.race.rollingFormation?.paceMs

@@ -40,17 +40,20 @@ const fail = (msg: string) => {
 const playerCrew = createPitCrew();
 playerCrew.update("lane", 1 / 60);
 const playerCrewVisible = playerCrew.group.visible;
-const playerCrewBodyVisible = playerCrew.group.getObjectByName("PIT_CREW_TYRE_0")?.visible === true;
+playerCrew.update("box_entry", 1 / 60);
+const playerCrewAtBoxVisible = playerCrew.group.visible;
 playerCrew.update("service", 1 / 60, 0.1);
 const playerCrewGunVisible =
   playerCrew.group.getObjectByName("PIT_CREW_IMPACT_GUN_0")?.visible === true;
 playerCrew.dispose();
-if (!playerCrewVisible || !playerCrewBodyVisible) {
-  fail("the player's pit crew did not become visible when entering the pit lane");
+if (playerCrewVisible) {
+  fail("the player's pit crew appeared before reaching its box");
+} else if (!playerCrewAtBoxVisible) {
+  fail("the player's pit crew did not appear at its box");
 } else if (!playerCrewGunVisible) {
   fail("the player's impact gun did not become visible during a service drill");
 } else {
-  console.log("ok    player pit crew loads in the lane and shows its impact gun during service");
+  console.log("ok    player pit crew waits at the box and shows its impact gun during service");
 }
 
 const activeCrewIds = selectActiveAiPitCrews([

@@ -1503,6 +1503,8 @@ export class F12026CarSim implements SimulatorCar {
   public readonly worldPosition = new THREE.Vector3();
   public readonly worldQuaternion = new THREE.Quaternion();
   public readonly worldVelocity = new THREE.Vector3();
+  private readonly pitHoldPosition = new THREE.Vector3();
+  private readonly pitHoldQuaternion = new THREE.Quaternion();
   public readonly wheels: [AdapterWheel, AdapterWheel, AdapterWheel, AdapterWheel];
   /** Visual tyre state per corner (FR, FL, RR, RL), refreshed in `syncPose()`. Read-only for consumers. */
   public readonly tyreVisuals: [TyreVisualState, TyreVisualState, TyreVisualState, TyreVisualState];
@@ -1672,6 +1674,8 @@ export class F12026CarSim implements SimulatorCar {
    * gear with the throttle up, the car goes: moving before the lights go out is the jump start
    */
   public gridHold = false;
+  /** A pit service pins the car in its box until the crew releases it. */
+  public pitHold = false;
   /** A race is on for this car, whatever its class (`SimulatorCar.inRace`) */
   public inRace = false;
   /** On the grid hold, the driver has had the clutch in or lifted since it armed (`readyOnGrid`) */
@@ -2987,7 +2991,11 @@ export class F12026CarSim implements SimulatorCar {
     // Held, the car stays on its spot until the driver lets the clutch out in gear with the throttle up;
     // autopilot stays pinned on the grid through the red lights so it cannot jump the start
     const pinned =
-      held && (this.aiAutopilot || !this.gridReady || keptOnGrid(v.velocity.length(), v.gear !== 0, inputs.clutch ?? 0, inputs.throttle ?? 0));
+      this.pitHold ||
+      (held &&
+        (this.aiAutopilot ||
+          !this.gridReady ||
+          keptOnGrid(v.velocity.length(), v.gear !== 0, inputs.clutch ?? 0, inputs.throttle ?? 0)));
     for (let k = 0; k < ticks; k++) {
       if (rim !== null && rimFrom !== null) inputs.analogSteer = rimFrom + ((rim - rimFrom) * (k + 1)) / ticks;
       const cmd: {
@@ -3028,8 +3036,13 @@ export class F12026CarSim implements SimulatorCar {
       };
       // A car whose state has blown up hands back a non-finite command: the rack must not keep it past the rescue
       this.steerCmd = Number.isFinite(vin.steer) ? vin.steer : 0;
+      if (this.pitHold) {
+        this.pitHoldPosition.copy(v.position);
+        this.pitHoldQuaternion.copy(v.quaternion);
+      }
       _v.copy(v.velocity);
       v.step(CONTROL_DT_S, vin);
+      if (this.pitHold) v.holdInPlace(this.pitHoldPosition, this.pitHoldQuaternion);
       // Barrier contact this tick, while moving: every fixed step is counted, not only a frame's last
       if (v.telemetry.wallContact && v.velocity.length() > WALL_CONTACT_MIN_SPEED_MS) this.wallContactS += v.lastStepTimeS;
       this.updateBrakes(CONTROL_DT_S);

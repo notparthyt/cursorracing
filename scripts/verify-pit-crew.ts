@@ -4,7 +4,9 @@ import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
+import { F12026CarSim } from "../src/lib/sim/f12026-car/F12026CarSim";
 import { createPitCrew } from "../src/lib/render/pit-crew";
+import { createFlatTestTrack } from "./lib/flat-track";
 
 const chassis = new THREE.Group();
 const wheels = Array.from({ length: 4 }, (_, index) => {
@@ -17,7 +19,7 @@ crew.setWheels(wheels);
 assert.equal(crew.group.visible, false, "the crew is hidden outside a pit stop");
 
 crew.update("lane", 1 / 60);
-assert.equal(crew.group.visible, true, "the crew loads as soon as the car enters the pit lane");
+assert.equal(crew.group.visible, false, "the crew waits at the box instead of appearing on pit-lane entry");
 
 crew.update("stop_go", 1 / 60);
 assert.equal(crew.group.visible, false, "a stop-and-go penalty does not summon the crew");
@@ -86,6 +88,22 @@ void (async () => {
   assert.ok(pitCrewNodes.has("Pits_TyreOld_FL:FrontTyre_AnimBone01"), "the optimized pit crew keeps the old front tire");
   assert.ok(pitCrewNodes.has("Pits_FrontGuns:pitstopkit_gantry_a_root"), "the optimized pit crew keeps the front impact guns");
   assert.ok(!pitCrewNodes.has("F1Car_AnimBone"), "the optimized pit crew does not carry the old car body");
+
+  const heldCar = new F12026CarSim(createFlatTestTrack());
+  heldCar.restorePose({ x: 0, z: 100, yawRad: 0, speedMs: 20, s: 100 });
+  const heldPosition = heldCar.worldPosition.clone();
+  heldCar.pitHold = true;
+  heldCar.step(1 / 60, { throttle: 1, brake: 0 });
+  assert.ok(
+    heldCar.worldPosition.distanceTo(heldPosition) < 1e-6,
+    "pit hold pins the car exactly in the box"
+  );
+  heldCar.pitHold = false;
+  heldCar.step(1 / 60, { throttle: 1, brake: 0 });
+  assert.ok(
+    heldCar.worldPosition.z > heldPosition.z,
+    "pit hold releases the car after service"
+  );
 
   console.log("Pit crew phase and animation checks passed");
 })().catch((error) => {

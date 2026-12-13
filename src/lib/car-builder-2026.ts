@@ -1026,11 +1026,6 @@ export function createF1Car2026(
       pitCrew = null;
       return;
     }
-    if (!pitCrew) {
-      pitCrew = createGltfPitCrew(chassisGroup, initialLivery.primary, initialLivery.accent);
-      pitCrew.setWheels(wheels);
-      root.add(pitCrew.group);
-    }
     const pitPhase =
       pitService
         ? "service"
@@ -1045,6 +1040,12 @@ export function createF1Car2026(
                 ? "box_entry"
                 : "lane"
               : telemetry.race?.pitStop?.phase ?? "lane";
+    if (!pitCrew && pitPhase === "lane") return;
+    if (!pitCrew) {
+      pitCrew = createGltfPitCrew(chassisGroup, initialLivery.primary, initialLivery.accent);
+      pitCrew.setWheels(wheels);
+      root.add(pitCrew.group);
+    }
     const racePitBox = playerStanding?.pitBox;
     const serviceProgress =
       telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0

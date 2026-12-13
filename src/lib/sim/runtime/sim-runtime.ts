@@ -457,6 +457,7 @@ export class SimRuntime {
     if (this.car) {
       this.car.raceControl = race.ownRaceControl;
       this.car.gridHold = false;
+      this.car.pitHold = false;
       this.car.inRace = false;
       this.car.speedLimiterMs = undefined;
       this.car.aiSpeedCapMs = Infinity;

@@ -77,26 +77,19 @@ export function createGltfPitCrew(
     lastPhase = phase;
     lastProgress = Number.isFinite(serviceProgress) ? THREE.MathUtils.clamp(serviceProgress as number, 0, 1) : 0;
     const visible =
-      phase === "lane" ||
       phase === "box_entry" ||
       phase === "service" ||
       phase === "box_exit" ||
       releaseActive;
     group.visible = visible;
     const servicing = phase === "service";
-    if (chassisGroup) chassisGroup.visible = !servicing;
     for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = servicing ? false : originalVisible;
 
     if (!modelReady || !mixer || !action) {
       fallback.update(phase, 0, serviceProgress);
       return;
     }
-    const time =
-      phase === "service"
-        ? lastProgress * ANIMATION_DURATION_S
-        : phase === "lane" || phase === "box_entry"
-          ? 0
-          : ANIMATION_DURATION_S;
+    const time = phase === "service" ? lastProgress * ANIMATION_DURATION_S : 0;
     mixer.setTime(time);
     mixer.update(0);
   };
@@ -149,7 +142,6 @@ export function createGltfPitCrew(
       mixer?.stopAllAction();
       fallback.dispose();
       model?.removeFromParent();
-      if (chassisGroup) chassisGroup.visible = true;
       for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;
       group.removeFromParent();
     },

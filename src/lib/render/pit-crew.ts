@@ -259,7 +259,6 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
 
     const releaseActive = releaseElapsedS >= 0;
     const visible =
-      phase === "lane" ||
       phase === "box_entry" ||
       phase === "service" ||
       phase === "box_exit" ||

@@ -88,6 +88,7 @@ const MEMBERS: Record<keyof SimulatorCar, MemberKind> = {
   trackLimitsMode: "config",
   trackLimitsHold: "config",
   gridHold: "config",
+  pitHold: "config",
   inRace: "config",
   speedLimiterMs: "config",
   aiSelfRecovery: "config",
