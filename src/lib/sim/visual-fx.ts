@@ -54,6 +54,7 @@ import { CarHeadlights, type HeadlightBeam } from '@/lib/render/car-headlights';
 import { makeWetLamp, type WetLamp } from '@/lib/render/wet-road-lamps';
 import { TyreSpray } from '@/lib/render/tyre-spray';
 import { AI_PIT_CREW_REACH_M, selectActiveAiPitCrews } from '@/lib/render/pit-crew-budget';
+import { pitCrewBoxForPitLane, pitCrewIsOnApproach } from '@/lib/render/pit-crew-gltf';
 import type { EffectsGpu } from '@/lib/render/effects-gpu';
 import { disposeTree } from '@/lib/render/dispose-tree';
 import { LIVERIES, liveryForDriverCode, resolveLivery } from '@/lib/track-data';
@@ -1598,15 +1599,25 @@ export class SimVisualFxManager {
 
   private updateOpponentCars(dt: number, peers: InterpolatedPeerState[]): void {
     const activeIds = new Set<string>();
-    const pitCrewCandidates: { peerId: string; distanceM: number; atBox: boolean; servicing: boolean }[] = [];
+    const pitCrewCandidates: {
+      peerId: string;
+      distanceM: number;
+      atBox: boolean;
+      servicing: boolean;
+      approaching: boolean;
+    }[] = [];
     for (const peer of peers) {
       const pitLane = peer.pitLane;
-      if (!pitLane) continue;
+      if (!pitLane || peer.race?.retired) continue;
       const servicing = pitLane.phase === 'service' || typeof pitLane.serviceProgress === 'number';
       const atBox = Boolean(pitLane.atBox);
-      if (!atBox && !servicing) continue;
+      const box = pitCrewBoxForPitLane(pitLane);
+      const approaching = Boolean(box && pitCrewIsOnApproach(pitLane, box));
+      if (!atBox && !servicing && !approaching) continue;
       const distanceM = this.playerPosValid ? peer.position.distanceTo(this.playerPos) : 0;
-      if (distanceM <= AI_PIT_CREW_REACH_M) pitCrewCandidates.push({ peerId: peer.peerId, distanceM, atBox, servicing });
+      if (distanceM <= AI_PIT_CREW_REACH_M) {
+        pitCrewCandidates.push({ peerId: peer.peerId, distanceM, atBox, servicing, approaching });
+      }
     }
     const activeAiPitCrewIds = selectActiveAiPitCrews(pitCrewCandidates);
 

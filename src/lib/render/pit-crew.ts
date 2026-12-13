@@ -33,6 +33,9 @@ interface CrewMember {
 export interface PitCrew {
   group: THREE.Group;
   setWheels: (wheels: readonly THREE.Object3D[]) => void;
+  setApproachProgress?: (progress: number, dtSeconds: number) => void;
+  updateTireProps?: (servicing: boolean, serviceProgress: number) => void;
+  setPropsOnly?: () => void;
   setTeamColor: (primary: string, accent?: string) => void;
   update: (phase: PitCrewPhase, dtSeconds: number, serviceProgress?: number) => void;
   dispose: () => void;
@@ -85,6 +88,7 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
   const wheelAnchors: THREE.Object3D[] = [];
   const wheelVisibility = new Map<THREE.Object3D, boolean>();
   const jackLifts: THREE.Group[] = [];
+  let propsOnly = false;
 
   const addMesh = (
     parent: THREE.Object3D,
@@ -233,6 +237,35 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     }
   };
 
+  const updateTireProps = (servicing: boolean, progress: number) => {
+    if (propsOnly) group.visible = servicing;
+    const oldSettled = smooth((progress - 0.48) / 0.08);
+    const newProgress = smooth((progress - 0.54) / 0.26);
+    for (const worker of workers) {
+      if (worker.jackHandler) continue;
+      if (worker.oldTyre) {
+        worker.oldTyre.visible = servicing && progress >= 0.25 && progress < 0.84;
+        worker.oldTyre.position.copy(worker.wheelPosition).lerp(worker.retiredTyrePosition, oldSettled);
+      }
+      if (worker.newTyre) {
+        worker.newTyre.visible = servicing && progress >= 0.54 && progress < 0.84;
+        worker.newTyre.position.copy(worker.handPosition).lerp(worker.wheelPosition, newProgress);
+      }
+    }
+  };
+
+  const setPropsOnly = () => {
+    propsOnly = true;
+    for (const worker of workers) {
+      for (const child of worker.group.children) {
+        child.visible = child === worker.oldTyre || child === worker.newTyre;
+      }
+    }
+    for (const child of group.children) {
+      if (!workers.some((worker) => worker.group === child)) child.visible = false;
+    }
+  };
+
   let elapsedS = 0;
   let releaseElapsedS = -1;
   let lastPhase: PitCrewPhase = "idle";
@@ -259,6 +292,7 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
 
     const releaseActive = releaseElapsedS >= 0;
     const visible =
+      phase === "approach" ||
       phase === "box_entry" ||
       phase === "service" ||
       phase === "box_exit" ||
@@ -284,31 +318,20 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
       worker.rightArm.rotation.z = -action * (worker.jackHandler ? 0.42 : 0.3);
       worker.group.position.y = Math.abs(action) * (servicing ? 0.008 : 0.02);
       worker.group.rotation.x = servicing && !worker.jackHandler ? Math.sin(cycle * 0.5) * 0.025 : 0;
-
-      if (worker.jackHandler) continue;
-      const oldTyre = worker.oldTyre;
-      const newTyre = worker.newTyre;
-      const oldSettled = smooth((progress - 0.48) / 0.08);
-      const newProgress = smooth((progress - 0.54) / 0.26);
-      if (oldTyre) {
-        oldTyre.visible = servicing && progress >= 0.25 && progress < 0.84;
-        oldTyre.position.copy(worker.wheelPosition).lerp(worker.retiredTyrePosition, oldSettled);
-      }
-      if (newTyre) {
-        newTyre.visible = servicing && progress >= 0.54 && progress < 0.84;
-        newTyre.position.copy(worker.handPosition).lerp(worker.wheelPosition, newProgress);
-      }
       if (worker.drill) {
         const drilling = servicing && ((progress >= 0.06 && progress < 0.25) || (progress >= 0.68 && progress < 0.82));
         worker.drill.visible = drilling;
         worker.drill.rotation.z = drilling ? Math.sin(cycle * 2.8) * 0.12 : 0;
       }
     }
+    updateTireProps(servicing, progress);
   };
 
   return {
     group,
     setWheels,
+    updateTireProps,
+    setPropsOnly,
     setTeamColor: (primary, accentColor) => {
       suit.color.set(primary);
       if (accentColor) accent.color.set(accentColor);

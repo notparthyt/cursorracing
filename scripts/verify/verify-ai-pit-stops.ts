@@ -57,7 +57,7 @@ if (playerCrewVisible) {
 }
 
 const activeCrewIds = selectActiveAiPitCrews([
-  { peerId: "approaching", distanceM: 2, atBox: true, servicing: false },
+  { peerId: "approaching", distanceM: 2, atBox: false, servicing: false, approaching: true },
   { peerId: "service-far", distanceM: 40, atBox: false, servicing: true },
   { peerId: "service-near", distanceM: 20, atBox: true, servicing: true },
   { peerId: "outside-reach", distanceM: 90, atBox: true, servicing: true },
@@ -72,6 +72,16 @@ if (
   fail("AI pit-crew rendering did not prioritize the nearest service while respecting its reach and GPU cap");
 } else {
   console.log("ok    AI pit-crew rendering prioritizes the nearest service and caps GPU-active crews");
+}
+
+const approachingCrewIds = selectActiveAiPitCrews([
+  { peerId: "approaching", distanceM: 12, atBox: false, servicing: false, approaching: true },
+  { peerId: "unrelated-lane", distanceM: 1, atBox: false, servicing: false },
+]);
+if (approachingCrewIds.size !== 1 || !approachingCrewIds.has("approaching")) {
+  fail("AI pit-crew rendering did not stage a crew during its final pit-box approach");
+} else {
+  console.log("ok    AI pit-crew rendering stages one crew for an approaching car");
 }
 
 const fallbackCrewIds = selectActiveAiPitCrews([

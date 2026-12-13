@@ -5,13 +5,17 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
 import { F12026CarSim } from "../src/lib/sim/f12026-car/F12026CarSim";
+import { sanitizeRace } from "../src/lib/net/wire";
 import { createPitCrew } from "../src/lib/render/pit-crew";
 import {
   alignPitCrewFeetToBase,
   anchorPitCrewAtBox,
   createGltfPitCrew,
   createPitCrewLivery,
+  hidePitCrewTireProps,
   pitBoxGroundHeight,
+  pitCrewApproachProgress,
+  pitCrewIsOnApproach,
   setPitCrewBoxGroundHeight,
 } from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
@@ -49,8 +53,13 @@ assert.equal(crew.group.visible, false, "the crew is hidden outside a pit stop")
 crew.update("lane", 1 / 60);
 assert.equal(crew.group.visible, false, "the crew waits at the box instead of appearing on pit-lane entry");
 
+crew.update("approach", 1 / 60);
+assert.equal(crew.group.visible, true, "the crew is visible while the car aligns with the box");
+
 crew.update("stop_go", 1 / 60);
 assert.equal(crew.group.visible, false, "a stop-and-go penalty does not summon the crew");
+crew.update("exit", 1 / 60);
+assert.equal(crew.group.visible, false, "the crew clears when its car retires");
 
 crew.update("box_entry", 1 / 60);
 assert.equal(crew.group.visible, true, "the crew is ready as the car enters the box");
@@ -155,6 +164,19 @@ const anchoredCrew = new THREE.Group();
 anchorParent.add(movingCar);
 movingCar.add(anchoredCrew);
 const pitBoxPose = { index: 0, x: 14, y: 1.5, z: -28, yawRad: 0.6, laneM: 0, offsetM: 0 };
+assert.ok(
+  pitCrewIsOnApproach({ laneM: 20, offsetM: 0, phase: "in", inLimitZone: true }, pitBoxPose),
+  "the crew becomes visible during the final pit-box approach"
+);
+assert.equal(
+  pitCrewApproachProgress({ laneM: 20, offsetM: 0, phase: "in", inLimitZone: true }, pitBoxPose),
+  0,
+  "the crew stays clear of the car while it rolls toward the box"
+);
+assert.ok(
+  pitCrewApproachProgress({ laneM: 5, offsetM: 0, phase: "in", inLimitZone: true }, pitBoxPose) > 0,
+  "the crew begins moving to wheel positions as the car aligns"
+);
 assert.equal(pitBoxGroundHeight(pitBoxPose, 0.75, 1.95), 0.75, "a high nearby surface does not lift the pit crew");
 assert.equal(pitBoxGroundHeight(pitBoxPose, 0.75, 0.9), 0.9, "a matching ground sample seats the pit crew precisely");
 setPitCrewBoxGroundHeight(pitBoxPose, 0.75);
@@ -167,9 +189,44 @@ assert.ok(
   "pit crew uses the ground-seated pit-box height when the car moves"
 );
 assert.ok(
-  Math.abs(anchoredCrew.rotation.y - pitBoxPose.yawRad) < 1e-6,
-  "pit crew uses the authored pit-box heading"
+  Math.abs(anchoredCrew.rotation.y - pitBoxPose.yawRad + Math.PI / 2) < 1e-6,
+  "the corrected imported crew yaw is used on every pit box"
 );
+
+const tirePropModel = new THREE.Group();
+const oldTireProp = new THREE.Group();
+oldTireProp.name = "Pits_TyreOld_FRFrontTyre_AnimBone01";
+const newTireProp = new THREE.Group();
+newTireProp.name = "Pits_TyreNew_FLFrontTyre_AnimBone01";
+const otherModelPart = new THREE.Group();
+otherModelPart.name = "Pits_FrontGuns:pitstopkit_gantry_a_root";
+tirePropModel.add(oldTireProp, newTireProp, otherModelPart);
+hidePitCrewTireProps(tirePropModel);
+assert.equal(oldTireProp.visible, false, "used-tire props are hidden outside the service animation");
+assert.equal(newTireProp.visible, false, "replacement-tire props are hidden outside the service animation");
+assert.equal(otherModelPart.visible, true, "non-tire crew and equipment remain visible");
+assert.equal(
+  sanitizeRace({ id: "race", dist: 1, fin: null, best: null, retired: true })?.retired,
+  true,
+  "retirement state is preserved in peer race telemetry"
+);
+
+const propsOnlyCrew = createPitCrew();
+propsOnlyCrew.setWheels(wheels);
+propsOnlyCrew.setPropsOnly?.();
+propsOnlyCrew.updateTireProps?.(false, 0.6);
+assert.equal(propsOnlyCrew.group.visible, false, "handheld replacement tires remain hidden outside service");
+assert.equal(propsOnlyCrew.group.getObjectByName("PIT_CREW_OLD_TYRE_0")?.visible, false);
+propsOnlyCrew.updateTireProps?.(true, 0.6);
+assert.equal(propsOnlyCrew.group.visible, true, "handheld tire props appear during the wheel change");
+assert.equal(propsOnlyCrew.group.getObjectByName("PIT_CREW_OLD_TYRE_0")?.visible, true);
+assert.equal(propsOnlyCrew.group.getObjectByName("PIT_CREW_NEW_TYRE_0")?.visible, true);
+assert.equal(
+  (propsOnlyCrew.group.getObjectByName("PIT_CREW_TYRE_0")?.children[0] as THREE.Object3D).visible,
+  false,
+  "the props-only overlay does not duplicate GLTF crew members"
+);
+propsOnlyCrew.dispose();
 
 void (async () => {
   await MeshoptDecoder.ready;

@@ -265,6 +265,7 @@ export class RoomAiDrivers {
       best: clock.bestLapMs,
       last: clock.lastLapMs,
       cmp: car.state.sim.tireCompound,
+      retired: car.state.retired || undefined,
     };
   }
 

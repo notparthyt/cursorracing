@@ -147,6 +147,8 @@ export interface PeerRaceProgress {
   pen?: number;
   /** Tyre compound: super soft (on a car that has one) / soft / medium / hard / intermediate / wet */
   cmp?: TireCompound;
+  /** The car retired from the race */
+  retired?: boolean;
 }
 
 /**
@@ -699,6 +701,7 @@ export function sanitizeRace(v: unknown): PeerRaceProgress | undefined {
     last: finite(r.last, 0, 1e7),
     pen: finite(r.pen, 0, 600) ?? undefined,
     cmp: PEER_COMPOUNDS.includes(r.cmp as TireCompound) ? (r.cmp as TireCompound) : undefined,
+    retired: r.retired === true ? true : undefined,
   };
 }
 
