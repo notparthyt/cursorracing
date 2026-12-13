@@ -249,7 +249,7 @@ async function transcodeToMp4(webm: Blob, onProgress: (progress: number) => void
 }
 
 function cameraFor(clip: ReplayHighlight, index: number): CameraMode {
-  if (clip.kind === "best-lap") return "tv_side";
+  if (clip.kind === "best-lap") return "tv_pod";
   if (clip.kind === "incident") return index % 2 === 0 ? "tv_side" : "chase";
   if (clip.kind === "race-finish") return "tv_side";
   return EXPORT_CAMERAS[index % EXPORT_CAMERAS.length];

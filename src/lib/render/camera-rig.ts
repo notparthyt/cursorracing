@@ -565,6 +565,7 @@ function followDamped3(cur: THREE.Vector3, vel: THREE.Vector3, prev: THREE.Vecto
 // Rotates a camera (which looks down -Z) to look along the car's +Z forward axis
 const CAM_FORWARD_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 const CAM_X_AXIS = new THREE.Vector3(1, 0, 0);
+const ONBOARD_FORWARD_SHIFT_M = 0.12;
 
 /** What the view camera reads from the player's car */
 export type CameraRigCar = Pick<
@@ -821,7 +822,9 @@ export class CameraRig {
       // Onboard camera anchors from the car model: bolted to the sprung chassis at the
       // model's position, pitch and field of view
       f.chassis.updateWorldMatrix(true, false);
-      camera.position.copy(anchor.pos).applyMatrix4(f.chassis.matrixWorld);
+      camera.position.copy(anchor.pos);
+      if (mode === "tv_pod" || mode === "cockpit") camera.position.z += ONBOARD_FORWARD_SHIFT_M;
+      camera.position.applyMatrix4(f.chassis.matrixWorld);
       f.chassis.getWorldQuaternion(camera.quaternion);
       camera.quaternion.multiply(CAM_FORWARD_FLIP);
       // In a headset the seat is level with the car and still: the player's own head looks down and moves, and a view
@@ -884,7 +887,7 @@ export class CameraRig {
       // Broadcast Roll-Hoop T-Cam mounted at front lens of T-Cam pod looking down over painted helmet #16, butterfly wheel + gloved hand, Halo arch, mirrors, wheel brows & nose cone
       camera.position
         .copy(renderCarPos)
-        .addScaledVector(carForward, -0.06)
+        .addScaledVector(carForward, -0.06 + ONBOARD_FORWARD_SHIFT_M)
         .addScaledVector(carRight, -0.02 - physics.rollRad * 0.3)
         .addScaledVector(carUp, 0.905 + physics.rideHeightOffsetM + kerbShake * 0.4);
       camera.up
@@ -925,7 +928,7 @@ export class CameraRig {
       // Reference Image 3: Driver Eye-Point Camera inside cockpit framing full Butterfly Steering Wheel OLED, Labeled Buttons, Rotary Dials, 3D Gloved Hands, Wing Mirrors & Wheel Brows under Halo
       camera.position
         .copy(renderCarPos)
-        .addScaledVector(carForward, 0.21 - physics.pitchRad * 0.2)
+        .addScaledVector(carForward, 0.21 - physics.pitchRad * 0.2 + ONBOARD_FORWARD_SHIFT_M)
         .addScaledVector(carRight, -physics.rollRad * 0.22)
         .addScaledVector(carUp, 0.675 + physics.rideHeightOffsetM + kerbShake * 0.32);
       camera.up
