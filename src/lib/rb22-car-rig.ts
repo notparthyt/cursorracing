@@ -9,7 +9,6 @@ import {
   anchorPitCrewAtBox,
   createGltfPitCrew,
   pitCrewBoxForTelemetry,
-  pitCrewGarageSideSign,
   pitCrewIsOnApproach,
 } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
@@ -125,7 +124,6 @@ export function createRB22CarRig(
   let corners: RB22Corner[] = [];
   let cameraAnchors: Lc26ModelInstance["cameraAnchors"] | null = null;
   let pitCrew: PitCrew | null = null;
-  let pitWheels: THREE.Object3D[] = [];
   let disposed = false;
 
   const applyLivery = (next: LiveryConfig) => {
@@ -211,8 +209,6 @@ export function createRB22CarRig(
       { wheel: built.wheels[3], isFront: false, isLeft: false },
       { wheel: built.wheels[2], isFront: false, isLeft: true },
     ];
-    pitWheels = orderedWheels.map(({ wheel }) => wheel.pivot);
-    pitCrew?.setWheels(pitWheels);
     corners = orderedWheels.map(({ wheel, isFront, isLeft }) => {
       const position = wheel.pivot.getWorldPosition(new THREE.Vector3());
       root.worldToLocal(position);
@@ -287,7 +283,6 @@ export function createRB22CarRig(
       if (pitCrew) {
         pitCrew.update(pitLane ? "exit" : "idle", dtSeconds ?? 1 / 60, undefined, {
           distanceM: Number.POSITIVE_INFINITY,
-          garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
         });
       }
     } else if (!opponent && !pitCrewBox) {
@@ -314,7 +309,6 @@ export function createRB22CarRig(
       if (!pitCrew && opponent && pitPhase === "lane") return;
       if (!pitCrew) {
         pitCrew = createGltfPitCrew(livery.primary, livery.accent);
-        pitCrew.setWheels(pitWheels);
       }
       const crewParent = root.parent;
       if (pitCrewBox && crewParent) anchorPitCrewAtBox(pitCrew.group, crewParent, pitCrewBox);
@@ -334,7 +328,6 @@ export function createRB22CarRig(
         {
           distanceM: distanceM ?? Number.POSITIVE_INFINITY,
           trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
-          garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
         }
       );
     }

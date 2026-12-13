@@ -16,7 +16,6 @@ import {
   anchorPitCrewAtBox,
   createGltfPitCrew,
   pitCrewBoxForTelemetry,
-  pitCrewGarageSideSign,
   pitCrewIsOnApproach,
 } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
@@ -1012,8 +1011,7 @@ export function createF1Car2026(
   let activeLivery = initialLivery;
   const updatePitCrew = (
     telemetry: CarTelemetry,
-    dtSeconds: number,
-    wheels: readonly THREE.Object3D[]
+    dtSeconds: number
   ) => {
     if (!options.opponent && telemetry.race?.standings.some((standing) => standing.isPlayer && standing.retired)) {
       pitCrew?.update("exit", dtSeconds, undefined, { retired: true });
@@ -1033,7 +1031,6 @@ export function createF1Car2026(
       if (pitCrew) {
         pitCrew.update(pitLane ? "exit" : "idle", dtSeconds, undefined, {
           distanceM: Number.POSITIVE_INFINITY,
-          garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
         });
       }
       return;
@@ -1063,7 +1060,6 @@ export function createF1Car2026(
     if (!pitCrew && options.opponent && pitPhase === "lane") return;
     if (!pitCrew) {
       pitCrew = createGltfPitCrew(activeLivery.primary, activeLivery.accent);
-      pitCrew.setWheels(wheels);
     }
     const crewParent = root.parent;
     if (pitCrewBox && crewParent) anchorPitCrewAtBox(pitCrew.group, crewParent, pitCrewBox);
@@ -1083,7 +1079,6 @@ export function createF1Car2026(
       {
         distanceM: distanceM ?? Number.POSITIVE_INFINITY,
         trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
-        garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
       }
     );
   };
@@ -1113,7 +1108,6 @@ export function createF1Car2026(
         lc26 = attachLc26Model(template, root, chassisGroup, attachOpts);
         lc26.setTireCompound(currentCompound);
         lc26.setLivery(currentLivery);
-        pitCrew?.setWheels(lc26.pitWheels);
       } else {
         // GLB failed to load: fall back to the procedural F1 build so opponents never stay invisible
         fallbackRig = createF1Car2026(currentLivery, currentCompound, "", { ...options, opponent: false });
@@ -1165,7 +1159,7 @@ export function createF1Car2026(
         }
         chassisGroup.rotation.x = pitchRad;
         chassisGroup.rotation.z = rollRad;
-        updatePitCrew(telemetry, dtSeconds, lc26?.pitWheels ?? []);
+        updatePitCrew(telemetry, dtSeconds);
         if (lc26) {
           lc26.update(telemetry, wheelRotationRad, dtSeconds > 0 && dtSeconds < 0.25 ? dtSeconds : 1 / 60, wheels);
         }
@@ -2939,8 +2933,6 @@ export function createF1Car2026(
   rearRightWheel.position.set(-0.76, 0.365, -1.48);
   root.add(rearRightWheel);
   addSuspensionWishbones(-0.12, -0.64, -1.48, 0.38, 0.22);
-  const pitWheels = [frontLeftSteerPivot, frontRightSteerPivot, rearLeftWheel, rearRightWheel];
-
   let currentLivery = initialLivery;
   if (initialLivery.visual?.rimColor) rimMat.color.set(initialLivery.visual.rimColor);
   const setLivery = (livery: LiveryConfig) => {
@@ -2984,7 +2976,7 @@ export function createF1Car2026(
     chassisGroup.rotation.x = pitchRad;
     chassisGroup.rotation.z = rollRad;
     const dtSeconds = _dtOrOffset > 0 && _dtOrOffset < 0.25 ? _dtOrOffset : 1 / 60;
-    updatePitCrew(telemetry, dtSeconds, lc26?.pitWheels ?? pitWheels);
+    updatePitCrew(telemetry, dtSeconds);
     if (lc26) {
       lc26.update(telemetry, wheelRotationRad, dtSeconds, wheels);
       return;
@@ -3076,7 +3068,6 @@ export function createF1Car2026(
     lc26 = attachLc26Model(template, root, chassisGroup, attachOpts);
     lc26.setTireCompound(currentCompound);
     lc26.setLivery(currentLivery);
-    pitCrew?.setWheels(lc26.pitWheels);
     // Never shown again, so freed rather than hidden: this runs for the player's car and every F1 opponent and ghost
     // rig, each with its own 25 canvas textures (13 of them the steering wheel's button caps)
     freeProceduralParts(proceduralParts, root);

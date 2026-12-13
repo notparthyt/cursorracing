@@ -26,13 +26,11 @@ export type PitCrewPhase =
 export interface PitCrewMotionContext {
   distanceM?: number;
   trafficAhead?: boolean;
-  garageSideSign?: -1 | 1;
   retired?: boolean;
 }
 
 export interface PitCrew {
   group: THREE.Group;
-  setWheels: (wheels: readonly THREE.Object3D[]) => void;
   setTeamColor: (primary: string, accent?: string) => void;
   update: (
     phase: PitCrewPhase,

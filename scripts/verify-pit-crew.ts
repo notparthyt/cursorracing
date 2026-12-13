@@ -11,16 +11,10 @@ import {
   alignPitCrewFeetToBase,
   anchorPitCrewAtBox,
   createPitCrewLivery,
-  groundPitCrewWorkerToSurface,
-  movePitCrewWorkerRoot,
   pitBoxGroundHeight,
   pitCrewAlignmentApproachProgress,
   pitCrewApproachProgress,
-  pitCrewFrontClearProgress,
-  pitCrewGaitWeight,
-  pitCrewGarageSideSign,
   pitCrewIsOnApproach,
-  pitCrewRearEntryShiftProgress,
   setPitCrewSkinnedFrustumCulling,
   setPitCrewBoxGroundHeight,
   setPitCrewTireVisibility,
@@ -64,15 +58,6 @@ assert.equal(
 );
 for (let i = 0; i < 7; i++) choreography.update("service", frame, 1, { trafficAhead: false });
 assert.equal(choreography.state, "DONE", "the crew completes its release choreography");
-assert.equal(pitCrewFrontClearProgress("CLEARING_FRONT_AND_RELEASE", 0.6), 0.6);
-assert.equal(pitCrewFrontClearProgress("DONE", 0), 1, "the front crew stays clear after the release animation");
-assert.equal(pitCrewFrontClearProgress("WAITING_FOR_TRAFFIC", 1), 0);
-assert.equal(pitCrewRearEntryShiftProgress("OPENING_SPACE", 0.5, 0), 0.5);
-assert.equal(pitCrewRearEntryShiftProgress("ALIGNING", 0, 0.25), 0.75);
-assert.equal(pitCrewRearEntryShiftProgress("CHANGING_TIRES", 1, 1), 0);
-assert.equal(pitCrewGaitWeight(0), 0, "stationary workers have no gait animation weight");
-assert.equal(pitCrewGaitWeight(0.025), 0, "sub-threshold movement does not animate the legs");
-assert.ok(pitCrewGaitWeight(0.2) > 0, "a moving worker receives gait animation weight");
 assert.equal(
   choreography.update("lane", frame, undefined, { distanceM: 36 }),
   "IDLE",
@@ -116,81 +101,6 @@ assert.ok(
 const modelForward = new THREE.Vector3(-1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), anchoredCrew.rotation.y);
 const pitLaneForward = new THREE.Vector3(Math.sin(pitBoxPose.yawRad), 0, Math.cos(pitBoxPose.yawRad));
 assert.ok(modelForward.dot(pitLaneForward) > 0.999, "the imported crew faces along the pit-lane heading");
-
-const pitLaneRight = new THREE.Vector3(-Math.cos(pitBoxPose.yawRad), 0, Math.sin(pitBoxPose.yawRad));
-for (const offsetM of [-3, 3]) {
-  const garageDirection = new THREE.Vector3(0, 0, pitCrewGarageSideSign({ offsetM }))
-    .applyAxisAngle(new THREE.Vector3(0, 1, 0), pitBoxPose.yawRad + Math.PI / 2);
-  assert.ok(
-    garageDirection.dot(pitLaneRight.clone().multiplyScalar(Math.sign(offsetM))) > 0.999,
-    "front crew clearance points toward the pit wall/garage side"
-  );
-}
-
-const groundedWorkerParent = new THREE.Group();
-const groundedWorkerRoot = new THREE.Group();
-const groundedBoot = new THREE.Mesh(
-  new THREE.BoxGeometry(0.2, 0.2, 0.2),
-  new THREE.MeshBasicMaterial()
-);
-groundedWorkerRoot.position.y = 0.5;
-groundedWorkerRoot.add(groundedBoot);
-groundedWorkerParent.add(groundedWorkerRoot);
-groundedWorkerParent.updateMatrixWorld(true);
-groundPitCrewWorkerToSurface(
-  groundedWorkerRoot,
-  new THREE.Box3().setFromObject(groundedBoot, true),
-  0.75
-);
-groundedWorkerParent.updateMatrixWorld(true);
-assert.ok(
-  Math.abs(new THREE.Box3().setFromObject(groundedBoot, true).min.y - 0.75) < 1e-6,
-  "each worker's animated boot bounds are corrected to the pit-box surface"
-);
-const groundedWorkerY = groundedWorkerRoot.position.y;
-groundPitCrewWorkerToSurface(
-  groundedWorkerRoot,
-  new THREE.Box3().setFromObject(groundedBoot, true),
-  0.75
-);
-assert.equal(groundedWorkerRoot.position.y, groundedWorkerY, "repeated grounding does not accumulate drift");
-groundPitCrewWorkerToSurface(
-  groundedWorkerRoot,
-  new THREE.Box3(new THREE.Vector3(-1, 1, -1), new THREE.Vector3(1, 2, 1)),
-  0.75
-);
-assert.equal(
-  groundedWorkerRoot.position.y,
-  groundedWorkerY,
-  "grounding does not move the whole worker root to follow animated boot poses"
-);
-
-const motionParent = new THREE.Group();
-motionParent.scale.setScalar(0.01);
-const movingWorkerRoot = new THREE.Group();
-motionParent.add(movingWorkerRoot);
-motionParent.updateMatrixWorld(true);
-const initialWorkerWorld = movingWorkerRoot.getWorldPosition(new THREE.Vector3());
-const workerHome = movingWorkerRoot.position.clone();
-const workerParentFoot = motionParent.worldToLocal(initialWorkerWorld.clone());
-const workerTargetWorld = initialWorkerWorld.clone().add(new THREE.Vector3(1, 0, 0.75));
-let maximumWorldSpeed = 0;
-for (let frameIndex = 0; frameIndex < 30; frameIndex++) {
-  maximumWorldSpeed = Math.max(
-    maximumWorldSpeed,
-    movePitCrewWorkerRoot(
-      movingWorkerRoot,
-      workerHome,
-      workerParentFoot,
-      workerTargetWorld,
-      0.25,
-      1 / 60
-    )
-  );
-}
-const finalWorkerWorld = movingWorkerRoot.getWorldPosition(new THREE.Vector3());
-assert.ok(finalWorkerWorld.distanceTo(workerTargetWorld) < 0.001, "crew roots move to their world-space foot target");
-assert.ok(maximumWorldSpeed > 1 && maximumWorldSpeed < 25, "gait speed uses meters-per-second world displacement");
 
 const skinnedGeometry = new THREE.BoxGeometry(1, 1, 1);
 const skinnedVertexCount = skinnedGeometry.getAttribute("position").count;
@@ -330,17 +240,6 @@ void (async () => {
   assert.ok(animationChannels.some((channel) => /Pits_Tyre(New|Old)|OLD_wheel/.test(channel.getTargetNode()?.getName() ?? "")));
   assert.ok(animationChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FJ:")));
   assert.ok(animationChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FrontGuns:")));
-  const gaitWorkerPrefixes = new Set(
-    animationChannels
-      .map((channel) => channel.getTargetNode()?.getName() ?? "")
-      .filter((name) => /thigh|calf|shin|foot|toe/i.test(name))
-      .map((name) => name.slice(0, name.indexOf("Bip01")).replace(/[:.]+$/, ""))
-  );
-  assert.deepEqual(
-    [...gaitWorkerPrefixes].sort(),
-    workerPrefixes.map((prefix) => prefix.replace(/[:.]+$/, "")).sort(),
-    "leg animation tracks are partitionable into one gait clip per authored worker"
-  );
   const pitCrewMaterials = new Set(pitCrewDoc.getRoot().listMaterials().map((material) => material.getName()));
   assert.ok(pitCrewMaterials.has("SUITS"), "the pit crew has a team-suit material");
   assert.ok(pitCrewMaterials.has("KIT"), "the pit crew has a team-kit material");
