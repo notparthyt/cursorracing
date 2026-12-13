@@ -83,7 +83,7 @@ export function pitCrewBoxForTelemetry(telemetry: CarTelemetry, opponent: boolea
   if (opponent && pitLane) {
     return pitCrewBoxForPitLane(pitLane, boxes);
   }
-  const requestedIndex = telemetry.pit?.boxIndex ?? 0;
+  const requestedIndex = telemetry.pitLane?.boxIndex ?? telemetry.pit?.boxIndex ?? 0;
   const index = Number.isFinite(requestedIndex)
     ? THREE.MathUtils.clamp(Math.round(requestedIndex), 0, boxes.length - 1)
     : 0;

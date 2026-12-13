@@ -791,6 +791,7 @@ export interface CarTelemetry {
     atBox?: boolean;
     serviceProgress?: number;
     trafficAhead?: boolean;
+    boxIndex?: number;
   } | null;
   /** The player's pit stop: limiter, the way to the box, the crew's work (pit/pit-stop.ts); absent where there are none */
   pit?: PitTelemetry;

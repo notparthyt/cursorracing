@@ -517,6 +517,17 @@ export interface ReplayCarState {
   distM?: number;
   /** In the pit lane here: a flashback puts the car back in it (a car beside the lane, off the road, is not) */
   pit?: boolean;
+  /** Pit lane position and crew service state, preserved so replayed pit stops animate */
+  pitLane?: {
+    laneM: number;
+    offsetM: number;
+    inLimitZone: boolean;
+    phase?: "in" | "service" | "out";
+    atBox?: boolean;
+    serviceProgress?: number;
+    trafficAhead?: boolean;
+    boxIndex?: number;
+  };
 }
 
 export interface ReplayFrame {

@@ -1,6 +1,6 @@
 /**
  * Compact chunked typed-array ring of car poses for instant & full-race replays (up to 20+ min).
- * Frames are allocated lazily in 512-frame chunks (zero GC pressure, ~64 B/car/frame) and played
+ * Frames are allocated lazily in 512-frame chunks (zero GC pressure, 84 B/car/frame) and played
  * back smoothly interpolated at any session time inside the buffered window.
  */
 import * as THREE from "three";
@@ -41,12 +41,20 @@ const TIME_EPS_S = 1e-6;
 const CHUNK_SHIFT = 9;
 const CHUNK_SIZE = 1 << CHUNK_SHIFT;
 const CHUNK_MASK = CHUNK_SIZE - 1;
-/** The last field packs pit, DRS, ERS deploy and warning lights into four bits */
-const CAR_STRIDE = 17;
+/** The flag word packs pit, driving aids, warnings and pit-lane state */
+const CAR_STRIDE = 21;
 const FLAG_PIT = 1;
 const FLAG_DRS_OPEN = 2;
 const FLAG_ERS_DEPLOYING = 4;
 const FLAG_YELLOW_LIGHTS = 8;
+const FLAG_PIT_PHASE_MASK = 48;
+const FLAG_PIT_PHASE_IN = 16;
+const FLAG_PIT_PHASE_SERVICE = 32;
+const FLAG_PIT_PHASE_OUT = 48;
+const FLAG_PIT_LIMIT_ZONE = 64;
+const FLAG_PIT_AT_BOX = 128;
+const FLAG_PIT_TRAFFIC_AHEAD = 256;
+const FLAG_HAS_PIT_LANE = 512;
 
 interface ReplayChunk {
   times: Float64Array;
@@ -56,9 +64,29 @@ interface ReplayChunk {
 
 const lerp = (a: number, b: number, f: number) => a + (b - a) * f;
 
+function blendPitLane(
+  a: ReplayCarState["pitLane"],
+  b: ReplayCarState["pitLane"],
+  f: number
+): ReplayCarState["pitLane"] {
+  const selected = f < 0.5 ? a : b;
+  if (!selected || !a || !b) return selected;
+  const progressA = a.serviceProgress ?? b.serviceProgress;
+  const progressB = b.serviceProgress ?? a.serviceProgress;
+  return {
+    ...selected,
+    laneM: lerp(a.laneM, b.laneM, f),
+    offsetM: lerp(a.offsetM, b.offsetM, f),
+    ...(progressA !== undefined && progressB !== undefined
+      ? { serviceProgress: lerp(progressA, progressB, f) }
+      : {}),
+  };
+}
+
 /** Interpolates two poses of the same car: scalars linear, orientation nlerp, gear from the earlier */
 function blendCar(a: ReplayCarState, b: ReplayCarState, f: number): ReplayCarState {
   const q = nlerpQuat(a, b, f);
+  const pitLane = blendPitLane(a.pitLane, b.pitLane, f);
   return {
     id: a.id,
     x: lerp(a.x, b.x, f),
@@ -85,6 +113,7 @@ function blendCar(a: ReplayCarState, b: ReplayCarState, f: number): ReplayCarSta
     ...(a.lap !== undefined || b.lap !== undefined ? { lap: f < 0.5 ? (a.lap ?? b.lap) : (b.lap ?? a.lap) } : {}),
     ...((f < 0.5 ? a.outLap : b.outLap) ? { outLap: true } : {}),
     ...((f < 0.5 ? a.pit : b.pit) ? { pit: true } : {}),
+    ...(pitLane ? { pitLane } : {}),
     drsOpen: f < 0.5 ? a.drsOpen === true : b.drsOpen === true,
     ersDeploying: f < 0.5 ? a.ersDeploying === true : b.ersDeploying === true,
     yellowLights: f < 0.5 ? a.yellowLights === true : b.yellowLights === true,
@@ -197,11 +226,30 @@ export class ReplayBuffer {
       data[o + 13] = c.s ?? Number.NaN;
       data[o + 14] = c.outLap ? -1 : (c.lap ?? Number.NaN);
       data[o + 15] = c.distM ?? Number.NaN;
+      const pitLane = c.pitLane;
+      const hasPitLane = Boolean(
+        pitLane && Number.isFinite(pitLane.laneM) && Number.isFinite(pitLane.offsetM)
+      );
+      data[o + 17] = hasPitLane && pitLane ? pitLane.laneM : Number.NaN;
+      data[o + 18] = hasPitLane && pitLane ? pitLane.offsetM : Number.NaN;
+      data[o + 19] = pitLane?.serviceProgress !== undefined && Number.isFinite(pitLane.serviceProgress)
+        ? pitLane.serviceProgress
+        : Number.NaN;
+      data[o + 20] = pitLane?.boxIndex !== undefined && Number.isFinite(pitLane.boxIndex)
+        ? pitLane.boxIndex
+        : Number.NaN;
       data[o + 16] =
-        (c.pit ? FLAG_PIT : 0) |
+        (c.pit || hasPitLane ? FLAG_PIT : 0) |
         (c.drsOpen ? FLAG_DRS_OPEN : 0) |
         (c.ersDeploying ? FLAG_ERS_DEPLOYING : 0) |
-        (c.yellowLights ? FLAG_YELLOW_LIGHTS : 0);
+        (c.yellowLights ? FLAG_YELLOW_LIGHTS : 0) |
+        (hasPitLane ? FLAG_HAS_PIT_LANE : 0) |
+        (pitLane?.phase === "in" ? FLAG_PIT_PHASE_IN : 0) |
+        (pitLane?.phase === "service" ? FLAG_PIT_PHASE_SERVICE : 0) |
+        (pitLane?.phase === "out" ? FLAG_PIT_PHASE_OUT : 0) |
+        (pitLane?.inLimitZone ? FLAG_PIT_LIMIT_ZONE : 0) |
+        (pitLane?.atBox ? FLAG_PIT_AT_BOX : 0) |
+        (pitLane?.trafficAhead ? FLAG_PIT_TRAFFIC_AHEAD : 0);
     }
 
     this.tailSeq++;
@@ -545,6 +593,29 @@ export class ReplayBuffer {
     const lap = d[o + 14];
     const distM = d[o + 15];
     const flags = Math.round(d[o + 16]);
+    const pitLaneM = d[o + 17];
+    const pitOffsetM = d[o + 18];
+    const pitServiceProgress = d[o + 19];
+    const pitBoxIndex = d[o + 20];
+    const pitPhaseFlags = flags & FLAG_PIT_PHASE_MASK;
+    const pitLane = flags & FLAG_HAS_PIT_LANE
+      ? {
+          laneM: pitLaneM,
+          offsetM: pitOffsetM,
+          inLimitZone: (flags & FLAG_PIT_LIMIT_ZONE) !== 0,
+          ...(pitPhaseFlags === FLAG_PIT_PHASE_IN
+            ? { phase: "in" as const }
+            : pitPhaseFlags === FLAG_PIT_PHASE_SERVICE
+              ? { phase: "service" as const }
+              : pitPhaseFlags === FLAG_PIT_PHASE_OUT
+                ? { phase: "out" as const }
+                : {}),
+          ...((flags & FLAG_PIT_AT_BOX) !== 0 ? { atBox: true } : {}),
+          ...(Number.isNaN(pitServiceProgress) ? {} : { serviceProgress: pitServiceProgress }),
+          ...((flags & FLAG_PIT_TRAFFIC_AHEAD) !== 0 ? { trafficAhead: true } : {}),
+          ...(Number.isNaN(pitBoxIndex) ? {} : { boxIndex: pitBoxIndex }),
+        }
+      : undefined;
     return {
       id: this.carIdsList[col],
       x,
@@ -564,6 +635,7 @@ export class ReplayBuffer {
       ...(Number.isNaN(lap) ? {} : lap < 0 ? { lap: 0, outLap: true } : { lap: Math.round(lap) }),
       ...(Number.isNaN(distM) ? {} : { distM }),
       ...(flags & FLAG_PIT ? { pit: true } : {}),
+      ...(pitLane ? { pitLane } : {}),
       drsOpen: (flags & FLAG_DRS_OPEN) !== 0,
       ersDeploying: (flags & FLAG_ERS_DEPLOYING) !== 0,
       yellowLights: (flags & FLAG_YELLOW_LIGHTS) !== 0,
@@ -736,6 +808,9 @@ export function replayAudioState(gate: ReplayAudioGate): { active: boolean; focu
 export function sanitizeReplayTelemetry(base: CarTelemetry): CarTelemetry {
   return {
     ...base,
+    race: base.race ? { ...base.race, pitStop: undefined } : base.race,
+    pit: undefined,
+    pitLane: undefined,
     longitudinalG: 0,
     lateralG: 0,
     verticalG: 1,
@@ -773,6 +848,8 @@ export function applyReplayCarTelemetry(target: CarTelemetry, car: ReplayCarStat
   target.activeAeroMode = car.drsOpen === true ? "X_MODE" : "Z_MODE";
   target.mgukPowerKw = car.ersDeploying === true ? Math.max(target.mgukPowerKw, 1) : 0;
   target.turboBoostBar = 1 + throttle * 2;
+  target.pit = undefined;
+  target.pitLane = car.pitLane ?? null;
   target.onKerbLeft = false;
   target.onKerbRight = false;
   target.engineStalled = false;

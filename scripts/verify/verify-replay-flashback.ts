@@ -1066,6 +1066,15 @@ check('sanitizeReplayTelemetry + applyReplayCarTelemetry clear stale kerb/slip/s
     suspensionVelocityMs: [0.9, -0.8, 0.7, -0.6] as [number, number, number, number],
     engineStalled: true,
     iceOff: true,
+    pitLane: {
+      laneM: 240,
+      offsetM: 0.4,
+      inLimitZone: true,
+      phase: 'service' as const,
+      atBox: true,
+      serviceProgress: 0.5,
+      boxIndex: 3,
+    },
   };
   const clean = sanitizeReplayTelemetry(dirty);
   assert.equal(clean.surface, 'asphalt');
@@ -1076,8 +1085,13 @@ check('sanitizeReplayTelemetry + applyReplayCarTelemetry clear stale kerb/slip/s
   assert.deepEqual(clean.suspensionVelocityMs, [0, 0, 0, 0]);
   assert.equal(clean.engineStalled, false);
   assert.equal(clean.iceOff, false);
+  assert.equal(
+    sanitizeReplayTelemetry(dirty).pitLane,
+    undefined,
+    'live pit state is cleared when replay starts'
+  );
 
-  applyReplayCarTelemetry(clean, {
+  const recordedCar: ReplayCarState = {
     id: 'player',
     x: 0,
     y: 0,
@@ -1092,12 +1106,29 @@ check('sanitizeReplayTelemetry + applyReplayCarTelemetry clear stale kerb/slip/s
     brake: 0,
     gear: 6,
     rpm: 11200,
-  });
+    pit: true,
+    pitLane: {
+      laneM: 250,
+      offsetM: -0.2,
+      inLimitZone: true,
+      phase: 'service',
+      atBox: true,
+      serviceProgress: 0.75,
+      boxIndex: 3,
+    },
+  };
+  applyReplayCarTelemetry(clean, recordedCar);
   near(clean.speedKmh, 245);
   near(clean.rpm, 11200);
   near(clean.throttle, 0.9);
   assert.equal(clean.gear, 6);
   assert.ok(clean.turboBoostBar > 2, 'boost scales with throttle');
+  assert.equal(clean.pitLane?.phase, 'service');
+  near(clean.pitLane?.serviceProgress ?? Number.NaN, 0.75);
+  assert.equal(clean.pitLane?.boxIndex, 3);
+
+  applyReplayCarTelemetry(clean, { ...recordedCar, pit: undefined, pitLane: undefined });
+  assert.equal(clean.pitLane, null, 'pit crew state clears outside recorded pit-lane frames');
 
   const eng = new CarAudioEngine();
   eng.resync();

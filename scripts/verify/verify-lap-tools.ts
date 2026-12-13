@@ -471,6 +471,46 @@ check('interpolation: scalars linear, gear from the earlier frame, orientation n
   near(mid.cars[0].speedKmh, 5);
   assert.equal(mid.cars[0].gear, 3);
 });
+check('pit-lane state round-trips and blends position/progress while keeping phase and flags discrete', () => {
+  const rb = new ReplayBuffer();
+  rb.push(0, [{
+    ...car('player', 0),
+    pitLane: {
+      laneM: 100,
+      offsetM: -1,
+      inLimitZone: true,
+      phase: 'in',
+      serviceProgress: 0.2,
+      trafficAhead: false,
+      boxIndex: 2,
+    },
+  }]);
+  rb.push(1, [{
+    ...car('player', 1),
+    pitLane: {
+      laneM: 120,
+      offsetM: 1,
+      inLimitZone: false,
+      phase: 'service',
+      atBox: true,
+      serviceProgress: 0.8,
+      trafficAhead: true,
+      boxIndex: 2,
+    },
+  }]);
+  const mid = rb.frameAt(0.75)!.cars[0];
+  assert.equal(mid.pit, true);
+  assert.ok(mid.pitLane);
+  near(mid.pitLane.laneM, 115);
+  near(mid.pitLane.offsetM, 0.5);
+  near(mid.pitLane.serviceProgress ?? Number.NaN, 0.65);
+  assert.equal(mid.pitLane.phase, 'service');
+  assert.equal(mid.pitLane.atBox, true);
+  assert.equal(mid.pitLane.inLimitZone, false);
+  assert.equal(mid.pitLane.trafficAhead, true);
+  assert.equal(mid.pitLane.boxIndex, 2);
+  assert.equal(rb.frameAt(0.25)!.cars[0].pitLane?.phase, 'in');
+});
 check('orientation interpolates the short way round', () => {
   const rb = new ReplayBuffer();
   const a = { ...car('a', 0), qw: 1 };

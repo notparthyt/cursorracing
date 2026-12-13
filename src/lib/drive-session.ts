@@ -4862,6 +4862,8 @@ export class DriveSession {
         gear: car.gear,
         rpm: car.rpm,
         isAiPeer: look?.isAiPeer ?? true,
+        ...(car.pitLane ? { pitLane: car.pitLane } : {}),
+        ...(car.pit ? { inPit: true } : {}),
         // The frames hold the body's pose: the rig rests the wheels on the road under each corner
         wheels: { ground: physics.groundQuery ?? null },
       };
@@ -8480,6 +8482,16 @@ export class DriveSession {
               ...(physics.telemetry.outLap ? { outLap: true } : {}),
               ...(playerDistM !== undefined ? { distM: playerDistM } : {}),
               ...(physics.telemetry.pitLane ? { pit: true } : {}),
+              ...(physics.telemetry.pitLane
+                ? {
+                    pitLane: {
+                      ...physics.telemetry.pitLane,
+                      ...(physics.telemetry.pit
+                        ? { boxIndex: physics.telemetry.pit.boxIndex }
+                        : {}),
+                    },
+                  }
+                : {}),
             },
           ];
           for (const p of renderPeers) {
@@ -8524,6 +8536,7 @@ export class DriveSession {
               yellowLights: p.yellowWarning === true || p.hazard === true || p.contact === true,
               ...(peerDistM !== undefined ? { distM: peerDistM } : {}),
               ...(peerRow?.inPit ? { pit: true } : {}),
+              ...(p.pitLane ? { pitLane: p.pitLane } : {}),
             });
           }
           rp.buffer.push(replayClockS, cars);
