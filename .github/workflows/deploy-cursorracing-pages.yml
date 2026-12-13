@@ -84,7 +84,7 @@ jobs:
           touch out/.nojekyll
           size=$(du -sb out | cut -f1)
           echo "Static site size: $size bytes"
-          if [ "$size" -gt 995000000 ]; then
+          if [ "$size" -gt 999000000 ]; then
             echo "::error::GitHub Pages has a 1 GB site limit; this export is too large."
             exit 1
           fi

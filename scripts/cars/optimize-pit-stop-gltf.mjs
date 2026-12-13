@@ -2,8 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { NodeIO, PropertyType } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from "@gltf-transform/extensions";
-import { dedup, prune, reorder, textureCompress, unpartition } from "@gltf-transform/functions";
-import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
+import { dedup, prune, reorder, simplify, textureCompress, unpartition, weld } from "@gltf-transform/functions";
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 
 const [sourceArg, outputArg] = process.argv.slice(2);
@@ -52,6 +52,9 @@ const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 
+await MeshoptDecoder.ready;
+await MeshoptEncoder.ready;
+await MeshoptSimplifier.ready;
 const doc = await io.read(source);
 const scene = doc.getRoot().listScenes()[0];
 const root = scene?.listChildren().find((node) => node.getName() === "9ec0057808694e42aa1b2a1b19db462f.fbx");
@@ -81,12 +84,14 @@ for (const animation of doc.getRoot().listAnimations()) {
 
 await doc.transform(dedup());
 await doc.transform(prune({ keepExtras: true }));
+await doc.transform(weld());
+await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: 0.1, error: 0.05 }));
 await doc.transform(
   textureCompress({
     encoder: sharp,
     targetFormat: "webp",
-    resize: [1024, 1024],
-    quality: 88,
+    resize: [128, 128],
+    quality: 50,
     effort: 6,
   })
 );
