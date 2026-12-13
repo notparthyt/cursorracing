@@ -83,7 +83,7 @@ export function anchorPitCrewAtBox(
   crew: THREE.Group,
   parent: THREE.Object3D,
   box: { x: number; y: number; z: number; yawRad: number },
-  yawOffset = -Math.PI / 2
+  yawOffset = Math.PI / 2
 ): void {
   if (crew.parent !== parent) parent.add(crew);
   crew.position.set(box.x, pitBoxGroundHeights.get(box) ?? box.y, box.z);

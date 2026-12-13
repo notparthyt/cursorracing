@@ -188,10 +188,9 @@ assert.ok(
   anchoredCrew.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(pitBoxPose.x, 0.75, pitBoxPose.z)) < 1e-6,
   "pit crew uses the ground-seated pit-box height when the car moves"
 );
-assert.ok(
-  Math.abs(anchoredCrew.rotation.y - pitBoxPose.yawRad + Math.PI / 2) < 1e-6,
-  "the corrected imported crew yaw is used on every pit box"
-);
+const modelForward = new THREE.Vector3(-1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), anchoredCrew.rotation.y);
+const pitLaneForward = new THREE.Vector3(Math.sin(pitBoxPose.yawRad), 0, Math.cos(pitBoxPose.yawRad));
+assert.ok(modelForward.dot(pitLaneForward) > 0.999, "the imported crew model faces along the pit-lane heading");
 
 const tirePropModel = new THREE.Group();
 const oldTireProp = new THREE.Group();
