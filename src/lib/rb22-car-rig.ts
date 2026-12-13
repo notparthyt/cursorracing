@@ -5,7 +5,8 @@ import type { PortedSkin, SimCarRig } from "@/lib/car-builder-2026";
 import { cornerRoadHeight, type RigCorner, type WheelSeating } from "@/lib/render/corner-rig";
 import { moveToDriverHeadLayer } from "@/lib/render/layers";
 import { SteeringWheelDisplay } from "@/lib/render/steering-display";
-import { createPitCrew, type PitCrew } from "@/lib/render/pit-crew";
+import { createGltfPitCrew, preloadPitCrewGltf } from "@/lib/render/pit-crew-gltf";
+import type { PitCrew } from "@/lib/render/pit-crew";
 import { revLedBand, revLeds, revRangeFor } from "@/lib/sim/rev-range";
 import { getTrackData } from "@/lib/track-data";
 import { assetProgress, type AssetTaskId } from "@/lib/loading/asset-progress";
@@ -91,6 +92,7 @@ export function createRB22CarRig(
   assetTask: AssetTaskId = "car",
   initialSkin?: PortedSkin | null,
 ): SimCarRig {
+  if (assetTask === "car") preloadPitCrewGltf();
   const root = new THREE.Group();
   root.name = "RB22_RIG";
   const modelOrientation = new THREE.Group();
@@ -281,7 +283,7 @@ export function createRB22CarRig(
       pitCrew = null;
     } else {
       if (!pitCrew) {
-        pitCrew = createPitCrew(chassisGroup);
+        pitCrew = createGltfPitCrew(chassisGroup, initialLivery.primary, initialLivery.accent);
         pitCrew.setWheels(pitWheels);
         modelOrientation.add(pitCrew.group);
       }
@@ -378,6 +380,7 @@ export function createRB22CarRig(
     hasDriverInHelmetGroup: true,
     setLivery: (next) => {
       livery = next;
+      pitCrew?.setTeamColor(next.primary, next.accent);
       applyLivery(next);
     },
     setSkin: (next) => {

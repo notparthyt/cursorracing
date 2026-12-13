@@ -12,7 +12,8 @@ import { disableCarCastShadow } from "@/lib/render/car-shadow-proxy";
 import { wheelVisualRotationRad, type WheelSeating } from "@/lib/render/corner-rig";
 import { moveToDriverHeadLayer } from "@/lib/render/layers";
 import { DriverHeadMotion } from "@/lib/render/driver-head-motion";
-import { createPitCrew, type PitCrew } from "@/lib/render/pit-crew";
+import { createGltfPitCrew, preloadPitCrewGltf } from "@/lib/render/pit-crew-gltf";
+import type { PitCrew } from "@/lib/render/pit-crew";
 import { disposeTree } from "@/lib/render/dispose-tree";
 import { PIRELLI_COMPOUND_COLORS } from "@/lib/render/pirelli-sidewall";
 import { ersButtons } from "@/components/hud/ers-buttons";
@@ -992,6 +993,7 @@ export function createF1Car2026(
    */
   options: { opponent?: boolean; chassis?: Lc26RigChassis; shadowTwin?: boolean } = {}
 ): F1CarRig2026 {
+  if (!options.opponent && typeof window !== "undefined") preloadPitCrewGltf();
   const root = new THREE.Group();
   const chassisGroup = new THREE.Group();
   root.add(chassisGroup);
@@ -1025,7 +1027,7 @@ export function createF1Car2026(
       return;
     }
     if (!pitCrew) {
-      pitCrew = createPitCrew(chassisGroup);
+      pitCrew = createGltfPitCrew(chassisGroup, initialLivery.primary, initialLivery.accent);
       pitCrew.setWheels(wheels);
       root.add(pitCrew.group);
     }
@@ -1100,6 +1102,7 @@ export function createF1Car2026(
       brakeGlowMaterials: [],
       setLivery: (livery: LiveryConfig) => {
         currentLivery = livery;
+        pitCrew?.setTeamColor(livery.primary, livery.accent);
         lc26?.setLivery(livery);
         fallbackRig?.setLivery(livery);
       },
@@ -2907,6 +2910,7 @@ export function createF1Car2026(
   if (initialLivery.visual?.rimColor) rimMat.color.set(initialLivery.visual.rimColor);
   const setLivery = (livery: LiveryConfig) => {
     currentLivery = livery;
+    pitCrew?.setTeamColor(livery.primary, livery.accent);
     // Once the model is on, the procedural car has been freed: its canvases are not drawn again
     if (lc26) {
       lc26.setLivery(livery);

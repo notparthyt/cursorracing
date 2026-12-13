@@ -91,6 +91,9 @@ public/tracks/*/*
 /public/tracks/las_vegas/las_vegas.25c79e3f.glb
 /public/cars/*
 !/public/cars/f12026/
+!/public/cars/pit-stop/
+!/public/cars/pit-stop/pit-stop.glb
+!/public/cars/pit-stop/ATTRIBUTION.txt
 # The locally shipped RB22's skin-picker previews (all other hosted car assets stay in R2)
 !/public/cars/hyper-rb22/
 /public/cars/hyper-rb22/*

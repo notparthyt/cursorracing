@@ -33,6 +33,7 @@ interface CrewMember {
 export interface PitCrew {
   group: THREE.Group;
   setWheels: (wheels: readonly THREE.Object3D[]) => void;
+  setTeamColor: (primary: string, accent?: string) => void;
   update: (phase: PitCrewPhase, dtSeconds: number, serviceProgress?: number) => void;
   dispose: () => void;
 }
@@ -309,6 +310,10 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
   return {
     group,
     setWheels,
+    setTeamColor: (primary, accentColor) => {
+      suit.color.set(primary);
+      if (accentColor) accent.color.set(accentColor);
+    },
     update,
     dispose: () => {
       for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;
