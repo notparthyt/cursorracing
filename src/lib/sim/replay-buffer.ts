@@ -26,6 +26,127 @@ export interface ReplayLapMarker {
   timeS: number;
 }
 
+export interface ReplayHighlight {
+  timeS: number;
+  kind: "overtake" | "incident" | "best-lap" | "pace" | "moment" | "race-finish";
+  title: string;
+  score: number;
+  focusCarId: string;
+}
+
+export interface ReplayHighlightClip {
+  startS: number;
+  endS: number;
+  highlight: ReplayHighlight;
+  opening?: boolean;
+}
+
+export const MIN_HIGHLIGHT_EXPORT_SECONDS = 240;
+export const MAX_HIGHLIGHT_EXPORT_SECONDS = 480;
+export const HIGHLIGHT_OPENING_SECONDS = 60;
+
+/** Plans a 4–8 minute race reel that starts with an uninterrupted opening and preserves featured events. */
+export function replayHighlightExportPlan(
+  highlights: readonly ReplayHighlight[],
+  startS: number,
+  endS: number,
+  raceStartS = startS,
+  lapOneEndS?: number
+): ReplayHighlightClip[] | null {
+  const openingStartS = Math.max(startS, Math.min(endS, raceStartS));
+  if (endS - openingStartS < MIN_HIGHLIGHT_EXPORT_SECONDS) return null;
+
+  const openingEndS = Math.min(endS, Math.max(openingStartS + HIGHLIGHT_OPENING_SECONDS, lapOneEndS ?? 0));
+  const opening: ReplayHighlightClip = {
+    startS: openingStartS,
+    endS: openingEndS,
+    opening: true,
+    highlight: {
+      timeS: openingStartS + HIGHLIGHT_OPENING_SECONDS / 2,
+      kind: "moment",
+      title: "Race start · Lap 1",
+      score: 32,
+      focusCarId: "player",
+    },
+  };
+
+  const mergeClips = (clips: ReplayHighlightClip[]): ReplayHighlightClip[] => {
+    const openingClip = clips.find((clip) => clip.opening);
+    const ordered = clips.filter((clip) => !clip.opening).sort((a, b) => a.startS - b.startS);
+    const merged: ReplayHighlightClip[] = [];
+    for (const clip of ordered) {
+      const previous = merged[merged.length - 1];
+      if (previous && clip.startS <= previous.endS + 0.1) {
+        previous.endS = Math.max(previous.endS, clip.endS);
+        if (clip.highlight.score > previous.highlight.score) previous.highlight = clip.highlight;
+      } else {
+        merged.push({ ...clip });
+      }
+    }
+    return openingClip ? [openingClip, ...merged] : merged;
+  };
+
+  const eventClips = (marginS: number): ReplayHighlightClip[] =>
+    highlights
+      .filter((highlight) => highlight.kind !== "moment" && highlight.timeS >= openingEndS)
+      .map((highlight) => ({
+        startS: Math.max(openingEndS, highlight.timeS - marginS),
+        endS: Math.min(endS, highlight.timeS + marginS),
+        highlight,
+      }))
+      .filter((clip) => clip.endS - clip.startS >= 1);
+
+  let clips = mergeClips([opening, ...eventClips(5)]);
+  const clipDuration = () => clips.reduce((total, clip) => total + clip.endS - clip.startS, 0);
+  if (clipDuration() > MAX_HIGHLIGHT_EXPORT_SECONDS) clips = mergeClips([opening, ...eventClips(2.5)]);
+  if (clipDuration() > MAX_HIGHLIGHT_EXPORT_SECONDS) return null;
+
+  for (const highlight of highlights
+    .filter((item) => item.kind === "moment" && item.timeS >= openingEndS && item.timeS < endS)
+    .sort((a, b) => b.score - a.score)) {
+    if (clipDuration() >= MIN_HIGHLIGHT_EXPORT_SECONDS) break;
+    const start = Math.max(openingEndS, highlight.timeS - 8);
+    const end = Math.min(endS, highlight.timeS + 8);
+    if (!clips.some((clip) => start < clip.endS && end > clip.startS)) {
+      clips = mergeClips([...clips, { startS: start, endS: end, highlight }]);
+    }
+  }
+
+  while (clipDuration() < MIN_HIGHLIGHT_EXPORT_SECONDS) {
+    const ordered = [...clips].sort((a, b) => a.startS - b.startS);
+    const gaps: { startS: number; endS: number }[] = [];
+    let cursor = openingEndS;
+    for (const clip of ordered) {
+      if (clip.opening || clip.endS <= openingEndS) continue;
+      const gapStart = Math.max(cursor, openingEndS);
+      if (clip.startS > gapStart) gaps.push({ startS: gapStart, endS: clip.startS });
+      cursor = Math.max(cursor, clip.endS);
+    }
+    if (cursor < endS) gaps.push({ startS: cursor, endS });
+    const gap = gaps.sort((a, b) => b.endS - b.startS - (a.endS - a.startS))[0];
+    if (!gap || gap.endS - gap.startS < 1) return null;
+    const duration = Math.min(24, MIN_HIGHLIGHT_EXPORT_SECONDS - clipDuration(), gap.endS - gap.startS);
+    const start = gap.startS + (gap.endS - gap.startS - duration) / 2;
+    clips = mergeClips([
+      ...clips,
+      {
+        startS: start,
+        endS: start + duration,
+        highlight: {
+          timeS: start + duration / 2,
+          kind: "moment",
+          title: "Race moment",
+          score: 20,
+          focusCarId: "player",
+        },
+      },
+    ]);
+    if (clipDuration() > MAX_HIGHLIGHT_EXPORT_SECONDS) return null;
+  }
+
+  return clips.sort((a, b) => a.startS - b.startS);
+}
+
 export interface ReplayWingEvent {
   timeS: number;
   wing: "front" | "rear";
@@ -492,6 +613,168 @@ export class ReplayBuffer {
       }
     }
     return out;
+  }
+
+  /** Ranks notable race moments from sampled replay frames for automatic highlight reels. */
+  highlights(limit = 14): ReplayHighlight[] {
+    if (this.count < 2 || limit <= 0) return [];
+    const candidates: ReplayHighlight[] = [];
+    let previousPlayerLap: number | undefined;
+    let lapStartedAt = this.startS;
+    let bestLapMs = Number.POSITIVE_INFINITY;
+    let fastestPlayer: { timeS: number; speedKmh: number } | null = null;
+    let lastCleanDriveS = Number.NEGATIVE_INFINITY;
+    const previousYellow = new Set<string>();
+    const previousPairGaps = new Map<string, number>();
+    const sampleStep = Math.max(1, Math.round(0.1 / this.minIntervalS));
+
+    for (let i = 0; i < this.count; i += sampleStep) {
+      const timeS = this.timeAtIndex(i);
+      const frame = this.frameAt(timeS);
+      if (!frame) continue;
+      const player = frame.cars.find((car) => car.id === "player");
+      if (player) {
+        if (player.lap !== undefined && previousPlayerLap !== undefined && player.lap > previousPlayerLap) {
+          if (previousPlayerLap === 0) {
+            lapStartedAt = timeS;
+          } else {
+            const lapMs = (timeS - lapStartedAt) * 1000;
+            if (lapMs > 0 && lapMs < bestLapMs) {
+              bestLapMs = lapMs;
+              candidates.push({
+                timeS,
+                kind: "best-lap",
+                title: `Best lap · ${Math.round(lapMs / 1000)} s`,
+                score: 125,
+                focusCarId: "player",
+              });
+            }
+            lapStartedAt = timeS;
+          }
+        }
+        if (player.lap !== undefined) previousPlayerLap = player.lap;
+        if (player.speedKmh >= 280 && (!fastestPlayer || player.speedKmh > fastestPlayer.speedKmh)) {
+          fastestPlayer = { timeS, speedKmh: player.speedKmh };
+        }
+        if (
+          timeS - lastCleanDriveS >= 15 &&
+          player.speedKmh >= 160 &&
+          player.throttle >= 0.9 &&
+          player.brake <= 0.05 &&
+          Math.abs(player.steer) <= 0.08 &&
+          !player.yellowLights
+        ) {
+          lastCleanDriveS = timeS;
+          candidates.push({
+            timeS,
+            kind: "pace",
+            title: "Perfect drive · Smooth full throttle",
+            score: 55,
+            focusCarId: "player",
+          });
+        }
+      }
+
+      const currentYellow = new Set<string>();
+      for (const car of frame.cars) {
+        if (car.yellowLights) {
+          currentYellow.add(car.id);
+          if (!previousYellow.has(car.id)) {
+            candidates.push({
+              timeS,
+              kind: "incident",
+              title: `Crash / contact · ${car.id === "player" ? "Player" : car.id.slice(3)}`,
+              score: 100,
+              focusCarId: car.id,
+            });
+          }
+        }
+      }
+
+      const ordered = frame.cars.filter((car) => car.distM !== undefined);
+      for (let a = 0; a < ordered.length; a++) {
+        for (let b = a + 1; b < ordered.length; b++) {
+          const first = ordered[a];
+          const second = ordered[b];
+          const key = `${first.id}|${second.id}`;
+          const gap = first.distM! - second.distM!;
+          const priorGap = previousPairGaps.get(key);
+          if (priorGap !== undefined && priorGap * gap < 0 && Math.max(Math.abs(priorGap), Math.abs(gap)) < 45) {
+            const passer = gap > 0 ? first : second;
+            const passed = gap > 0 ? second : first;
+            const rank = ordered.filter((car) => car.distM! > passer.distM!).length + 1;
+            candidates.push({
+              timeS,
+              kind: "overtake",
+              title: `Overtake · ${passer.id === "player" ? "Player" : passer.id.slice(3)} passes ${passed.id === "player" ? "Player" : passed.id.slice(3)} · P${rank}`,
+              score: 80 + (passer.id === "player" || passed.id === "player" ? 20 : 0),
+              focusCarId: passer.id,
+            });
+          }
+          previousPairGaps.set(key, gap);
+        }
+      }
+      previousYellow.clear();
+      for (const id of currentYellow) previousYellow.add(id);
+    }
+
+    const momentCount = this.durationS >= 30 ? Math.min(8, Math.floor(this.durationS / 20)) : 0;
+    for (let i = 0; i < momentCount; i++) {
+      const timeS = this.startS + (this.durationS * (i + 1)) / (momentCount + 1);
+      const player = this.frameAt(timeS)?.cars.find((car) => car.id === "player");
+      if (!player || player.speedKmh < 15) continue;
+      candidates.push({
+        timeS,
+        kind: "moment",
+        title: player.lap === undefined ? "Race moment" : `Race moment · lap ${player.lap}`,
+        score: 32,
+        focusCarId: "player",
+      });
+    }
+
+    if (fastestPlayer) {
+      candidates.push({
+        timeS: fastestPlayer.timeS,
+        kind: "pace",
+        title: `Fastest run · ${Math.round(fastestPlayer.speedKmh)} km/h`,
+        score: 50 + fastestPlayer.speedKmh / 20,
+        focusCarId: "player",
+      });
+    }
+
+    const ranked = candidates.sort((a, b) => b.score - a.score || a.timeS - b.timeS);
+    const moments = ranked.filter((candidate) => candidate.kind === "moment");
+    const events = ranked.filter((candidate) => candidate.kind === "overtake" || candidate.kind === "incident");
+    const selected: ReplayHighlight[] = [...events];
+    const momentSlots = limit >= 3 ? Math.min(3, Math.ceil(limit / 4), moments.length) : 0;
+    const otherSlotLimit = Math.max(0, limit - events.length - momentSlots);
+    const selectionLimit = events.length + momentSlots + otherSlotLimit;
+    const addDistinct = (candidate: ReplayHighlight) => {
+      if (selected.some((item) => item.kind === candidate.kind && Math.abs(item.timeS - candidate.timeS) < 12)) return false;
+      selected.push(candidate);
+      return true;
+    };
+
+    const otherHighlights = ranked.filter(
+      (item) => item.kind !== "moment" && item.kind !== "overtake" && item.kind !== "incident"
+    );
+    for (const candidate of otherHighlights) {
+      if (selected.length >= events.length + otherSlotLimit) break;
+      addDistinct(candidate);
+    }
+
+    let addedMoments = 0;
+    for (const candidate of moments) {
+      if (addedMoments >= momentSlots || selected.length >= selectionLimit) break;
+      if (addDistinct(candidate)) addedMoments++;
+    }
+    if (selected.length < selectionLimit) {
+      for (const candidate of [...otherHighlights, ...moments]) {
+        if (selected.length >= selectionLimit) break;
+        addDistinct(candidate);
+      }
+    }
+    return selected.sort((a, b) => a.timeS - b.timeS);
   }
 
   /**

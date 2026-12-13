@@ -158,11 +158,12 @@ import {
   recordsReplayFrame,
   ReplayBuffer,
   sanitizeReplayTelemetry,
+  type ReplayHighlight,
   type ReplayLapMarker,
   type ReplayWingEvent,
 } from "@/lib/sim/replay-buffer";
 import { GHOST_CAR_COLOR, steerAngleOf, steerNormOf, wheelRpmAtSpeed, wheelRpmOf } from "@/lib/sim/car-pose";
-import { drivingInputOf, LAP_SAMPLE_STRIDE, lapConditionsNow, type LapInput, type LapRecording, type LapSummaryData, type ReplayCarState } from "@/lib/sim/lap-types";
+import { drivingInputOf, LAP_SAMPLE_STRIDE, lapConditionsNow, type LapInput, type LapRecording, type LapSummaryData, type ReplayCarState, type ReplayFrame } from "@/lib/sim/lap-types";
 import { MIN_QUALIFYING_LAP_MS } from "@/lib/net/wire";
 import { buildTelemetryPacket } from "@/lib/input/telemetry-out";
 import { clearTouchInputs, touchInput } from "@/lib/input/touch-input";
@@ -761,7 +762,7 @@ export function idleDriveSnapshot(track: BuiltTrackData): DriveSnapshot {
   const car = new F1Physics2026(track);
   return {
     telemetry: { ...car.telemetry },
-    replay: { active: false, timeS: 0, startS: 0, endS: 0, playing: true, speed: 1, canFlashback: false, focusedCarId: "player", cars: [], lapMarkers: [], wingEvents: [] },
+    replay: { active: false, timeS: 0, startS: 0, endS: 0, playing: true, speed: 1, canFlashback: false, focusedCarId: "player", cars: [], lapMarkers: [], raceStartS: null, highlights: [], wingEvents: [], getReplayFrameAt: () => null, getAudioSources: () => [] },
     steerLockDeg: undefined,
     carCockpitFovDeg: FALLBACK_COCKPIT_FOV_DEG,
     virtualMirror: false,
@@ -864,6 +865,11 @@ export interface ReplayCarOption {
   isPlayer: boolean;
 }
 
+export interface ReplayAudioSource {
+  context: AudioContext;
+  output: AudioNode;
+}
+
 /** The instant replay: the recording, and where it is shown from while open */
 export interface ReplayState {
   buffer: ReplayBuffer;
@@ -876,6 +882,7 @@ export interface ReplayState {
   wheelRotRad: number;
   cars: ReplayCarOption[];
   lapMarkers: ReplayLapMarker[];
+  highlights: ReplayHighlight[];
 }
 
 /** The replay bar's view of the replay */
@@ -894,8 +901,14 @@ export interface ReplayUi {
   cars: readonly ReplayCarOption[];
   /** Lap transition timestamps for timeline markers */
   lapMarkers: readonly ReplayLapMarker[];
+  /** Replay clock at the AI race's green-light start; null before the race goes green */
+  raceStartS: number | null;
+  /** Ranked event clips for a highlights export */
+  highlights: readonly ReplayHighlight[];
   /** Front/rear flap edges captured at simulation-tick cadence */
   wingEvents: readonly ReplayWingEvent[];
+  getReplayFrameAt: (timeS: number) => ReplayFrame | null;
+  getAudioSources: () => readonly ReplayAudioSource[];
 }
 
 /**
@@ -1451,6 +1464,7 @@ export class DriveSession {
       wheelRotRad: 0,
       cars: [],
       lapMarkers: [],
+      highlights: [],
     };
     /** The time trial being driven, and the tyre the player had on before it */
     let timeTrial: TimeTrialRules | null = null;
@@ -1826,7 +1840,7 @@ export class DriveSession {
     this.telemetryStructKey = telemetryStructKeyOf(initialTelemetry);
     this.snapshot = {
       telemetry: initialTelemetry,
-      replay: { active: false, timeS: 0, startS: 0, endS: 0, playing: true, speed: 1, canFlashback: false, focusedCarId: "player", cars: [], lapMarkers: [], wingEvents: [] },
+      replay: { active: false, timeS: 0, startS: 0, endS: 0, playing: true, speed: 1, canFlashback: false, focusedCarId: "player", cars: [], lapMarkers: [], raceStartS: null, highlights: [], wingEvents: [], getReplayFrameAt: () => null, getAudioSources: () => [] },
       steerLockDeg: undefined,
       carCockpitFovDeg: FALLBACK_COCKPIT_FOV_DEG,
       virtualMirror: false,
@@ -2243,6 +2257,7 @@ export class DriveSession {
 
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
+    renderer.domElement.dataset.replayCapture = "true";
 
     // Golden-hour sky dome, its baked PMREM environment, horizon fog and the cascaded sun shadow. On Medium and High
     // the physically based sky with volumetric clouds replaces the dome (physical-sky.ts); `?sky=classic` keeps the
@@ -4804,6 +4819,7 @@ export class DriveSession {
     // Instant / full-race replay: session clock while driving, live pose saved while replaying, and camera target adapter
     let replayClockS = 0;
     let lastReplayPushS = -1;
+    let replayRaceStartS: number | null = null;
     /** An online race: the replay clock at the player's flag (null before it), and whether a replay has been opened since */
     let replayFlagClockS: number | null = null;
     let replayOpenedOnline = false;
@@ -4900,6 +4916,16 @@ export class DriveSession {
       // The player first, then by driver code (an online player's id is random)
       return cars.sort((a, b) => (a.isPlayer ? -1 : b.isPlayer ? 1 : a.label.localeCompare(b.label)));
     };
+    const getReplayAudioSources = (): ReplayAudioSource[] => {
+      const sources: ReplayAudioSource[] = [];
+      const carContext = audio?.context;
+      const carOutput = audio?.output;
+      if (carContext && carOutput) sources.push({ context: carContext, output: carOutput });
+      const musicContext = music.context;
+      const musicOutput = music.output;
+      if (musicContext && musicOutput) sources.push({ context: musicContext, output: musicOutput });
+      return sources;
+    };
     const publishReplayUi = () => {
       const rp = replay;
       setReplayUi({
@@ -4913,7 +4939,11 @@ export class DriveSession {
         focusedCarId: rp.focusedCarId,
         cars: rp.cars,
         lapMarkers: rp.lapMarkers,
+        raceStartS: replayRaceStartS,
+        highlights: rp.highlights,
         wingEvents: rp.buffer.wingEvents(),
+        getReplayFrameAt: (timeS) => rp.buffer.frameAt(timeS),
+        getAudioSources: getReplayAudioSources,
       });
     };
     const canFlashbackNow = (): boolean => {
@@ -4992,6 +5022,16 @@ export class DriveSession {
       replayAudioSoundId = soundFor(carIdNow).id;
       rp.cars = buildReplayCarOptions();
       rp.lapMarkers = rp.buffer.lapMarkers();
+      rp.highlights = rp.buffer.highlights();
+      if (physics.telemetry.race?.phase === "finished") {
+        rp.highlights.push({
+          timeS: rp.buffer.endS,
+          kind: "race-finish",
+          title: "Player · Final standings",
+          score: 150,
+          focusCarId: "player",
+        });
+      }
       // Neutralise live G-forces, surface/kerb/slip and stall flags so replay cameras and audio start clean
       replayPlayerTelemetry = sanitizeReplayTelemetry(physics.telemetry);
       replayFocusTelemetry = sanitizeReplayTelemetry(physics.telemetry);
@@ -5220,6 +5260,7 @@ export class DriveSession {
       replay.buffer.clear();
       replayNames.clear();
       replayEstGear.clear();
+      replayRaceStartS = null;
       replayFlagClockS = null;
       replayOpenedOnline = false;
       if (this.snapshot.replayAvailable) this.publish({ replayAvailable: false });
@@ -8450,6 +8491,9 @@ export class DriveSession {
       });
       if (recordReplay) {
         replayClockS += dtSeconds;
+        if (replayRaceStartS === null && physics.telemetry.race?.phase === "racing") {
+          replayRaceStartS = replayClockS;
+        }
         const drsOpen = physics.telemetry.activeAeroMode === "X_MODE";
         // The RB22's front and rear flaps share the active-aero state; capture both before the 20 Hz pose sample.
         rp.buffer.recordWingState(replayClockS, drsOpen, drsOpen);

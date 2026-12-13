@@ -13,7 +13,12 @@ import {
   type LapRecorderOptions,
   type LapRecorderTurn,
 } from '../../src/lib/sim/lap-recorder';
-import { ReplayBuffer } from '../../src/lib/sim/replay-buffer';
+import {
+  MAX_HIGHLIGHT_EXPORT_SECONDS,
+  MIN_HIGHLIGHT_EXPORT_SECONDS,
+  ReplayBuffer,
+  replayHighlightExportPlan,
+} from '../../src/lib/sim/replay-buffer';
 import { LapDeltaTracker } from '../../src/lib/sim/lap-delta';
 import { LAP_SAMPLE_FIELDS, LAP_SAMPLE_STRIDE, type LapRecording, type ReplayCarState } from '../../src/lib/sim/lap-types';
 
@@ -510,6 +515,27 @@ check('pit-lane state round-trips and blends position/progress while keeping pha
   assert.equal(mid.pitLane.trafficAhead, true);
   assert.equal(mid.pitLane.boxIndex, 2);
   assert.equal(rb.frameAt(0.25)!.cars[0].pitLane?.phase, 'in');
+});
+check('highlight export plans keep a continuous race opening and fit 4–8 minutes', () => {
+  const highlights = [
+    { timeS: 130, kind: 'overtake' as const, title: 'Pass', score: 100, focusCarId: 'player' },
+    { timeS: 230, kind: 'incident' as const, title: 'Contact', score: 120, focusCarId: 'ai_1' },
+    { timeS: 340, kind: 'pace' as const, title: 'Fast lap', score: 60, focusCarId: 'player' },
+  ];
+  assert.equal(replayHighlightExportPlan(highlights, 0, MIN_HIGHLIGHT_EXPORT_SECONDS - 1), null);
+  const plan = replayHighlightExportPlan(highlights, 0, 500, 10, 90);
+  assert.ok(plan);
+  assert.equal(plan[0].startS, 10);
+  assert.equal(plan[0].endS, 90);
+  const duration = plan.reduce((sum, clip) => sum + clip.endS - clip.startS, 0);
+  assert.ok(duration >= MIN_HIGHLIGHT_EXPORT_SECONDS);
+  assert.ok(duration <= MAX_HIGHLIGHT_EXPORT_SECONDS);
+  for (const highlight of highlights) {
+    assert.ok(
+      plan.some((clip) => clip.startS <= highlight.timeS && clip.endS >= highlight.timeS),
+      `featured ${highlight.kind} is included`
+    );
+  }
 });
 check('orientation interpolates the short way round', () => {
   const rb = new ReplayBuffer();

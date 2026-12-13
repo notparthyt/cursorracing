@@ -3839,6 +3839,8 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
           replay={
             replayUi.active
               ? {
+                  trackId: ACTIVE_TRACK_ID,
+                  trackName: getTrackInfo(ACTIVE_TRACK_ID).name,
                   timeS: replayUi.timeS,
                   startS: replayUi.startS,
                   endS: replayUi.endS,
@@ -3850,6 +3852,10 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
                   cars: replayUi.cars,
                   lapMarkers: replayUi.lapMarkers,
                   wingEvents: replayUi.wingEvents,
+                  raceStartS: replayUi.raceStartS,
+                  highlights: replayUi.highlights,
+                  getReplayFrameAt: replayUi.getReplayFrameAt,
+                  getAudioSources: replayUi.getAudioSources,
                   onTogglePlay: () => session?.replayTogglePlay(),
                   onSeek: (timeS: number) => session?.replaySeek(timeS),
                   onSpeed: (speed: number) => session?.replaySpeed(speed),
@@ -3857,6 +3863,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
                   onSelectCamera: (mode: CameraMode) => session?.setCameraOverride(mode),
                   onCycleCamera: cycleCamera,
                   onCycleCar: replayUi.cars.length > 1 ? (dir: 1 | -1) => session?.replayCycleCar(dir) : undefined,
+                  onFocusCar: (id: string) => session?.replayFocusCar(id),
                   onExit: () => session?.exitReplay(),
                   onFlashback: replayUi.canFlashback ? () => { session?.flashbackReplay(); } : undefined,
                   exitKeyLabel: settings.keys.replay[0] ? keyLabel(settings.keys.replay[0]) : "T",

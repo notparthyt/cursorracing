@@ -201,6 +201,14 @@ export class AudioBGMController {
     return this.ctx !== null;
   }
 
+  get context(): AudioContext | null {
+    return this.ctx;
+  }
+
+  get output(): AudioNode | null {
+    return this.master;
+  }
+
   /** The music can sound for `pool` now: unlocked, its level above zero, a track of it playable */
   canPlay(pool: MusicPool): boolean {
     return this.ctx !== null && this.levelOf(pool) > 0 && MUSIC_TRACKS.some((t) => t.pool === pool && this.playable(t.id));

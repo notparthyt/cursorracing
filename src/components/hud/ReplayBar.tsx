@@ -3,8 +3,9 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "use-intl/react";
 import type { CameraMode } from "@/types/f1";
-import type { ReplayCarOption } from "@/lib/drive-session";
-import type { ReplayLapMarker, ReplayWingEvent } from "@/lib/sim/replay-buffer";
+import type { ReplayAudioSource, ReplayCarOption } from "@/lib/drive-session";
+import type { ReplayFrame } from "@/lib/sim/lap-types";
+import type { ReplayHighlight, ReplayLapMarker, ReplayWingEvent } from "@/lib/sim/replay-buffer";
 import { ALL_CAMERA_MODES, CAMERA_MODES } from "@/lib/render/camera-modes";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
@@ -12,6 +13,7 @@ import { Icon } from "@/components/ui/icons/Icon";
 import { ArrowKeys, KeyCap } from "@/components/ui/prompts";
 import { useFocusNav } from "@/components/menu/useFocusNav";
 import { ClipExportButton, type ClipExportProps } from "./ClipExport";
+import { RaceHighlightExport } from "./RaceHighlightExport";
 import { HUD_GLASS, HUD_LBL } from "./hud-format";
 import { HUD_CHOSEN, HUD_CONTROL, HUD_IDLE } from "./styles/hud-style-parts";
 
@@ -29,6 +31,8 @@ function formatReplayClock(sec: number): string {
 }
 
 export interface ReplayBarProps {
+  trackId: string;
+  trackName: string;
   timeS: number;
   startS: number;
   endS: number;
@@ -40,6 +44,10 @@ export interface ReplayBarProps {
   cars: readonly ReplayCarOption[];
   lapMarkers?: readonly ReplayLapMarker[];
   wingEvents?: readonly ReplayWingEvent[];
+  raceStartS: number | null;
+  highlights: readonly ReplayHighlight[];
+  getReplayFrameAt: (timeS: number) => ReplayFrame | null;
+  getAudioSources: () => readonly ReplayAudioSource[];
   onTogglePlay: () => void;
   onSeek: (tS: number) => void;
   onSpeed: (speed: number) => void;
@@ -47,6 +55,7 @@ export interface ReplayBarProps {
   onSelectCamera?: (mode: CameraMode) => void;
   onCycleCamera: () => void;
   onCycleCar?: (dir: 1 | -1) => void;
+  onFocusCar?: (id: string) => void;
   onExit: () => void;
   /** Resumes live driving from the scrubbed replay timestamp (Practice & AI races only; invalidates current lap) */
   onFlashback?: () => void;
@@ -64,6 +73,8 @@ export interface ReplayBarProps {
  * car focus switching, and direct selection of every camera angle including Free camera.
  */
 export const ReplayBar: React.FC<ReplayBarProps> = ({
+  trackId,
+  trackName,
   timeS,
   startS,
   endS,
@@ -75,6 +86,10 @@ export const ReplayBar: React.FC<ReplayBarProps> = ({
   cars,
   lapMarkers = [],
   wingEvents = [],
+  raceStartS,
+  highlights,
+  getReplayFrameAt,
+  getAudioSources,
   onTogglePlay,
   onSeek,
   onSpeed,
@@ -82,6 +97,7 @@ export const ReplayBar: React.FC<ReplayBarProps> = ({
   onSelectCamera,
   onCycleCamera,
   onCycleCar,
+  onFocusCar,
   onExit,
   onFlashback,
   exitKeyLabel = "T",
@@ -418,6 +434,31 @@ export const ReplayBar: React.FC<ReplayBarProps> = ({
                 {cameraLabel}
               </Button>
             )}
+
+            {onSelectCamera && onFocusCar ? (
+              <RaceHighlightExport
+                trackId={trackId}
+                trackName={trackName}
+                timeS={shown}
+                startS={startS}
+                endS={endS}
+                raceStartS={raceStartS}
+                playing={playing}
+                speed={speed}
+                focusedCarId={focusedCarId}
+                cameraMode={cameraMode}
+                cars={cars}
+                lapMarkers={lapMarkers}
+                highlights={highlights}
+                getReplayFrameAt={getReplayFrameAt}
+                getAudioSources={getAudioSources}
+                onSeek={onSeek}
+                onSpeed={onSpeed}
+                onTogglePlay={onTogglePlay}
+                onFocusCar={onFocusCar}
+                onSelectCamera={onSelectCamera}
+              />
+            ) : null}
 
             {onFlashback ? (
               <Button
