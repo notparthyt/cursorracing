@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { vehicleModelSpec } from '../../src/lib/cars/vehicle-models';
 import { AiOpponentField, aiDriversFor } from '../../src/lib/sim/ai-opponents';
+import { AI_RACE_INTRO_S } from '../../src/lib/sim/race-start';
 import { DEFAULT_RACE_SETUP, startAiRace } from '../../src/lib/sim/race-setup';
 import { createSimHost, loopbackTransport } from '../../src/lib/sim/runtime/sim-host';
 import { SIM_TICK_S, type SimCommand } from '../../src/lib/sim/runtime/sim-protocol';
@@ -80,14 +81,24 @@ const pageField = new AiOpponentField(track, pagePlayer, aiDriversFor(OPPONENTS)
 setUpRace(pageField as never);
 pageField.attachTrackRoot(root);
 pageField.startRace(true);
+const pageStart = pageField.status();
+check(
+  'the CR RACE intro holds the AI start lights',
+  pageStart.phase === 'lights' && pageStart.lightsOn === 0 && pageStart.startIntroS === AI_RACE_INTRO_S
+);
 // The player's car drives itself, as a player on autopilot would
 pagePlayer.aiAutopilot = true;
 const blocks = Math.round(RACE_S / (2 * SIM_TICK_S));
+let pageIntroKeptLightsOff = true;
+let pageElapsedS = 0;
 for (let b = 0; b < blocks; b++) {
   pageEnv.update(2 * SIM_TICK_S, pageField.sims());
   for (let t = 0; t < 2; t++) if (!pageField.playerFrozen) pagePlayer.step(SIM_TICK_S, {});
   pageField.update(2 * SIM_TICK_S);
+  if (pageElapsedS < AI_RACE_INTRO_S && pageField.lightsOn > 0) pageIntroKeptLightsOff = false;
+  pageElapsedS += 2 * SIM_TICK_S;
 }
+check('the AI light sequence waits until the CR RACE intro completes', pageIntroKeptLightsOff);
 
 // ---- The same race in the worker, through the messages
 const loop = loopbackTransport();
@@ -104,6 +115,11 @@ const race = new WorkerAiField(link, env, car, OPPONENTS, SKILL, () => car.groun
 race.seed = SEED;
 setUpRace(race as never);
 race.startRace(true);
+const workerStart = race.status();
+check(
+  'the worker reports the CR RACE intro before its start lights',
+  workerStart.phase === 'lights' && workerStart.lightsOn === 0 && workerStart.startIntroS === AI_RACE_INTRO_S
+);
 car.aiAutopilot = true;
 const workerField = loop.runtime.raceField;
 check('the worker runs the field round its own car', workerField !== null && workerField.sims().includes(loop.runtime.simulatedCar as SimulatorCar));
@@ -114,6 +130,7 @@ check(
 );
 
 let sawLights = false;
+let workerIntroKeptLightsOff = true;
 let frozenOnGrid = true;
 let gridPos: number | null = null;
 let lightsOutAt = -1;
@@ -136,6 +153,7 @@ for (let tick = 0; tick < blocks * 2; tick++) {
   loop.advance(SIM_TICK_S);
   host.endFrame(true);
   race.update();
+  if (tick * SIM_TICK_S < AI_RACE_INTRO_S && race.lightsOn > 0) workerIntroKeptLightsOff = false;
   if (race.phase === 'lights') {
     sawLights ||= race.lightsOn > 0;
     gridPos ??= car.sMeters;
@@ -145,6 +163,7 @@ for (let tick = 0; tick < blocks * 2; tick++) {
     peersBefore = race.peers().length;
   }
 }
+check('the worker light sequence waits until the CR RACE intro completes', workerIntroKeptLightsOff);
 check('the start lights come on and go out', sawLights && lightsOutAt > 4, `out at ${lightsOutAt.toFixed(2)} s`);
 check("the player's car is held on the grid until then", frozenOnGrid && race.phase === 'racing');
 check('the worker drives the car the whole race', host.remote);
@@ -234,7 +253,7 @@ check('and its car drives on alone', host.remote && sim.sMeters !== sBefore && r
   let held = true;
   let grid: number | null = null;
   let out = -1;
-  for (let tick = 0; tick < 2500; tick++) {
+  for (let tick = 0; tick < 2500 + Math.ceil(AI_RACE_INTRO_S / SIM_TICK_S); tick++) {
     car.step(SIM_TICK_S, {});
     loop.advance(SIM_TICK_S);
     host.endFrame(true);
@@ -298,7 +317,7 @@ check('and its car drives on alone', host.remote && sim.sMeters !== sBefore && r
   check('meanwhile the car waits on the grid, the page not driving it', car3.sMeters === placed && Math.abs(twin3.vxMs) < 1e-6 && !host3.remote, `s ${placed} → ${car3.sMeters}, vx ${twin3.vxMs}, remote ${host3.remote}`);
   busy = false;
   for (const c of queued.splice(0)) loop3.transport.post(c);
-  for (let tick = 0; tick < 2000; tick++) {
+  for (let tick = 0; tick < 2000 + Math.ceil(AI_RACE_INTRO_S / SIM_TICK_S); tick++) {
     car3.step(SIM_TICK_S, {});
     loop3.advance(SIM_TICK_S);
     host3.endFrame(true);

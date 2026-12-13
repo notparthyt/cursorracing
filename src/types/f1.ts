@@ -399,6 +399,8 @@ export interface RaceStatus {
   phase: 'lights' | 'racing' | 'finished';
   /** Red start lights lit (0–5); 0 during the race */
   lightsOn: number;
+  /** Seconds remaining in the CursorRacing intro before a standing AI race's light sequence */
+  startIntroS?: number;
   /** Elapsed race time from green (s), used to synchronize delayed race aids */
   raceTimeS?: number;
   /** Seconds until the light sequence starts (multiplayer countdown, an AI race's grid after qualifying); absent otherwise */

@@ -34,7 +34,7 @@ import { ChallengeTargetPanel, LapPanel, TimingTower } from "./hud/TimingPanels"
 import { StartLights } from "./hud/StartLights";
 import { QualifyingClock, QualifyingGrid } from "./hud/QualifyingHud";
 import { LaunchCue } from "./hud/LaunchCue";
-import { GridLaunchTip, StartClock } from "./hud/StartCountdown";
+import { CRRaceIntro, GridLaunchTip, StartClock } from "./hud/StartCountdown";
 import { startView } from "@/lib/sim/start-reminder";
 import { PauseMenu } from "./hud/PauseMenu";
 import { HudEditor } from "./hud/HudEditor";
@@ -1254,6 +1254,9 @@ export const F1TelemetryHud: React.FC<F1TelemetryHudProps> = (props) => {
         compounds={props.tyreCompounds}
         trackInfo={trackInfo}
       />
+    ) : null}
+    {race?.startIntroS !== undefined && race.startIntroS > 0 && !paused && !showUp && !props.replay ? (
+      <CRRaceIntro remainingS={race.startIntroS} />
     ) : null}
     {podiumStage === "playing" && !paused && props.raceEnd ? (
       <PodiumOverlay rows={props.raceEnd.podium.rows} trackName={trackInfo.name} onSkip={props.raceEnd.onSkipPodium} />

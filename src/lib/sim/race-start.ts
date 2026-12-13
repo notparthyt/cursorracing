@@ -10,6 +10,8 @@ import { PIT_LIMIT_KMH_DEFAULT } from './pit/pit-lane';
 
 export type RaceStartMode = 'assisted' | 'manual';
 export const RACE_START_MODES: readonly RaceStartMode[] = ['assisted', 'manual'];
+/** Time reserved for the CursorRacing race intro before a standing AI race's lights (s) */
+export const AI_RACE_INTRO_S = 2.4;
 export const RACE_START_MODE_LABELS: Record<RaceStartMode, string> = {
   get assisted() { return t('game.raceStart.assisted'); },
   get manual() { return t('game.raceStart.manual'); },

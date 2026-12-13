@@ -144,6 +144,8 @@ export const StartLights: React.FC<{
       )
     ) : null;
 
+  if (race?.startIntroS !== undefined && race.startIntroS > 0) return null;
+
   if (race?.phase === "lights") {
     const countdown =
       typeof race.countdownS === "number" && race.countdownS > 0 ? Math.ceil(race.countdownS) : null;

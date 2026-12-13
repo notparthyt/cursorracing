@@ -45,7 +45,7 @@ import { AI_TUNING_LIBRARY } from '@/lib/sim/ai-tuning-data';
 import { AiSectionLearner, loadLearnedCorners, saveLearnedCorners, type LearnedCorner } from '@/lib/sim/ai-learning';
 import type { InterpolatedPeerState } from '@/lib/sim/multiplayer-sync';
 import type { SimulatorCar } from '@/lib/sim/simulator-car';
-import { rollingFormationStep } from '@/lib/sim/race-start';
+import { AI_RACE_INTRO_S, rollingFormationStep } from '@/lib/sim/race-start';
 import {
   carAheadOnRoad,
   earnedAtDetection,
@@ -1838,6 +1838,7 @@ export class AiOpponentField implements AiRace {
     this.phase = 'lights';
     this.lightsOn = 0;
     this.preStartS = 0;
+    this.startIntroS = 0;
     this.rollingFormation = false;
     this.rollingPaceMs = 0;
     this.rollingGreenAtS = 0;
@@ -2103,7 +2104,7 @@ export class AiOpponentField implements AiRace {
   }
 
   get gridStanding(): boolean {
-    return this.phase === 'lights' && this.preStartS > 0;
+    return this.phase === 'lights' && (this.startIntroS > 0 || this.preStartS > 0);
   }
 
   /** True while a rolling start is holding formation pace before the green flag */
@@ -2251,6 +2252,7 @@ export class AiOpponentField implements AiRace {
     this.phase = standing ? 'lights' : 'racing';
     this.lightsOn = 0;
     this.lightsTimerS = 0;
+    this.startIntroS = standing ? AI_RACE_INTRO_S : 0;
     // After qualifying the grid stands a few seconds before the lights, for its order to be read (unless a show has
     // just gone down it pair by pair)
     this.preStartS = standing && this.qualiResults && !this.qualifying?.gridShown ? QUALIFYING_GRID_SHOW_S : 0;
@@ -2328,6 +2330,12 @@ export class AiOpponentField implements AiRace {
     this.runPlanJobs();
     // A room's grid holds until its race says go (`roomGo`)
     if (this.room && this.phase === 'lights') {
+      for (const car of this.cars) this.syncPeer(car);
+      return;
+    }
+    if (this.phase === 'lights' && this.startIntroS > 0) {
+      this.startIntroS = Math.max(0, this.startIntroS - dt);
+      this.capPlayerAutopilot(this.track.totalLengthM, dt);
       for (const car of this.cars) this.syncPeer(car);
       return;
     }
@@ -5249,6 +5257,8 @@ export class AiOpponentField implements AiRace {
   private qualiResults: QualifyingResult[] | null = null;
   /** The grid's pause before the first red light after qualifying (s left) */
   private preStartS = 0;
+  /** The CR RACE intro's hold before the standing start light sequence (s left) */
+  private startIntroS = 0;
 
   private playerDq = false;
 
@@ -5482,6 +5492,7 @@ export class AiOpponentField implements AiRace {
     return {
       phase: this.phase,
       lightsOn: this.lightsOn,
+      startIntroS: this.startIntroS > 0 ? this.startIntroS : undefined,
       countdownS: this.phase === 'lights' && this.preStartS > 0 ? this.preStartS : undefined,
       rollingFormation: this.rollingFormationStatus(),
       qualifying: this.qualiResults ?? undefined,

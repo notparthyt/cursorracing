@@ -34,7 +34,7 @@ declare global {
   }
 }
 
-const EXPORT_CAMERAS: readonly CameraMode[] = ["tv_side", "tv_pod", "cockpit", "chase", "chase_far", "helicopter", "dash", "nose"];
+const EXPORT_CAMERAS: readonly CameraMode[] = ["tv_side", "tv_pod", "chase", "chase_far", "helicopter"];
 const FFMPEG_SCRIPT_URL = withBasePath("/vendor/ffmpeg/ffmpeg.js");
 const FFMPEG_CORE_BASE_URL = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.9/dist/umd";
 let ffmpegLoad: Promise<FFmpeg> | null = null;
@@ -249,7 +249,7 @@ async function transcodeToMp4(webm: Blob, onProgress: (progress: number) => void
 }
 
 function cameraFor(clip: ReplayHighlight, index: number): CameraMode {
-  if (clip.kind === "best-lap") return "cockpit";
+  if (clip.kind === "best-lap") return "tv_side";
   if (clip.kind === "incident") return index % 2 === 0 ? "tv_side" : "chase";
   if (clip.kind === "race-finish") return "tv_side";
   return EXPORT_CAMERAS[index % EXPORT_CAMERAS.length];
