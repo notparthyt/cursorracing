@@ -1,5 +1,5 @@
 /**
- * Phones keep car models light (#283; src/lib/render/car-memory.ts, car-texture-budget.ts):
+ * Phones keep car models light (#283; src/lib/render/car-memory.ts, gltf-texture-budget.ts):
  *  - the switch: phones and tablets on, desktops off, `?carmem=light|full` either way;
  *  - an AI car on a phone wears a livery of the car's own body only (F1 2007: the Ferrari), on a desktop any team's;
  *  - image sizes are read from PNG, JPEG and WebP headers, and the budget halves the largest images first until the
@@ -16,7 +16,7 @@ import {
   PHONE_CAR_TEXTURE_BUDGET,
   textureBytes,
   type ImageSize,
-} from "../../src/lib/render/car-texture-budget";
+} from "../../src/lib/render/gltf-texture-budget";
 import { opponentCarSkin } from "../../src/lib/sim/visual-fx";
 import { carById } from "../../src/lib/cars/car-registry";
 import { hasFile, noteSkip } from "../lib/hosted-files";

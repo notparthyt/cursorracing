@@ -21,6 +21,7 @@ import { LC25_MODEL_URL, LC26_MODEL_URL } from "@/lib/lc26-car-model";
 import { createGt3CarRig, gt3RigCameraAnchors } from "@/lib/gt3-car-model";
 import { disposeTree } from "@/lib/render/dispose-tree";
 import { setKtx2Renderer } from "@/lib/render/ktx2";
+import { LOW_TRACK_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { Gt3DashDisplay, gt3MirrorPatches } from "@/lib/render/gt3-dash-display";
 import { createPortedCarRig, lcLmdhCameraAnchors, placeholderBody } from "@/lib/ported-car-model";
 import { createRB22CarRig } from "@/lib/rb22-car-rig";
@@ -2468,7 +2469,10 @@ export class DriveSession {
     /** The physical rig for this frame's screens (the settings' sizes, distance and angles), while there are three */
     const screenRigNow = () => (screensNow ? screenRig(settings.screens, screensNow.aspect) : null);
 
-    const builtCircuit = buildCircuitScene(track);
+    const builtCircuit = buildCircuitScene(track, {
+      embeddedTextureBudget:
+        settings.graphics.quality === "low" || touchGraphics ? LOW_TRACK_TEXTURE_BUDGET : undefined,
+    });
     scene.add(builtCircuit.sceneGroup);
     // The showroom's garage, built the first time it is shown; the circuit is hidden for each draw while it is up
     const showroomGarage = new ShowroomGarage(scene, renderer, prepared?.kit.nodeSky);

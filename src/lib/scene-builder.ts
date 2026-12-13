@@ -35,6 +35,7 @@ import { loadVenueLayout } from "@/lib/render/venue-model";
 import { tieredAnisotropy } from "@/lib/render/texture-anisotropy";
 import { venueModelFiles, type VenueModelFiles, type VenuePair } from "@/lib/venue-models";
 import { disposeTree } from "@/lib/render/dispose-tree";
+import { LOW_TRACK_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 
 /** Height of a racing-line dash over the driving surface: clear of its ripple, low enough to read as paint */
 const DASH_SEAT_LIFT_M = 0.012;
@@ -288,7 +289,9 @@ function loadTrackGlb(
   /** Material names excluded from casting shadows (track data `noShadowMaterials`) */
   noShadowMaterials: readonly string[] = [],
   /** Maximum visual-road correction for tracks whose rendered asphalt differs from the physics surface */
-  visualRoadFitWindowM?: number
+  visualRoadFitWindowM?: number,
+  /** Maximum decoded image memory for the circuit model on Low or touch devices */
+  embeddedTextureBudget?: number
 ): () => void {
   const cutMaterialNames = new Set(cutMaterials);
   const roadMaterialNames = new Set(roadMaterials);
@@ -320,7 +323,7 @@ function loadTrackGlb(
   // Circuit scans are meshopt-compressed (scripts/tracks/compress-track-glb.mjs)
   const ownUrl = url;
   const loadGlb = (file: string) =>
-    createGltfLoader()
+    createGltfLoader({ embeddedTextureBudget })
       .loadAsync(withBasePath(file), onProgress)
       .then((gltf) => gltf.scene);
   // A model rebuilt since the track data went up (model-builds.ts); the track data's own if it can't load
@@ -342,7 +345,7 @@ function loadTrackGlb(
   const transcoded = <T>(load: Promise<T>) => (ktx2 ? Promise.all([load, ktx2Ready()]).then(([result]) => result) : load);
   // A layout of a venue with a shared model loads that pair (the same scene); its own GLB if the pair can't load
   const loadPair = (files: VenuePair, label: string, fallback: () => Promise<THREE.Group>) => {
-    const pair = loadVenueLayout(withBasePath(files.layoutUrl), withBasePath(files.sharedUrl), onProgress);
+    const pair = loadVenueLayout(withBasePath(files.layoutUrl), withBasePath(files.sharedUrl), onProgress, embeddedTextureBudget);
     return (files === split?.ktx2 ? transcoded(pair) : pair).catch((err) => {
       if (!current()) throw new SupersededLoad();
       console.warn("%s not available, falling back:", label, err);
@@ -890,7 +893,8 @@ function pushQuadUpward(
 
 /** Builds the scene of the active circuit: a procedural stand-in at once, the circuit's own model once it loads */
 export function buildCircuitScene(
-  track: BuiltTrackData
+  track: BuiltTrackData,
+  options: { embeddedTextureBudget?: number } = {}
 ): BuiltCircuitScene {
   // The last circuit's water meshes (Ultra's moving water) go with it
   resetCircuitWater();
@@ -1672,7 +1676,8 @@ export function buildCircuitScene(
     samples.map((p) => ({ x: p.position.x, z: p.position.z, reach: p.width / 2 + 15 })),
     track.noShadowMeshes ?? [],
     track.noShadowMaterials ?? [],
-    track.visualRoadFitWindowM
+    track.visualRoadFitWindowM,
+    options.embeddedTextureBudget
   );
 
   // The procedural stand-in is placed once

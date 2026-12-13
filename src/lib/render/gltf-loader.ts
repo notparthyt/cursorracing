@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder as ThreeMeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { activeKtx2Loader, ktx2ReleaseTexels, ktx2TextureCheck } from "@/lib/render/ktx2";
 import { isSealed, openSealed } from "@/lib/sealed-content";
+import { gltfTextureBudget } from "@/lib/render/gltf-texture-budget";
 
 type DecodeArgs = Parameters<typeof ThreeMeshoptDecoder.decodeGltfBufferAsync>;
 
@@ -130,7 +131,7 @@ class SealedGltfLoader extends GLTFLoader {
  * fails the whole load. KTX2 textures let go of their transcoded data once they are on the GPU. Every model the game
  * loads comes through here, so every one may be sealed.
  */
-export function createGltfLoader(): GLTFLoader {
+export function createGltfLoader(options: { embeddedTextureBudget?: number } = {}): GLTFLoader {
   const manager = new THREE.LoadingManager();
   manager.onError = (url) => {
     if (url.startsWith("blob:") && typeof URL.revokeObjectURL === "function") {
@@ -205,6 +206,7 @@ export function createGltfLoader(): GLTFLoader {
         return texture;
       },
     }));
+  if (options.embeddedTextureBudget !== undefined) loader.register(gltfTextureBudget(options.embeddedTextureBudget));
   const ktx2 = activeKtx2Loader();
   if (ktx2) loader.setKTX2Loader(ktx2);
   return loader;

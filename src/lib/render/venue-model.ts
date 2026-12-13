@@ -72,7 +72,7 @@ export interface LoadProgress {
  * shared file's parser: the layout's parse waits for the shared file's parser to start, not for its whole load. Pass
  * the shared file's load to `sharedLoaded` so a failed one fails the layout's parse too instead of leaving it waiting.
  */
-export function createVenueLoaders() {
+export function createVenueLoaders(embeddedTextureBudget?: number) {
   let resolveParser!: (parser: GLTFParser) => void;
   let rejectParser!: (err: unknown) => void;
   const sharedParser = new Promise<GLTFParser>((resolve, reject) => {
@@ -80,11 +80,11 @@ export function createVenueLoaders() {
     rejectParser = reject;
   });
   sharedParser.catch(() => {});
-  const shared = createGltfLoader().register((parser) => {
+  const shared = createGltfLoader({ embeddedTextureBudget }).register((parser) => {
     resolveParser(parser);
     return { name: "LC_venue_shared_source" };
   });
-  const layout = createGltfLoader().register((parser) => new VenueLayoutPlugin(parser, sharedParser));
+  const layout = createGltfLoader({ embeddedTextureBudget }).register((parser) => new VenueLayoutPlugin(parser, sharedParser));
   const sharedLoaded = (load: Promise<GLTF>) => {
     load.catch(rejectParser);
     return load;
@@ -96,7 +96,12 @@ export function createVenueLoaders() {
  * The layout's scene with the venue's shared scenery in place. `onProgress` gets both downloads as one (bytes summed).
  * Rejects if either file fails to load or the two are not a pair.
  */
-export async function loadVenueLayout(layoutUrl: string, sharedUrl: string, onProgress?: (event: LoadProgress) => void): Promise<THREE.Group> {
+export async function loadVenueLayout(
+  layoutUrl: string,
+  sharedUrl: string,
+  onProgress?: (event: LoadProgress) => void,
+  embeddedTextureBudget?: number
+): Promise<THREE.Group> {
   const parts = { layout: { loaded: 0, total: 0, known: false }, shared: { loaded: 0, total: 0, known: false } };
   const report = (part: keyof typeof parts) => (event: ProgressEvent) => {
     parts[part] = { loaded: event.loaded, total: event.total, known: event.lengthComputable !== false && event.total > 0 };
@@ -104,7 +109,7 @@ export async function loadVenueLayout(layoutUrl: string, sharedUrl: string, onPr
     const known = parts.layout.known && parts.shared.known;
     onProgress({ loaded: parts.layout.loaded + parts.shared.loaded, total: known ? parts.layout.total + parts.shared.total : 0, lengthComputable: known });
   };
-  const loaders = createVenueLoaders();
+  const loaders = createVenueLoaders(embeddedTextureBudget);
   const sharedLoad = loaders.sharedLoaded(loaders.shared.loadAsync(sharedUrl, report("shared")));
   const layoutLoad = loaders.layout.loadAsync(layoutUrl, report("layout"));
   const [shared, layout] = await Promise.all([sharedLoad, layoutLoad]);

@@ -3,7 +3,7 @@ import { placeholderMaterial } from "@/lib/render/placeholder-material";
 import { attachWheelBlur } from "@/lib/render/wheel-blur";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
-import { carTextureBudget, decodeImageAt } from "@/lib/render/car-texture-budget";
+import { decodeImageAt, PHONE_CAR_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { lightCarMemory } from "@/lib/render/car-memory";
 import { assetProgress } from "@/lib/loading/asset-progress";
 import { withBasePath } from "@/lib/base-path";
@@ -380,9 +380,9 @@ export function loadTemplate(url: string): Promise<THREE.Group | null> {
       const full = withBasePath(url);
       assetProgress.begin("car");
       try {
-        const loader = createGltfLoader();
-        // A phone fits the body's textures to a budget (#283)
-        if (lightCarMemory()) loader.register(carTextureBudget());
+        const loader = createGltfLoader({
+          embeddedTextureBudget: lightCarMemory() ? PHONE_CAR_TEXTURE_BUDGET : undefined,
+        });
         const gltf = await loader.loadAsync(full, (event) => assetProgress.progress("car", event));
         const scene = gltf.scene;
         // A driver's steering and shift clips, carried by the template to every rig cloned from it
