@@ -3,6 +3,8 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import { createPitCrew, type PitCrew, type PitCrewPhase } from "@/lib/render/pit-crew";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { withBasePath } from "@/lib/base-path";
+import { getTrackData } from "@/lib/track-data";
+import type { CarTelemetry } from "@/types/f1";
 
 const PIT_CREW_URL = "/cars/pit-stop/pit-stop.glb";
 const ANIMATION_DURATION_S = 4;
@@ -13,6 +15,76 @@ interface PitCrewTemplate {
 }
 
 let templatePromise: Promise<PitCrewTemplate> | null = null;
+let preloadScheduled = false;
+
+export function pitCrewBoxForTelemetry(telemetry: CarTelemetry, opponent: boolean) {
+  const boxes = getTrackData().pitLane?.boxes;
+  if (!boxes?.length) return null;
+  const pitLane = telemetry.pitLane;
+  if (opponent && pitLane) {
+    return boxes.reduce((nearest, box) => {
+      const distance = Math.hypot(box.laneM - pitLane.laneM, box.offsetM - pitLane.offsetM);
+      const nearestDistance = Math.hypot(nearest.laneM - pitLane.laneM, nearest.offsetM - pitLane.offsetM);
+      return distance < nearestDistance ? box : nearest;
+    });
+  }
+  const requestedIndex = telemetry.pit?.boxIndex ?? 0;
+  const index = Number.isFinite(requestedIndex)
+    ? THREE.MathUtils.clamp(Math.round(requestedIndex), 0, boxes.length - 1)
+    : 0;
+  return boxes[index];
+}
+
+export function anchorPitCrewAtBox(
+  crew: THREE.Group,
+  parent: THREE.Object3D,
+  box: { x: number; y: number; z: number; yawRad: number },
+  yawOffset = 0
+): void {
+  if (crew.parent !== parent) parent.add(crew);
+  crew.position.set(box.x, box.y, box.z);
+  crew.rotation.set(0, box.yawRad + yawOffset, 0);
+}
+
+export function createPitCrewLivery(model: THREE.Group) {
+  const clonedMaterials = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  const suits = new Set<THREE.MeshStandardMaterial>();
+  const kits = new Set<THREE.MeshStandardMaterial>();
+  model.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const isolate = (material: THREE.Material) => {
+      if (
+        !(material instanceof THREE.MeshStandardMaterial) ||
+        (material.name !== "SUITS" && material.name !== "KIT")
+      ) return material;
+      let copy = clonedMaterials.get(material);
+      if (!copy) {
+        copy = material.clone();
+        copy.map = null;
+        copy.needsUpdate = true;
+        clonedMaterials.set(material, copy);
+        (material.name === "SUITS" ? suits : kits).add(copy);
+      }
+      return copy;
+    };
+    mesh.material = Array.isArray(mesh.material)
+      ? mesh.material.map(isolate)
+      : isolate(mesh.material);
+  });
+  return {
+    setTeamColor(primary: string, accent: string) {
+      for (const material of suits) material.color.set(primary);
+      for (const material of kits) material.color.set(accent);
+    },
+    dispose() {
+      for (const material of clonedMaterials.values()) material.dispose();
+      clonedMaterials.clear();
+      suits.clear();
+      kits.clear();
+    },
+  };
+}
 
 function loadTemplate(): Promise<PitCrewTemplate> {
   if (!templatePromise) {
@@ -21,7 +93,19 @@ function loadTemplate(): Promise<PitCrewTemplate> {
       .then((gltf) => {
         const animation = gltf.animations[0];
         if (!animation) throw new Error("Pit crew animation is missing");
-        return { scene: gltf.scene, animation };
+        const animatedTracks = animation.tracks.filter((track) => {
+          const valueSize = track.getValueSize();
+          const values = track.values;
+          for (let i = valueSize; i < values.length; i++) {
+            if (Math.abs(values[i] - values[i % valueSize]) > 1e-6) return true;
+          }
+          return false;
+        });
+        if (!animatedTracks.length) throw new Error("Pit crew animation has no moving tracks");
+        return {
+          scene: gltf.scene,
+          animation: new THREE.AnimationClip(animation.name, animation.duration, animatedTracks),
+        };
       })
       .catch((error: unknown) => {
         templatePromise = null;
@@ -32,7 +116,16 @@ function loadTemplate(): Promise<PitCrewTemplate> {
 }
 
 export function preloadPitCrewGltf(): void {
-  void loadTemplate().catch(() => {});
+  if (preloadScheduled || templatePromise) return;
+  preloadScheduled = true;
+  const load = () => {
+    void loadTemplate().catch(() => {});
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(load, { timeout: 3000 });
+  } else {
+    window.setTimeout(load, 1000);
+  }
 }
 
 export function createGltfPitCrew(
@@ -47,6 +140,7 @@ export function createGltfPitCrew(
   const fallback = createPitCrew(chassisGroup);
   group.add(fallback.group);
   let model: THREE.Group | null = null;
+  let modelLivery: ReturnType<typeof createPitCrewLivery> | null = null;
   let mixer: THREE.AnimationMixer | null = null;
   let action: THREE.AnimationAction | null = null;
   let modelReady = false;
@@ -55,28 +149,20 @@ export function createGltfPitCrew(
   let accent = initialAccent;
   let lastPhase: PitCrewPhase = "idle";
   let lastProgress = 0;
+  let lastAppliedTime = -Infinity;
   const wheelVisibility = new Map<THREE.Object3D, boolean>();
   let releaseElapsedS = -1;
 
   const applyTeamColor = () => {
     fallback.setTeamColor(primary, accent);
-    if (!model) return;
-    model.traverse((object) => {
-      const mesh = object as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of materials) {
-        if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-        if (material.name === "SUITS") material.color.set(primary);
-        if (material.name === "KIT") material.color.set(accent);
-      }
-    });
+    modelLivery?.setTeamColor(primary, accent);
   };
 
   const applyPhase = (phase: PitCrewPhase, serviceProgress?: number, releaseActive = false) => {
     lastPhase = phase;
     lastProgress = Number.isFinite(serviceProgress) ? THREE.MathUtils.clamp(serviceProgress as number, 0, 1) : 0;
     const visible =
+      phase === "idle" ||
       phase === "box_entry" ||
       phase === "service" ||
       phase === "box_exit" ||
@@ -87,11 +173,15 @@ export function createGltfPitCrew(
 
     if (!modelReady || !mixer || !action) {
       fallback.update(phase, 0, serviceProgress);
+      if (phase === "idle") fallback.group.visible = true;
       return;
     }
     const time = phase === "service" ? lastProgress * ANIMATION_DURATION_S : 0;
-    mixer.setTime(time);
-    mixer.update(0);
+    if (Math.abs(time - lastAppliedTime) >= 1 / 60 || lastAppliedTime < 0) {
+      mixer.setTime(time);
+      mixer.update(0);
+      lastAppliedTime = time;
+    }
   };
 
   void loadTemplate()
@@ -100,6 +190,7 @@ export function createGltfPitCrew(
       model = cloneSkinned(template.scene) as THREE.Group;
       model.name = "PIT_CREW_GLTF";
       model.scale.setScalar(0.01);
+      modelLivery = createPitCrewLivery(model);
       group.add(model);
       mixer = new THREE.AnimationMixer(model);
       action = mixer.clipAction(template.animation);
@@ -141,6 +232,7 @@ export function createGltfPitCrew(
       action?.stop();
       mixer?.stopAllAction();
       fallback.dispose();
+      modelLivery?.dispose();
       model?.removeFromParent();
       for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;
       group.removeFromParent();

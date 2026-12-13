@@ -12,7 +12,7 @@ import { disableCarCastShadow } from "@/lib/render/car-shadow-proxy";
 import { wheelVisualRotationRad, type WheelSeating } from "@/lib/render/corner-rig";
 import { moveToDriverHeadLayer } from "@/lib/render/layers";
 import { DriverHeadMotion } from "@/lib/render/driver-head-motion";
-import { createGltfPitCrew, preloadPitCrewGltf } from "@/lib/render/pit-crew-gltf";
+import { anchorPitCrewAtBox, createGltfPitCrew, pitCrewBoxForTelemetry } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
 import { disposeTree } from "@/lib/render/dispose-tree";
 import { PIRELLI_COMPOUND_COLORS } from "@/lib/render/pirelli-sidewall";
@@ -993,13 +993,13 @@ export function createF1Car2026(
    */
   options: { opponent?: boolean; chassis?: Lc26RigChassis; shadowTwin?: boolean } = {}
 ): F1CarRig2026 {
-  if (!options.opponent && typeof window !== "undefined") preloadPitCrewGltf();
   const root = new THREE.Group();
   const chassisGroup = new THREE.Group();
   root.add(chassisGroup);
   /** LC26 mod model; replaces the procedural car once loaded (see the end of this function) */
   let lc26: Lc26ModelInstance | null = null;
   let pitCrew: PitCrew | null = null;
+  let activeLivery = initialLivery;
   const updatePitCrew = (
     telemetry: CarTelemetry,
     dtSeconds: number,
@@ -1012,7 +1012,8 @@ export function createF1Car2026(
       typeof pitLane?.serviceProgress === "number" ||
       telemetry.pit?.phase === "servicing" ||
       telemetry.race?.pitStop?.phase === "service";
-    const aiCrewEligible = Boolean(options.opponent && pitLane && pitService);
+    const pitCrewBox = pitCrewBoxForTelemetry(telemetry, Boolean(options.opponent));
+    const aiCrewEligible = Boolean(options.opponent && pitLane && (pitService || pitLane.atBox));
     if (options.opponent && !aiCrewEligible) {
       if (pitLane && pitCrew) pitCrew.update("exit", dtSeconds);
       if (!pitLane) {
@@ -1021,13 +1022,14 @@ export function createF1Car2026(
       }
       return;
     }
-    if (!pitLane && !playerStanding?.inPit) {
+    if (!options.opponent && !pitCrewBox) {
       pitCrew?.dispose();
       pitCrew = null;
       return;
     }
-    const pitPhase =
-      pitService
+    const pitPhase = !options.opponent && !pitLane && !playerStanding?.inPit
+      ? "idle"
+      : pitService
         ? "service"
         : telemetry.pit?.phase === "box"
           ? "box_entry"
@@ -1039,20 +1041,21 @@ export function createF1Car2026(
               ? pitLane.atBox
                 ? "box_entry"
                 : "lane"
-              : telemetry.race?.pitStop?.phase ?? "lane";
-    if (!pitCrew && pitPhase === "lane") return;
+            : telemetry.race?.pitStop?.phase ?? "lane";
+    if (!pitCrew && options.opponent && pitPhase === "lane") return;
     if (!pitCrew) {
-      pitCrew = createGltfPitCrew(chassisGroup, initialLivery.primary, initialLivery.accent);
+      pitCrew = createGltfPitCrew(chassisGroup, activeLivery.primary, activeLivery.accent);
       pitCrew.setWheels(wheels);
-      root.add(pitCrew.group);
     }
+    const crewParent = root.parent;
+    if (pitCrewBox && crewParent) anchorPitCrewAtBox(pitCrew.group, crewParent, pitCrewBox);
     const racePitBox = playerStanding?.pitBox;
     const serviceProgress =
       telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
         ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
         : pitLane?.serviceProgress ??
           (racePitBox && racePitBox.totalS > 0 ? racePitBox.elapsedS / racePitBox.totalS : undefined);
-    pitCrew.update(pitPhase, dtSeconds, serviceProgress);
+    pitCrew.update(!options.opponent && pitPhase === "lane" ? "idle" : pitPhase, dtSeconds, serviceProgress);
   };
 
   const modelCarId = modelUrl === LC25_MODEL_URL ? "lc25" as const : "lc26" as const;
@@ -1103,6 +1106,7 @@ export function createF1Car2026(
       brakeGlowMaterials: [],
       setLivery: (livery: LiveryConfig) => {
         currentLivery = livery;
+        activeLivery = livery;
         pitCrew?.setTeamColor(livery.primary, livery.accent);
         lc26?.setLivery(livery);
         fallbackRig?.setLivery(livery);
@@ -2911,6 +2915,7 @@ export function createF1Car2026(
   if (initialLivery.visual?.rimColor) rimMat.color.set(initialLivery.visual.rimColor);
   const setLivery = (livery: LiveryConfig) => {
     currentLivery = livery;
+    activeLivery = livery;
     pitCrew?.setTeamColor(livery.primary, livery.accent);
     // Once the model is on, the procedural car has been freed: its canvases are not drawn again
     if (lc26) {

@@ -6,6 +6,10 @@ import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
 import { F12026CarSim } from "../src/lib/sim/f12026-car/F12026CarSim";
 import { createPitCrew } from "../src/lib/render/pit-crew";
+import {
+  anchorPitCrewAtBox,
+  createPitCrewLivery,
+} from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
 
 const chassis = new THREE.Group();
@@ -74,6 +78,61 @@ assert.equal(
 );
 secondCrew.dispose();
 
+const liveryCrewA = createPitCrew();
+const liveryCrewB = createPitCrew();
+liveryCrewA.setTeamColor("#ff0000", "#ffffff");
+const suitA = (liveryCrewA.group.getObjectByName("PIT_CREW_TYRE_0")?.children[0] as THREE.Mesh).material;
+const suitB = (liveryCrewB.group.getObjectByName("PIT_CREW_TYRE_0")?.children[0] as THREE.Mesh).material;
+assert.notEqual(suitA, suitB, "procedural crews own team-specific suit materials");
+assert.equal((suitA as THREE.MeshStandardMaterial).color.getHexString(), "ff0000");
+assert.equal((suitB as THREE.MeshStandardMaterial).color.getHexString(), "182431");
+liveryCrewA.dispose();
+liveryCrewB.dispose();
+
+const sourceSuit = new THREE.MeshStandardMaterial({ map: new THREE.Texture() });
+sourceSuit.name = "SUITS";
+const sourceKit = new THREE.MeshStandardMaterial({ map: new THREE.Texture() });
+sourceKit.name = "KIT";
+const liveryTemplate = new THREE.Group();
+liveryTemplate.add(new THREE.Mesh(new THREE.BoxGeometry(), sourceSuit));
+liveryTemplate.add(new THREE.Mesh(new THREE.BoxGeometry(), sourceKit));
+const teamModelA = liveryTemplate.clone(true) as THREE.Group;
+const teamModelB = liveryTemplate.clone(true) as THREE.Group;
+const teamLiveryA = createPitCrewLivery(teamModelA);
+const teamLiveryB = createPitCrewLivery(teamModelB);
+teamLiveryA.setTeamColor("#ff0000", "#ffffff");
+teamLiveryB.setTeamColor("#0000ff", "#00ff00");
+const teamSuitA = (teamModelA.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+const teamSuitB = (teamModelB.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+const teamKitA = (teamModelA.children[1] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+assert.notEqual(teamSuitA, teamSuitB, "GLTF crews do not share team suit materials");
+assert.equal(teamSuitA.map, null, "team colors replace the source suit texture");
+assert.equal(teamKitA.map, null, "team colors replace the source kit texture");
+assert.equal(teamSuitA.color.getHexString(), "ff0000");
+assert.equal(teamSuitB.color.getHexString(), "0000ff");
+assert.equal(teamKitA.color.getHexString(), "ffffff");
+teamLiveryA.dispose();
+teamLiveryB.dispose();
+
+const anchorParent = new THREE.Group();
+const movingCar = new THREE.Group();
+const anchoredCrew = new THREE.Group();
+anchorParent.add(movingCar);
+movingCar.add(anchoredCrew);
+const pitBoxPose = { x: 14, y: 1.5, z: -28, yawRad: 0.6 };
+anchorPitCrewAtBox(anchoredCrew, anchorParent, pitBoxPose);
+movingCar.position.set(100, 0, 100);
+anchorParent.updateMatrixWorld(true);
+assert.equal(anchoredCrew.parent, anchorParent, "pit crew is parented outside the moving car");
+assert.ok(
+  anchoredCrew.getWorldPosition(new THREE.Vector3()).distanceTo(new THREE.Vector3(pitBoxPose.x, pitBoxPose.y, pitBoxPose.z)) < 1e-6,
+  "pit crew remains at its world-space pit box when the car moves"
+);
+assert.ok(
+  Math.abs(anchoredCrew.rotation.y - pitBoxPose.yawRad) < 1e-6,
+  "pit crew uses the authored pit-box heading"
+);
+
 void (async () => {
   await MeshoptDecoder.ready;
   const io = new NodeIO()
@@ -83,6 +142,30 @@ void (async () => {
   const pitCrewNodes = new Set(pitCrewDoc.getRoot().listNodes().map((node) => node.getName()));
   assert.equal(pitCrewDoc.getRoot().listAnimations().length, 1, "the optimized pit crew has one animation");
   assert.equal(pitCrewDoc.getRoot().listAnimations()[0].getName(), "Take 001", "the pit crew keeps its authored animation");
+  const animationChannels = pitCrewDoc.getRoot().listAnimations()[0].listChannels();
+  const animatedChannels = animationChannels.filter((channel) => {
+    const sampler = channel.getSampler();
+    if (!sampler) return false;
+    const output = sampler.getOutput();
+    if (!output) return false;
+    const values = output.getArray();
+    if (!values) return false;
+    const valueSize = output.getElementSize();
+    for (let i = valueSize; i < values.length; i++) {
+      if (Math.abs(values[i] - values[i % valueSize]) > 1e-6) return true;
+    }
+    return false;
+  });
+  assert.ok(
+    animatedChannels.length > 0 && animatedChannels.length < 3000,
+    "the pit crew animation drops constant tracks while preserving moving parts"
+  );
+  assert.ok(animatedChannels.some((channel) => /Pits_Tyre(New|Old)|OLD_wheel/.test(channel.getTargetNode()?.getName() ?? "")));
+  assert.ok(animatedChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FJ:")));
+  assert.ok(animatedChannels.some((channel) => channel.getTargetNode()?.getName().startsWith("Pits_FrontGuns:")));
+  const pitCrewMaterials = new Set(pitCrewDoc.getRoot().listMaterials().map((material) => material.getName()));
+  assert.ok(pitCrewMaterials.has("SUITS"), "the pit crew has a team-suit material");
+  assert.ok(pitCrewMaterials.has("KIT"), "the pit crew has a team-kit material");
   assert.ok(pitCrewNodes.has("Pits_FJ:Bip01_Master"), "the optimized pit crew keeps the front jack crew");
   assert.ok(pitCrewNodes.has("Pits_TyreNew_FL:FrontTyre_AnimBone01"), "the optimized pit crew keeps the new front tire");
   assert.ok(pitCrewNodes.has("Pits_TyreOld_FL:FrontTyre_AnimBone01"), "the optimized pit crew keeps the old front tire");

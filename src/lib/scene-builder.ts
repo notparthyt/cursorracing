@@ -34,6 +34,7 @@ import { attachDriftingObjects, type DriftingObjects } from "@/lib/render/drifti
 import { loadVenueLayout } from "@/lib/render/venue-model";
 import { tieredAnisotropy } from "@/lib/render/texture-anisotropy";
 import { venueModelFiles, type VenueModelFiles, type VenuePair } from "@/lib/venue-models";
+import { disposeTree } from "@/lib/render/dispose-tree";
 
 /** Height of a racing-line dash over the driving surface: clear of its ripple, low enough to read as paint */
 const DASH_SEAT_LIFT_M = 0.012;
@@ -43,6 +44,8 @@ const THIN_NODE = /fence|wire|chain|cage|catch|(^|[^a-z])net([^a-z]|$)/i;
 /** The built scene of the active circuit */
 export interface BuiltCircuitScene {
   sceneGroup: THREE.Group;
+  /** Cancels an in-flight track load and releases the circuit's GPU resources */
+  dispose: () => void;
   racingLineMesh: THREE.Mesh;
   startLightMeshes: THREE.Mesh[];
   updateEnvironment: (elapsedSeconds: number) => void;
@@ -286,7 +289,7 @@ function loadTrackGlb(
   noShadowMaterials: readonly string[] = [],
   /** Maximum visual-road correction for tracks whose rendered asphalt differs from the physics surface */
   visualRoadFitWindowM?: number
-): void {
+): () => void {
   const cutMaterialNames = new Set(cutMaterials);
   const roadMaterialNames = new Set(roadMaterials);
   const conservativeLasVegasShaders = url?.includes("/tracks/las_vegas/");
@@ -295,12 +298,13 @@ function loadTrackGlb(
   if (!url || typeof window === "undefined" || typeof fetch === "undefined") {
     // A circuit with no 3D model uses the procedural stand-in permanently: mark its track task ready at once
     if (!url && typeof window !== "undefined") assetProgress.done("track");
-    return;
+    return () => {};
   }
   // A newer circuit load (the simulator remounted on another track) supersedes this one: its late result must not
   // mark the new track's progress done or register its scenery instances
   const gen = ++trackLoadGen;
-  const current = () => gen === trackLoadGen;
+  let cancelled = false;
+  const current = () => !cancelled && gen === trackLoadGen;
   resetSceneryInstances();
   const sceneryLoad = Promise.all(sceneryUrls.map(loadSceneryInstances));
 
@@ -517,14 +521,20 @@ function loadTrackGlb(
         if (!isDecal && !Array.isArray(obj.material) && isCircuitWater(obj.material.name)) registerCircuitWater(obj);
       });
       return sceneryLoad.then((files) => {
-        if (!current()) throw new SupersededLoad();
+        if (!current()) {
+          disposeTree(root);
+          throw new SupersededLoad();
+        }
         // Before onLoaded, so the camera occlusion pass and the shader warm-up see them
         for (const scenery of files) if (scenery) attachSceneryInstances(root, scenery);
         return root;
       });
     })
     .then((root) => {
-      if (!current()) return;
+      if (!current()) {
+        disposeTree(root);
+        return;
+      }
       glbGroup.add(root);
       onLoaded(root);
       // The circuit never moves: its transforms are fixed from here (static-scene.ts)
@@ -541,6 +551,9 @@ function loadTrackGlb(
       console.warn("Using fallback procedural track geometry:", err);
       assetProgress.fail("track");
     });
+  return () => {
+    cancelled = true;
+  };
 }
 
 function createAsphaltTexture(): THREE.CanvasTexture {
@@ -1639,7 +1652,7 @@ export function buildCircuitScene(
   // Asynchronously load the circuit's own model (browser only)
   let resolveTrackRoot: (root: THREE.Object3D) => void = () => {};
   const trackRoot = new Promise<THREE.Object3D>((resolve) => (resolveTrackRoot = resolve));
-  loadTrackGlb(
+  const cancelTrackLoad = loadTrackGlb(
     track.meshUrl,
     glbGroup,
     fallbackGroup,
@@ -1665,8 +1678,18 @@ export function buildCircuitScene(
   // The procedural stand-in is placed once
   freezeStaticTransforms(fallbackGroup);
 
+  let disposed = false;
   return {
     sceneGroup,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      cancelTrackLoad();
+      racingLine.dispose();
+      trackEdges.dispose();
+      sceneGroup.removeFromParent();
+      disposeTree(sceneGroup);
+    },
     racingLineMesh,
     racingLine,
     trackEdges,

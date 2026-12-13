@@ -5,7 +5,7 @@ import type { PortedSkin, SimCarRig } from "@/lib/car-builder-2026";
 import { cornerRoadHeight, type RigCorner, type WheelSeating } from "@/lib/render/corner-rig";
 import { moveToDriverHeadLayer } from "@/lib/render/layers";
 import { SteeringWheelDisplay } from "@/lib/render/steering-display";
-import { createGltfPitCrew, preloadPitCrewGltf } from "@/lib/render/pit-crew-gltf";
+import { anchorPitCrewAtBox, createGltfPitCrew, pitCrewBoxForTelemetry } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
 import { revLedBand, revLeds, revRangeFor } from "@/lib/sim/rev-range";
 import { getTrackData } from "@/lib/track-data";
@@ -92,7 +92,6 @@ export function createRB22CarRig(
   assetTask: AssetTaskId = "car",
   initialSkin?: PortedSkin | null,
 ): SimCarRig {
-  if (assetTask === "car") preloadPitCrewGltf();
   const root = new THREE.Group();
   root.name = "RB22_RIG";
   const modelOrientation = new THREE.Group();
@@ -272,23 +271,20 @@ export function createRB22CarRig(
       telemetry.pit?.phase === "servicing" ||
       telemetry.race?.pitStop?.phase === "service";
     const opponent = assetTask === "opponents";
-    if (opponent && !pitService) {
+    const pitCrewBox = pitCrewBoxForTelemetry(telemetry, opponent);
+    if (opponent && !pitService && !pitLane?.atBox) {
       if (pitLane && pitCrew) pitCrew.update("exit", dtSeconds ?? 1 / 60);
       if (!pitLane) {
         pitCrew?.dispose();
         pitCrew = null;
       }
-    } else if (!pitLane && !playerStanding?.inPit) {
+    } else if (!opponent && !pitCrewBox) {
       pitCrew?.dispose();
       pitCrew = null;
     } else {
-      if (!pitCrew) {
-        pitCrew = createGltfPitCrew(chassisGroup, initialLivery.primary, initialLivery.accent);
-        pitCrew.setWheels(pitWheels);
-        modelOrientation.add(pitCrew.group);
-      }
-      const pitPhase =
-        pitService
+      const pitPhase = !opponent && !pitLane && !playerStanding?.inPit
+        ? "idle"
+        : pitService
           ? "service"
           : telemetry.pit?.phase === "box"
             ? "box_entry"
@@ -301,13 +297,20 @@ export function createRB22CarRig(
                   ? "box_entry"
                   : "lane"
                 : telemetry.race?.pitStop?.phase ?? "lane";
+      if (!pitCrew && opponent && pitPhase === "lane") return;
+      if (!pitCrew) {
+        pitCrew = createGltfPitCrew(chassisGroup, livery.primary, livery.accent);
+        pitCrew.setWheels(pitWheels);
+      }
+      const crewParent = root.parent;
+      if (pitCrewBox && crewParent) anchorPitCrewAtBox(pitCrew.group, crewParent, pitCrewBox, -Math.PI / 2);
       const racePitBox = playerStanding?.pitBox;
       const serviceProgress =
         telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
           ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
           : pitLane?.serviceProgress ??
             (racePitBox && racePitBox.totalS > 0 ? racePitBox.elapsedS / racePitBox.totalS : undefined);
-      pitCrew.update(pitPhase, dtSeconds ?? 1 / 60, serviceProgress);
+      pitCrew.update(!opponent && pitPhase === "lane" ? "idle" : pitPhase, dtSeconds ?? 1 / 60, serviceProgress);
     }
 
     const roadWheelRad = -telemetry.steering * maxRoadWheelRad;

@@ -302,6 +302,7 @@ import { AERIAL_IDLE_MS } from "@/lib/render/menu-aerial";
 import { ShowroomDirector, type ShowroomState } from "@/lib/render/showroom-camera";
 import { ShowroomGarage } from "@/lib/render/showroom-garage";
 import { webHidFfb, wheelFfb } from "@/lib/input/wheel-ffb";
+import { preloadPitCrewGltf } from "@/lib/render/pit-crew-gltf";
 import { steeringRemote } from "@/lib/input/steering-remote";
 import { simMode } from "@/lib/sim/runtime/sim-mode";
 import { createSimHost } from "@/lib/sim/runtime/sim-host";
@@ -5639,6 +5640,7 @@ export class DriveSession {
     const settleWarmup = () => {
       if (warmupSettled || disposed) return;
       warmupSettled = true;
+      preloadPitCrewGltf();
       setMenuReady(true);
       setCircuitWarming(false);
       const nowMs = performance.now();
@@ -10075,6 +10077,9 @@ export class DriveSession {
       pitGuide.dispose();
       floorSparks.dispose();
       ultraParticles?.dispose();
+      carRig.dispose();
+      disposeTree(carRig.root);
+      builtCircuit.dispose();
       setKtx2Renderer(null);
       // WebGPU: the renderer is kept for the next session with its device and pipelines (webgpu-renderer.ts), or
       // disposed when its device was lost; WebGL's context goes with the session, as always

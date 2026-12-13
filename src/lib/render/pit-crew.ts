@@ -68,8 +68,8 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
   group.name = "PIT_CREW";
   group.visible = false;
 
-  const suit = cachedMaterial("suit", () => new THREE.MeshStandardMaterial({ color: 0x182431, roughness: 0.82 }));
-  const accent = cachedMaterial("accent", () => new THREE.MeshStandardMaterial({ color: 0x32d4e8, roughness: 0.58, metalness: 0.08 }));
+  const suit = cachedMaterial("suit", () => new THREE.MeshStandardMaterial({ color: 0x182431, roughness: 0.82 })).clone();
+  const accent = cachedMaterial("accent", () => new THREE.MeshStandardMaterial({ color: 0x32d4e8, roughness: 0.58, metalness: 0.08 })).clone();
   const helmet = cachedMaterial("helmet", () => new THREE.MeshStandardMaterial({ color: 0xe7edf2, roughness: 0.34 }));
   const visor = cachedMaterial("visor", () => new THREE.MeshStandardMaterial({ color: 0x14384a, roughness: 0.18, metalness: 0.38 }));
   const tireMaterial = cachedMaterial("tire", () => new THREE.MeshStandardMaterial({ color: 0x111315, roughness: 0.94 }));
@@ -317,6 +317,8 @@ export function createPitCrew(chassisGroup?: THREE.Group): PitCrew {
     dispose: () => {
       for (const [wheel, originalVisible] of wheelVisibility) wheel.visible = originalVisible;
       if (chassisGroup) chassisGroup.position.y = chassisBaseY;
+      suit.dispose();
+      accent.dispose();
       group.removeFromParent();
     },
   };

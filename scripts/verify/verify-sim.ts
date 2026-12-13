@@ -281,6 +281,14 @@ async function runVerification() {
     if (obj.userData?.isTracksideStructure) ownStructures++;
   });
   assert(ownStructures === 0, `The scene builder adds no trackside structures of its own (${ownStructures})`);
+  const sceneGeometry = builtScene.racingLineMesh.geometry;
+  let sceneGeometryDisposed = false;
+  sceneGeometry.addEventListener("dispose", () => {
+    sceneGeometryDisposed = true;
+  });
+  builtScene.dispose();
+  assert(sceneGeometryDisposed, "disposing a circuit releases its GPU-backed scene geometry");
+  assert(builtScene.sceneGroup.parent === null, "disposing a circuit detaches its scene group");
 
   // 7. Multiplayer: a remote peer's 25 Hz packets are interpolated through the jitter buffer
   console.log('\n7. Testing 25 Hz Multiplayer Sync & Cubic Hermite / Slerp Dead-Reckoning...');
