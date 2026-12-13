@@ -16,6 +16,7 @@ import {
   anchorPitCrewAtBox,
   createGltfPitCrew,
   pitCrewBoxForTelemetry,
+  pitCrewGarageSideSign,
   pitCrewIsOnApproach,
 } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
@@ -1029,10 +1030,11 @@ export function createF1Car2026(
     const onApproach = Boolean(pitLane && pitCrewBox && pitCrewIsOnApproach(pitLane, pitCrewBox));
     const aiCrewEligible = Boolean(options.opponent && pitLane && (pitService || pitLane.atBox || onApproach));
     if (options.opponent && !aiCrewEligible) {
-      if (pitLane && pitCrew) pitCrew.update("exit", dtSeconds);
-      if (!pitLane) {
-        pitCrew?.dispose();
-        pitCrew = null;
+      if (pitCrew) {
+        pitCrew.update(pitLane ? "exit" : "idle", dtSeconds, undefined, {
+          distanceM: Number.POSITIVE_INFINITY,
+          garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
+        });
       }
       return;
     }
@@ -1081,6 +1083,7 @@ export function createF1Car2026(
       {
         distanceM: distanceM ?? Number.POSITIVE_INFINITY,
         trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
+        garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
       }
     );
   };

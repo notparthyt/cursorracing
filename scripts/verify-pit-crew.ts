@@ -11,12 +11,13 @@ import {
   alignPitCrewFeetToBase,
   anchorPitCrewAtBox,
   createPitCrewLivery,
+  groundPitCrewWorkerToSurface,
   pitBoxGroundHeight,
   pitCrewAlignmentApproachProgress,
   pitCrewApproachProgress,
+  pitCrewGarageSideSign,
   pitCrewIsOnApproach,
   setPitCrewBoxGroundHeight,
-  setPitCrewTireVisibility,
 } from "../src/lib/render/pit-crew-gltf";
 import { createFlatTestTrack } from "./lib/flat-track";
 
@@ -66,6 +67,10 @@ assert.equal(
 const pitBoxPose = { index: 0, x: 14, y: 1.5, z: -28, yawRad: 0.6, laneM: 0, offsetM: 0 };
 const laneApproach = { laneM: 20, offsetM: 0, phase: "in" as const, inLimitZone: true };
 assert.ok(pitCrewIsOnApproach(laneApproach, pitBoxPose), "the crew becomes visible during the pit-box approach");
+assert.ok(
+  pitCrewIsOnApproach({ ...laneApproach, laneM: 70 }, pitBoxPose),
+  "the crew is present early enough to open space before the car reaches the box"
+);
 assert.ok(pitCrewApproachProgress(laneApproach, pitBoxPose) > 0, "the crew begins opening space before the box");
 assert.equal(
   pitCrewAlignmentApproachProgress(laneApproach, pitBoxPose),
@@ -97,24 +102,49 @@ const modelForward = new THREE.Vector3(-1, 0, 0).applyAxisAngle(new THREE.Vector
 const pitLaneForward = new THREE.Vector3(Math.sin(pitBoxPose.yawRad), 0, Math.cos(pitBoxPose.yawRad));
 assert.ok(modelForward.dot(pitLaneForward) > 0.999, "the imported crew faces along the pit-lane heading");
 
-const tireModel = new THREE.Group();
-const oldTire = new THREE.Group();
-oldTire.name = "Pits_TyreOld_FRFrontTyre_AnimBone01";
-const newTire = new THREE.Group();
-newTire.name = "Pits_TyreNew_FRFrontTyre_AnimBone01";
-const unrelatedAsset = new THREE.Group();
-unrelatedAsset.name = "Pits_FrontGuns:pitstopkit_gantry_a_root";
-tireModel.add(oldTire, newTire, unrelatedAsset);
-setPitCrewTireVisibility(tireModel, false, 0.3);
-assert.equal(oldTire.visible, false, "used tires stay hidden outside their baked handoff");
-assert.equal(newTire.visible, false, "replacement tires stay hidden outside their baked handoff");
-setPitCrewTireVisibility(tireModel, true, 0.3);
-assert.equal(oldTire.visible, true, "the existing old-tire asset appears during its handoff window");
-assert.equal(newTire.visible, true, "the existing new-tire asset appears during its handoff window");
-assert.equal(unrelatedAsset.visible, true, "other imported pit equipment remains visible");
-setPitCrewTireVisibility(tireModel, true, 0.9);
-assert.equal(oldTire.visible, false, "old tires clear after the baked handoff window");
-assert.equal(newTire.visible, false, "new tires clear after the baked handoff window");
+const pitLaneRight = new THREE.Vector3(-Math.cos(pitBoxPose.yawRad), 0, Math.sin(pitBoxPose.yawRad));
+for (const offsetM of [-3, 3]) {
+  const garageDirection = new THREE.Vector3(0, 0, pitCrewGarageSideSign({ offsetM }))
+    .applyAxisAngle(new THREE.Vector3(0, 1, 0), pitBoxPose.yawRad + Math.PI / 2);
+  assert.ok(
+    garageDirection.dot(pitLaneRight.clone().multiplyScalar(Math.sign(offsetM))) > 0.999,
+    "front crew clearance points toward the pit wall/garage side"
+  );
+}
+
+const groundedWorkerParent = new THREE.Group();
+const groundedWorkerRoot = new THREE.Group();
+const groundedBoot = new THREE.Mesh(
+  new THREE.BoxGeometry(0.2, 0.2, 0.2),
+  new THREE.MeshBasicMaterial()
+);
+groundedWorkerRoot.position.y = 0.5;
+groundedWorkerRoot.add(groundedBoot);
+groundedWorkerParent.add(groundedWorkerRoot);
+groundedWorkerParent.updateMatrixWorld(true);
+groundPitCrewWorkerToSurface(
+  groundedWorkerRoot,
+  new THREE.Box3().setFromObject(groundedBoot, true),
+  0.75
+);
+groundedWorkerParent.updateMatrixWorld(true);
+assert.ok(
+  Math.abs(new THREE.Box3().setFromObject(groundedBoot, true).min.y - 0.75) < 1e-6,
+  "each worker's animated boot bounds are corrected to the pit-box surface"
+);
+const groundedWorkerY = groundedWorkerRoot.position.y;
+groundPitCrewWorkerToSurface(
+  groundedWorkerRoot,
+  new THREE.Box3().setFromObject(groundedBoot, true),
+  0.75
+);
+assert.equal(groundedWorkerRoot.position.y, groundedWorkerY, "repeated grounding does not accumulate drift");
+
+assert.doesNotMatch(
+  readFileSync("src/lib/render/pit-crew-gltf.ts", "utf8"),
+  /\.visible\s*=/,
+  "pit-crew choreography never toggles visibility to hide crew or asset meshes"
+);
 
 const sourceSuit = new THREE.MeshStandardMaterial({ map: new THREE.Texture() });
 sourceSuit.name = "SUITS";
@@ -165,6 +195,16 @@ void (async () => {
     .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
   const pitCrewDoc = await io.readBinary(readFileSync("public/cars/pit-stop/pit-stop.glb"));
   const pitCrewNodes = new Set(pitCrewDoc.getRoot().listNodes().map((node) => node.getName()));
+  const workerPrefixes = [...pitCrewNodes]
+    .filter((name) => name.endsWith("Bip01_Master"))
+    .map((name) => name.slice(0, -"Bip01_Master".length))
+    .sort();
+  const bootPrefixes = [...pitCrewNodes]
+    .filter((name) => name.toLowerCase().includes("boots"))
+    .map((name) => name.slice(0, name.toLowerCase().indexOf("boots")))
+    .sort();
+  assert.equal(workerPrefixes.length, 16, "the authored GLB has 16 worker roots");
+  assert.deepEqual(bootPrefixes, workerPrefixes, "each worker maps to its own authored boot group");
   const pitCrewScene = pitCrewDoc.getRoot().listScenes()[0];
   assert.ok(pitCrewScene, "the pit crew has a default scene");
   const sceneNodes = new Set<GltfNode>();

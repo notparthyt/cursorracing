@@ -3,8 +3,9 @@ import type {
   PitCrewMotionContext,
   PitCrewPhase,
 } from "@/lib/render/pit-crew";
+import { AI_PIT_CREW_REACH_M } from "@/lib/render/pit-crew-budget";
 
-export const PIT_CREW_APPROACH_REACH_M = 35;
+export const PIT_CREW_APPROACH_REACH_M = AI_PIT_CREW_REACH_M;
 export const PIT_CREW_ALIGNMENT_REACH_M = 8;
 export const PIT_CREW_TRAFFIC_CLEAR_S = 0.35;
 export const PIT_CREW_FRONT_CLEAR_S = 0.55;
@@ -88,7 +89,9 @@ export class PitCrewChoreography {
         }
         break;
       case "DONE":
-        if (approachPhases.has(phase) && distanceM >= PIT_CREW_APPROACH_REACH_M) this.enter("IDLE");
+        if (phase === "idle" || (approachPhases.has(phase) && distanceM > PIT_CREW_ALIGNMENT_REACH_M)) {
+          this.enter("IDLE");
+        }
         break;
     }
 

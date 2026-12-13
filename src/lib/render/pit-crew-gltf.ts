@@ -20,8 +20,7 @@ const PIT_CREW_URL = "/cars/pit-stop/pit-stop.glb";
 const PIT_BOX_GROUND_SNAP_M = 0.75;
 const PIT_CREW_ANIMATION_START_S = 0.9;
 const PIT_CREW_ANIMATION_END_S = 3.1;
-const PIT_CREW_OLD_TIRE_WINDOW = [0.08, 0.48] as const;
-const PIT_CREW_NEW_TIRE_WINDOW = [0.16, 0.58] as const;
+const PIT_CREW_NEUTRAL_ANIMATION_S = 4;
 const PIT_CREW_STAGE_OFFSET_M = 0.42;
 const PIT_CREW_WORK_OFFSET_M = 1.15;
 const PIT_CREW_FRONT_CLEAR_OFFSET_M = 0.8;
@@ -40,6 +39,18 @@ interface WorkerMove {
   homeRotation: THREE.Quaternion;
   footLocal: THREE.Vector3;
   parentFoot: THREE.Vector3;
+  boots: THREE.SkinnedMesh[];
+}
+
+interface WorkerRepositioner {
+  move: (
+    state: string,
+    distanceM: number,
+    clearingProgress: number,
+    garageSideSign: -1 | 1,
+    dtSeconds: number
+  ) => number;
+  ground: () => void;
 }
 
 let templatePromise: Promise<PitCrewTemplate> | null = null;
@@ -117,19 +128,9 @@ export function anchorPitCrewAtBox(
   crew.rotation.set(0, box.yawRad + yawOffset, 0);
 }
 
-export function setPitCrewTireVisibility(
-  model: THREE.Object3D,
-  servicing: boolean,
-  serviceProgress: number
-): void {
-  const progress = THREE.MathUtils.clamp(serviceProgress, 0, 1);
-  model.traverse((object) => {
-    if (object.name.startsWith("Pits_TyreOld_")) {
-      object.visible = servicing && progress >= PIT_CREW_OLD_TIRE_WINDOW[0] && progress <= PIT_CREW_OLD_TIRE_WINDOW[1];
-    } else if (object.name.startsWith("Pits_TyreNew_")) {
-      object.visible = servicing && progress >= PIT_CREW_NEW_TIRE_WINDOW[0] && progress <= PIT_CREW_NEW_TIRE_WINDOW[1];
-    }
-  });
+export function pitCrewGarageSideSign(box: Pick<PitBox, "offsetM">): -1 | 1 {
+  // The pit-lane right vector maps to local -Z after the box's +90-degree crew rotation.
+  return box.offsetM < 0 ? 1 : -1;
 }
 
 export function alignPitCrewFeetToBase(model: THREE.Group): void {
@@ -146,6 +147,25 @@ export function alignPitCrewFeetToBase(model: THREE.Group): void {
   if (feetBounds.isEmpty()) throw new Error("Pit crew model has no boot meshes to align with the pit-box ground");
   model.position.y -= feetBounds.min.y;
   model.updateWorldMatrix(true, true);
+}
+
+export function groundPitCrewWorkerToSurface(
+  root: THREE.Object3D,
+  feetBounds: THREE.Box3,
+  groundY: number
+): void {
+  if (!root.parent) throw new Error("Pit crew worker must belong to a scene before grounding");
+  if (feetBounds.isEmpty()) throw new Error("Pit crew worker has no boot bounds to ground");
+  if (!Number.isFinite(groundY)) throw new Error("Pit crew ground height must be finite");
+  const correction = groundY - feetBounds.min.y;
+  if (Math.abs(correction) < 0.001) return;
+
+  const parent = root.parent;
+  parent.updateWorldMatrix(true, false);
+  const rootWorld = root.getWorldPosition(new THREE.Vector3());
+  const fromParent = parent.worldToLocal(rootWorld.clone());
+  const toParent = parent.worldToLocal(rootWorld.clone().add(new THREE.Vector3(0, correction, 0)));
+  root.position.add(toParent.sub(fromParent));
 }
 
 export function createPitCrewLivery(model: THREE.Group) {
@@ -243,30 +263,34 @@ function makeWorkerRepositioner(
   crewModel: THREE.Group,
   group: THREE.Group,
   wheelAnchors: () => readonly THREE.Object3D[]
-): (state: string, distanceM: number, clearingProgress: number, dtSeconds: number) => number {
+): WorkerRepositioner {
   const workers: WorkerMove[] = [];
-  const boots = new Map<string, THREE.SkinnedMesh[]>();
+  const bootGroups = new Map<string, THREE.Object3D>();
   crewModel.updateWorldMatrix(true, true);
   group.updateWorldMatrix(true, true);
   crewModel.traverse((object) => {
-    if (!object.name.includes("boots")) return;
-    const mesh = object as THREE.SkinnedMesh;
-    if (!mesh.isSkinnedMesh) return;
-    const prefix = mesh.name.slice(0, mesh.name.indexOf("boots"));
-    const entries = boots.get(prefix);
-    if (entries) entries.push(mesh);
-    else boots.set(prefix, [mesh]);
+    const marker = object.name.toLowerCase().indexOf("boots");
+    if (marker < 0 || object.type !== "Group") return;
+    bootGroups.set(object.name.slice(0, marker), object);
   });
 
   crewModel.traverse((root) => {
     if (!root.name.endsWith("Bip01_Master") || !root.parent) return;
     const prefix = root.name.slice(0, -"Bip01_Master".length);
+    const bootGroup = bootGroups.get(prefix);
+    if (!bootGroup) throw new Error(`Pit crew worker ${prefix} has no matching authored boot group`);
+    const boots: THREE.SkinnedMesh[] = [];
+    bootGroup.traverse((object) => {
+      const mesh = object as THREE.SkinnedMesh;
+      if (mesh.isSkinnedMesh) boots.push(mesh);
+    });
+    if (!boots.length) throw new Error(`Pit crew boot group ${prefix} contains no skinned meshes`);
     const feet = new THREE.Box3();
-    for (const mesh of boots.get(prefix) ?? []) {
+    for (const mesh of boots) {
       mesh.skeleton.update();
       feet.expandByObject(mesh, true);
     }
-    if (feet.isEmpty()) return;
+    if (feet.isEmpty()) throw new Error(`Pit crew boot group ${prefix} has no measurable bounds`);
     const footLocal = group.worldToLocal(feet.getCenter(new THREE.Vector3()));
     const footWorld = group.localToWorld(footLocal.clone());
     workers.push({
@@ -277,8 +301,12 @@ function makeWorkerRepositioner(
       homeRotation: root.quaternion.clone(),
       footLocal,
       parentFoot: root.parent.worldToLocal(footWorld),
+      boots,
     });
   });
+  if (workers.length !== 16) {
+    throw new Error(`Expected 16 grounded pit crew workers, mapped ${workers.length}`);
+  }
 
   const center = workers.reduce((sum, worker) => sum.add(worker.footLocal), new THREE.Vector3())
     .multiplyScalar(1 / Math.max(1, workers.length));
@@ -287,7 +315,7 @@ function makeWorkerRepositioner(
     return t * t * (3 - 2 * t);
   };
 
-  return (state, distanceM, clearingProgress, dtSeconds) => {
+  const move = (state: string, distanceM: number, clearingProgress: number, garageSideSign: -1 | 1, dtSeconds: number) => {
     const wheels = wheelAnchors().slice(0, 4);
     if (!workers.length || !wheels.length) return 0;
     group.updateWorldMatrix(true, true);
@@ -336,8 +364,10 @@ function makeWorkerRepositioner(
       const lateral = new THREE.Vector3(0, 0, sideFromCenter || sideFromName);
       const stagedFoot = worker.footLocal.clone().addScaledVector(lateral, PIT_CREW_STAGE_OFFSET_M);
       const workFoot = wheel.clone().addScaledVector(outward, PIT_CREW_WORK_OFFSET_M);
+      workFoot.y = worker.footLocal.y;
       const isFrontWorker = worker.prefix.startsWith("Pits_F");
-      const clearedFoot = workFoot.clone().addScaledVector(lateral, PIT_CREW_FRONT_CLEAR_OFFSET_M);
+      const garageSide = new THREE.Vector3(0, 0, garageSideSign);
+      const clearedFoot = workFoot.clone().addScaledVector(garageSide, PIT_CREW_FRONT_CLEAR_OFFSET_M);
 
       const approachFoot = worker.footLocal.clone().lerp(stagedFoot, opening);
       const targetFoot = approachFoot.lerp(workFoot, align);
@@ -368,6 +398,22 @@ function makeWorkerRepositioner(
     }
     return movementSpeed;
   };
+
+  const ground = () => {
+    const groundY = group.getWorldPosition(new THREE.Vector3()).y;
+    for (const worker of workers) {
+      group.updateWorldMatrix(true, true);
+      const feet = new THREE.Box3();
+      for (const mesh of worker.boots) {
+        mesh.skeleton.update();
+        feet.expandByObject(mesh, true);
+      }
+      groundPitCrewWorkerToSurface(worker.root, feet, groundY);
+    }
+    group.updateWorldMatrix(true, true);
+  };
+
+  return { move, ground };
 }
 
 export function createGltfPitCrew(
@@ -376,7 +422,6 @@ export function createGltfPitCrew(
 ): PitCrew {
   const group = new THREE.Group();
   group.name = "PIT_CREW";
-  group.visible = false;
 
   let model: THREE.Group | null = null;
   let modelLivery: ReturnType<typeof createPitCrewLivery> | null = null;
@@ -389,7 +434,7 @@ export function createGltfPitCrew(
   let accent = initialAccent;
   let lastProgress = 0;
   let lastContext: PitCrewMotionContext = {};
-  let workerReposition: ReturnType<typeof makeWorkerRepositioner> | null = null;
+  let workerReposition: WorkerRepositioner | null = null;
   let wheelAnchors: readonly THREE.Object3D[] = [];
   let lastState = "IDLE";
   const choreography = new PitCrewChoreography();
@@ -406,27 +451,23 @@ export function createGltfPitCrew(
         ? THREE.MathUtils.lerp(PIT_CREW_ANIMATION_START_S, PIT_CREW_ANIMATION_END_S, lastProgress)
         : PIT_CREW_ANIMATION_END_S;
       mixer.update(0);
-      setPitCrewTireVisibility(model, state === "CHANGING_TIRES", lastProgress);
       return;
     }
 
-    action.stop();
-    setPitCrewTireVisibility(model, false, 0);
-    if (!gaitAction) {
-      action.reset().play();
-      action.paused = true;
-      action.time = PIT_CREW_ANIMATION_START_S;
-      mixer.update(0);
-      return;
+    action.enabled = true;
+    action.paused = true;
+    action.time = PIT_CREW_NEUTRAL_ANIMATION_S;
+    mixer.update(0);
+    if (gaitAction) {
+      gaitAction.enabled = true;
+      if (!gaitAction.isRunning()) {
+        gaitAction.reset().play();
+        gaitAction.setLoop(THREE.LoopPingPong, Number.POSITIVE_INFINITY);
+        gaitAction.setEffectiveWeight(0.7);
+      }
+      gaitAction.paused = movementSpeed < 0.025;
+      gaitAction.timeScale = THREE.MathUtils.clamp(movementSpeed / 0.8, 0.35, 1.2);
     }
-    gaitAction.enabled = true;
-    if (!gaitAction.isRunning()) {
-      gaitAction.reset().play();
-      gaitAction.setLoop(THREE.LoopPingPong, Number.POSITIVE_INFINITY);
-      gaitAction.setEffectiveWeight(0.7);
-    }
-    gaitAction.paused = movementSpeed < 0.025;
-    gaitAction.timeScale = THREE.MathUtils.clamp(movementSpeed / 0.8, 0.35, 1.2);
     mixer.update(dtSeconds);
   };
 
@@ -435,14 +476,16 @@ export function createGltfPitCrew(
     const distanceM = Number.isFinite(lastContext.distanceM)
       ? Math.max(0, lastContext.distanceM as number)
       : Number.POSITIVE_INFINITY;
-    const movementSpeed = workerReposition(
+    const movementSpeed = workerReposition.move(
       state,
       distanceM,
       choreography.stateProgress,
+      lastContext.garageSideSign ?? 1,
       dtSeconds
     );
     applyAnimation(state, dtSeconds, movementSpeed);
     model.updateWorldMatrix(true, true);
+    workerReposition.ground();
   };
 
   void loadTemplate()
@@ -459,7 +502,7 @@ export function createGltfPitCrew(
       gaitAction = template.gaitAnimation ? mixer.clipAction(template.gaitAnimation) : null;
       action.play();
       action.paused = true;
-      action.time = PIT_CREW_ANIMATION_START_S;
+      action.time = PIT_CREW_NEUTRAL_ANIMATION_S;
       mixer.update(0);
       workerReposition = makeWorkerRepositioner(model, group, () => wheelAnchors);
       modelReady = true;
@@ -490,7 +533,6 @@ export function createGltfPitCrew(
       lastContext = context;
       const state = choreography.update(phase, dt, serviceProgress, context);
       lastState = state;
-      group.visible = state !== "IDLE" && state !== "DONE";
       updateModel(state, dt);
     },
     choreographyState: () => choreography.state,

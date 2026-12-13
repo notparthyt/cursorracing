@@ -9,6 +9,7 @@ import {
   anchorPitCrewAtBox,
   createGltfPitCrew,
   pitCrewBoxForTelemetry,
+  pitCrewGarageSideSign,
   pitCrewIsOnApproach,
 } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
@@ -283,10 +284,11 @@ export function createRB22CarRig(
     const pitCrewBox = pitCrewBoxForTelemetry(telemetry, opponent);
     const onApproach = Boolean(pitLane && pitCrewBox && pitCrewIsOnApproach(pitLane, pitCrewBox));
     if (opponent && !pitService && !pitLane?.atBox && !onApproach) {
-      if (pitLane && pitCrew) pitCrew.update("exit", dtSeconds ?? 1 / 60);
-      if (!pitLane) {
-        pitCrew?.dispose();
-        pitCrew = null;
+      if (pitCrew) {
+        pitCrew.update(pitLane ? "exit" : "idle", dtSeconds ?? 1 / 60, undefined, {
+          distanceM: Number.POSITIVE_INFINITY,
+          garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
+        });
       }
     } else if (!opponent && !pitCrewBox) {
       pitCrew?.dispose();
@@ -332,6 +334,7 @@ export function createRB22CarRig(
         {
           distanceM: distanceM ?? Number.POSITIVE_INFINITY,
           trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
+          garageSideSign: pitCrewBox ? pitCrewGarageSideSign(pitCrewBox) : 1,
         }
       );
     }

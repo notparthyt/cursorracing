@@ -26,6 +26,7 @@ export type PitCrewPhase =
 export interface PitCrewMotionContext {
   distanceM?: number;
   trafficAhead?: boolean;
+  garageSideSign?: -1 | 1;
   retired?: boolean;
 }
 
