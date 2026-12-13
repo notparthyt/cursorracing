@@ -571,7 +571,7 @@ function followDamped3(cur: THREE.Vector3, vel: THREE.Vector3, prev: THREE.Vecto
 // Rotates a camera (which looks down -Z) to look along the car's +Z forward axis
 const CAM_FORWARD_FLIP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 const CAM_X_AXIS = new THREE.Vector3(1, 0, 0);
-const ONBOARD_FORWARD_SHIFT_M = 0.12;
+const ONBOARD_FORWARD_SHIFT_M = 0.1;
 
 function tcamOffset(axis: "forward" | "up" | "right"): number {
   if (typeof window === "undefined") return 0;
