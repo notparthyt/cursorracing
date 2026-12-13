@@ -15,7 +15,6 @@ import { DriverHeadMotion } from "@/lib/render/driver-head-motion";
 import {
   anchorPitCrewAtBox,
   createGltfPitCrew,
-  pitCrewApproachProgress,
   pitCrewBoxForTelemetry,
   pitCrewIsOnApproach,
 } from "@/lib/render/pit-crew-gltf";
@@ -1001,7 +1000,6 @@ export function createF1Car2026(
     opponent?: boolean;
     chassis?: Lc26RigChassis;
     shadowTwin?: boolean;
-    animatedPitCrew?: boolean;
   } = {}
 ): F1CarRig2026 {
   const root = new THREE.Group();
@@ -1017,7 +1015,7 @@ export function createF1Car2026(
     wheels: readonly THREE.Object3D[]
   ) => {
     if (!options.opponent && telemetry.race?.standings.some((standing) => standing.isPlayer && standing.retired)) {
-      pitCrew?.update("exit", dtSeconds);
+      pitCrew?.update("exit", dtSeconds, undefined, { retired: true });
       return;
     }
     const playerStanding = telemetry.race?.standings.find((standing) => standing.isPlayer);
@@ -1028,7 +1026,6 @@ export function createF1Car2026(
       telemetry.pit?.phase === "servicing" ||
       telemetry.race?.pitStop?.phase === "service";
     const pitCrewBox = pitCrewBoxForTelemetry(telemetry, Boolean(options.opponent));
-    const approachProgress = pitLane && pitCrewBox ? pitCrewApproachProgress(pitLane, pitCrewBox) : 0;
     const onApproach = Boolean(pitLane && pitCrewBox && pitCrewIsOnApproach(pitLane, pitCrewBox));
     const aiCrewEligible = Boolean(options.opponent && pitLane && (pitService || pitLane.atBox || onApproach));
     if (options.opponent && !aiCrewEligible) {
@@ -1063,9 +1060,7 @@ export function createF1Car2026(
             : telemetry.race?.pitStop?.phase ?? "lane";
     if (!pitCrew && options.opponent && pitPhase === "lane") return;
     if (!pitCrew) {
-      pitCrew = createGltfPitCrew(chassisGroup, activeLivery.primary, activeLivery.accent, {
-        animated: options.animatedPitCrew,
-      });
+      pitCrew = createGltfPitCrew(activeLivery.primary, activeLivery.accent);
       pitCrew.setWheels(wheels);
     }
     const crewParent = root.parent;
@@ -1076,11 +1071,18 @@ export function createF1Car2026(
         ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
         : pitLane?.serviceProgress ??
           (racePitBox && racePitBox.totalS > 0 ? racePitBox.elapsedS / racePitBox.totalS : undefined);
-    pitCrew.setApproachProgress?.(
-      pitService || pitLane?.atBox ? 1 : pitPhase === "approach" ? approachProgress : 0,
-      dtSeconds
+    const distanceM = pitLane && pitCrewBox
+      ? Math.hypot(pitCrewBox.laneM - pitLane.laneM, pitCrewBox.offsetM - pitLane.offsetM)
+      : telemetry.race?.pitStop?.boxDistanceM;
+    pitCrew.update(
+      !options.opponent && pitPhase === "lane" ? "idle" : pitPhase,
+      dtSeconds,
+      serviceProgress,
+      {
+        distanceM: distanceM ?? Number.POSITIVE_INFINITY,
+        trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
+      }
     );
-    pitCrew.update(!options.opponent && pitPhase === "lane" ? "idle" : pitPhase, dtSeconds, serviceProgress);
   };
 
   const modelCarId = modelUrl === LC25_MODEL_URL ? "lc25" as const : "lc26" as const;

@@ -130,6 +130,7 @@ export interface InterpolatedPeerState {
     phase?: "in" | "service" | "out";
     atBox?: boolean;
     serviceProgress?: number;
+    trafficAhead?: boolean;
   } | null;
   /** Sender's circuit, when it reports one */
   trackId?: string;

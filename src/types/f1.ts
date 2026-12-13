@@ -438,6 +438,7 @@ export interface RaceStatus {
     assistActive: boolean;
     mandatory?: boolean;
     served?: boolean;
+    trafficAhead?: boolean;
     speedLimitMs?: number;
     boxDistanceM?: number;
     boxInteraction?: {
@@ -789,6 +790,7 @@ export interface CarTelemetry {
     phase?: "in" | "service" | "out";
     atBox?: boolean;
     serviceProgress?: number;
+    trafficAhead?: boolean;
   } | null;
   /** The player's pit stop: limiter, the way to the box, the crew's work (pit/pit-stop.ts); absent where there are none */
   pit?: PitTelemetry;

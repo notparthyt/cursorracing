@@ -10,10 +10,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../../src/lib/track-data";
 import { vehicleModelSpec } from "../../src/lib/cars/vehicle-models";
-import { createPitCrew } from "../../src/lib/render/pit-crew";
 import { selectActiveAiPitCrews } from "../../src/lib/render/pit-crew-budget";
 import { aiDriversFor, AiOpponentField } from "../../src/lib/sim/ai-opponents";
 import { AiPitRun } from "../../src/lib/sim/pit/ai-pit";
+import type { PitLaneModel } from "../../src/lib/sim/pit/pit-lane";
 import { TrackEnvironment } from "../../src/lib/sim/track-environment";
 import { DEFAULT_SESSION_CONDITIONS } from "../../src/lib/sim/weather";
 import type { VehicleModelId } from "../../src/types/f1";
@@ -36,25 +36,6 @@ const fail = (msg: string) => {
   failures++;
   console.log(`FAIL  ${msg}`);
 };
-
-const playerCrew = createPitCrew();
-playerCrew.update("lane", 1 / 60);
-const playerCrewVisible = playerCrew.group.visible;
-playerCrew.update("box_entry", 1 / 60);
-const playerCrewAtBoxVisible = playerCrew.group.visible;
-playerCrew.update("service", 1 / 60, 0.1);
-const playerCrewGunVisible =
-  playerCrew.group.getObjectByName("PIT_CREW_IMPACT_GUN_0")?.visible === true;
-playerCrew.dispose();
-if (playerCrewVisible) {
-  fail("the player's pit crew appeared before reaching its box");
-} else if (!playerCrewAtBoxVisible) {
-  fail("the player's pit crew did not appear at its box");
-} else if (!playerCrewGunVisible) {
-  fail("the player's impact gun did not become visible during a service drill");
-} else {
-  console.log("ok    player pit crew waits at the box and shows its impact gun during service");
-}
 
 const activeCrewIds = selectActiveAiPitCrews([
   { peerId: "approaching", distanceM: 2, atBox: false, servicing: false, approaching: true },
@@ -91,6 +72,76 @@ if (fallbackCrewIds.size !== 1 || !fallbackCrewIds.has("fallback-service")) {
   fail("AI pit-crew rendering did not fall back when the player's position was not ready");
 } else {
   console.log("ok    AI pit-crew rendering selects a service before the player's position is ready");
+}
+
+const releaseTestLane = {
+  lengthM: 400,
+  leaveM: 0,
+  rejoinM: 350,
+  limitStartM: 10,
+  limitEndM: 340,
+  limitKmh: 60,
+  nearestLaneM: () => ({ laneM: 20, offsetM: 0 }),
+  pointAt: (laneM: number, target?: { x: number; y: number; z: number; tx: number; tz: number }) => {
+    const point = target ?? { x: 0, y: 0, z: 0, tx: 0, tz: 1 };
+    Object.assign(point, { x: 0, y: 0, z: laneM, tx: 0, tz: 1 });
+    return point;
+  },
+} as unknown as PitLaneModel;
+const releaseTestRun = new AiPitRun(
+  releaseTestLane,
+  null,
+  { x: 0, z: 20, speedMs: 0 },
+  { compound: "medium", repairS: 0 },
+  () => 0
+);
+releaseTestRun.phase = "service";
+releaseTestRun.serviceTotalS = 3;
+releaseTestRun.serviceLeftS = 0;
+for (let i = 0; i < 12; i++) {
+  const result = releaseTestRun.step(0.1, false);
+  const phaseWhileBlocked: string = releaseTestRun.phase;
+  if (result.serviced || phaseWhileBlocked !== "service") {
+    fail("a completed AI service released while pit-lane traffic remained unsafe");
+    break;
+  }
+}
+let safeReleaseObserved = false;
+for (let i = 0; i < 12; i++) {
+  if (releaseTestRun.step(0.1, true).serviced) safeReleaseObserved = true;
+}
+const releaseTestPhase: string = releaseTestRun.phase;
+if (!safeReleaseObserved || releaseTestPhase !== "out") {
+  fail("a completed AI service did not release after traffic cleared and the crew-clear delay elapsed");
+} else {
+  console.log("ok    pit service waits for traffic and front-crew clearance before releasing");
+}
+const externalReleaseRun = new AiPitRun(
+  releaseTestLane,
+  null,
+  { x: 0, z: 20, speedMs: 0 },
+  { compound: "medium", repairS: 0 },
+  () => 0,
+  true
+);
+externalReleaseRun.phase = "service";
+if (externalReleaseRun.step(0.1, true).serviced) {
+  fail("player-owned service completed before the player requested release");
+}
+externalReleaseRun.completeExternalService();
+let externalReleaseObserved = false;
+for (let i = 0; i < 14; i++) {
+  const result = externalReleaseRun.step(0.1, i >= 2);
+  if (result.serviced) externalReleaseObserved = true;
+  const externalPhase: string = externalReleaseRun.phase;
+  if (i < 2 && externalPhase !== "service") {
+    fail("player-owned service released while a car was ahead in pit traffic");
+  }
+}
+if (!externalReleaseObserved) {
+  fail("player-owned service did not release after a safe gap and the crew-clear delay");
+} else {
+  console.log("ok    player pit assist remains held until service completion and a safe gap");
 }
 
 for (const id of tracks) {

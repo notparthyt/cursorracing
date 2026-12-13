@@ -2967,9 +2967,8 @@ export class DriveSession {
       const def = carById(car);
       const model = rigModel(car);
       carRigBody = skinFor(car)?.modelUrl ?? null;
-      const animatedPitCrew = settings.graphics.quality !== "low";
       const rig = def.id === "hyper-rb22"
-        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car), animatedPitCrew)
+        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car))
         : def.modelUrl
           ? createPortedCarRig({
             url: def.modelUrl,
@@ -3002,7 +3001,6 @@ export class DriveSession {
               {
                 ...(def.physics === "lc25" ? { chassis: model.rigConfig.chassis } : {}),
                 shadowTwin: !prepared && settings.graphics.quality !== "low",
-                animatedPitCrew,
               }
             );
       rig.setLivery(livery);

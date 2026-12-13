@@ -4728,6 +4728,14 @@ export class AiOpponentField implements AiRace {
         if (other === car || other.retired) continue;
         const otherRun = other.isPlayer ? this.playerPitRun : other.pitRun;
         if (
+          otherRun &&
+          otherRun.phase !== 'out' &&
+          otherRun.laneM >= ownRun.laneM - 2 &&
+          otherRun.laneM <= ownRun.laneM + 30
+        ) {
+          return false;
+        }
+        if (
           !otherRun ||
           otherRun.laneM < lane.rejoinM - 90 ||
           otherRun.laneM > lane.rejoinM + 25
@@ -4910,9 +4918,10 @@ export class AiOpponentField implements AiRace {
               (pitRun.phase === "out" && Math.abs(boxDistanceM) <= 22))
         ),
         serviceProgress:
-          pitRun.phase === 'service'
+          pitRun.phase === 'service' && !pitRun.usesExternalService
             ? 1 - pitRun.serviceLeftS / Math.max(0.001, pitRun.serviceTotalS)
             : undefined,
+        trafficAhead: this.pitExitClear(car) ? false : true,
       };
     } else {
       p.pitLane = sim.telemetry.pitLane ?? null;
@@ -5297,9 +5306,7 @@ export class AiOpponentField implements AiRace {
   }
 
   public completePitStopAssist(): void {
-    if (!this.playerPitRun?.completeExternalService()) return;
-    this.playerPitStops++;
-    this.playerPitServed = true;
+    this.playerPitRun?.completeExternalService();
   }
 
   public get pitAssistDriving(): boolean {
@@ -5357,6 +5364,7 @@ export class AiOpponentField implements AiRace {
       assistActive: run !== null,
       mandatory: this.playerPitStops < this.pitStopsRequired,
       served: this.playerPitServed || undefined,
+      trafficAhead: run?.phase === 'service' ? !this.pitExitClear(me) : false,
       speedLimitMs: this.pitLaneSpeedLimitMs ?? undefined,
       boxDistanceM: run && box ? Math.max(0, box.laneM - run.laneM) : undefined,
       boxInteraction: interaction,
@@ -5411,6 +5419,10 @@ export class AiOpponentField implements AiRace {
     const pose = result.pose;
     me.sim.aiAutopilot = true;
     me.sim.driveInPitLane?.(pose.x, pose.z, pose.yawRad, pose.speedMs, pose.laneM, pose.offsetM);
+    if (result.serviced) {
+      this.playerPitStops++;
+      this.playerPitServed = true;
+    }
     if (result.release) {
       this.playerPitRun = null;
       this.playerPitRequest = null;

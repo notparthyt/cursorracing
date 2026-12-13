@@ -48,6 +48,8 @@ const WEAR_STOP_LAPS_LEFT = 3;
 /** Damage that calls a stop for repairs: from, and the damage the car retires at (ai-opponents.ts) */
 const DAMAGE_STOP = 0.35;
 const DAMAGE_STOP_LAPS_LEFT = 2;
+/** A completed service is held long enough for the front crew to clear before the car moves. */
+export const PIT_RELEASE_CLEAR_S = 1.05;
 
 export type AiPitPhase = "in" | "service" | "out";
 
@@ -92,6 +94,8 @@ export class AiPitRun {
   serviceLeftS = 0;
   serviceTotalS = 0;
   holdS = 0;
+  private releaseClearS = 0;
+  private externalServiceCompleteRequested = false;
   readonly order: AiPitOrder;
   private readonly startLaneM: number;
   private readonly startOffsetM: number;
@@ -123,6 +127,10 @@ export class AiPitRun {
       Math.max(ENTRY_DECEL_MIN, (this.speedMs * this.speedMs - this.limitMs * this.limitMs) / (2 * room))
     );
     this.releaseM = Math.min(lane.lengthM - 1, lane.rejoinM + RELEASE_PAST_M);
+  }
+
+  get usesExternalService(): boolean {
+    return this.externalService;
   }
 
   /** Sideways offset from the lane's centreline at `m` (m, + right) */
@@ -166,12 +174,26 @@ export class AiPitRun {
     const lane = this.lane;
     let serviced = false;
     if (this.phase === "service") {
-      if (this.externalService) return { pose: this.poseAt(this.laneM), serviced, release: false };
-      this.serviceLeftS = Math.max(0, this.serviceLeftS - dt);
-      if (this.serviceLeftS <= 0) {
-        this.phase = "out";
-        serviced = true;
+      if (this.externalService) {
+        if (!this.externalServiceCompleteRequested) {
+          return { pose: this.poseAt(this.laneM), serviced, release: false };
+        }
+      } else {
+        this.serviceLeftS = Math.max(0, this.serviceLeftS - dt);
+        if (this.serviceLeftS > 0) return { pose: this.poseAt(this.laneM), serviced, release: false };
       }
+      if (!exitClear) {
+        this.holdS += dt;
+        this.releaseClearS = 0;
+        return { pose: this.poseAt(this.laneM), serviced, release: false };
+      }
+      this.releaseClearS += dt;
+      if (this.releaseClearS < PIT_RELEASE_CLEAR_S) {
+        this.holdS += dt;
+        return { pose: this.poseAt(this.laneM), serviced, release: false };
+      }
+      this.phase = "out";
+      serviced = true;
       return { pose: this.poseAt(this.laneM), serviced, release: false };
     }
     let v = this.speedMs;
@@ -206,8 +228,8 @@ export class AiPitRun {
 
   /** The player's page-owned pit crew finishes the service and releases the car onto the exit path. */
   completeExternalService(): boolean {
-    if (!this.externalService || this.phase !== "service") return false;
-    this.phase = "out";
+    if (!this.externalService || this.phase !== "service" || this.externalServiceCompleteRequested) return false;
+    this.externalServiceCompleteRequested = true;
     return true;
   }
 }
