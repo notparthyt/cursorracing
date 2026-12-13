@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { buildRB22Car, loadRB22Template, RB22_URL, STEERING_RATIO } from "@/f1/rb22.mjs";
 import type { Lc26ModelInstance } from "@/lib/lc26-car-model";
 import type { PortedSkin, SimCarRig } from "@/lib/car-builder-2026";
-import { cornerRoadHeight, type RigCorner, type WheelSeating } from "@/lib/render/corner-rig";
+import { cornerRoadHeight, wheelVisualRotationRad, type RigCorner, type WheelSeating } from "@/lib/render/corner-rig";
 import { moveToDriverHeadLayer } from "@/lib/render/layers";
 import { SteeringWheelDisplay } from "@/lib/render/steering-display";
 import {
@@ -346,7 +346,7 @@ export function createRB22CarRig(
         const inside = (roadWheelRad > 0) === seat.isLeft;
         wheel.pivot.rotation.y = roadWheelRad * (inside ? 1.06 : 0.94);
       }
-      wheel.spin.rotation.z = wheelRotationRad;
+      wheel.spin.rotation.z = wheelVisualRotationRad(wheelRotationRad);
       if (wheels) wheel.pivot.position.y = seat.restY + cornerRoadHeight(seat, wheels);
     }
     visual.updateSuspension();
