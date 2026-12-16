@@ -18,7 +18,7 @@ export const AO = {
   /** World radius of the occlusion search (m): wheel arches, the car's floor, barrier bases and kerbs against grass */
   radiusM: 1.0,
   /** Strength (SAO-style estimator, 1 = the reference) */
-  intensity: 2.0,
+  intensity: 2.3,
   /** Ignores creases shallower than this (m, grows with distance) so flat tarmac stays clean */
   biasM: 0.03,
   /**
@@ -47,7 +47,7 @@ export const AO = {
    * radius), the power on its result, thickness (m) and samples. Tuned on the raw view to match WebGL's darkening
    */
   gtaoRadiusM: 1.6,
-  gtaoPower: 2.4,
+  gtaoPower: 2.7,
   gtaoSamples: 16,
   gtaoThicknessM: 2,
   gtaoDistanceExponent: 1,

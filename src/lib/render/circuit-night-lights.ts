@@ -320,11 +320,12 @@ const CIRCUIT_NIGHT_SPECS: Readonly<Record<string, CircuitNightSpec>> = {
   sachsenring_short: SACHSENRING,
   jeddah: {
     mode: "floodlit",
+    nightLook: FLOODLIT_NIGHT_LOOK,
     lamps: [
       // Continuous stadium floodlight fixtures lining the Corniche circuit
       { materials: ["lightlens"], color: COOL_WHITE, glowMaterial: true, glow: 9, pool: 1.0, glowSizeM: 1.1 },
       // Tall floodlight tower lenses (lightin.dds)
-      { materials: ["mat51"], color: COOL_WHITE, glowMaterial: true, glow: 9, pool: 1.0, glowSizeM: 4.5 },
+      { materials: ["mat51"], color: COOL_WHITE, glowMaterial: true, glow: 9, pool: 1.0, glowSizeM: 4.5, beam: { intensity: 260, distanceM: 125, angleRad: 0.68, penumbra: 0.5 } },
     ],
   },
   sebring: {

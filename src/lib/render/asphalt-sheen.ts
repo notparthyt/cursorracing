@@ -532,7 +532,7 @@ export function applyAsphaltSheen(material: THREE.MeshStandardMaterial, mask: Ra
     shader.vertexShader = patchShader(shader.vertexShader, VERTEX_PATCHES, "asphalt");
     shader.fragmentShader = patchShader(shader.fragmentShader, FRAGMENT_PATCHES, "asphalt");
   };
-  material.customProgramCacheKey = () => "asphalt-sheen-v9";
+  material.customProgramCacheKey = () => "asphalt-sheen-v10";
   material.needsUpdate = true;
   applyNodePatch("asphalt-sheen", material, {
     mask,
@@ -732,7 +732,7 @@ vec4 lc26TrackState( vec2 xz ) {
 }`;
 
 /** Albedo of soaked asphalt against dry: water in the pores takes the light the dry surface scattered back */
-const WET_ALBEDO = 0.42;
+const WET_ALBEDO = 0.38;
 /**
  * The drying line: where the sim says the racing line holds less water than the road beside it (its water swept off
  * by the cars), the line's pixels take less of the soak's darkening and less of the water's mirror, by as much as the
@@ -745,12 +745,12 @@ const DRYING_LINE_DULL = 0.6;
 const DRYING_LINE_GAP: readonly [number, number] = [0.03, 0.25];
 /** Roughness of damp asphalt (pores full, a thin film), of a water film over it, and of standing water */
 const DAMP_ROUGHNESS = 0.36;
-const FILM_ROUGHNESS = 0.08;
+const FILM_ROUGHNESS = 0.065;
 const PUDDLE_ROUGHNESS = 0.03;
 /** Sphere round the probe its view is projected onto for the wet road (m): about where the stands and walls are */
 const WET_PROBE_RADIUS_M = 45;
 /** A lamp's highlight on the wet road, this many times longer toward the viewer than across */
-const STREAK_STRETCH = 5;
+const STREAK_STRETCH = 7;
 /**
  * The beams' sheen on the wet road (wet-road-lamps.ts pickWetRoadBeams): the roughness of the water's rough share on
  * a film and on standing water, how much heavy rain roughens it, how much longer its highlight is toward the viewer

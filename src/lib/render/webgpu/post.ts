@@ -148,7 +148,7 @@ const LUMA = vec3(0.2126, 0.7152, 0.0722);
  *
  * `threshold` rises facing a low sun (setSunGlare, sun-glare.ts).
  */
-const BLOOM = { strength: 0.13, radius: 0, threshold: 1.1, smoothWidth: 0.1, inputCap: 12 } as const;
+const BLOOM = { strength: 0.15, radius: 0, threshold: 1.1, smoothWidth: 0.1, inputCap: 12 } as const;
 
 /**
  * A stage on the scene's HDR image before bloom and tone mapping: scene colour and depth in, an image out (the

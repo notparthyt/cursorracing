@@ -147,13 +147,12 @@ const GROUND_ALBEDO = 0x3a3833;
 const GROUND_SKY_LIGHT = 0.6;
 const EXPOSURE = 1.15;
 /**
- * Post-tonemap contrast & saturation grade (DisplayGradeEffect): zeroed under GT7 tone mapping
- * because GT7's toe and ICtCp chroma preservation already supply crisp contrast and saturation
- * without the grey midtone wash the earlier tone mapper needed a display-referred boost to counteract.
+ * Post-tonemap contrast & saturation grade (DisplayGradeEffect): a light broadcast-style lift on top of
+ * GT7 tone mapping by day. Night contrast stays at 0 so dark asphalt and kerbs are not crushed.
  */
-const GRADE_CONTRAST = 0;
+const GRADE_CONTRAST = 0.05;
 const GRADE_CONTRAST_NIGHT = 0;
-const GRADE_SATURATION = 0;
+const GRADE_SATURATION = 0.08;
 const SKY_TURBIDITY = 2.8;
 const SKY_RAYLEIGH = 1.8;
 /** Minimum time between environment re-bakes (s) */
@@ -2172,7 +2171,7 @@ export function createPostFx(
       mipmapBlur: true,
       luminanceThreshold: bloomThresholdNow,
       luminanceSmoothing: 0.1,
-      intensity: 0.4,
+      intensity: 0.46,
       radius: 0.7,
       levels: 5,
     });
