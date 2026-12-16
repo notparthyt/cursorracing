@@ -845,6 +845,7 @@ interface ReplayCarLook {
   code: string;
   color: string;
   vehicle?: VehicleModelId;
+  visualLiveryCode?: InterpolatedPeerState["visualLiveryCode"];
   liveryId?: InterpolatedPeerState["liveryId"];
   customLivery?: InterpolatedPeerState["customLivery"];
   name?: string;
@@ -1451,10 +1452,10 @@ export class DriveSession {
      * anything holding lap- or run-scoped state (race control's track limits) starts over with it.
      */
     let runId = 0;
-    /** The instant / full-race replay: compact typed-array buffer up to 20 min @ 20 Hz */
+    /** The instant / full-race replay: compact typed-array buffer up to 30 min @ 20 Hz */
     const REPLAY_HZ = 20;
     const replay: ReplayState = {
-      buffer: new ReplayBuffer({ maxSeconds: 1200, hz: REPLAY_HZ }),
+      buffer: new ReplayBuffer({ maxSeconds: 1800, hz: REPLAY_HZ }),
       active: false,
       playing: true,
       timeS: 0,
@@ -4859,6 +4860,7 @@ export class DriveSession {
         driverCode: look?.code ?? "",
         teamColorHex: look?.color ?? GHOST_CAR_COLOR,
         vehicle: look?.vehicle,
+        ...(look?.visualLiveryCode ? { visualLiveryCode: look.visualLiveryCode } : {}),
         // A remote player's own livery and name, as the live car had them (the rig is not repainted on the way in or out)
         ...(look?.liveryId !== undefined ? { liveryId: look.liveryId } : {}),
         ...(look?.customLivery ? { customLivery: look.customLivery } : {}),
@@ -8545,6 +8547,7 @@ export class DriveSession {
               code: p.driverCode,
               color: p.teamColorHex,
               vehicle: p.vehicle,
+              visualLiveryCode: p.visualLiveryCode,
               liveryId: p.liveryId,
               customLivery: p.customLivery,
               name: p.name,

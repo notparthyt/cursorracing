@@ -179,8 +179,8 @@ export const clipBytes = (format: Pick<ClipFormat, "bitrate" | "audio">, seconds
 
 /** Clip lengths offered (s), each ending at the playhead, besides the whole replay up to it */
 export const CLIP_LENGTHS_S = [15, 30, 60, 120, 300, 600] as const;
-/** The longest clip: the whole replay buffer (20 min) */
-export const CLIP_MAX_S = 1200;
+/** The longest clip: the whole replay buffer (30 min) */
+export const CLIP_MAX_S = 1800;
 /** A clip built in memory (no private file storage) is kept under this (bytes): a desktop's, a phone's */
 export const CLIP_MEMORY_BYTES = { desktop: 256 * 1024 * 1024, touch: 96 * 1024 * 1024 } as const;
 /** Of the private storage's free room, a clip may take this share */

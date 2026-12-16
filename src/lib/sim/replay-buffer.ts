@@ -9,7 +9,7 @@ import type { ReplayCarState, ReplayFrame } from "./lap-types";
 import { nlerpQuat } from "./lap-recorder";
 
 export interface ReplayBufferOptions {
-  /** Seconds of history kept (default 1200 = 20 minutes) */
+  /** Seconds of history kept (default 1800 = 30 minutes) */
   maxSeconds?: number;
   /** Frames per second stored (default 20) */
   hz?: number;
@@ -153,7 +153,7 @@ export interface ReplayWingEvent {
   open: boolean;
 }
 
-const DEFAULT_MAX_SECONDS = 1200;
+const DEFAULT_MAX_SECONDS = 1800;
 const DEFAULT_HZ = 20;
 const DEFAULT_MAX_CARS = 32;
 /** Tolerance so frames pushed exactly 1/hz apart are not dropped by float error (s) */
@@ -589,7 +589,7 @@ export class ReplayBuffer {
     if (col === undefined || this.count === 0) return [];
     const out: ReplayLapMarker[] = [];
     let lastLap = -1;
-    // Scan in ~0.5 s steps to stay O(duration) and instant even for 20-minute replays
+    // Scan in ~0.5 s steps to stay O(duration) and instant even for 30-minute replays
     const step = Math.max(1, Math.round(0.5 / this.minIntervalS));
     for (let i = 0; i < this.count; i += step) {
       const seq = this.headSeq + i;
