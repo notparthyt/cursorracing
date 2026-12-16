@@ -13,7 +13,14 @@
 
 import type { LutPoints } from '../lut';
 import type { EnergyManagementData } from './ers-2026';
-import { F1_RAIN_TYRE_PACK, f1RainTraits, WET_TYRE_TRAITS, type RainTyreDesign, type WetTyreTraits } from '../wet-tyres';
+import {
+  F1_RAIN_TYRE_PACK,
+  f1RainTraits,
+  NUZZI_RAIN_TYRE_DESIGN,
+  WET_TYRE_TRAITS,
+  type RainTyreDesign,
+  type WetTyreTraits,
+} from '../wet-tyres';
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -2494,8 +2501,22 @@ const F12026_TYRES = {
   PhysicsTyreCompound_F1_Medium: F1_MEDIUM,
   PhysicsTyreCompound_F1_Hard: f1Compound('PhysicsTyreCompound_F1_Hard', 'Hard', 'H', C1_FRONT, C1_REAR, C1_TEMP, [105, 125]),
   // Rain tyres on the medium's carcass [est], with the 2026 Pirelli pack's temperature curves and wear ratio
-  PhysicsTyreCompound_F1_Intermediate: deriveRainCompound(F1_MEDIUM, 'intermediate', 'PhysicsTyreCompound_F1_Intermediate', 'Intermediate', true),
-  PhysicsTyreCompound_F1_Wet: deriveRainCompound(F1_MEDIUM, 'wet', 'PhysicsTyreCompound_F1_Wet', 'Full Wet', true),
+  PhysicsTyreCompound_F1_Intermediate: deriveRainCompound(
+    F1_MEDIUM,
+    'intermediate',
+    'PhysicsTyreCompound_F1_Intermediate',
+    'Intermediate',
+    true,
+    NUZZI_RAIN_TYRE_DESIGN.intermediate
+  ),
+  PhysicsTyreCompound_F1_Wet: deriveRainCompound(
+    F1_MEDIUM,
+    'wet',
+    'PhysicsTyreCompound_F1_Wet',
+    'Full Wet',
+    true,
+    NUZZI_RAIN_TYRE_DESIGN.wet
+  ),
 } satisfies Partial<Record<PhysicsTyreCompound, TyresCompoundData>>;
 
 const F12026_MASS = 769;

@@ -26,7 +26,14 @@ import {
   WET_ON_MM,
   type WeatherTyreCar,
 } from "../../src/lib/sim/pit/ai-weather-tyres";
-import { LOW_GRIP_DECLARED_MM, recommendedCompound, WET_TYRE_TRAITS, wetGripFactor } from "../../src/lib/sim/wet-tyres";
+import { compoundData, F12026_CAR_CONFIG } from "../../src/lib/sim/f12026-car/F12026CarConfig";
+import {
+  LOW_GRIP_DECLARED_MM,
+  NUZZI_RAIN_TYRE_DESIGN,
+  recommendedCompound,
+  WET_TYRE_TRAITS,
+  wetGripFactor,
+} from "../../src/lib/sim/wet-tyres";
 import type { TireCompound } from "../../src/types/f1";
 
 let passed = 0;
@@ -91,6 +98,24 @@ console.log("thresholds");
       grip("wet", cautious.wetOnMm, 75) > grip("intermediate", cautious.wetOnMm, 75) &&
       grip("wet", cautious.wetOnMm, 60) > grip("intermediate", cautious.wetOnMm, 60) * 0.95,
     `${WET_ON_MM} mm at 216 km/h; ${f3(cautious.wetOnMm)} mm at 270 km/h`
+  );
+  const wet120 = WET_TYRE_TRAITS.wet.dryGrip * wetGripFactor(WET_TYRE_TRAITS.wet, 2.4, 120 / 3.6);
+  const wet220 = WET_TYRE_TRAITS.wet.dryGrip * wetGripFactor(WET_TYRE_TRAITS.wet, 2.4, 220 / 3.6);
+  const deepWater = WET_TYRE_TRAITS.wet.dryGrip * wetGripFactor(WET_TYRE_TRAITS.wet, 4, 220 / 3.6);
+  check(
+    "full wets keep useful grip in heavy rain but still aquaplane in deeper water",
+    wet120 > 0.58 && wet220 > 0.56 && deepWater < wet220 * 0.75,
+    `${f3(wet120)} @120, ${f3(wet220)} @220; ${f3(deepWater)} at 4 mm`
+  );
+  const f1WetTraits = compoundData(F12026_CAR_CONFIG, F12026_CAR_CONFIG.compoundSlots.wet).wetTraits;
+  const genericHeavyGrip = wetGripFactor(WET_TYRE_TRAITS.wet, 3, 220 / 3.6);
+  const f1HeavyGrip = f1WetTraits ? wetGripFactor(f1WetTraits, 3, 220 / 3.6) : 0;
+  check(
+    "F1 full wets use deep-water tread and retain more grip at speed",
+    f1WetTraits?.clearMm === NUZZI_RAIN_TYRE_DESIGN.wet.clearMm &&
+      f1WetTraits.treadDepthMm === NUZZI_RAIN_TYRE_DESIGN.wet.treadDepthMm &&
+      f1HeavyGrip > genericHeavyGrip * 1.1,
+    `${f1WetTraits?.clearMm ?? "missing"} mm clearance; ${f3(genericHeavyGrip)} → ${f3(f1HeavyGrip)} grip at 220 km/h`
   );
 }
 

@@ -174,8 +174,8 @@ console.log('\n== 3. Heavy-rain wet tyre grip & braking');
   const gWet220 = WET_TYRE_TRAITS.wet.dryGrip * wetGripFactor(WET_TYRE_TRAITS.wet, 2.4, 220 / 3.6);
   const gInter05 = WET_TYRE_TRAITS.intermediate.dryGrip * wetGripFactor(WET_TYRE_TRAITS.intermediate, 0.5, 160 / 3.6);
   check(
-    'Heavy rain (2.4 mm) full-wet grip drops to realistic 45–62% @120 and 40–55% @220',
-    gWet120 >= 0.45 && gWet120 <= 0.62 && gWet220 >= 0.4 && gWet220 <= 0.55 && gWet220 < gWet120,
+    'Heavy rain (2.4 mm) full-wet grip stays controllable while falling with speed',
+    gWet120 >= 0.58 && gWet120 <= 0.62 && gWet220 >= 0.56 && gWet220 <= 0.62 && gWet220 < gWet120,
     `${fmt(gWet120)} @120, ${fmt(gWet220)} @220 (inter @0.5 mm: ${fmt(gInter05)})`
   );
 

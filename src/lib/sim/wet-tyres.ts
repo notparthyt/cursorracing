@@ -62,8 +62,8 @@ export const WET_TYRE_TRAITS: Record<TireCompound, WetTyreTraits> = {
   // Full wet (extreme wet): deep grooves and soft silica tread that clear standing water
   wet: {
     dryGrip: 0.82,
-    wetGrip: 0.79,
-    clearMm: 2.65,
+    wetGrip: 0.84,
+    clearMm: 3.2,
     treadDepthMm: 5.5,
     tempShiftC: -42,
     dryWearScale: 4,

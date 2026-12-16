@@ -9649,16 +9649,9 @@ export class DriveSession {
           wx.windVzMs,
           THREE.MathUtils.clamp(sprayWake, 0, 1)
         );
-        // Water on the glass in front of the driver: the windscreen from the cockpit and over the wheel, the visor
-        // from the driver's eye in an open car (never in VR, whose frame skips the post chain)
+        // Keep rain on physical windscreens; a screen-space visor overlay obscures open-cockpit views.
         const onboardGlass = !inVr && (view.driverEye || view.anchor === "overWheel");
-        const waterMode: WaterMode = !onboardGlass
-          ? "off"
-          : carHasClosedCockpit(rainCockpitCarId)
-            ? "windscreen"
-            : view.driverEye
-              ? "visor"
-              : "off";
+        const waterMode: WaterMode = onboardGlass && carHasClosedCockpit(rainCockpitCarId) ? "windscreen" : "off";
         // The three screens' cameras from where the game camera ended up this frame
         const rigNow = screenRigNow();
         if (rigNow) tripleRig.update(camera, rigNow);
@@ -9675,28 +9668,6 @@ export class DriveSession {
           wiperPhase: rainFx.windscreenState.wiperPhase,
           light: skyLight,
           has3dWiper: playerExtFx?.has3dWipers ?? false,
-        });
-        const lensWetness = wetnessFromWater(wx.lineWaterMm);
-        const lensRain =
-          wx.rainIntensity > 0.65
-            ? wx.rainIntensity
-            : wx.rainIntensity > 0.05
-              ? Math.max(0.25, wx.rainIntensity * 0.55)
-              : lensWetness > 0.25
-                ? 0.18 + lensWetness * 0.2
-                : 0;
-        postFx.setRainLens?.({
-          time: nowMs / 1000,
-          rain: lensRain,
-          wetness: lensWetness,
-          speed: physics.telemetry.speedKmh / 3.6,
-          steering: physics.telemetry.steering,
-          enabled:
-            (mode === "cockpit" || mode === "dash" || mode === "tv_pod") &&
-            !onboardGlass &&
-            !inVr &&
-            !inMenu &&
-            !podium.playing,
         });
         env.update(physics.worldPosition, camera);
         postFx.setSunGlare(env.sunGlare);

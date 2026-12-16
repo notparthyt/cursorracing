@@ -23,7 +23,6 @@ import { loopPmremGgx } from "./pmrem-loops";
 import { Gt7ToneMappingEffect, installGt7ThreeToneMapping } from "./gt7-tone-mapping";
 import { PhysicalSky } from "./physical-sky";
 import { compileDrawn, hasParallelCompile, linkedAhead } from "./compile-slices";
-import { RainLensEffect, type RainLensState } from "./rain-lens-effect";
 import type { PhysicalSkyConditions, SkyQuality } from "./physical-sky-look";
 import type { HdrStage } from "./webgpu/post";
 import type { HeadlightBeam } from "./car-headlights";
@@ -340,7 +339,6 @@ export interface PostFx {
   /** The main chain's composer (the whole canvas, or the centre screen of three) */
   readonly composer: EffectComposer;
   render(dtSeconds: number): void;
-  setRainLens?(state: RainLensState): void;
   setSize(width: number, height: number): void;
   /**
    * Who upscales the scene when it draws below the canvas (adaptive-quality.ts renderSizes): WebGPU's TRAA resolve
@@ -1995,7 +1993,6 @@ interface Chain {
   scenePasses: Pass[];
   rcas: RcasEffect[];
   grades: DisplayGradeEffect[];
-  rainLenses: RainLensEffect[];
   /** The FXAA of each terminal pass (on where the scene buffer has no MSAA) */
   aa: HdrFxaaEffect[];
   /** Device-pixel size set by hand (a screen of several), or null: the composer follows the canvas */
@@ -2081,14 +2078,13 @@ export function createPostFx(
   const depthReversed = () => renderer.state.buffers.depth.getReversed();
   /** The sky the main chain composites (setClouds), and how to give another camera its own */
   let skySource: (PostFxSky & { createView?: (camera: THREE.Camera) => PostFxSkyView }) | null = null;
-  let rainLensState: RainLensState = { time: 0, rain: 0, wetness: 0, speed: 0, steering: 0, enabled: false };
 
   // One merged pass to the screen: bloom runs on linear HDR, then RCAS, then GT7 Color Volume tone mapping,
   // then DisplayGradeEffect (which forces opaque alpha, clamps non-finite pixels, and draws the off-track edge glow;
   // when grade contrast/saturation are 0 and the grade LUT, speed vignette and edge glow are off it bypasses the gamma
   // round-trip).
   // The RCAS & grade effects of each terminal pass: sharpness and edge glow are synced across all of them
-  const toneMapAndGrade = (chain: Pick<Chain, "rcas" | "grades" | "rainLenses">) => {
+  const toneMapAndGrade = (chain: Pick<Chain, "rcas" | "grades">) => {
     const rcas = new RcasEffect(sharpnessNow);
     chain.rcas.push(rcas);
     const grade = new DisplayGradeEffect(contrastNow, GRADE_SATURATION, gradeLutNow);
@@ -2097,10 +2093,7 @@ export function createPostFx(
       grade.setEdgeGlow(edgeGlowSteady ? 1 : edgeGlowLevel(performance.now() - edgeGlowSinceMs), edgeGlowColor ?? undefined);
     }
     chain.grades.push(grade);
-    const rainLens = new RainLensEffect();
-    rainLens.setState(rainLensState);
-    chain.rainLenses.push(rainLens);
-    return [rcas, new Gt7ToneMappingEffect(renderer.toneMappingExposure), grade, rainLens];
+    return [rcas, new Gt7ToneMappingEffect(renderer.toneMappingExposure), grade];
   };
   // The anti-aliasing that leads each terminal pass: it reads the scene buffer itself, so it has to come first
   const antiAlias = (chain: Pick<Chain, "aa">): Effect => {
@@ -2164,7 +2157,7 @@ export function createPostFx(
     const renderPass = new RenderPass(scene, cam);
     renderPass.needsDepthBlit = false;
     if (prepass) withDepthPrepass(renderPass, composer, scene, prepass);
-    const parts = { rcas: [] as RcasEffect[], grades: [] as DisplayGradeEffect[], rainLenses: [] as RainLensEffect[], aa: [] as HdrFxaaEffect[] };
+    const parts = { rcas: [] as RcasEffect[], grades: [] as DisplayGradeEffect[], aa: [] as HdrFxaaEffect[] };
     const ao = new ScreenAoPass(cam, depthReversed());
     ao.setMode(aoNow.on, aoNow.high, aoNow.debug);
     const bloom = new BloomEffect({
@@ -2495,11 +2488,6 @@ export function createPostFx(
       main.composer.addPass(pass, 2 + main.scenePasses.length);
       main.scenePasses.push(pass);
       resize(main);
-    },
-
-    setRainLens(state: RainLensState): void {
-      rainLensState = state;
-      for (const chain of chains()) for (const effect of chain.rainLenses) effect.setState(state);
     },
 
     setSharpness(amount: number): void {
