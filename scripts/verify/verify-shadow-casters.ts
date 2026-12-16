@@ -2,19 +2,19 @@
  * Track shadow-caster filtering (src/lib/scene-builder.ts, src/lib/track-data.ts):
  * - All 7 VIR layouts share the declarative shadow-exclusion metadata (`ARMCO GREEN`, `TYRE01`, `WORKERS`,
  *   `MARSHALLS`, `3DCROWD`, fence/paddock posts, campers/parked cars, and terrain/road layers spanning hills).
+ * - Common fence/barrier/terrain/crowd meshes and low track-model geometry do not cast shadows on any circuit.
  * - Tall buildings, grandstands, bridges, gantries, and trees on `Track_Model` keep casting shadows.
  * - Custom `mesh.noShadowMeshes` / `mesh.noShadowMaterials` in `track_data.json` merge cleanly, and original glTF
  *   names (`userData.name`) are matched even after duplicate renaming (`_1`).
- * - Non-VIR circuits (`rwanda_official`, `okayama`, `monaco`) are unaffected.
  * - When hosted VIR GLBs exist in `public/tracks/`, checks real triangle counts across all 7 VIR layouts.
  *
  *   npx tsx scripts/verify/verify-shadow-casters.ts
  */
-import "../lib/needs-rise";
 import * as THREE from "three";
 import { readFileSync } from "node:fs";
 import { castShadowExtra, isShadowExcluded, SHADOW_RECEIVE_ONLY, shouldMeshCastShadow } from "../../src/lib/scene-builder";
 import {
+  DEFAULT_TRACK_FILE,
   getActiveTrackData,
   getActiveTrackSource,
   setActiveTrack,
@@ -25,9 +25,6 @@ import { fitVisualRoad, inheritedTag } from "../../src/lib/render/fit-visual-roa
 import { trackColliders } from "../../src/lib/sim/track-colliders";
 import { loadGlbGeometry, loadTrackGeometry, trackModelFiles } from "../lib/glb-geometry";
 import { hasFile, noteSkip } from "../lib/hosted-files";
-
-/** The default circuit's track data, which a script starts on: the stand-in data under every id below */
-const DEFAULT_TRACK_JSON = getActiveTrackSource().raw;
 
 let failed = 0;
 function check(name: string, cond: boolean, detail = ""): void {
@@ -46,7 +43,9 @@ const VIR_LAYOUTS = [
 ] as const;
 
 // 1. Declarative exclusion metadata across all 7 VIR layouts + JSON merge
-{
+if (hasFile(DEFAULT_TRACK_FILE)) {
+  /** The default circuit's track data, which a script starts on: the stand-in data under every id below */
+  const DEFAULT_TRACK_JSON = getActiveTrackSource().raw;
   for (const id of VIR_LAYOUTS) {
     setActiveTrack(id, DEFAULT_TRACK_JSON);
     const data = getActiveTrackData(200);
@@ -96,6 +95,8 @@ const VIR_LAYOUTS = [
     "trackNoShadowMaterials returns [] for unconfigured circuits",
     trackNoShadowMaterials("okayama").length === 0 && trackNoShadowMaterials("monaco").length === 0
   );
+} else {
+  noteSkip("default track shadow metadata", DEFAULT_TRACK_FILE);
 }
 
 // 2. Synthetic Track_Model rule verification using production shouldMeshCastShadow
@@ -143,7 +144,21 @@ const VIR_LAYOUTS = [
   const namedExcludedDup = makeMesh("SomeBridge_1", "BRIDGE NISSAN", { name: "SomeBridge" });
   const onGroundRoad = makeMesh("ROAD_ground", "woodstand", { onGround: true });
   const decalMesh = makeMesh("SKID_decal", "woodstand", { decal: true });
-  trackModel.add(...virExcluded, ...virKept, namedExcludedDup, onGroundRoad, decalMesh);
+  const globalFence = makeMesh("FencePost_0", "FencePost_Material");
+  const globalBarrier = makeMesh("Generic_1", "Barrier_Material");
+  const globalTerrain = makeMesh("Generic_2", "Terrain_Material");
+  const lowRelief = makeMesh("Low_Roadside_Mesh", "Generic_Material");
+  trackModel.add(
+    ...virExcluded,
+    ...virKept,
+    namedExcludedDup,
+    onGroundRoad,
+    decalMesh,
+    globalFence,
+    globalBarrier,
+    globalTerrain,
+    lowRelief
+  );
 
   const propMesh = makeMesh("PitBuilding_0", "Building_White");
   propBuilding.add(propMesh);
@@ -166,6 +181,17 @@ const VIR_LAYOUTS = [
       noShadowMaterials,
     });
 
+  const evalCastWithoutMetadata = (m: THREE.Mesh, sizeY: number) =>
+    shouldMeshCastShadow({
+      obj: m,
+      root,
+      topName: "Track_Model",
+      isDecal: false,
+      receiveOnly: false,
+      sizeY,
+      castExtra: undefined,
+    });
+
   check(
     "VIR excluded meshes (ARMCO GREEN, TYRE01, WORKERS, MARSHALLS, 3DCROWD, posts, terrain) have castShadow=false",
     virExcluded.every((m) => !evalCast(m, "Track_Model"))
@@ -181,6 +207,14 @@ const VIR_LAYOUTS = [
   check(
     "onGround and decal meshes remain castShadow=false",
     !evalCast(onGroundRoad, "Track_Model") && !evalCast(decalMesh, "Track_Model")
+  );
+  check(
+    "fence, barrier, and terrain meshes are excluded without per-track metadata",
+    [globalFence, globalBarrier, globalTerrain].every((m) => !evalCastWithoutMetadata(m, 10))
+  );
+  check(
+    "low track-model meshes do not cast, while tall track structures still do",
+    !evalCastWithoutMetadata(lowRelief, 2) && evalCastWithoutMetadata(virKept[0], 10)
   );
   check(
     "Prop_* casts shadows while SHADOW_RECEIVE_ONLY does not",

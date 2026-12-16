@@ -146,6 +146,10 @@ export const SHADOW_RECEIVE_ONLY = new Set([
   "Track_Kerb_Blocks",
 ]);
 
+const TRACKSIDE_SHADOW_EXCLUSIONS =
+  /\b(?:armco|barrier|fenc|guard[\s_-]*rail|railing|wire|tyre|tire|marshal|worker|terrain|(?:3d[\s_-]*)?crowd)/i;
+const MIN_TRACK_MODEL_SHADOW_HEIGHT_M = 2.5;
+
 /**
  * A `castShadow` extra (true or false) on the mesh or the nearest node above it, below `root`; undefined when none
  * sets one, and the naming and size rules decide. glTF node and mesh extras land in `userData`.
@@ -180,13 +184,15 @@ export function isShadowExcluded(
   noShadowMeshes?: ReadonlySet<string>,
   noShadowMaterials?: ReadonlySet<string>
 ): boolean {
+  const origName = inheritedTag<string>(obj, "name", root);
+  if ([obj.name, origName].some((name) => name && TRACKSIDE_SHADOW_EXCLUSIONS.test(name))) return true;
   if (noShadowMeshes?.size) {
     if (noShadowMeshes.has(obj.name)) return true;
-    const origName = inheritedTag<string>(obj, "name", root);
     if (origName && noShadowMeshes.has(origName)) return true;
   }
+  const names = meshMaterialNames(obj);
+  if (names.length > 0 && names.every((name) => TRACKSIDE_SHADOW_EXCLUSIONS.test(name))) return true;
   if (noShadowMaterials?.size) {
-    const names = meshMaterialNames(obj);
     if (names.length > 0 && names.every((n) => noShadowMaterials.has(n))) return true;
   }
   return false;
@@ -206,8 +212,9 @@ export interface MeshShadowCheckParams {
 
 /**
  * Decides whether a visual circuit mesh casts shadows: per-track declarative exclusions (`noShadowMeshes` /
- * `noShadowMaterials`) win first, then glTF `castShadow` extras, then `Track_Model` (`sizeY > 1.2` excluding decals
- * and ground-fitted road meshes) or standard `Prop_*` / `Env_*` / non-surface `Track_*` rules.
+ * `noShadowMaterials`) and common trackside fence, barrier, terrain, and crowd meshes win first, then glTF `castShadow`
+ * extras, then tall `Track_Model` meshes (excluding decals and ground-fitted road meshes) or standard `Prop_*` / `Env_*`
+ * / non-surface `Track_*` rules.
  */
 export function shouldMeshCastShadow({
   obj,
@@ -224,7 +231,7 @@ export function shouldMeshCastShadow({
   if (castExtra !== undefined) return castExtra;
   if (topName === "Track_Model") {
     const onGround = obj.userData?.onGround === true || !!inheritedTag(obj, "keepShape", root);
-    return !isDecal && !onGround && sizeY > 1.2;
+    return !isDecal && !onGround && sizeY > MIN_TRACK_MODEL_SHADOW_HEIGHT_M;
   }
   return !receiveOnly && (topName.startsWith("Prop_") || topName.startsWith("Env_") || topName.startsWith("Track_"));
 }
@@ -429,7 +436,7 @@ function loadTrackGlb(
           // the ground never does, as a mod draws it: what the fit laid flat on the ground (`onGround`,
           // fit-visual-road.ts: the asphalt, its lines and markings) and modelled kerbs. Merged across a circuit's
           // climbs, they passed for tall, and their edges, a centimetre or two over the ground beside them, drew jagged
-          // shadow-map teeth along the lines at a low sun. Per-circuit exclusions also drop heavy low-relief
+          // shadow-map teeth along the lines at a low sun. Global name filters and per-circuit exclusions drop
           // barriers, tyre walls, marshals, workers, fence posts, and terrain meshes (`noShadowMaterials`).
           obj.geometry.computeBoundingBox();
           box.copy(obj.geometry.boundingBox!).applyMatrix4(obj.matrixWorld).getSize(size);
