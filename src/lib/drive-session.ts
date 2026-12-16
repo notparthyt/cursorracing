@@ -78,7 +78,7 @@ import { installProbeGrid, type CorridorLine, type ProbeBakeJob } from "@/lib/re
 import { ProbeGrid } from "@/lib/render/probe-grid-host";
 import { attachCircuitScreens, type CircuitScreens } from "@/lib/render/circuit-screens";
 import { createVenueLandmarkAnimation } from "@/lib/render/venue-landmark-animation";
-import { applyCircuitNightLights, circuitNightSpec } from "@/lib/render/circuit-night-lights";
+import { applyCircuitNightLights, circuitNightSpec, FLOODLIT_NIGHT_LOOK } from "@/lib/render/circuit-night-lights";
 import { createCrowds, crowdsRequested, type CrowdTier, type Crowds } from "@/lib/render/crowds";
 import { createFlagPanels, flagPanelsRequested, type FlagCarPose, type FlagPanels } from "@/lib/render/flag-panels";
 import { FlashTimer, HeadlightButton } from "@/lib/input/headlight-button";
@@ -2616,7 +2616,8 @@ export class DriveSession {
       venueNight = createVenueNightLighting(root, track, track.nightLighting ?? {}, {
         mode,
         modelLamps,
-        look: circuitSpec?.nightLook,
+        // every floodlit circuit takes the broadcast look, those with modelled masts too
+        look: mode === "floodlit" ? { ...FLOODLIT_NIGHT_LOOK, ...circuitSpec?.nightLook } : circuitSpec?.nightLook,
         poolsSwitchable: nightLights !== null,
         poolHandoff: flood,
       });

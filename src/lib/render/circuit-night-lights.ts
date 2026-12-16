@@ -67,14 +67,18 @@ const SODIUM = 0xffc27a;
 const WARM_WHITE = 0xfff0d8;
 const COOL_WHITE = 0xf1f4ff;
 const HOTEL_VIOLET = 0xb197ff;
-const FLOODLIT_NIGHT_LOOK: Partial<FloodlitNightLook> = {
+/** Under floodlights the pools carry more of the road's light, so it is brightest near the masts */
+const FLOODLIT_POOL_GAIN = 1.5;
+export const FLOODLIT_NIGHT_LOOK: Partial<FloodlitNightLook> = {
   // Broadcast floodlighting: a bright neutral key, a pale evenly lit road and cars that still read in shade
   keyColor: 0xf2f5ff,
-  keyIntensity: 3.8,
+  keyIntensity: 2.8,
   fillColor: 0xc2c6ce,
   fillIntensity: 0.9,
   environmentIntensity: 0.85,
   exposure: 1.28,
+  // the grey haze the lamps light up over a venue, in place of a navy sky line
+  fogColor: 0x3a3f48,
   nightStars: 0.28,
   shadowIntensity: 0.32,
 };
@@ -460,7 +464,7 @@ export function applyCircuitNightLights(
     });
     for (const cluster of clusterPoints(pts)) {
       const lamp = lampOf(pts, cluster, track, group);
-      if (lamp) lamps.push(lamp);
+      if (lamp) lamps.push(spec.mode === "floodlit" ? { ...lamp, pool: lamp.pool * FLOODLIT_POOL_GAIN } : lamp);
     }
   }
   for (const surface of spec.emissiveSurfaces ?? []) {
