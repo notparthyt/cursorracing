@@ -1341,7 +1341,7 @@ export class SimVisualFxManager {
   private createOpponentRig(peer: InterpolatedPeerState): SimCarRig {
     const livery = this.liveryOf(peer);
     const ghost = Boolean(peer.ghost || peer.passThrough || peer.stale);
-    const rb22 = this.rb22ForAi && peer.isAiPeer && rigKind(peer.vehicle) === 'f1';
+    const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, peer.vehicle, peer.isAiPeer);
     const skin = ghost ? null : rb22 ? rb22OpponentSkin(peer.visualLiveryCode) : opponentSkin(peer.vehicle, liveryCodeOf(peer), roomAiSlotOf(peer));
     const pooled = this.pool.get(poolKey(peer.vehicle, ghost, rb22))?.pop();
     const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin, ghost, rb22);
@@ -1371,7 +1371,7 @@ export class SimVisualFxManager {
    */
   public prewarm(vehicle: VehicleModelId | undefined): Promise<void> {
     const kind = rigKind(vehicle);
-    const rb22 = kind === 'f1' && this.rb22ForAi;
+    const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, vehicle, true);
     const key = prewarmKey(kind, rb22);
     let job = this.prewarms.get(key);
     if (!job) {
@@ -1442,7 +1442,7 @@ export class SimVisualFxManager {
   public preloadOpponents(cars: readonly { vehicle?: VehicleModelId; code: string }[]): void {
     for (const car of cars) {
       const kind = rigKind(car.vehicle);
-      if (kind === 'f1') void loadLc26Template(LC26_MODEL_URL, 'opponents');
+      if (kind === 'f1') void loadRB22Template(withBasePath(RB22_URL));
       else if (kind === 'lc25') void loadLc26Template(LC25_MODEL_URL, 'opponents');
       else {
         // The car's own body, and the one its driver's livery brings (a team's body)
@@ -1469,13 +1469,13 @@ export class SimVisualFxManager {
       const kind = rigKind(car.vehicle);
       let w = want.get(kind);
       if (!w) want.set(kind, (w = { vehicle: car.vehicle, solid: [], ghosts: 0 }));
-      const rb22 = this.rb22ForAi && kind === 'f1';
+      const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, car.vehicle);
       w.solid.push({ vehicle: car.vehicle, livery: this.mapDriverToLivery(car.code), skin: rb22 ? null : opponentSkin(car.vehicle, car.code), ghost: false, rb22 });
       if (ghosts) w.ghosts++;
     }
     for (const [kind, w] of want) {
       // What the model has: a car on the road has its solid look, and its ghost once it has had one; the pool; the queue
-      const rb22 = this.rb22ForAi && kind === 'f1';
+      const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, w.vehicle);
       let solid = this.pool.get(poolKey(w.vehicle, false, rb22))?.length ?? 0;
       let ghost = this.pool.get(poolKey(w.vehicle, true, rb22))?.length ?? 0;
       for (const e of this.opponentCars.values()) {
@@ -2034,9 +2034,16 @@ const PORTED_ONLY = {
 } as const satisfies Partial<Record<VehicleModelId, { url: string; config: unknown; lockDeg: number }>>;
 type PortedKind = keyof typeof PORTED_ONLY;
 const isPortedKind = (vehicle: VehicleModelId | undefined): vehicle is PortedKind => vehicle !== undefined && vehicle in PORTED_ONLY;
-/** Which opponent rig a model's AI cars get: a ported body (`PORTED_ONLY`), the LC25 body, or the 2026 car's */
+/** Which opponent rig a model gets: a ported body (`PORTED_ONLY`), the LC25 body, or the 2026 car's */
 const rigKind = (vehicle: VehicleModelId | undefined): PortedKind | 'f1' | 'lc25' =>
   vehicle === 'lc25' ? 'lc25' : isPortedKind(vehicle) ? vehicle : 'f1';
+export function shouldRenderRb22Opponent(
+  aiRb22Enabled: boolean,
+  vehicle: VehicleModelId | undefined,
+  isAiPeer = false,
+): boolean {
+  return rigKind(vehicle) === 'f1' && (!isAiPeer || aiRb22Enabled);
+}
 const prewarmKey = (kind: string, rb22: boolean) => `${kind}${kind === 'f1' && rb22 ? ':rb22' : ''}`;
 const poolKey = (vehicle: VehicleModelId | undefined, ghost: boolean, rb22 = false) =>
   `${prewarmKey(rigKind(vehicle), rb22)}${ghost ? ':ghost' : ''}`;

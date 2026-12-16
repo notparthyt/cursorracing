@@ -112,7 +112,7 @@ export function createRB22CarRig(
   const maxRoadWheelRad = THREE.MathUtils.degToRad(chassis.maxRoadWheelDeg);
   let livery = initialLivery;
   let skin = initialSkin;
-  let skinManaged = initialSkin !== undefined;
+  let skinManaged = initialSkin != null;
   let skinRequest = 0;
   let compound: TireCompound = "medium";
   let visual: RB22GestureVisual | null = null;
@@ -156,12 +156,15 @@ export function createRB22CarRig(
         if (request !== skinRequest || !visual) return;
         visual.setCustomLivery(null);
         visual.setOriginalLivery(true);
+        skinManaged = false;
+        applyLivery(livery);
         console.warn("RB22 livery textures failed to load; restored model paint", error);
       }
       return;
     }
     visual.setCustomLivery(null);
     visual.setOriginalLivery(true);
+    applyLivery(livery);
   };
 
   const installVisual = (template: THREE.Group) => {
@@ -406,7 +409,7 @@ export function createRB22CarRig(
       applyLivery(next);
     },
     setSkin: (next) => {
-      skinManaged = true;
+      skinManaged = next !== null;
       skin = next;
       return applySkin(next);
     },

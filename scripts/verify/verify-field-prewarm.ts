@@ -15,7 +15,7 @@
  *   npx tsx scripts/verify/verify-field-prewarm.ts
  */
 import * as THREE from 'three';
-import { SimVisualFxManager } from '../../src/lib/sim/visual-fx';
+import { shouldRenderRb22Opponent, SimVisualFxManager } from '../../src/lib/sim/visual-fx';
 import type { VehicleModelId } from '../../src/types/f1';
 
 let failed = 0;
@@ -24,6 +24,11 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failed++;
 };
 
+check('multiplayer F1 peers use the RB22 regardless of the local car', shouldRenderRb22Opponent(false, 'lc26'));
+check('RB22 mode leaves non-F1 peers on their own models', !shouldRenderRb22Opponent(true, 'amg-gt3'));
+check('AI F1 peers keep their normal model when RB22 mode is off', !shouldRenderRb22Opponent(false, 'lc26', true));
+check('AI F1 peers use the RB22 when RB22 mode is on', shouldRenderRb22Opponent(true, 'lc26', true));
+
 type Rig = { root: THREE.Object3D };
 /** What the suite reads and drives inside the manager */
 interface Inside {
@@ -31,7 +36,7 @@ interface Inside {
   playerPosValid: boolean;
   playerPos: THREE.Vector3;
   pool: Map<string, Rig[]>;
-  fieldQueue: { vehicle?: VehicleModelId; ghost: boolean }[];
+  fieldQueue: { vehicle?: VehicleModelId; ghost: boolean; rb22?: boolean }[];
   warmingGhost: { rig: Rig; mats: THREE.Material[] } | null;
   opponentCars: Map<string, { vehicle?: VehicleModelId; ghost: boolean; spare?: unknown }>;
   stepFieldPrewarm(): void;
@@ -73,6 +78,11 @@ const parked = (rig: Rig) => !rig.root.visible && rig.root.position.y === -500 &
   const { fx, inside } = make();
   fx.prewarmField(field('amg-gt3', 3), false);
   check('without ghosts (an AI race): only the solid rigs', order(inside) === 'SSS', order(inside));
+}
+{
+  const { fx, inside } = make();
+  fx.prewarmField(field('lc26', 2), true);
+  check('multiplayer F1 rigs prewarm with the RB22 body', inside.fieldQueue.length === 4 && inside.fieldQueue.every((rig) => rig.rb22));
 }
 {
   // Cars already on the road: a solid car has its solid rig, a ghost its ghost, a car holding both (spare) has both
