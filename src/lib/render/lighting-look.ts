@@ -97,8 +97,8 @@ export const SKY_FILL = {
   /** The clear sky's colour seen from the ground (sRGB hex) by sun elevation (deg) */
   colorKeys: [
     [-2, 0x8a8fc4],
-    [4, 0x9fb0dc],
-    [14, 0x93b4e6],
+    [4, 0x93a8dc],
+    [14, 0x8aaee6],
     [35, 0x7fa8ec],
     [70, 0x6f9ff0],
   ] as ReadonlyArray<readonly [number, number]>,

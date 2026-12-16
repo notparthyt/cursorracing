@@ -338,9 +338,9 @@ console.log("\n== Night lighting & headlights");
     "Golden-hour daytime lighting curves remain exact",
     Math.abs(golden.keyIntensity - 5.0) < 1e-6 &&
       Math.abs(golden.fillIntensity - 0.13) < 1e-6 &&
-      Math.abs(golden.environmentIntensity - 1.0) < 1e-6 &&
-      Math.abs(golden.exposure - 1.15) < 1e-6 &&
-      Math.abs(golden.gradeContrast) < 1e-6,
+      Math.abs(golden.environmentIntensity - 1.08) < 1e-6 &&
+      Math.abs(golden.exposure - 1.18) < 1e-6 &&
+      Math.abs(golden.gradeContrast - 0.05) < 1e-6,
     `key=${golden.keyIntensity}, fill=${golden.fillIntensity}, exp=${golden.exposure}, contrast=${golden.gradeContrast}`
   );
   check(

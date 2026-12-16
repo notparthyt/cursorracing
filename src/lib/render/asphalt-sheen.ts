@@ -532,13 +532,13 @@ export function applyAsphaltSheen(material: THREE.MeshStandardMaterial, mask: Ra
     shader.vertexShader = patchShader(shader.vertexShader, VERTEX_PATCHES, "asphalt");
     shader.fragmentShader = patchShader(shader.fragmentShader, FRAGMENT_PATCHES, "asphalt");
   };
-  material.customProgramCacheKey = () => "asphalt-sheen-v10";
-  material.needsUpdate = true;
   // Once per material: on the material's colour, so WebGL and WebGPU both take it
   if (!material.userData.roadAlbedoLifted) {
     material.userData.roadAlbedoLifted = true;
     material.color.multiplyScalar(ROAD_ALBEDO_LIFT);
   }
+  material.customProgramCacheKey = () => "asphalt-sheen-v10";
+  material.needsUpdate = true;
   applyNodePatch("asphalt-sheen", material, {
     mask,
     quality: qualityUniform,
@@ -739,7 +739,7 @@ vec4 lc26TrackState( vec2 xz ) {
 /** Albedo of soaked asphalt against dry: water in the pores takes the light the dry surface scattered back */
 const WET_ALBEDO = 0.38;
 /** Lifts the road's own colour to the pale grey of a broadcast picture, dry or wet, day or night */
-const ROAD_ALBEDO_LIFT = 1.35;
+const ROAD_ALBEDO_LIFT = 1.22;
 /**
  * The drying line: where the sim says the racing line holds less water than the road beside it (its water swept off
  * by the cars), the line's pixels take less of the soak's darkening and less of the water's mirror, by as much as the
