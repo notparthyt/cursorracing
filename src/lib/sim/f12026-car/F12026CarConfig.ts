@@ -1645,6 +1645,9 @@ export function f1SlickWear(wearKm: number, loadRefN: number): NonNullable<Tyres
   return { curve: F1_SLICK_WEAR_SHAPE.map(([frac, pct]) => [Number((frac * wearKm).toFixed(3)), pct]), loadScaled: true, loadRefN };
 }
 
+/** Rain tyres on the medium carcass: shared wet-compound tread life before applying each rain tyre's wear rate. */
+const F1_RAIN_TREAD_LIFE_KM = 5;
+
 /**
  * A treaded rain tyre on a slick's carcass [est]: the grip (D, the load tables) scaled by the compound's dry grip, the
  * temperature curve moved down to its cooler window and falling off twice as fast again above it (a rain tyre on a dry
@@ -1733,6 +1736,7 @@ export function deriveRainCompound(
     shortName: kind === 'wet' ? 'W' : 'I',
     tyre_compound,
     wetTraits: traits,
+    wear: base.wear ?? f1SlickWear(F1_RAIN_TREAD_LIFE_KM, base.modelData.Fz0),
     modelData: model,
     camberData,
     thermalData,

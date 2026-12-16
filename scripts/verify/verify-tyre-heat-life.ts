@@ -20,11 +20,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createFlatTestTrack } from '../lib/flat-track';
 import { noteSkip } from '../lib/hosted-files';
 import { getActiveTrackData, setActiveTrack } from '../../src/lib/track-data';
-import { createTyreRuntime, heatHistoryGrip, rollingHeatLoss, wearCliffShare, wearTemperatureFactor, type VehiclePhysics } from '../../src/lib/sim/f12026-car/VehiclePhysics';
+import { createTyreRuntime, heatHistoryGrip, rollingHeatLoss, VehiclePhysics, wearCliffShare, wearTemperatureFactor, type VehiclePhysics as VehiclePhysicsType } from '../../src/lib/sim/f12026-car/VehiclePhysics';
+import { FlatGroundQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import type { F12026CarSim } from '../../src/lib/sim/f12026-car/F12026CarSim';
 import { createAmgGt3Sim } from '../../src/lib/sim/gt3/AmgGt3Sim';
 import { SIM_REALISM_FLAGS } from '../../src/lib/sim/sim-realism';
-import { F1_SLICK_WEAR_SHAPE } from '../../src/lib/sim/f12026-car/F12026CarConfig';
+import { compoundData, F12026_CAR_CONFIG, F1_SLICK_WEAR_SHAPE } from '../../src/lib/sim/f12026-car/F12026CarConfig';
 import { LC26_CAR_CONFIG } from '../../src/lib/sim/f12026-car/Lc26Config';
 import { LC25_CAR_CONFIG } from '../../src/lib/sim/f12025-car/Lc25Config';
 import { AMG_GT3_CONFIG } from '../../src/lib/sim/gt3/AmgGt3Config';
@@ -39,7 +40,7 @@ const check = (name: string, ok: boolean, detail = '') => {
 const near = (a: number, b: number, tol = 1e-12) => Math.abs(a - b) <= tol;
 const DT = 1 / 60;
 const pad = createFlatTestTrack(30_000, 3000);
-const vehicleOf = (sim: F12026CarSim) => (sim as unknown as { vehicle: VehiclePhysics }).vehicle;
+const vehicleOf = (sim: F12026CarSim) => (sim as unknown as { vehicle: VehiclePhysicsType }).vehicle;
 
 /** A GT3 on soft tyres, warm, rolling down the flat pad */
 function padGt3(): { sim: F12026CarSim; v: VehiclePhysics } {
@@ -187,6 +188,41 @@ console.log('\n== F1 slick tread lives (LC26, LC25)');
 
 console.log('\n== Where the cliff starts, and the AI\'s stop for worn tyres');
 {
+  const rain = (['intermediate', 'wet'] as const).map((slot) => {
+    const data = compoundData(F12026_CAR_CONFIG, F12026_CAR_CONFIG.compoundSlots[slot]);
+    const runtime = createTyreRuntime(data);
+    const peakC = slot === 'intermediate' ? 75 : 70;
+    return { slot, data, runtime, peakC };
+  });
+  check(
+    'F1 2026 inters and full wets warm into their own grip peaks and have rain-tyre tread curves',
+    rain.every(
+      ({ data, runtime, peakC }) =>
+        data.wear?.curve[data.wear.curve.length - 1][0] === 5 &&
+        runtime.wearCurve !== null &&
+        runtime.wearCliff > 0 &&
+        runtime.thermal.evaluate(20) < runtime.thermal.evaluate(peakC)
+    ),
+    rain
+      .map(({ slot, data, runtime }) => {
+        const curve = data.wear?.curve;
+        const life = curve ? curve[curve.length - 1][0] : 'no wear curve';
+        return `${slot}: ${life} km, cliff ${runtime.wearCliff.toFixed(2)}`;
+      })
+      .join(' · ')
+  );
+  const wornRain = rain.every(({ data, runtime }) => {
+    const vehicle = new VehiclePhysics({
+      ground: new FlatGroundQuery(0),
+      config: F12026_CAR_CONFIG,
+      compound: data.tyre_compound,
+    });
+    for (const wheel of vehicle.wheels) wheel.bandWear.fill(runtime.wearCliff);
+    const wearToCliff = vehicle.tyreWearToCliff();
+    return runtime.wearCliff >= 0.85 && runtime.wearCliff <= 0.95 && ownStopWanted(wearToCliff, 0, 10, true) === 'tyres';
+  });
+  check('F1 2026 rain tyres call an AI pit stop at their compound wear cliff', wornRain);
+
   const f1 = wearCliffShare(F1_SLICK_WEAR_SHAPE);
   check('The F1 slicks: the cliff starts at 90 % of the tread', near(f1, 0.9), f1.toFixed(3));
   const gt3 = wearCliffShare(AMG_GT3_CONFIG.tyreCompounds.PhysicsTyreCompound_GT3_Soft?.wear?.curve);
