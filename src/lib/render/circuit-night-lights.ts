@@ -68,16 +68,20 @@ const WARM_WHITE = 0xfff0d8;
 const COOL_WHITE = 0xf1f4ff;
 const HOTEL_VIOLET = 0xb197ff;
 const FLOODLIT_NIGHT_LOOK: Partial<FloodlitNightLook> = {
-  fillColor: 0x929292,
-  fillIntensity: 0.46,
-  environmentIntensity: 0.48,
-  exposure: 1.14,
+  // Broadcast floodlighting: a bright neutral key, a pale evenly lit road and cars that still read in shade
+  keyColor: 0xf2f5ff,
+  keyIntensity: 3.8,
+  fillColor: 0xc2c6ce,
+  fillIntensity: 0.9,
+  environmentIntensity: 0.85,
+  exposure: 1.28,
   nightStars: 0.28,
   shadowIntensity: 0.32,
 };
 
 const RISE: CircuitNightSpec = {
   mode: "floodlit",
+  nightLook: FLOODLIT_NIGHT_LOOK,
   lamps: [{ materials: ["Light_Lamp"], color: COOL_WHITE, glowMaterial: true, glow: 6, pool: 0.8, glowSizeM: 4.2 }],
 };
 const YAS_MARINA: CircuitNightSpec = {

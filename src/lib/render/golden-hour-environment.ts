@@ -135,7 +135,7 @@ const ENV_SIZE = 256;
 // Warm hazy horizon, picked by eye to sit between the Sky's warm horizon glow
 // near the sun and its pale blue zenith at 14 deg elevation, turbidity 2.8.
 const FOG_COLOR = 0xe8c6a0;
-const FOG_DENSITY = 0.00035;
+const FOG_DENSITY = 0.00022;
 
 const SUN_COLOR = 0xffebd6;
 const SUN_INTENSITY = 5.0;
@@ -145,16 +145,16 @@ const FILL_INTENSITY = 0.13;
 /** Albedo of the stand-in ground in the sky's environment bake, and the sky light it gets at least */
 const GROUND_ALBEDO = 0x3a3833;
 const GROUND_SKY_LIGHT = 0.6;
-const EXPOSURE = 1.15;
+const EXPOSURE = 1.24;
 /**
  * Post-tonemap contrast & saturation grade (DisplayGradeEffect): a light broadcast-style lift on top of
  * GT7 tone mapping by day. Night contrast stays at 0 so dark asphalt and kerbs are not crushed.
  */
-const GRADE_CONTRAST = 0.05;
+const GRADE_CONTRAST = 0.08;
 const GRADE_CONTRAST_NIGHT = 0;
-const GRADE_SATURATION = 0.08;
+const GRADE_SATURATION = 0.14;
 const SKY_TURBIDITY = 2.8;
-const SKY_RAYLEIGH = 1.8;
+const SKY_RAYLEIGH = 2.2;
 /** Minimum time between environment re-bakes (s) */
 const REBAKE_MIN_S = 1.5;
 
@@ -714,10 +714,10 @@ const SUN_COLOR_KEYS: readonly Key[] = [[-18, 0x7692c8], [-6, 0x8088b2], [-2, 0x
 const SUN_INTENSITY_KEYS: readonly Key[] = [[-18, 0.72], [-6, 0.35], [-3, 0.18], [1, 0.8], [6, 3.0], [14, SUN_INTENSITY], [35, 5.8], [70, 6.2]];
 // The sky's prefiltered environment already lights everything from the sky dome; by day this fill stays a trace,
 // while at night a cool moonlit ambient floor keeps unlit track edges, kerbs and barriers readable (never pitch black).
-const FILL_INTENSITY_KEYS: readonly Key[] = [[-18, 0.22], [-8, 0.20], [-3, 0.15], [4, 0.1], [14, FILL_INTENSITY], [40, 0.17], [70, 0.19]];
+const FILL_INTENSITY_KEYS: readonly Key[] = [[-18, 0.34], [-8, 0.31], [-3, 0.2], [4, 0.1], [14, FILL_INTENSITY], [40, 0.17], [70, 0.19]];
 const FOG_COLOR_KEYS: readonly Key[] = [[-18, 0x0b1224], [-8, 0x1a2138], [-3, 0x5e5468], [4, 0xd49c7c], [14, FOG_COLOR], [35, 0xd8dade], [70, 0xc8d4e2]];
-const ENV_INTENSITY_KEYS: readonly Key[] = [[-18, 0.36], [-8, 0.36], [-3, 0.42], [4, 0.7], [14, 1], [70, 1.1]];
-const EXPOSURE_KEYS: readonly Key[] = [[-18, 1.85], [-8, 1.72], [-3, 1.55], [4, 1.32], [14, EXPOSURE], [35, 1.08], [70, 1.05]];
+const ENV_INTENSITY_KEYS: readonly Key[] = [[-18, 0.52], [-8, 0.52], [-3, 0.55], [4, 0.7], [14, 1], [70, 1.1]];
+const EXPOSURE_KEYS: readonly Key[] = [[-18, 2.0], [-8, 1.86], [-3, 1.66], [4, 1.4], [14, EXPOSURE], [35, 1.17], [70, 1.14]];
 const SKY_FILL_KEYS: readonly Key[] = SKY_FILL.colorKeys.map(([e, c]) => [e, c] as Key);
 /** `c` scaled to `ref`'s luminance (linear), keeping its hue */
 function matchLuminance(c: THREE.Color, ref: THREE.Color): THREE.Color {

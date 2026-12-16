@@ -133,8 +133,8 @@ export const FLOOD = {
    */
   carShareFloodlit: 0.5,
   /** Glare sprite on each lamp head: size against the glow point, strength, and how far it shows (m) */
-  glareScale: 2.2,
-  glareStrength: 0.32,
+  glareScale: 2.8,
+  glareStrength: 0.45,
   glareFarM: 900,
   streakStrength: 0.7,
 } as const;
