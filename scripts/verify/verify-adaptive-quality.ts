@@ -33,6 +33,8 @@ import {
   pixelRatioCap,
   planAt,
   presetPlan,
+  mobileOptimizedPlan,
+  renderSizes,
   QualityGovernor,
   rememberLevel,
   RENDER_SCALE_FLOOR,
@@ -94,6 +96,24 @@ const ids = (q: GraphicsQuality, s: number) => ladderFor(q, s).map((r) => r.id).
 check("Medium at 100%: resolution twice, reflections, mirrors, distant cars, shadows, scenery", ids("medium", 1) === "res85,res70,reflections,mirrors,farCars,shadows,scenery", ids("medium", 1));
 check("High: the same, with MSAA before the shadows", ids("high", 1) === "res85,res70,reflections,mirrors,farCars,msaa,shadows,scenery", ids("high", 1));
 check("Medium anti-aliases with FXAA, not MSAA", !presetPlan("medium", 1).msaa && presetPlan("high", 1).msaa);
+check(
+  "Mobile mode disables costly effects and shortens the scenery",
+  (() => {
+    const p = mobileOptimizedPlan(1, true);
+    return p.quality === "low" && !p.reflections && !p.msaa && !p.bloom && p.shadows === "off" &&
+      p.sharpLow === true && p.halfMirrors === true && p.farCars === true && p.shortScenery === true;
+  })()
+);
+check(
+  "Mobile mode preserves each selected render resolution and the High pixel-ratio cap",
+  [0.5, 0.7, 1, 1.25, 1.5].every((scale) => {
+    const mobile = mobileOptimizedPlan(scale, false);
+    const high = presetPlan("high", scale);
+    const mobileSize = renderSizes(mobile, 3, 2, null);
+    const highSize = renderSizes(high, 3, 2, null);
+    return mobile.renderScale === high.renderScale && mobileSize.effectiveRatio === highSize.effectiveRatio;
+  })
+);
 check("Low has resolution rungs plus CPU rungs (mirrors, distant cars, scenery)", ids("low", 1) === "res85,res70,mirrors,farCars,scenery", ids("low", 1));
 check("At 60% render scale already, the resolution rungs are not on the ladder", ids("medium", 0.6) === "reflections,mirrors,farCars,shadows,scenery", ids("medium", 0.6));
 check("At 70%, one resolution rung is left (down to the 60% floor)", ids("medium", 0.7) === "res85,reflections,mirrors,farCars,shadows,scenery", ids("medium", 0.7));

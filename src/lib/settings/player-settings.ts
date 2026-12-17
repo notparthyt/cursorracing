@@ -71,7 +71,7 @@ import {
 } from "@/lib/input/mouse-pedals";
 import { isMousePedalMode, type MousePedalMode } from "@/lib/input/mouse-buttons";
 import { MOUSE_STEER_TRAVEL_DEFAULT, MOUSE_STEER_TRAVEL_MAX, MOUSE_STEER_TRAVEL_MIN } from "@/lib/input/mouse-steer";
-import { mobileClassGpu } from "@/lib/vr/headset";
+import { mobileClassGpu, type MobileGraphicsMode } from "@/lib/vr/headset";
 import { isDrivingCameraMode } from "@/lib/render/camera-modes";
 import { parseCameraNudges, type CameraNudges } from "@/lib/settings/camera-nudges";
 import { AI_SKILL_DEFAULT } from "@/lib/sim/ai-tuning";
@@ -416,6 +416,8 @@ export type GraphicsQuality = "low" | "medium" | "high" | "ultra";
 
 export interface GraphicsSettings {
   quality: GraphicsQuality;
+  /** Automatically optimize rendering for phones and constrained devices, or let the player choose */
+  mobileMode: MobileGraphicsMode;
   /** Render resolution relative to the screen (0.5..1.5) */
   renderScale: number;
   /** The drivers' bodies and arms in the cars that have them (their helmets always show) */
@@ -689,6 +691,7 @@ const LIBRARY_ID_MAX_LENGTH = 64;
 /** The graphics defaults the page is prerendered with (no device to ask on the server); see defaultGraphicsSettings */
 export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
   quality: "high",
+  mobileMode: "auto",
   renderScale: 1,
   driverBody: false,
   autoQuality: true,
@@ -1195,6 +1198,7 @@ function parseGraphics(v: unknown): GraphicsSettings {
   if (!isObj(v)) return d;
   return {
     quality: oneOf(v.quality, ["low", "medium", "high", "ultra"] as const, d.quality),
+    mobileMode: oneOf(v.mobileMode, ["auto", "on", "off"] as const, d.mobileMode),
     renderScale: num(v.renderScale, 0.5, 1.5, d.renderScale),
     driverBody: bool(v.driverBody, d.driverBody),
     // Saves from before these take this device's defaults

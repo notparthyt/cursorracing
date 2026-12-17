@@ -9,6 +9,7 @@ Because LibreCorsa runs directly in your browser, frame pacing and visual qualit
 - **No installation required:** Play directly at `librecorsa.org`, or use the optional desktop and Android apps (see [Verifying downloads](DOWNLOADS.md)). The desktop app runs the game in Chrome, Edge, Brave or Chromium, so the browser's GPU and background settings apply to it too.
 - **Chrome or Edge for WebHID:** Required for direct browser wheel force feedback, DualSense adaptive triggers/haptics/lightbar, and gyro steering. See [Controls, controllers, and wheels](CONTROLS.md).
 - **Mobile devices and standalone VR headsets:** Touch-primary phones and tablets (and standalone WebXR headsets) default to **Medium** graphics with **Automatic quality** and **Sharpen** enabled, disable MSAA anti-aliasing, and load GPU-compressed KTX2 circuit textures to stay within mobile memory budgets.
+- **Mobile mode:** **Auto** (the default) enables a fixed, low-cost rendering profile on phones and devices reporting 4 GB RAM or fewer or four CPU threads or fewer. **On** and **Off** override detection. The profile simplifies track detail, scenery, mirrors, and effects without changing the configured **Render resolution**; use **Off** to return to the selected quality preset.
 - **Installing on mobile:** Adding the site to your home screen unlocks full-screen play. On iPhone and iPad, tap **Share > Add to Home Screen** (note that iOS isolates Home Screen app storage from Safari, so it maintains separate saves). The Android app requires Android 7 or later and Chrome.
 
 ## Graphics settings
@@ -24,6 +25,7 @@ Configure visual quality under **Settings > Display > Graphics**.
 On desktop browsers, **Medium** and **High** enable MSAA anti-aliasing; on phones and tablets, MSAA stays off.
 
 - **Quality:** `Low`, `Medium`, or `High` (defaults to `High` on desktop, `Medium` on mobile).
+- **Mobile mode:** `Auto`, `On`, or `Off`. It uses a Low-effects rendering plan with the 1.5x pixel-ratio cap, keeps the configured Render resolution, and pauses Automatic quality scaling while active.
 - **Sharp Low:** Available when **Quality** is set to `Low`. Renders Low effects at Medium internal resolution (`"Draws Low at Medium resolution"`).
 - **Render resolution:** Scales internal rendering from `50%` to `150%` in `5%` increments (`100%` default), multiplied on top of the active preset.
 - **Driver body:** Shows drivers' bodies and arms inside cars that have them (`Off` by default; helmets always render).

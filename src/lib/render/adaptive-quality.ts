@@ -337,6 +337,28 @@ export function presetPlan(quality: GraphicsQuality, renderScale: number, opts?:
   };
 }
 
+/**
+ * A fixed low-cost profile for handhelds and constrained devices. Sharp Low keeps the preset's 1.5x pixel-ratio cap,
+ * and renderScale is passed through unchanged, so enabling this profile never lowers the selected render resolution.
+ */
+export function mobileOptimizedPlan(renderScale: number, sharpen: boolean): RenderPlan {
+  return {
+    quality: "low",
+    renderScale,
+    reflections: false,
+    msaa: false,
+    bloom: false,
+    shadows: "off",
+    ao: false,
+    softShadows: false,
+    sharpLow: true,
+    sharpen,
+    halfMirrors: true,
+    farCars: true,
+    shortScenery: true,
+  };
+}
+
 /** An Ultra extra is on unless the address says `?ultra-<name>=off` (for A/B measuring) */
 function ultraExtraOn(name: string): boolean {
   if (typeof window === "undefined") return true;

@@ -508,13 +508,27 @@
       },
       "weakHigh": "This graphics chip runs High slowly: Low suits it.",
       "weakUltra": "This graphics chip runs Ultra slowly: Low suits it.",
-      "softwareSlow": "Graphics acceleration is off, so this runs slowly: Low suits it."
+      "softwareSlow": "Graphics acceleration is off, so this runs slowly: Low suits it.",
+      "offMobile": "Turn Mobile mode off to change the graphics preset."
+    },
+    "mobileMode": {
+      "label": "Mobile mode",
+      "options": {
+        "auto": "Auto",
+        "on": "On",
+        "off": "Off"
+      },
+      "hintAutoOn": "Auto detected a phone or a device with 4 GB RAM or fewer / 4 CPU threads or fewer. Track detail and effects are simplified; render resolution stays unchanged.",
+      "hintAutoOff": "Auto found no phone or low-resource signal. On simplifies track detail and effects without lowering render resolution.",
+      "hintOn": "Track detail and effects are simplified; render resolution stays unchanged.",
+      "hintOff": "The mobile optimization profile is disabled."
     },
     "sharpLow": {
       "label": "Sharp Low",
       "hint": "Draws Low at Medium resolution",
       "hintAuto": "Draws Low at Medium resolution; auto quality can turn it off",
-      "off": "Needs Quality set to Low"
+      "off": "Needs Quality set to Low",
+      "offMobile": "Mobile mode keeps the selected render resolution."
     },
     "upscale": {
       "label": "Upscaling",
@@ -544,13 +558,15 @@
     "autoQuality": {
       "label": "Automatic quality",
       "hint": "Lowers the graphics on frame drops, never above yours",
-      "hintLowered": "Scaled down: {what}"
+      "hintLowered": "Scaled down: {what}",
+      "offMobile": "Mobile mode uses a fixed optimized profile and does not lower render resolution."
     },
     "autoQualityMinScale": {
       "label": "Lowest resolution",
       "hint": "Automatic quality never drops Render resolution below this",
       "hintLow": "Resolution stays put; Low has no effects to drop",
       "hintEffects": "Resolution stays put; only effects step down",
+      "offMobile": "Mobile mode keeps the selected render resolution.",
       "off": "Needs Automatic quality on"
     },
     "driverBody": {

@@ -9,7 +9,7 @@ import { HOSTED_CONTENT } from "@/lib/hosted-content";
 import { MOUSE_PEDAL_DEADZONE_MAX, MOUSE_PEDAL_TRAVEL_MAX, MOUSE_PEDAL_TRAVEL_MIN } from "@/lib/input/mouse-pedals";
 import { MOUSE_STEER_TRAVEL_MAX, MOUSE_STEER_TRAVEL_MIN } from "@/lib/input/mouse-steer";
 import { TILT_DEAD_ZONE_MAX_DEG, TILT_LINEARITY_MAX, TILT_LINEARITY_MIN, isTouchDevice, requestTiltPermission } from "@/lib/input/touch-input";
-import { mobileClassGpu } from "@/lib/vr/headset";
+import { mobileClassGpu, mobileGraphicsModeEnabled } from "@/lib/vr/headset";
 import { CAMERA_MODES, DEFAULT_DRIVING_CAMERA, DRIVING_CAMERA_MODES } from "@/lib/render/camera-modes";
 import { RENDER_SCALE_FLOOR, UPSCALE_MODES, sharpLowStepAllowed } from "@/lib/render/adaptive-quality";
 import { CAMERA_FEEL_FOV_MAX_DEG } from "@/lib/render/camera-feel";
@@ -1056,9 +1056,26 @@ export const revLights = toggle({
 
 // ---- Display > Graphics
 
+export const mobileMode = choice("segmented", {
+  id: "mobileMode",
+  get label() { return rt("mobileMode.label"); },
+  hint: (env) => {
+    const mode = env.settings.graphics.mobileMode;
+    if (mode === "auto") return rt(mobileGraphicsModeEnabled(mode) ? "mobileMode.hintAutoOn" : "mobileMode.hintAutoOff");
+    return rt(mode === "on" ? "mobileMode.hintOn" : "mobileMode.hintOff");
+  },
+  options: () => [
+    { id: "auto", label: rt("mobileMode.options.auto") },
+    { id: "on", label: rt("mobileMode.options.on") },
+    { id: "off", label: rt("mobileMode.options.off") },
+  ],
+  ...graphics("mobileMode"),
+});
+
 export const quality = choice("tiles", {
   id: "quality",
   get label() { return rt("quality.label"); },
+  off: (env) => (mobileGraphicsModeEnabled(env.settings.graphics.mobileMode) ? rt("quality.offMobile") : null),
   // Phones and tablets draw without MSAA at every level (drive-session.ts): only they are told so. Ultra (beta, High
   // on the WebGPU renderer) shows only on a desktop whose browser has WebGPU (render/webgpu-support.ts)
   options: (env) => {
@@ -1092,7 +1109,12 @@ export const sharpLow = toggle({
   get label() { return rt("sharpLow.label"); },
   // From a Lowest resolution of 70% up, automatic quality keeps it on (adaptive-quality.ts, SHARP_LOW_OFF_SCALE)
   hint: (env) => rt(sharpLowStepAllowed(env.settings.graphics.autoQualityMinScale) ? "sharpLow.hintAuto" : "sharpLow.hint"),
-  off: (env) => (env.settings.graphics.quality === "low" ? null : rt("sharpLow.off")),
+  off: (env) =>
+    mobileGraphicsModeEnabled(env.settings.graphics.mobileMode)
+      ? rt("sharpLow.offMobile")
+      : env.settings.graphics.quality === "low"
+        ? null
+        : rt("sharpLow.off"),
   ...graphics("sharpLow"),
 });
 
@@ -1143,6 +1165,7 @@ export const autoQuality = toggle({
   id: "autoQuality",
   get label() { return rt("autoQuality.label"); },
   hint: (env) => (env.autoQualityLowered ? rt("autoQuality.hintLowered", { what: env.autoQualityLowered }) : rt("autoQuality.hint")),
+  off: (env) => (mobileGraphicsModeEnabled(env.settings.graphics.mobileMode) ? rt("autoQuality.offMobile") : null),
   ...graphics("autoQuality"),
 });
 
@@ -1160,7 +1183,12 @@ export const autoQualityMinScale = choice("select", {
     // Low has no effects on its ladder: at 100% nothing is left to step down
     return rt(g.quality === "low" ? "autoQualityMinScale.hintLow" : "autoQualityMinScale.hintEffects");
   },
-  off: (env) => (env.settings.graphics.autoQuality ? null : rt("autoQualityMinScale.off")),
+  off: (env) =>
+    mobileGraphicsModeEnabled(env.settings.graphics.mobileMode)
+      ? rt("autoQualityMinScale.offMobile")
+      : env.settings.graphics.autoQuality
+        ? null
+        : rt("autoQualityMinScale.off"),
   options: AUTO_QUALITY_MIN_SCALES.map((v) => ({ id: v.toFixed(1), label: pct(v) })),
   read: (env) => env.settings.graphics.autoQualityMinScale.toFixed(1),
   write: (env, id) =>
