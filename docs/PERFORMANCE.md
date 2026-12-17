@@ -36,6 +36,14 @@ On desktop browsers, **Medium** and **High** enable MSAA anti-aliasing; on phone
 
 To restore your device's default graphics configuration, use **Reset all settings** under **Settings > Profile and data > Data**.
 
+## F1 telemetry replay
+
+Open **Watch races** below **Multiplayer** on the title menu to browse historical OpenF1 sessions from 2023 onward. Choose a season, session type, event, and driver, then load that driver's location and car telemetry. The replay has a seekable timeline, playback speeds, and overview, follow, and driver-facing map cameras.
+
+For 2018–2022, download the session's telemetry CSV from [TracingInsights](https://tracinginsights.com/analysis/download-raw-data/) and import it in **Watch races**. The importer accepts telemetry CSVs with X/Y car positions; laps and weather CSVs do not contain the positions needed to animate the map. CSVs up to 100 MB are supported.
+
+This mode reconstructs car movement on a schematic track map; it is not broadcast footage or an official F1 video stream. Live OpenF1 playback is not included; OpenF1 requires a paid subscription for real-time data.
+
 ## Automatic quality scaling
 
 Phones and thin laptops often throttle after a few minutes as heat builds up. **Automatic quality** monitors frame times while driving and steps visual features down incrementally to keep frame pacing smooth.
