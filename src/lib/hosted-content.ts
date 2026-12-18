@@ -51,8 +51,7 @@ export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([
   "spa_fenryr_2025",
 ]);
 
-/** The conversion-only car and tracks have not been uploaded to the hosted asset store. */
-const PRIVATE_LOCAL_CAR_IDS: ReadonlySet<string> = new Set(["hyper-rb22"]);
+/** Tracks not uploaded to the hosted asset store remain available only in non-hosted builds. */
 const HOSTED_EXCLUDED_TRACK_IDS: ReadonlySet<string> = new Set([
   "singapore_2020",
   "speedvegas",
@@ -87,10 +86,8 @@ const repoOrDevCar = (id: string): boolean => REPO_CAR_IDS.has(id) || DEV_LISTED
 const repoOrDevTrack = (id: string): boolean => REPO_TRACK_IDS.has(id) || DEV_LISTED_IDS.has(id);
 
 /** Whether this copy lists a car */
-export const carListed = (id: string): boolean => {
-  if (PRIVATE_LOCAL_CAR_IDS.has(id)) return !HOSTED_LISTED && repoOrDevCar(id);
-  return HOSTED_ALLOW === null ? repoOrDevCar(id) || hostedListed(id) : hostedListed(id);
-};
+export const carListed = (id: string): boolean =>
+  HOSTED_ALLOW === null ? repoOrDevCar(id) || hostedListed(id) : hostedListed(id);
 
 /** Whether this copy lists a circuit */
 export const trackListed = (id: string): boolean => {

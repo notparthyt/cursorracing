@@ -38,11 +38,11 @@ To restore your device's default graphics configuration, use **Reset all setting
 
 ## F1 telemetry replay
 
-Open **Watch races** below **Multiplayer** on the title menu to browse historical OpenF1 sessions from 2023 onward. Choose a season, session type, event, and driver, then load that driver's location and car telemetry. The replay has a seekable timeline, playback speeds, and overview, follow, and driver-facing map cameras.
+Open **Watch races** below **Multiplayer** on the title menu to browse historical OpenF1 sessions from 2023 onward. Choose a season, session type, event, and driver, then load that driver's location and car telemetry. Imported full-session position CSVs replay every detected moving driver together as 3D RB22 cars, using available RB22 team liveries, on the selected 3D circuit model. Laps exports also work: their sector times are mapped to the circuit's sector boundaries to reconstruct a low-memory, shared field timeline and staggered race-grid start. Those paths are estimates, not recorded locations. Distance columns map recorded telemetry directly to the circuit route; coordinate-only telemetry is aligned to the circuit layout. Only the chosen circuit is loaded, with its embedded textures capped at the existing 128 MiB Low/touch-device budget. The replay has a seekable shared timeline, playback speeds, and overview, follow, and driver-facing cameras; wheels, front steering and suspension links animate from the replay path, while DRS is taken from OpenF1 or estimated for lap-only CSVs.
 
-For 2018–2022, download the session's telemetry CSV from [TracingInsights](https://tracinginsights.com/analysis/download-raw-data/) and import it in **Watch races**. The importer accepts telemetry CSVs with X/Y car positions; laps and weather CSVs do not contain the positions needed to animate the map. CSVs up to 100 MB are supported.
+For 2018–2022, download session data from [TracingInsights](https://tracinginsights.com/analysis/download-raw-data/) and import it in **Watch races**. Position telemetry CSVs need X/Y car positions and work best with Distance or RelativeDistance. Lap-result CSVs can reconstruct all drivers from LapNumber, LapTime and sector times; exact positions, starting-grid slots and control channels are not present in those files. Choose the matching circuit if the filename does not identify it. CSVs up to 100 MB are supported.
 
-This mode reconstructs car movement on a schematic track map; it is not broadcast footage or an official F1 video stream. Live OpenF1 playback is not included; OpenF1 requires a paid subscription for real-time data.
+This mode replays telemetry on a 3D circuit model; it is not broadcast footage or an official F1 video stream. Live OpenF1 playback is not included; OpenF1 requires a paid subscription for real-time data.
 
 ## Automatic quality scaling
 

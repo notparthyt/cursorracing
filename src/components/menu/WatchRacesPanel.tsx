@@ -9,11 +9,16 @@ import {
   fetchF1WatchSessions,
   parseF1TelemetryCsv,
   type F1WatchDriver,
+  type F1WatchCsvTrackInfo,
   type F1WatchReplay,
   type F1WatchReplayDriver,
   type F1WatchSample,
   type F1WatchSession,
 } from "@/lib/f1-watch/replay-data";
+import { parseF1WatchCircuit } from "@/lib/f1-watch/track-projection";
+import { withBasePath } from "@/lib/base-path";
+import { TRACKS } from "@/lib/track-registry";
+import { WatchRaceScene } from "./WatchRaceScene";
 
 type Source = "openf1" | "csv";
 type Camera = "overview" | "follow" | "onboard";
@@ -25,6 +30,52 @@ const PLAYBACK_RATES: readonly PlaybackRate[] = ["1", "5", "15", "30"];
 const CAMERAS: readonly Camera[] = ["overview", "follow", "onboard"];
 const MAX_IMPORT_BYTES = 100 * 1024 * 1024;
 const DEFAULT_COLOURS = ["#e10600", "#00a19c", "#3671c6", "#ff8000", "#2293d1", "#b6babd", "#64c4ff", "#f91536"];
+const REPLAY_CIRCUIT_IDS = new Set([
+  "baku_f1_2022",
+  "cota",
+  "interlagos_f1_2023",
+  "jeddah_f1_2024",
+  "las_vegas",
+  "lusail",
+  "madrid_2026",
+  "melbourne",
+  "mexico_city",
+  "monaco",
+  "monaco_asw_2022",
+  "monza_f1_2023",
+  "sepang_chq_2026",
+  "shanghai_blckbox_2021",
+  "singapore_2020",
+  "spa_fenryr_2025",
+  "yas_marina_2021",
+  "zandvoort_euroracers",
+]);
+const AVAILABLE_TRACKS = TRACKS.filter((track) => track.dataUrl && REPLAY_CIRCUIT_IDS.has(track.id))
+  .sort((a, b) => a.name.localeCompare(b.name));
+const DEFAULT_TRACK_ID =
+  AVAILABLE_TRACKS.find((track) => track.id === "yas_marina_2021")?.id ?? AVAILABLE_TRACKS[0]?.id ?? "";
+
+function guessTrackId(value: string): string | null {
+  const normalized = value.toLowerCase().replace(/[^a-z\d]+/g, " ").trim();
+  const aliases: ReadonlyArray<readonly [RegExp, string]> = [
+    [/yas marina|abu dhabi/, "yas_marina_2021"],
+    [/saudi arabian|jeddah/, "jeddah_f1_2024"],
+    [/albert park|melbourne/, "melbourne"],
+    [/monaco|monte carlo/, "monaco"],
+    [/monza/, "monza_f1_2023"],
+    [/interlagos|sao paulo/, "interlagos_f1_2023"],
+  ];
+  for (const [pattern, id] of aliases) {
+    if (pattern.test(normalized) && AVAILABLE_TRACKS.some((track) => track.id === id)) return id;
+  }
+  const match = AVAILABLE_TRACKS.find((track) =>
+    [track.name, track.city, track.id.replace(/[_-]/g, " ")].some((part) => {
+      const key = part.toLowerCase().replace(/[^a-z\d]+/g, " ").trim();
+      return key.length >= 4 && normalized.includes(key);
+    })
+  );
+  return match?.id ?? null;
+}
 
 function cameraLabel(t: ReturnType<typeof useTranslations<"menu.watchRaces">>, camera: Camera): string {
   return t(`camera.${camera}`);
@@ -55,123 +106,21 @@ function sampleAt(samples: readonly F1WatchSample[], timeMs: number): { sample: 
   const blend = span > 0 ? Math.max(0, Math.min(1, (timeMs - current.timeMs) / span)) : 0;
   const interpolate = (a: number | undefined, b: number | undefined) =>
     a === undefined ? b : b === undefined ? a : a + (b - a) * blend;
+  const drs = blend < 0.5 ? current.drs : next.drs;
   return {
     sample: {
       ...current,
       x: current.x + (next.x - current.x) * blend,
       y: current.y + (next.y - current.y) * blend,
+      lapProgress: interpolate(current.lapProgress, next.lapProgress),
       speedKph: interpolate(current.speedKph, next.speedKph),
       throttle: interpolate(current.throttle, next.throttle),
       brake: interpolate(current.brake, next.brake),
+      drs,
     },
     index,
     heading: Math.atan2(next.y - current.y, next.x - current.x),
   };
-}
-
-function CameraCanvas({
-  driver,
-  timeMs,
-  camera,
-}: {
-  driver: F1WatchReplayDriver;
-  timeMs: number;
-  camera: Camera;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const bounds = canvas?.getBoundingClientRect();
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context || !bounds || bounds.width <= 0 || bounds.height <= 0 || driver.samples.length < 2) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(bounds.width * dpr);
-    canvas.height = Math.round(bounds.height * dpr);
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const width = bounds.width;
-    const height = bounds.height;
-    context.fillStyle = "#090d12";
-    context.fillRect(0, 0, width, height);
-
-    const samples = driver.samples;
-    const { sample: current, index: currentIndex, heading } = sampleAt(samples, timeMs);
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < samples.length; i++) {
-      minX = Math.min(minX, samples[i].x);
-      maxX = Math.max(maxX, samples[i].x);
-      minY = Math.min(minY, samples[i].y);
-      maxY = Math.max(maxY, samples[i].y);
-    }
-    const rangeX = Math.max(1, maxX - minX);
-    const rangeY = Math.max(1, maxY - minY);
-    const padding = 28;
-    const scale =
-      camera === "overview"
-        ? Math.min((width - padding * 2) / rangeX, (height - padding * 2) / rangeY)
-        : Math.min(width, height) / (camera === "onboard" ? 850 : 700);
-    const centerX = camera === "overview" ? (minX + maxX) / 2 : current.x;
-    const centerY = camera === "overview" ? (minY + maxY) / 2 : current.y;
-    const targetY = camera === "onboard" ? height * 0.75 : height / 2;
-
-    context.save();
-    context.translate(width / 2, targetY);
-    context.scale(scale, -scale);
-    if (camera === "onboard") context.rotate(Math.PI / 2 - heading);
-    context.translate(-centerX, -centerY);
-
-    const stride = Math.max(1, Math.ceil(samples.length / 5000));
-    context.beginPath();
-    for (let i = 0; i < samples.length; i += stride) {
-      const point = samples[i];
-      if (i === 0) context.moveTo(point.x, point.y);
-      else context.lineTo(point.x, point.y);
-    }
-    context.lineTo(samples[samples.length - 1].x, samples[samples.length - 1].y);
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    context.strokeStyle = "rgba(180, 195, 207, 0.18)";
-    context.lineWidth = 18 / scale;
-    context.stroke();
-    context.strokeStyle = "#64717d";
-    context.lineWidth = 4 / scale;
-    context.stroke();
-
-    context.beginPath();
-    for (let i = 0; i <= currentIndex; i += stride) {
-      const point = samples[i];
-      if (i === 0) context.moveTo(point.x, point.y);
-      else context.lineTo(point.x, point.y);
-    }
-    context.lineTo(current.x, current.y);
-    context.strokeStyle = driver.colour;
-    context.lineWidth = 6 / scale;
-    context.stroke();
-
-    context.save();
-    context.translate(current.x, current.y);
-    context.rotate(heading);
-    const carLength = 16 / scale;
-    const carWidth = 8 / scale;
-    context.fillStyle = driver.colour;
-    context.strokeStyle = "#fff";
-    context.lineWidth = 1.5 / scale;
-    context.beginPath();
-    context.moveTo(carLength, 0);
-    context.lineTo(-carLength * 0.65, -carWidth);
-    context.lineTo(-carLength * 0.4, 0);
-    context.lineTo(-carLength * 0.65, carWidth);
-    context.closePath();
-    context.fill();
-    context.stroke();
-    context.restore();
-    context.restore();
-  }, [camera, driver, timeMs]);
-
-  return <canvas ref={canvasRef} className="block aspect-video w-full rounded-lc-card bg-[#090d12]" aria-label="Telemetry track replay" />;
 }
 
 function isSessionType(session: F1WatchSession, filter: SessionFilter): boolean {
@@ -186,10 +135,20 @@ function sessionDate(date: string): string {
   return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
+async function loadCsvTrackInfo(trackId: string): Promise<F1WatchCsvTrackInfo> {
+  const track = TRACKS.find((entry) => entry.id === trackId);
+  if (!track?.dataUrl) throw new Error("The selected circuit has no track data in this build.");
+  const response = await fetch(withBasePath(track.dataUrl));
+  if (!response.ok) throw new Error(`Could not load ${track.name} track data (${response.status}).`);
+  const circuit = parseF1WatchCircuit(await response.json());
+  return { lengthM: circuit.lengthM, sectorFractions: circuit.sectorFractions };
+}
+
 export function WatchRacesPanel() {
   const t = useTranslations("menu.watchRaces");
   const currentYear = new Date().getUTCFullYear();
   const [source, setSource] = useState<Source>("openf1");
+  const [trackId, setTrackId] = useState(DEFAULT_TRACK_ID);
   const [year, setYear] = useState(String(currentYear));
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>("race");
   const [sessions, setSessions] = useState<F1WatchSession[]>([]);
@@ -217,8 +176,15 @@ export function WatchRacesPanel() {
   const selectedSession = sessionOptions.find((session) => String(session.sessionKey) === sessionKey);
   const selectedDriver = drivers.find((driver) => String(driver.number) === driverNumber);
   const replayDriver = replay?.drivers.find((driver) => String(driver.number) === replayDriverNumber);
-  const replayDuration = replayDriver?.samples[replayDriver.samples.length - 1]?.timeMs ?? 0;
-  const currentSample = replayDriver?.samples.length ? sampleAt(replayDriver.samples, timeMs).sample : null;
+  const replayDuration = replay?.drivers.reduce(
+    (duration, driver) => Math.max(duration, driver.samples[driver.samples.length - 1]?.timeMs ?? 0),
+    0
+  ) ?? 0;
+  const currentSample = replayDriver?.samples.length &&
+    timeMs >= replayDriver.samples[0].timeMs &&
+    timeMs <= replayDriver.samples[replayDriver.samples.length - 1].timeMs
+    ? sampleAt(replayDriver.samples, timeMs).sample
+    : null;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -320,6 +286,9 @@ export function WatchRacesPanel() {
 
   const importCsv = async (file: File | undefined) => {
     if (!file) return;
+    const matchedTrack = guessTrackId(file.name);
+    const importTrackId = matchedTrack ?? trackId;
+    if (matchedTrack) setTrackId(matchedTrack);
     setError(null);
     setPlaying(false);
     if (file.size > MAX_IMPORT_BYTES) {
@@ -328,7 +297,8 @@ export function WatchRacesPanel() {
       return;
     }
     try {
-      const loaded = parseF1TelemetryCsv(await file.text(), file.name);
+      const [csv, trackInfo] = await Promise.all([file.text(), loadCsvTrackInfo(importTrackId)]);
+      const loaded = parseF1TelemetryCsv(csv, file.name, trackInfo);
       setReplay(loaded);
       setReplayDriverNumber(String(loaded.drivers[0].number));
       timeRef.current = 0;
@@ -368,6 +338,16 @@ export function WatchRacesPanel() {
     id: String(driver.number),
     label: `#${driver.number} · ${driver.name} · ${driver.team}`,
   })) ?? [];
+  const trackOptions = AVAILABLE_TRACKS.map((track) => ({
+    id: track.id,
+    label: `${track.name} · ${track.layout}`,
+  }));
+
+  useEffect(() => {
+    if (source !== "openf1" || !selectedSession) return;
+    const matched = guessTrackId(`${selectedSession.circuit} ${selectedSession.country}`);
+    if (matched) setTrackId(matched);
+  }, [source, selectedSession?.sessionKey, selectedSession?.circuit, selectedSession?.country]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -416,6 +396,15 @@ export function WatchRacesPanel() {
               />
             </label>
             <label className="flex flex-col gap-2 text-sm font-semibold text-lc-fog sm:col-span-2">
+              {t("circuit")}
+              <Select
+                aria-label={t("circuit")}
+                options={trackOptions}
+                value={trackId}
+                onChange={setTrackId}
+              />
+            </label>
+            <label className="flex flex-col gap-2 text-sm font-semibold text-lc-fog sm:col-span-2">
               {t("driver")}
               <Select
                 aria-label={t("driver")}
@@ -439,6 +428,15 @@ export function WatchRacesPanel() {
         <div className="flex flex-col gap-3 rounded-lc-card border border-white/8 bg-white/3 p-4">
           <p className="m-0 text-sm leading-relaxed text-lc-fog">{t("importDescription")}</p>
           <p className="m-0 text-xs leading-relaxed text-lc-slate">{t("importFormat")}</p>
+          <label className="flex flex-col gap-2 text-sm font-semibold text-lc-fog">
+            {t("circuit")}
+            <Select
+              aria-label={t("circuit")}
+              options={trackOptions}
+              value={trackId}
+              onChange={setTrackId}
+            />
+          </label>
           <div>
             <input
               ref={fileRef}
@@ -465,19 +463,32 @@ export function WatchRacesPanel() {
             <div className="min-w-0">
               <h3 className="m-0 truncate text-lg font-semibold text-lc-chalk">{replay.label}</h3>
               <p className="m-0 mt-1 text-sm text-lc-slate">
-                {replay.source === "openf1" ? t("openF1Attribution") : t("csvAttribution")}
+                {replay.motion === "sector-reconstruction"
+                  ? t("reconstructedAttribution")
+                  : replay.source === "openf1" ? t("openF1Attribution") : t("csvAttribution")}
+                {" · "}{t("carsInReplay", { count: replay.drivers.length })}
               </p>
             </div>
             {replayDriverOptions.length > 1 ? (
               <label className="flex min-w-56 flex-col gap-1 text-xs text-lc-slate">
-                {t("driver")}
-                <Select aria-label={t("driver")} options={replayDriverOptions} value={replayDriverNumber} onChange={chooseReplayDriver} />
+                {t("cameraFocus")}
+                <Select aria-label={t("cameraFocus")} options={replayDriverOptions} value={replayDriverNumber} onChange={chooseReplayDriver} />
               </label>
             ) : null}
           </div>
 
           <div className="relative overflow-hidden rounded-lc-card border border-white/8">
-            <CameraCanvas driver={replayDriver} timeMs={timeMs} camera={camera} />
+            <WatchRaceScene
+              drivers={replay.drivers}
+              trackId={trackId}
+              focusedDriver={replayDriver}
+              timeMs={timeMs}
+              camera={camera}
+              motion={replay.motion}
+              playing={playing}
+              loadingLabel={t("loading3d")}
+              rendererErrorLabel={t("rendererError")}
+            />
             <div className="absolute left-3 top-3 rounded-full border border-white/10 bg-black/65 px-3 py-1.5 text-xs font-semibold text-white">
               #{replayDriver.number} · {replayDriver.name}
             </div>
@@ -485,11 +496,16 @@ export function WatchRacesPanel() {
               {currentSample?.speedKph !== undefined ? `${Math.round(currentSample.speedKph)} km/h` : t("speedUnavailable")}
               {currentSample?.gear !== undefined ? ` · G${currentSample.gear}` : ""}
               {currentSample?.throttle !== undefined ? ` · ${Math.round(currentSample.throttle)}% ${t("throttle")}` : ""}
+              {currentSample?.drs !== undefined && currentSample.drs >= 10 ? " · DRS" : ""}
             </div>
             <div className="absolute bottom-3 right-3 rounded-full border border-white/10 bg-black/65 px-3 py-1.5 text-xs text-lc-fog">
               {cameraLabel(t, camera)}
             </div>
           </div>
+
+          {replay.motion === "sector-reconstruction" ? (
+            <p className="m-0 text-xs leading-relaxed text-amber-200/80">{t("reconstructedNotice")}</p>
+          ) : null}
 
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <label className="flex flex-col gap-2 text-xs text-lc-slate">

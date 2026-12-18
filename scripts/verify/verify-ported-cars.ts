@@ -8,12 +8,24 @@
  *   npx tsx scripts/verify/verify-ported-cars.ts
  */
 import * as THREE from "three";
-import { CAR_CLASSES, carById, CARS, carsByYear, carsInClass, carThumbUrl, resolveCarId } from "../../src/lib/cars/car-registry";
+import {
+  CAR_CLASSES,
+  carById,
+  CARS,
+  carsByYear,
+  carsForSelection,
+  carsInClass,
+  carThumbUrl,
+  DEFAULT_CAR_ID,
+  resolveCarId,
+} from "../../src/lib/cars/car-registry";
 import { carPhysics, carTakesPhysicsSwitch } from "../../src/lib/cars/f1-mod-physics";
 import { carSurfaceKind, isInteriorGlassMaterial, isWindowStickerMaterial } from "../../src/lib/render/car-surface";
 import { cleanPortedCarMaterial } from "../../src/lib/render/ported-car-materials";
 import { carListed } from "../../src/lib/hosted-content";
 import { lapGoesOnBoards } from "../../src/lib/sim/lap-types";
+import { loadCarChoice } from "../../src/lib/settings/car-choice";
+import { liveriesForCar } from "../../src/lib/track-data";
 
 let passed = 0;
 function check(name: string, cond: boolean, detail = ""): void {
@@ -26,6 +38,22 @@ function check(name: string, cond: boolean, detail = ""): void {
 }
 
 console.log("Registry checks");
+check("New players default to CursorRacing's RB22", DEFAULT_CAR_ID === "hyper-rb22");
+check("A player with no saved car starts in the RB22", loadCarChoice() === DEFAULT_CAR_ID);
+check(
+  "Unrestricted car selection offers only CursorRacing's RB22",
+  carsForSelection().map((c) => c.id).join(",") === "hyper-rb22",
+);
+const restrictedCars = carsForSelection(["amg-gt3"]);
+check(
+  "A lobby restriction still offers compatible cars",
+  restrictedCars.length > 0 && restrictedCars.every((c) => c.physics === "amg-gt3"),
+);
+const rb22Liveries = liveriesForCar("hyper-rb22");
+check(
+  "The RB22 offers only the CursorRacing #26 livery",
+  rb22Liveries.length === 1 && rb22Liveries[0].id === "librecorsa" && rb22Liveries[0].name === "CursorRacing #26",
+);
 for (const native of ["lc26", "lc25", "amg-gt3", "bmw-m4-gt3", "mtr-496r", "zonda-c12r", "lc-lmdh", "nissan-r33-jgtc", "nissan-r32-jtcc", "bmw-m1-procar", "vw-scirocco-gtx", "chaparral-2d", "chaparral-2d-67", "porsche-934-rsr", "f1-2007", "bmw-m6-gt3", "ka100"] as const) {
   // A hosted car is only listed where hosted content is on; elsewhere carById falls back to another car
   if (!carListed(native)) {
@@ -57,8 +85,8 @@ check("The amg-gt3's picture is beside its model", carThumbUrl("amg-gt3") === "/
 
 const f1Cars = carsInClass("f1").map((c) => c.id);
 check(
-  "F1 class has the 2026 and 2025 Prototypes and F1 2007, where this copy lists them",
-  f1Cars.join(",") === ["lc26", "lc25", "f1-2007"].filter(carListed).join(","),
+  "F1 class has the 2026 RB22, both Prototypes and F1 2007, where this copy lists them",
+  f1Cars.join(",") === ["lc26", "hyper-rb22", "lc25", "f1-2007"].filter(carListed).join(","),
   f1Cars.join(", ")
 );
 

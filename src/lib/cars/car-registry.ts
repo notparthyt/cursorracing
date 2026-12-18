@@ -31,7 +31,7 @@ import type { ModOrigin } from "@/lib/track-registry";
 import type { CarSimProfile } from "@/lib/sim/f12026-car/F12026CarSim";
 
 /**
- * The cars in the picker, grouped by class and then by year, newest first. A car is a body and a sound on one of the
+ * The cars in the registry, grouped by class and then by year, newest first. A car is a body and a sound on one of the
  * vehicle models (`VehicleModelId`): setups, telemetry, lap records and leaderboards stay keyed by that model, so a
  * new car only needs its GLB (`public/cars/<id>/model/`), its sound bank (`public/cars/<id>/audio/`) and an entry
  * here with its class and year.
@@ -62,6 +62,9 @@ export type BuiltInCarId =
   | "porsche-934-rsr"
   | "f1-2007"
   | "ka100";
+
+/** CursorRacing's car used for new players and unrestricted car selection. */
+export const DEFAULT_CAR_ID: BuiltInCarId = "hyper-rb22";
 
 /**
  * The kinds of car, one menu category each; a car's year groups it within its class. Class ids live only in code
@@ -823,6 +826,16 @@ const KNOWN_CARS: CarDefinition[] = ALL_CARS.filter((c) => c.mod || carListed(c.
 /** The cars this copy lists: the ones it can drive, less the previews (`CarDefinition.preview`) */
 export const CARS: readonly CarDefinition[] = KNOWN_CARS.filter((c) => !c.preview);
 
+/**
+ * Cars offered for ordinary player selection. A lobby's vehicle restriction takes precedence so its legal cars remain
+ * selectable. Keep the full CARS registry for AI, records, old saved choices and online rules.
+ */
+export function carsForSelection(allowedVehicles?: readonly VehicleModelId[] | null): CarDefinition[] {
+  if (allowedVehicles) return CARS.filter((car) => allowedVehicles.includes(car.physics));
+  const preferred = CARS.filter((car) => car.id === DEFAULT_CAR_ID);
+  return preferred.length > 0 ? preferred : [...CARS];
+}
+
 const BY_ID = new Map<string, CarDefinition>(KNOWN_CARS.map((c) => [c.id, c]));
 
 function refill<T>(target: T[], items: readonly T[]): void {
@@ -988,11 +1001,13 @@ export function carSkinSwatchBackground(skin: Pick<CarSkin, "swatch">): string {
 /** Shown in place of the livery swatches for a car that keeps its own paint */
 export const FACTORY_LIVERY_NOTE = "Factory livery: this car keeps its original paint.";
 
-/** The classes that have cars, in picker order */
-export const carClassesInUse = (): CarClass[] => CAR_CLASSES.filter((k) => CARS.some((c) => c.classId === k.id));
+/** The classes represented by `cars`, in picker order */
+export const carClassesInUse = (cars: readonly CarDefinition[] = CARS): CarClass[] =>
+  CAR_CLASSES.filter((k) => cars.some((c) => c.classId === k.id));
 
 /** A class's cars in registry order */
-export const carsInClass = (id: CarClassId): CarDefinition[] => CARS.filter((c) => c.classId === id);
+export const carsInClass = (id: CarClassId, cars: readonly CarDefinition[] = CARS): CarDefinition[] =>
+  cars.filter((c) => c.classId === id);
 
 /** The listed cars an online room's class rule lets in, in list order ("any": every listed car) */
 export const carsForClassRule = (rule: CarClassRule): CarDefinition[] => (rule === "any" ? [...CARS] : carsInClass(rule));
@@ -1003,9 +1018,12 @@ export const listedVehiclesForClassRule = (rule: CarClassRule): VehicleModelId[]
 ];
 
 /** A class's cars by year, newest first (registry order within a year), for the year headings in the menus */
-export const carsByYear = (id: CarClassId): { year: number; cars: CarDefinition[] }[] => {
+export const carsByYear = (
+  id: CarClassId,
+  cars: readonly CarDefinition[] = CARS,
+): { year: number; cars: CarDefinition[] }[] => {
   const groups = new Map<number, CarDefinition[]>();
-  for (const car of carsInClass(id)) groups.set(car.year, [...(groups.get(car.year) ?? []), car]);
+  for (const car of carsInClass(id, cars)) groups.set(car.year, [...(groups.get(car.year) ?? []), car]);
   return [...groups.entries()].sort(([a], [b]) => b - a).map(([year, cars]) => ({ year, cars }));
 };
 

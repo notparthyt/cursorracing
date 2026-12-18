@@ -175,11 +175,12 @@ export const LiveryPicker: React.FC<{
   liveries: readonly LiveryConfig[];
   value: LiveryConfig;
   onChange: (livery: LiveryConfig) => void;
+  allowCustom?: boolean;
   /** Fires when a swatch is hovered or focused, and clears (`null`) on blur or mouse leave */
   onHover?: (livery: LiveryConfig | null) => void;
   /** The ring's gap matches the surface behind it (a CSS colour) */
   surface?: string;
-}> = ({ liveries, value, onChange, onHover, surface = "var(--color-lc-void)" }) => {
+}> = ({ liveries, value, onChange, allowCustom = true, onHover, surface = "var(--color-lc-void)" }) => {
   const tx = useTranslations("menu.livery");
   const [hover, setHover] = React.useState<LiveryConfig | null>(null);
   const hoverRef = React.useRef<LiveryConfig | null>(null);
@@ -212,8 +213,10 @@ export const LiveryPicker: React.FC<{
     [],
   );
 
-  const shown = hover ?? value;
-  const isCustom = value.id === "custom";
+  const availableValue =
+    !allowCustom && !liveries.some((l) => l.id === value.id) ? (liveries[0] ?? value) : value;
+  const shown = hover ?? availableValue;
+  const isCustom = allowCustom && availableValue.id === "custom";
   const [draft, setDraft] = React.useState<CustomLiveryColors>({
     primary: value.primary,
     secondary: value.secondary,
@@ -282,7 +285,7 @@ export const LiveryPicker: React.FC<{
             className={`flex flex-wrap items-center gap-2 ${gi > 0 ? "border-t border-lc-line/60 pt-2" : ""}`}
           >
             {g.items.map((liv) => {
-              const on = value.id === liv.id;
+              const on = availableValue.id === liv.id;
               const sponsor = liv.visual?.sponsors.title;
               return (
                 <button
@@ -312,7 +315,7 @@ export const LiveryPicker: React.FC<{
                 </button>
               );
             })}
-            {gi === 0 ? (
+            {gi === 0 && allowCustom ? (
               <button
                 type="button"
                 role="radio"

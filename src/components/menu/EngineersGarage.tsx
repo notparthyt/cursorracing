@@ -46,7 +46,14 @@ import { focusables, useMoveHandler } from "./useFocusNav";
 import { carTakesPhysicsSwitch } from "@/lib/cars/f1-mod-physics";
 import { TyreBrakeGrid } from "@/components/hud/TyreBrakeWidget";
 import { liveriesForCar } from "@/lib/track-data";
-import { FACTORY_LIVERY_NOTE, carById, carClass, carTakesLivery, type CarId } from "@/lib/cars/car-registry";
+import {
+  DEFAULT_CAR_ID,
+  FACTORY_LIVERY_NOTE,
+  carById,
+  carClass,
+  carTakesLivery,
+  type CarId,
+} from "@/lib/cars/car-registry";
 import { carTyreCompounds, vehicleModelSpec } from "@/lib/cars/vehicle-models";
 
 /** Short tab names (message keys) for the pages whose full name would push the strip onto a second row, by page id */
@@ -684,6 +691,7 @@ export const EngineersGarage: React.FC<
                 liveries={liveriesForCar(p.carId)}
                 value={p.selectedLivery}
                 onChange={p.onChangeLivery}
+                allowCustom={p.carId !== DEFAULT_CAR_ID}
                 onHover={(livery) =>
                   setHoveredLivery((prev) =>
                     livery ? { carId: p.carId, id: livery.id } : prev?.carId === p.carId ? null : prev,

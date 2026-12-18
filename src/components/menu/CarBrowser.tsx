@@ -6,9 +6,10 @@ import type { LiveryConfig, VehicleModelId } from "@/types/f1";
 import { liveriesForCar, resolveLivery } from "@/lib/track-data";
 import {
   CAR_QUALITY_META,
-  CARS,
+  DEFAULT_CAR_ID,
   carClass,
   carClassesInUse,
+  carsForSelection,
   carLiveryThumbUrl,
   carQualityMeta,
   carSkinThumbUrl,
@@ -186,10 +187,11 @@ export const CarBrowser: React.FC<{
 }> = ({ carId, onChangeCar, selectedLivery, onChangeLivery, library, onClose, toolbar, lockedReason, lobbyRestriction, raceEntered, onLeaveRace }) => {
   const storeBuild = useStoreBuild();
   const tx = useTranslations("menu.carBrowser");
-  const classes = carClassesInUse();
+  const cars = carsForSelection(lobbyRestriction?.allowedVehicles);
+  const classes = carClassesInUse(cars);
   const [hoveredLivery, setHoveredLivery] = useState<{ carId: CarId; id: string } | null>(null);
   const [hoveredSkin, setHoveredSkin] = useState<{ carId: CarId; id: string } | null>(null);
-  const qualities = QUALITIES.filter((q) => CARS.some((c) => c.quality === q));
+  const qualities = QUALITIES.filter((q) => cars.some((c) => c.quality === q));
   const favs = library?.library.favorites.cars ?? [];
   const recent = library?.library.recent.cars ?? [];
   const recentRank = (c: CarDefinition) => {
@@ -251,7 +253,7 @@ export const CarBrowser: React.FC<{
     <ContentBrowser<CarDefinition>
       label={tx("label")}
       kind="cars"
-      items={CARS}
+      items={cars}
       idOf={(c) => c.id}
       searchText={(c) => {
         const k = carClass(c.classId);
@@ -307,6 +309,7 @@ export const CarBrowser: React.FC<{
                 liveries={liveriesForCar(c.id)}
                 value={selectedLivery}
                 onChange={onChangeLivery}
+                allowCustom={c.id !== DEFAULT_CAR_ID}
                 onHover={(livery) =>
                   setHoveredLivery((prev) =>
                     livery ? { carId: c.id, id: livery.id } : prev?.carId === c.id ? null : prev,

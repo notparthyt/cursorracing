@@ -4,17 +4,16 @@ import { useMemo } from "react";
 import { useTranslations } from "use-intl/react";
 import type { LiveryConfig, VehicleModelId } from "@/types/f1";
 import {
-  CARS,
   carById,
   carClass,
   carSkinSwatchBackground,
   carTakesLivery,
+  carsForSelection,
   compareCarsByClassAndYear,
   type CarDefinition,
   type CarId,
 } from "@/lib/cars/car-registry";
 import { setCarSkin, useCarSkinId } from "@/lib/cars/car-skins";
-import { carPhysics } from "@/lib/cars/f1-mod-physics";
 import { carSpecs, kwToHp, kwToPs } from "@/lib/cars/car-specs";
 import { useI18nState } from "@/i18n/runtime";
 import { liveriesForCar } from "@/lib/track-data";
@@ -89,8 +88,7 @@ export function useShowroomModel(props: ShowroomProps): ShowroomModel {
   const skinId = useCarSkinId(props.carId);
   const specs = useMemo(() => carSpecs(props.carId), [props.carId]);
   const list = useMemo(() => {
-    const allowed = props.allowedVehicles;
-    return [...CARS].sort(compareCarsByClassAndYear).filter((c) => !allowed || allowed.includes(carPhysics(c.id)));
+    return carsForSelection(props.allowedVehicles).sort(compareCarsByClassAndYear);
   }, [props.allowedVehicles]);
   const index = Math.max(0, list.findIndex((c) => c.id === props.carId));
 
@@ -182,7 +180,7 @@ export function useShowroomModel(props: ShowroomProps): ShowroomModel {
     index,
     count: list.length,
     cycleCar:
-      props.lockedReason || list.length < 2
+      props.lockedReason || list.length === 0 || (list.length === 1 && list[0].id === props.carId)
         ? null
         : (step) => {
             const next = list[(index + step + list.length) % list.length];

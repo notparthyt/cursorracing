@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getActiveSurfaceTable, getActiveTrackData, getActiveTrackMetadata } from '@/lib/track-data';
+import { getActiveSurfaceTable, getActiveTrackData, getActiveTrackMetadata, getActiveTrackSource } from '@/lib/track-data';
 import {
   createGroundHit,
   PIT_MARGIN_SOURCE,
@@ -24,6 +24,46 @@ export interface TrackColliders {
 }
 
 const cache = new WeakMap<THREE.Object3D, TrackColliders>();
+
+const BAKU_T17_SPIKE_S = 4578;
+const BAKU_T17_SPIKE_S_WINDOW_M = 8;
+const BAKU_T17_SPIKE_CLEARANCE_M = 2.5;
+
+/** Removes the two wall panels whose shared vertex cuts across the inside of Baku T17. */
+function removeBakuT17WallSpike(root: THREE.Object3D, track: ReturnType<typeof getActiveTrackData>): void {
+  if (getActiveTrackSource().id !== 'baku_f1_2022') return;
+  const wall = root.getObjectByName('Track_Collider_Wall_Left');
+  if (!(wall instanceof THREE.Mesh)) return;
+  const geometry = wall.geometry;
+  const index = geometry.getIndex();
+  const position = geometry.getAttribute('position');
+  if (!index || !position) return;
+
+  root.updateMatrixWorld(true);
+  const spikeVertices = new Set<number>();
+  const point = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    point.fromBufferAttribute(position, i).applyMatrix4(wall.matrixWorld);
+    const projection = track.projectWorldToTrack(point.x, point.z, BAKU_T17_SPIKE_S);
+    if (
+      Math.abs(projection.s - BAKU_T17_SPIKE_S) <= BAKU_T17_SPIKE_S_WINDOW_M &&
+      Math.abs(projection.lateralOffset) < BAKU_T17_SPIKE_CLEARANCE_M
+    ) {
+      spikeVertices.add(i);
+    }
+  }
+  if (!spikeVertices.size) return;
+
+  const kept: number[] = [];
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const a = index.getX(i);
+    const b = index.getX(i + 1);
+    const c = index.getX(i + 2);
+    if (spikeVertices.has(a) || spikeVertices.has(b) || spikeVertices.has(c)) continue;
+    kept.push(a, b, c);
+  }
+  if (kept.length !== index.count) geometry.setIndex(kept);
+}
 
 /**
  * A face at (x, z) faces the road when its normal points from it toward the active circuit's centreline, within 60°:
@@ -1394,6 +1434,7 @@ export function trackColliders(root: THREE.Object3D): TrackColliders {
     const mesh = getActiveTrackMetadata().mesh;
     const conformSurfaces = mesh?.conformSurfaces === true;
     const track = getActiveTrackData(1200);
+    removeBakuT17WallSpike(root, track);
     // A GLB without a road collider (none of the shipped circuits) leaves the cars on the track samples' ground
     let ground = root.getObjectByName('Track_Collider_Road')
       ? TrackColliderQuery.fromTrackRoot(root, getActiveSurfaceTable(), {

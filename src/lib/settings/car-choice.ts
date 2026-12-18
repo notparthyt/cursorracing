@@ -1,4 +1,4 @@
-import { CARS, isCarId, resolveCarId, type CarId } from "@/lib/cars/car-registry";
+import { CARS, DEFAULT_CAR_ID, isCarId, resolveCarId, type CarId } from "@/lib/cars/car-registry";
 
 /**
  * The car the player drives, kept in the browser. Apart from player-settings.ts, which every page loads (the language
@@ -7,10 +7,10 @@ import { CARS, isCarId, resolveCarId, type CarId } from "@/lib/cars/car-registry
 const CAR_STORAGE_KEY = "bugesera.vehicle";
 
 /**
- * The car a first start drives: the LC26, else (a copy that doesn't list it) the first car listed. A copy that lists no
- * car at all (a clone without the hosted content) never starts the game (TrackGate), so the LC26's id stands in
+ * The car a first start drives: CursorRacing's RB22, else (a copy that doesn't list it) the first car listed. A copy
+ * that lists no car at all (a clone without the hosted content) never starts the game (TrackGate), so its id stands in
  */
-const defaultCarId = (): CarId => (isCarId("lc26") ? "lc26" : (CARS[0]?.id ?? "lc26"));
+const defaultCarId = (): CarId => (isCarId(DEFAULT_CAR_ID) ? DEFAULT_CAR_ID : (CARS[0]?.id ?? DEFAULT_CAR_ID));
 
 /** The car to drive: `?car=` in the URL, else the last choice, else the default */
 export function loadCarChoice(): CarId {

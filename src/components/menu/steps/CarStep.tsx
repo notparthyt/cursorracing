@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useTranslations } from "use-intl/react";
 import { liveriesForCar } from "@/lib/track-data";
-import { FACTORY_LIVERY_NOTE, carById, carTakesLivery, type CarId } from "@/lib/cars/car-registry";
+import { DEFAULT_CAR_ID, FACTORY_LIVERY_NOTE, carById, carTakesLivery, type CarId } from "@/lib/cars/car-registry";
 import { CAMERA_MODES, STARTING_CAMERAS } from "@/lib/render/camera-modes";
 import { Card } from "@/components/ui";
 import { SettingsCard, SettingField } from "@/components/settings/fields";
@@ -52,6 +52,7 @@ export const CarStep: React.FC<SetupStepProps> = (p) => {
             liveries={liveriesForCar(p.carId)}
             value={p.selectedLivery}
             onChange={p.onChangeLivery}
+            allowCustom={p.carId !== DEFAULT_CAR_ID}
             onHover={(livery) =>
               setHoveredLivery((prev) =>
                 livery ? { carId: p.carId, id: livery.id } : prev?.carId === p.carId ? null : prev,

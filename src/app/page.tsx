@@ -8,6 +8,7 @@ import { withBasePath } from "@/lib/base-path";
 import {
   CAR_CLASSES,
   CARS,
+  DEFAULT_CAR_ID,
   anyCarForVehicle,
   carLiveryThumbUrl,
   carSkinSwatchBackground,
@@ -125,7 +126,7 @@ export default function HomePage() {
 
   const data: HomeData = {
     defaultTrackId: DEFAULT_TRACK_ID,
-    defaultCarId: CARS[0].id,
+    defaultCarId: CARS.some((c) => c.id === DEFAULT_CAR_ID) ? DEFAULT_CAR_ID : CARS[0].id,
     venues: CIRCUIT_VENUES.map((v) => ({
       id: v.id,
       name: v.name,

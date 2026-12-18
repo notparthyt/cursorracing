@@ -1128,7 +1128,9 @@ export function liveryAppliesToCar(livery: LiveryConfig, carId?: string | null):
 
 /** Every F1 livery available for `carId` (built-in plus local mod atlas liveries fitted to that body) */
 export function liveriesForCar(carId?: string | null): LiveryConfig[] {
-  return [...LIVERIES, ...MOD_F1_LIVERIES].filter((l) => liveryAppliesToCar(l, carId));
+  const available = [...LIVERIES, ...MOD_F1_LIVERIES].filter((l) => liveryAppliesToCar(l, carId));
+  // `librecorsa` is the persistent id of the displayed CursorRacing #26 livery.
+  return carId === "hyper-rb22" ? available.filter((l) => l.id === "librecorsa") : available;
 }
 
 /** Resolves a saved livery id (including "custom" and local mod F1 liveries) into a paintable LiveryConfig */

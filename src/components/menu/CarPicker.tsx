@@ -3,7 +3,14 @@
 import React, { useState } from "react";
 import { useTranslations } from "use-intl/react";
 import { OptionTile, OptionTileGroup, Segmented, SettingRow } from "@/components/ui";
-import { carById, carClassesInUse, carsByYear, type CarClassId, type CarId } from "@/lib/cars/car-registry";
+import {
+  carById,
+  carClassesInUse,
+  carsByYear,
+  carsForSelection,
+  type CarClassId,
+  type CarId,
+} from "@/lib/cars/car-registry";
 import { carTakesPhysicsSwitch, F1_MOD_PHYSICS_OPTIONS, setF1ModPhysics, useF1ModPhysics, type F1ModPhysics } from "@/lib/cars/f1-mod-physics";
 import { CarQualityBadge } from "./menu-content-ui";
 
@@ -17,15 +24,17 @@ export const CarPicker: React.FC<{ carId: CarId; onChangeCar: (car: CarId) => vo
   compact = false,
 }) => {
   const current = carById(carId);
-  const [classId, setClassId] = useState<CarClassId>(current.classId);
+  const selectableCars = carsForSelection();
+  const classes = carClassesInUse(selectableCars);
+  const classFor = (id: CarClassId) => (classes.some((k) => k.id === id) ? id : (classes[0]?.id ?? id));
+  const [classId, setClassId] = useState<CarClassId>(() => classFor(current.classId));
   const [shownCar, setShownCar] = useState(carId);
   if (shownCar !== carId) {
     setShownCar(carId);
-    setClassId(current.classId);
+    setClassId(classFor(current.classId));
   }
   const modPhysics = useF1ModPhysics();
   const physicsTitle = F1_MOD_PHYSICS_OPTIONS.find((o) => o.id === modPhysics)?.title ?? "";
-  const classes = carClassesInUse();
   const tx = useTranslations("menu.carPicker");
 
   return (
@@ -39,7 +48,7 @@ export const CarPicker: React.FC<{ carId: CarId; onChangeCar: (car: CarId) => vo
           onChange={setClassId}
         />
       ) : null}
-      {carsByYear(classId).map(({ year, cars }) => (
+      {carsByYear(classId, selectableCars).map(({ year, cars }) => (
         <div key={year} className="flex flex-col gap-2">
           <p className="lc-mono m-0 text-[12px] text-lc-fog">{year}</p>
           <OptionTileGroup aria-label={tx("yearCars", { year: String(year) })} columns={compact ? 3 : 2}>

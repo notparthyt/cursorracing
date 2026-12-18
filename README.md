@@ -92,9 +92,9 @@ The short version. The [full feature list](docs/FEATURES.md) has every detail, a
 ### Cars
 | Car | Notes |
 | :-- | :-- |
-| **LC26 Prototype** (default) | 2026 rules: 1.6 L V6 turbo + 350 kW MGU-K, Boost and Overtake Mode, Z/X-mode active aero |
+| **2026 Red Bull RB22** (new-player default) | RB22 model on the existing 2026 F1 physics; includes the CursorRacing #26 livery |
+| **LC26 Prototype** | 2026 rules: 1.6 L V6 turbo + 350 kW MGU-K, Boost and Overtake Mode, Z/X-mode active aero |
 | **LC25 Prototype** | 2025 rules: V6 turbo with MGU-K and MGU-H, rear-wing DRS, ground-effect aero |
-| **2026 Red Bull RB22** | RB22 model on the existing 2026 F1 physics | Selectable F1 car; includes the driver rig and animation, AI visuals, and the shared weather and rain effects |
 | **F1 2007** | The 2007 grid: 11 teams, 26 driver liveries, 2.4 L V8 to 19,000 rpm, grooved tyres |
 | **Mercedes-AMG GT3 Evo**, **BMW M4 GT3 Evo** | 6.2 L V8, 6-speed sequential, multi-stage ABS and TC (the BMW drives on the Mercedes' physics) |
 | **MTRacing 496R** | 2025 prototype: 4.0 L V8, heave springs, 20 liveries |
