@@ -76,10 +76,11 @@ check("season lengths: 3 rounds at least, never more than the calendar", [3, 5, 
   const starts = startingSeries("road");
   const club = starts.filter((s) => s.family === "clubCup");
   const coupe = starts.filter((s) => s.family === "coupeCup");
-  check("road starts: Club Cup in the Liana alone, Coupé Cup in the Scirocco alone", starts.length === 6 && club.every((s) => s.cars.join() === "liana") && coupe.every((s) => s.cars.join() === "vw-scirocco-gtx"));
+  const gt3 = starts.filter((s) => s.family === "gt3");
+  check("road starts: Club Cup in the Liana, Coupé Cup in the Scirocco and GT3 in the CursorRacing AMG", starts.length === 7 && club.every((s) => s.cars.join() === "liana") && coupe.every((s) => s.cars.join() === "vw-scirocco-gtx") && gt3.length === 1 && gt3[0].cars.join() === "amg-gt3");
   check("each region has both, and both lead to its Touring Cup", (["americas", "europe", "asiaPacific"] as const).every((r) => [club, coupe].every((f) => f.some((s) => s.region === r && s.next.join() === `touringCup_${r}`))));
   const r = newCareer("road", "coupeCup_americas", allContent, 77)!;
-  check("a career can start in the Coupé Cup, in the Scirocco", r.season?.seriesId === "coupeCup_americas" && r.season.settings.car === "vw-scirocco-gtx" && r.choices.length === 6);
+  check("a career can start in the Coupé Cup, in the Scirocco", r.season?.seriesId === "coupeCup_americas" && r.season.settings.car === "vw-scirocco-gtx" && r.choices.length === starts.length);
 }
 
 // ---- Rivals
@@ -225,7 +226,7 @@ function raceRound(run: CareerRun, playerPlace: number, playerCode = "ZZZ"): Car
   // The series of a level can be swapped until the season starts
   let run = newCareer("road", "clubCup_europe", allContent, 21)!;
   run = chooseSeries(run, "clubCup_americas", allContent);
-  check("before the first season starts, the other starting series can be chosen", run.season?.seriesId === "clubCup_americas" && run.choices.length === 6);
+  check("before the first season starts, the other starting series can be chosen", run.season?.seriesId === "clubCup_americas" && run.choices.length === startingSeries("road").length);
   run = startSeason(run);
   check("once it starts, the choice is made", run.choices.length === 0 && chooseSeries(run, "clubCup_europe", allContent) === run);
 }

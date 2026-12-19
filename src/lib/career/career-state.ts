@@ -33,6 +33,7 @@ import {
   pointsFor,
   roundsFor,
   seriesById,
+  startingSeries,
   stopsFor,
   type AiLevel,
   type CareerContent,
@@ -958,7 +959,12 @@ function moveToOwnSeries(run: CareerRun): CareerRun {
   const history = run.history.some((h) => movedSeriesId(h) !== h.seriesId) ? run.history.map((h) => ({ ...h, seriesId: movedSeriesId(h) })) : run.history;
   // Still choosing where to start (a first season's pre-season): the series that came in since are open too
   const opens = Array.isArray(run.choices) ? MOVED_SERIES.filter((m) => run.choices.includes(m.from) && !run.choices.includes(m.to)).map((m) => m.to) : [];
-  const choices = opens.length ? CAREER_SERIES.filter((s) => run.choices.includes(s.id) || opens.includes(s.id)).map((s) => s.id) : run.choices;
+  const firstSeasonPreseason = Boolean(season && !season.started && run.history.length === 0);
+  const choices = opens.length && firstSeasonPreseason
+    ? startingSeries(run.discipline).map((s) => s.id)
+    : opens.length
+      ? CAREER_SERIES.filter((s) => run.choices.includes(s.id) || opens.includes(s.id)).map((s) => s.id)
+      : run.choices;
   if (season === run.season && lastSeason === run.lastSeason && history === run.history && choices === run.choices) return run;
   return { ...run, season: season ?? null, ...(lastSeason !== undefined ? { lastSeason } : {}), history, choices };
 }

@@ -2,13 +2,13 @@ import type { CarSkin } from "./car-registry";
 
 /**
  * LC-LMDH Hypercar / GTP liveries:
- * Default (`skins[0]`) keeps the factory white/cyan/carbon LibreCorsa GLB finish,
+ * Default (`skins[0]`) keeps the repainted white/cyan/carbon factory GLB finish,
  * followed by 7 current-era WEC Hypercar & IMSA GTP inspired 2048px procedural liveries.
  */
 export const LC_LMDH_SKINS: readonly CarSkin[] = [
   {
     id: "lmdh_factory_01",
-    name: "#01 LibreCorsa Factory",
+    name: "#01 CursorRacing Factory",
     swatch: ["#eef2f6", "#00b3cc", "#12161e"],
     useModelPaint: true,
   },

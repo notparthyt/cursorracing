@@ -145,6 +145,8 @@ export interface BuiltTrackData {
   noShadowMeshes?: string[];
   /** Material names whose meshes do not cast shadows (scene-builder.ts) */
   noShadowMaterials?: string[];
+  /** Per-material PBR corrections for converted scan surfaces (scene-builder.ts) */
+  materialOverrides?: TrackMaterialOverride[];
   /** Floodlight masts and tunnels of a circuit raced at night (track data `nightLighting`; venue-night-lighting.ts) */
   nightLighting?: NightLightingDef;
   /** Start grid slots for this layout (behind the S/F line) */
@@ -189,6 +191,13 @@ export interface BuiltTrackData {
     worldZ: number,
     hintS?: number
   ) => { i0: number; i1: number; t: number; s: number; lateralH: number };
+}
+
+/** A small PBR correction for an authored scan material with incorrect source values. */
+export interface TrackMaterialOverride {
+  name: string;
+  metalness?: number;
+  roughness?: number;
 }
 
 /** Reusable target for `BuiltTrackData.projectWorldToTrackInto` */
@@ -1240,6 +1249,7 @@ export interface TrackMetaExtras {
     barrierMeshes?: string[];
     noShadowMeshes?: string[];
     noShadowMaterials?: string[];
+    materialOverrides?: TrackMaterialOverride[];
   };
   credit?: { title: string; author: string; url: string; short?: string; license: string; licenseUrl: string };
   /** A point-to-point course (a hill climb): its finish line and the ends of its road */
@@ -2406,6 +2416,7 @@ export function getActiveTrackData(numSamples = GAME_TRACK_SAMPLES): BuiltTrackD
     sceneryUrls: meshMeta?.scenery,
     noShadowMeshes,
     noShadowMaterials,
+    materialOverrides: meshMeta?.materialOverrides,
     otherLayoutRoads: getActiveTrackMetadata().otherLayoutRoads,
     nightLighting: getActiveTrackMetadata().nightLighting,
     spawnGrid: [...RWANDA_SPAWN_GRID],

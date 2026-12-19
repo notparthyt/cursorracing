@@ -1,0 +1,6 @@
+﻿2025 BMW M4 GT3 EVO G82
+Author: Ddiaz Design (@ddiaz-design)
+Source: https://sketchfab.com/3d-models/2025-bmw-m4-gt3-evo-g82-113f83dd87064697a5ec2511d280b9d5
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)
+License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/
+The model was adapted for the simulator. See CREDITS.md and scripts/cars/port_sketchfab_gt3.py.

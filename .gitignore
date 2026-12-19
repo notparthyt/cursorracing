@@ -117,6 +117,20 @@ public/tracks/*/*
 !/public/cars/amg-gt3-evo/model/
 !/public/cars/amg-gt3-evo/model/amg-gt3-evo.glb
 !/public/cars/amg-gt3-evo/ATTRIBUTION.txt
+!/public/cars/bmw-m4-gt3/
+!/public/cars/bmw-m4-gt3/model/
+!/public/cars/bmw-m4-gt3/model/bmw-m4-gt3.glb
+!/public/cars/bmw-m4-gt3/thumb.webp
+!/public/cars/bmw-m4-gt3/thumbs/
+!/public/cars/bmw-m4-gt3/thumbs/*.webp
+!/public/cars/bmw-m4-gt3/ATTRIBUTION.txt
+!/public/cars/lc-lmdh/
+!/public/cars/lc-lmdh/model/
+!/public/cars/lc-lmdh/model/lc-lmdh.glb
+!/public/cars/lc-lmdh/thumb.webp
+!/public/cars/lc-lmdh/thumbs/
+!/public/cars/lc-lmdh/thumbs/*.webp
+!/public/cars/lc-lmdh/ATTRIBUTION.txt
 /public/gt3/
 # The LC26's first engine bank (src/lib/sim/lc26-audio.ts) and its car pictures, hosted with the car
 /public/lc26/

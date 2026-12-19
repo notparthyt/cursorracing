@@ -198,8 +198,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     skill: 88,
     promoteTop: 4,
     ...(region === "europe" ? {} : { stops: { medium: 1, long: 1, full: 1 } }),
-    next: region === "europe" ? [] : ["endurance"],
-    ...(region === "europe" ? { final: true } : {}),
+    next: ["endurance"],
   })),
   {
     id: "endurance",

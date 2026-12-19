@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { bumpStaticShadows } from "@/lib/render/static-shadow-epoch";
-import type { BuiltTrackData } from "@/lib/track-data";
+import type { BuiltTrackData, TrackMaterialOverride } from "@/lib/track-data";
 import { withBasePath } from "@/lib/base-path";
 import type { BrakingGuide } from "@/lib/sim/speed-profile";
 import {
@@ -296,6 +296,8 @@ function loadTrackGlb(
   noShadowMeshes: readonly string[] = [],
   /** Material names excluded from casting shadows (track data `noShadowMaterials`) */
   noShadowMaterials: readonly string[] = [],
+  /** Authored material corrections for scan textures whose source PBR values cause visual artifacts */
+  materialOverrides: readonly TrackMaterialOverride[] = [],
   /** Maximum visual-road correction for tracks whose rendered asphalt differs from the physics surface */
   visualRoadFitWindowM?: number,
   /** Maximum decoded image memory for the circuit model on Low or touch devices */
@@ -306,6 +308,7 @@ function loadTrackGlb(
   const conservativeLasVegasShaders = url?.includes("/tracks/las_vegas/");
   const noShadowMeshNames = new Set(noShadowMeshes);
   const noShadowMaterialNames = new Set(noShadowMaterials);
+  const materialOverrideByName = new Map(materialOverrides.map((override) => [override.name, override]));
   if (!url || typeof window === "undefined" || typeof fetch === "undefined") {
     // A circuit with no 3D model uses the procedural stand-in permanently: mark its track task ready at once
     if (!url && typeof window !== "undefined") assetProgress.done("track");
@@ -456,7 +459,14 @@ function loadTrackGlb(
         });
 
         if (topName === "Track_Model") {
-          for (const m of Array.isArray(obj.material) ? obj.material : [obj.material]) cleanScanMaterial(m);
+          for (const m of Array.isArray(obj.material) ? obj.material : [obj.material]) {
+            cleanScanMaterial(m);
+            const override = materialOverrideByName.get(m.name);
+            if (override && m instanceof THREE.MeshStandardMaterial) {
+              if (override.metalness !== undefined) m.metalness = THREE.MathUtils.clamp(override.metalness, 0, 1);
+              if (override.roughness !== undefined) m.roughness = THREE.MathUtils.clamp(override.roughness, 0, 1);
+            }
+          }
         }
         obj.material = Array.isArray(obj.material) ? obj.material.map(withRoughDiffuse) : withRoughDiffuse(obj.material);
         const offset = DECAL_NODES[topName] ?? (isDecal ? -2 : undefined);
@@ -1683,6 +1693,7 @@ export function buildCircuitScene(
     samples.map((p) => ({ x: p.position.x, z: p.position.z, reach: p.width / 2 + 15 })),
     track.noShadowMeshes ?? [],
     track.noShadowMaterials ?? [],
+    track.materialOverrides ?? [],
     track.visualRoadFitWindowM,
     options.embeddedTextureBudget
   );

@@ -1,0 +1,6 @@
+﻿LMDh prototype (Porsche 963)
+Author: kilianhoffmann13
+Source: https://sketchfab.com/3d-models/porsche-963-lmdh-hypercar-d786aa263a804254aa92543dda11dba0
+License: Creative Commons Attribution 4.0 (CC BY 4.0)
+License URL: https://creativecommons.org/licenses/by/4.0/
+The model was adapted for the simulator. See CREDITS.md and scripts/cars/port_lmdh_body.py.
