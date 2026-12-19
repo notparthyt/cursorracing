@@ -1,0 +1,31 @@
+{
+  "name": "Circuit of the Americas",
+  "layout": "2012 Grand Prix",
+  "country": "United States",
+  "city": "Austin, Texas",
+  "baseAltitudeM": 150,
+  "pitboxes": 24,
+  "description": "The 2012 Grand Prix layout at Circuit of the Americas.",
+  "expectedLengthM": 5513,
+  "realLengthM": 5513,
+  "direction": "anticlockwise",
+  "referenceTrackData": "scripts/tracks/settings/cota-2012-guide.json",
+  "surfaces": {
+    "road": ["roada"],
+    "pitlane": ["roadpit", "roadpitlane"],
+    "kerb": ["rmblx", "rmblb"],
+    "runoff": ["offtracka", "offtracka_blue", "sanda", "sanda_red"],
+    "gravel": ["gravela"],
+    "grass": ["grassa", "grassb", "grassc", "grassd"],
+    "wall": ["twallr", "twallw", "pitwall01"]
+  },
+  "pitLineMaterials": ["roadpitlane"],
+  "credit": {
+    "title": "Austin Circuit of the Americas 2012 layout",
+    "author": "Dave Love (Tyler_Dave)",
+    "url": "https://sketchfab.com/3d-models/austin-circuit-of-the-americas-2012-layout-5fb6c4716f3c4ff2bd056bf72cd1a102",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
+  }
+}

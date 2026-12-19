@@ -31,7 +31,7 @@ export const CareerHomeView: React.FC<{
 
   const activeRuns = runs.filter((r) => r.status === "active");
   const finishedRuns = runs.filter((r) => r.status !== "active");
-  const starters = startingSeries(discipline);
+  const starters = startingSeries(discipline).filter((series) => seriesAvailable(series, content));
 
   const runSeriesTitle = (run: CareerRun): string => {
     if (run.season) {

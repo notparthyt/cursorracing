@@ -449,7 +449,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     id: "hyper-rb22",
     classId: "f1",
     title: "2026 Red Bull RB22",
-    sub: "RB22 model · 2026 LibreCorsa F1 physics",
+    sub: "RB22 model · 2026 CursorRacing F1 physics",
     badge: "RB22",
     quality: "shared",
     credit: {
@@ -834,8 +834,7 @@ export const CARS: readonly CarDefinition[] = KNOWN_CARS.filter((c) => !c.previe
  */
 export function carsForSelection(allowedVehicles?: readonly VehicleModelId[] | null): CarDefinition[] {
   if (allowedVehicles) return CARS.filter((car) => allowedVehicles.includes(car.physics));
-  const preferred = CARS.filter((car) => car.id === DEFAULT_CAR_ID);
-  return preferred.length > 0 ? preferred : [...CARS];
+  return [...CARS];
 }
 
 const BY_ID = new Map<string, CarDefinition>(KNOWN_CARS.map((c) => [c.id, c]));

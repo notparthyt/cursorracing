@@ -1223,25 +1223,24 @@
   },
   {
     "id": "cota",
-    "name": "Circuit of The Americas",
-    "layout": "Grand Prix layout",
+    "name": "Circuit of the Americas",
+    "layout": "2012 Grand Prix",
     "country": "United States",
     "city": "Austin, Texas",
-    "lengthM": 5511.29,
-    "turns": 17,
+    "lengthM": 5507.39,
+    "turns": 18,
     "direction": "anticlockwise",
     "dataUrl": "/tracks/cota/track_data.json",
     "credit": {
-      "title": "Circuit of The Americas",
-      "author": "CursorRacing (AI-generated with code and Python GLB tools)",
-      "url": "",
+      "title": "Austin Circuit of the Americas 2012 layout",
+      "author": "Dave Love (Tyler_Dave)",
+      "url": "https://sketchfab.com/3d-models/austin-circuit-of-the-americas-2012-layout-5fb6c4716f3c4ff2bd056bf72cd1a102",
       "short": null,
-      "license": "Created for CursorRacing",
-      "licenseUrl": "",
-      "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
     },
-    "type": "permanent",
-    "quality": "sketchfab"
+    "quality": "sim"
   },
   {
     "id": "silverstone_2024",
@@ -1283,6 +1282,28 @@
       "licenseUrl": "https://github.com/notparthyt",
       "note": "AI scan supplied by CursorRacing as original project content."
     },
-    "quality": "original"
+    "quality": "original",
+    "defaultTimeOfDay": "night"
+  },
+  {
+    "id": "nurburgring_gp_2016",
+    "name": "Nürburgring Grand Prix",
+    "layout": "2016 Grand Prix",
+    "country": "Germany",
+    "city": "Nürburg, Rhineland-Palatinate",
+    "lengthM": 5105.04,
+    "turns": 16,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/nurburgring_gp_2016/track_data.json",
+    "credit": {
+      "title": "Nürburgring GP 2016 layout",
+      "author": "Dave Love (Tyler_Dave)",
+      "url": "https://sketchfab.com/3d-models/nurburgring-gp-2016-layout-5993aa0140764b4ea23bb285d23aa57e",
+      "short": null,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
+    },
+    "quality": "sim"
   }
 ]

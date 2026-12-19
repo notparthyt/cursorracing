@@ -1,0 +1,22 @@
+{
+  "name": "N\u00fcrburgring Grand Prix",
+  "layout": "2016 Grand Prix",
+  "country": "Germany",
+  "city": "N\u00fcrburg, Rhineland-Palatinate",
+  "baseAltitudeM": 600,
+  "pitboxes": 24,
+  "description": "The 2016 Grand Prix layout at the N\u00fcrburgring.",
+  "expectedLengthM": 5148,
+  "realLengthM": 5148,
+  "surfaces": {
+    "road": ["Object6521Mtl.002"]
+  },
+  "credit": {
+    "title": "N\u00fcrburgring GP 2016 layout",
+    "author": "Dave Love (Tyler_Dave)",
+    "url": "https://sketchfab.com/3d-models/nurburgring-gp-2016-layout-5993aa0140764b4ea23bb285d23aa57e",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
+  }
+}

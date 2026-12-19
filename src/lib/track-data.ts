@@ -279,7 +279,7 @@ export const RWANDA_SPAWN_GRID: GridSlotDef[] = [...(startRaw.spawnGrid as GridS
 
 /**
  * The F1 liveries:
- * - House originals (LibreCorsa, Aurora, Verdant)
+ * - House originals (CursorRacing, Aurora, Verdant)
  * - 2026 Grid: 11 broadcast-grade liveries inspired by the 11-team 2026 grid (100% original teams & fictional sponsors)
  * - Retro: 6 iconic classic-era inspired liveries (1988, 1978, 1993, 2005, 2009, 1999) with fictional retro sponsors
  */
@@ -310,7 +310,7 @@ export const LIVERIES: LiveryConfig[] = [
       numberColor: "#ccff00",
       carbonExposure: 0.85,
       sponsors: {
-        title: "LIBRECORSA",
+        title: "CURSORRACING",
         wing: "APEX LABS",
         nose: "VELOX",
         halo: "KRONOS",
@@ -1011,7 +1011,7 @@ export const LIVERIES: LiveryConfig[] = [
 ];
 
 export const LIVERY_CATEGORY_LABELS: Readonly<Record<Exclude<LiveryCategory, "custom">, string>> = {
-  house: "LibreCorsa",
+  house: "CursorRacing",
   get grid2026() { return tx("game.livery.grid2026"); },
   get retro() { return tx("game.livery.retro"); },
   get mod() { return tx("game.carQuality.mod"); },
@@ -1082,7 +1082,7 @@ export function buildCustomLivery(colors: CustomLiveryColors): LiveryConfig {
       numberColor: clean.accent,
       carbonExposure: 0.75,
       sponsors: {
-        title: "LIBRECORSA",
+        title: "CURSORRACING",
         wing: "APEX LABS",
         nose: "VELOX",
         halo: "KRONOS",

@@ -41,6 +41,7 @@ export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([
   "lusail",
   "melbourne",
   "cota",
+  "nurburgring_gp_2016",
   "silverstone_2024",
   "nurburgring_nordschleife",
   "madrid_2026",

@@ -72,6 +72,7 @@ export interface CareerSeries {
 const AMERICAS_SHORT = ["vir_patriot", "watkins_glen_short", "riverside_short", "speedvegas", "vir_south", "bridgehampton", "vir_north"];
 const EUROPE_SHORT = ["sachsenring_short", "spielberg_south", "oschersleben", "norisring", "grobnik", "sachsenring"];
 const ASIA_SHORT = ["rwanda_official_short", "okayama_piper", "barbagallo", "okayama", "chang"];
+const CURSORRACING_GT3_CALENDAR = ["cota", "silverstone_2024", "nurburgring_gp_2016"];
 /**
  * The Coupé Cup's calendars: the circuits where a whole grid of Sciroccos races without spins and wall hits piling up.
  * Headless races (`scripts/ai/race-ab.ts`: 7 AI cars and a stand-in, 3 laps, the drive plans the hosted circuits give
@@ -86,6 +87,19 @@ const COUPE_EUROPE = ["sachsenring_short", "spielberg", "sachsenring", "istanbul
 const COUPE_ASIA = ["barbagallo", "rwanda_official", "qiddiya"];
 
 export const CAREER_SERIES: readonly CareerSeries[] = [
+  {
+    id: "gt3_cursorracing",
+    family: "gt3",
+    discipline: "road",
+    tier: 0,
+    cars: ["amg-gt3"],
+    calendar: CURSORRACING_GT3_CALENDAR,
+    raceKm: 120,
+    grid: 10,
+    skill: 82,
+    promoteTop: 4,
+    next: ["gt3_europe"],
+  },
   // ---- Road: club racing in a road car, by region, a one-make series each: the Liana's, and the Golf-based Scirocco's
   ...(["americas", "europe", "asiaPacific"] as const).map<CareerSeries>((region) => ({
     id: `clubCup_${region}`,
@@ -174,7 +188,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
       region === "americas"
         ? ["vir", "watkins_glen", "riverside", "vir_grand_east", "bridgehampton", "vir_grand_west"]
         : region === "europe"
-          ? ["spielberg", "sachsenring", "istanbul_park", "norisring", "grobnik", "le_mans_82", "oschersleben"]
+          ? ["nurburgring_gp_2016", "silverstone_2024", "nurburgring_nordschleife"]
           : ["chang", "okayama", "rwanda_official", "barbagallo", "qiddiya"],
     raceKm: 120,
     grid: 10,
@@ -183,8 +197,9 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     // headless races the field spun less (72 → 53) and touched less (170 → 99)
     skill: 88,
     promoteTop: 4,
-    stops: { medium: 1, long: 1, full: 1 },
-    next: ["endurance"],
+    ...(region === "europe" ? {} : { stops: { medium: 1, long: 1, full: 1 } }),
+    next: region === "europe" ? [] : ["endurance"],
+    ...(region === "europe" ? { final: true } : {}),
   })),
   {
     id: "endurance",

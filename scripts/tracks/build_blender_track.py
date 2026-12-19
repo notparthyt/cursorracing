@@ -49,10 +49,11 @@ import surface as srf  # noqa: E402
 
 ROOT = pat.ROOT
 log = pat.log
-SURFACE_RE = re.compile(r'^(road|kerb|runoff|gravel|grass|wall|pitlane)(?=$|[._\- 0-9])', re.I)
+SURFACE_RE = re.compile(r'^(?:track_)?(road|kerb|runoff|gravel|grass|wall|pitlane)(?=$|[._\- 0-9])', re.I)
 SURFACES = {'road': 'road', 'kerb': 'kerb', 'runoff': 'runoff', 'gravel': 'gravel', 'grass': 'grass', 'wall': 'wall',
             'pitlane': 'pit'}
-HELPERS = ('Track_Centreline', 'Track_Start', 'Track_PitLane')
+HELPERS = ('Track_Centreline', 'Track_Start', 'Track_PitLane', 'Track_Road', 'Track_Kerb', 'Track_Runoff',
+           'Track_Gravel', 'Track_Grass', 'Track_Wall', 'Track_PitLane_Surface')
 # No mod folder: the data/ parsers find nothing here and fall back to their defaults
 NO_DIR = os.path.join(os.devnull, 'none')
 DEFAULTS = {'layout': 'Circuit', 'country': '', 'city': '', 'baseAltitudeM': 0, 'pitboxes': 20, 'description': ''}

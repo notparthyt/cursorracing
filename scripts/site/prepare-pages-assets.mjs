@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "out");
 const ASSET_BASE = "https://notparthyt.github.io/cursorracing-assets";
-const EXTERNAL_MODELS = ["nurburgring_nordschleife", "shanghai_blckbox_2021"];
+const EXTERNAL_MODELS = ["cota", "nurburgring_gp_2016", "nurburgring_nordschleife", "shanghai_blckbox_2021"];
 const EXTERNAL_CAR_MODELS = [
   "cars/hyper-rb22/model/redbull22.glb",
   "cars/hyper-rb22/model/redbull22-LOD1.glb",
