@@ -13,9 +13,9 @@
 import { steerNormOf } from './car-pose';
 import * as THREE from 'three';
 import { createF1Car2026, type PortedSkin, type SimCarRig } from '@/lib/car-builder-2026';
-import { createRB22CarRig } from '@/lib/rb22-car-rig';
-import { RB22_URL, loadRB22Template } from '@/f1/rb22.mjs';
-import { anyCarForVehicle, carForVehicle, carSkin, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
+import { createRB22CarRig, rb22ModelUrlForQuality, type RB22ModelQuality } from '@/lib/rb22-car-rig';
+import { loadRB22Template } from '@/f1/rb22.mjs';
+import { anyCarForVehicle, carById, carForVehicle, carSkin, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
 import { vehicleModelSpec } from '@/lib/cars/vehicle-models';
 import { lightCarMemory } from '@/lib/render/car-memory';
 import type { WheelSeating } from '@/lib/render/corner-rig';
@@ -341,6 +341,8 @@ export class SimVisualFxManager {
   private playerPosValid = false;
   /** Active graphics quality tier: Low drops opponent LOD1 threshold and skips per-frame main-thread tyre collider probing */
   private graphicsQuality: 'low' | 'medium' | 'high' = 'high';
+  /** Opponent model tier follows the selected preset, not temporary auto-quality rungs. */
+  private rb22ModelQuality: RB22ModelQuality;
   /** Auto-quality `farCars` rung: earlier instanced-pool & far-LOD handover and halved CPU puff/debris budgets */
   private simplerOpponents = false;
   /** Active puff particle budget (scaled by quality and halved under `simplerOpponents`) */
@@ -353,6 +355,11 @@ export class SimVisualFxManager {
     const phone = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
     this.carPool.setLiveryTile(quality === 'low' || phone ? 512 : 1024);
     this.applyOpponentBudgets(phone);
+  }
+
+  /** Set the RB22 opponent asset tier from the player's preset; auto-quality can still adjust render effects. */
+  public setRB22ModelQuality(quality: RB22ModelQuality): void {
+    this.rb22ModelQuality = quality;
   }
 
   /** Toggle simpler distant opponents & halved CPU puff/debris budgets (auto-quality `farCars` rung; no shader recompile) */
@@ -505,7 +512,8 @@ export class SimVisualFxManager {
   private warmingGhost: { rig: SimCarRig; mats: THREE.Material[] } | null = null;
 
   /** `gpu`: on a WebGPU session, the kit's node materials for the puffs and the spray (effects-gpu.ts) */
-  constructor(gpu?: EffectsGpu, private rb22ForAi = false) {
+  constructor(gpu?: EffectsGpu, private rb22ForAi = false, initialModelQuality: RB22ModelQuality = 'high') {
+    this.rb22ModelQuality = initialModelQuality;
     this.spray = new TyreSpray({ gpu });
     // 1. Initialize Persistent Tire Skidmark Ribbon Mesh
     const vertCount = MAX_SKID_SEGMENTS * 4;
@@ -1343,8 +1351,8 @@ export class SimVisualFxManager {
     const ghost = Boolean(peer.ghost || peer.passThrough || peer.stale);
     const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, peer.vehicle, peer.isAiPeer);
     const skin = ghost ? null : rb22 ? rb22OpponentSkin(peer.visualLiveryCode) : opponentSkin(peer.vehicle, liveryCodeOf(peer), roomAiSlotOf(peer));
-    const pooled = this.pool.get(poolKey(peer.vehicle, ghost, rb22))?.pop();
-    const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin, ghost, rb22);
+    const pooled = this.pool.get(poolKey(peer.vehicle, ghost, rb22, this.rb22ModelQuality))?.pop();
+    const rig = pooled ?? buildOpponentRig(peer.vehicle, livery, skin, ghost, rb22, this.rb22ModelQuality);
     if (!ghost && !this.rigHeadlights.has(rig)) {
       const carId = rb22 ? 'hyper-rb22' : peer.vehicle ? carForVehicle(peer.vehicle).id : 'lc26';
       const hl = new CarHeadlights(carId, { lightsOnly: true, pooledFlares: true });
@@ -1372,10 +1380,10 @@ export class SimVisualFxManager {
   public prewarm(vehicle: VehicleModelId | undefined): Promise<void> {
     const kind = rigKind(vehicle);
     const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, vehicle, true);
-    const key = prewarmKey(kind, rb22);
+    const key = prewarmKey(kind, rb22, this.rb22ModelQuality);
     let job = this.prewarms.get(key);
     if (!job) {
-      job = this.buildPrewarm(vehicle, kind, rb22);
+      job = this.buildPrewarm(vehicle, kind, rb22, this.rb22ModelQuality);
       this.prewarms.set(key, job);
     }
     // Each call reports to the loading screen once the rigs are there, not before
@@ -1385,11 +1393,11 @@ export class SimVisualFxManager {
     });
   }
 
-  private buildPrewarm(vehicle: VehicleModelId | undefined, kind: string, rb22: boolean): Promise<boolean> {
+  private buildPrewarm(vehicle: VehicleModelId | undefined, kind: string, rb22: boolean, rb22ModelQuality: RB22ModelQuality): Promise<boolean> {
     const template: Promise<unknown> =
       kind === 'f1'
         ? rb22
-          ? loadRB22Template(withBasePath(RB22_URL))
+          ? loadRB22Template(withBasePath(rb22ModelUrlForQuality(rb22ModelQuality)))
           : loadLc26Template(LC26_MODEL_URL, 'opponents')
         : kind === 'lc25'
           ? loadLc26Template(LC25_MODEL_URL, 'opponents')
@@ -1414,22 +1422,22 @@ export class SimVisualFxManager {
           { ghost: true, livery: LIVERIES[0], skin: null },
         ];
         for (const { ghost, livery, skin } of builds) {
-          const build = { vehicle, livery, skin, ghost, rb22 };
+          const build = { vehicle, livery, skin, ghost, rb22, rb22ModelQuality };
           const rig = this.buildParked(build);
-          const key = poolKey(vehicle, ghost, rb22);
+          const key = poolKey(vehicle, ghost, rb22, rb22ModelQuality);
           this.pool.set(key, [...(this.pool.get(key) ?? []), rig]);
         }
         // A task later the rigs have attached the cached models (each in its own promise callback)
         return new Promise<void>((resolve) => setTimeout(resolve, 0));
       })
       .then(() => {
-        for (const rig of this.pool.get(poolKey(vehicle, true, rb22)) ?? []) ghostify(rig.root);
+        for (const rig of this.pool.get(poolKey(vehicle, true, rb22, rb22ModelQuality)) ?? []) ghostify(rig.root);
         return true;
       })
       .catch((err) => {
         console.warn('Opponent cars not pre-warmed', err);
         // Not built: the next prewarm() of this kind tries again
-        this.prewarms.delete(prewarmKey(kind, rb22));
+        this.prewarms.delete(prewarmKey(kind, rb22, rb22ModelQuality));
         return false;
       });
   }
@@ -1442,7 +1450,7 @@ export class SimVisualFxManager {
   public preloadOpponents(cars: readonly { vehicle?: VehicleModelId; code: string }[]): void {
     for (const car of cars) {
       const kind = rigKind(car.vehicle);
-      if (kind === 'f1') void loadRB22Template(withBasePath(RB22_URL));
+      if (kind === 'f1') void loadRB22Template(withBasePath(rb22ModelUrlForQuality(this.rb22ModelQuality)));
       else if (kind === 'lc25') void loadLc26Template(LC25_MODEL_URL, 'opponents');
       else {
         // The car's own body, and the one its driver's livery brings (a team's body)
@@ -1470,14 +1478,14 @@ export class SimVisualFxManager {
       let w = want.get(kind);
       if (!w) want.set(kind, (w = { vehicle: car.vehicle, solid: [], ghosts: 0 }));
       const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, car.vehicle);
-      w.solid.push({ vehicle: car.vehicle, livery: this.mapDriverToLivery(car.code), skin: rb22 ? null : opponentSkin(car.vehicle, car.code), ghost: false, rb22 });
+      w.solid.push({ vehicle: car.vehicle, livery: this.mapDriverToLivery(car.code), skin: rb22 ? null : opponentSkin(car.vehicle, car.code), ghost: false, rb22, rb22ModelQuality: this.rb22ModelQuality });
       if (ghosts) w.ghosts++;
     }
     for (const [kind, w] of want) {
       // What the model has: a car on the road has its solid look, and its ghost once it has had one; the pool; the queue
       const rb22 = shouldRenderRb22Opponent(this.rb22ForAi, w.vehicle);
-      let solid = this.pool.get(poolKey(w.vehicle, false, rb22))?.length ?? 0;
-      let ghost = this.pool.get(poolKey(w.vehicle, true, rb22))?.length ?? 0;
+      let solid = this.pool.get(poolKey(w.vehicle, false, rb22, this.rb22ModelQuality))?.length ?? 0;
+      let ghost = this.pool.get(poolKey(w.vehicle, true, rb22, this.rb22ModelQuality))?.length ?? 0;
       for (const e of this.opponentCars.values()) {
         if (rigKind(e.vehicle) !== kind) continue;
         if (!e.ghost || e.spare) solid++;
@@ -1485,7 +1493,7 @@ export class SimVisualFxManager {
       }
       for (const b of this.fieldQueue) if (rigKind(b.vehicle) === kind) b.ghost ? ghost++ : solid++;
       const ghostBuilds: PrewarmBuild[] = [];
-      for (let i = ghost; i < w.ghosts; i++) ghostBuilds.push({ vehicle: w.vehicle, livery: LIVERIES[0], skin: null, ghost: true, rb22 });
+      for (let i = ghost; i < w.ghosts; i++) ghostBuilds.push({ vehicle: w.vehicle, livery: LIVERIES[0], skin: null, ghost: true, rb22, rb22ModelQuality: this.rb22ModelQuality });
       // Ghosts ahead of the solid cars: the lights need them first
       const firstSolid = this.fieldQueue.findIndex((b) => !b.ghost);
       this.fieldQueue.splice(firstSolid < 0 ? this.fieldQueue.length : firstSolid, 0, ...ghostBuilds);
@@ -1509,7 +1517,7 @@ export class SimVisualFxManager {
     }
     const inPool = (rig: SimCarRig) => {
       const build = this.prewarmBuilds.get(rig);
-      return this.pool.get(poolKey(build?.vehicle, true, build?.rb22))?.includes(rig) === true;
+      return this.pool.get(poolKey(build?.vehicle, true, build?.rb22, build?.rb22ModelQuality))?.includes(rig) === true;
     };
     for (let i = 0; i < this.fieldGhosts.length; i++) {
       const g = this.fieldGhosts[i];
@@ -1543,15 +1551,15 @@ export class SimVisualFxManager {
     this.fieldBuiltFrame = this.frameNo;
     const rig = this.buildParked(b);
     parkRig(rig);
-    const key = poolKey(b.vehicle, b.ghost, b.rb22);
+    const key = poolKey(b.vehicle, b.ghost, b.rb22, b.rb22ModelQuality);
     this.pool.set(key, [...(this.pool.get(key) ?? []), rig]);
     if (b.ghost) this.fieldGhosts.push({ rig, builtFrame: this.frameNo, madeFrame: -1 });
   }
 
   /** One parked rig for the pool, out of sight (its model attaches a task later, from the cached template) */
   private buildParked(b: PrewarmBuild): SimCarRig {
-    const { vehicle, livery, skin, ghost, rb22 = false } = b;
-    const rig = buildOpponentRig(vehicle, livery, skin, ghost, rb22);
+    const { vehicle, livery, skin, ghost, rb22 = false, rb22ModelQuality = this.rb22ModelQuality } = b;
+    const rig = buildOpponentRig(vehicle, livery, skin, ghost, rb22, rb22ModelQuality);
     if (!ghost) {
       const carId = rb22 ? 'hyper-rb22' : vehicle ? carForVehicle(vehicle).id : 'lc26';
       const hl = new CarHeadlights(carId, { lightsOnly: true, pooledFlares: true });
@@ -1952,6 +1960,7 @@ interface PrewarmBuild {
   skin: PortedSkin | null;
   ghost: boolean;
   rb22?: boolean;
+  rb22ModelQuality?: RB22ModelQuality;
 }
 
 /** The field's prewarm (prewarmField): a rig built every this many frames, so none of them stacks up in one frame */
@@ -1979,7 +1988,7 @@ const PREWARM_DRIVERS = ['KIG', 'MUS', 'NYA', 'RUB', 'HUY'] as const;
  * model's chassis and wheel lock. The AMG's GT3s race as the Mercedes-AMG GT3 Evo, the model's own car.
  */
 const PORTED_ONLY = {
-  'amg-gt3': { url: '/cars/amg-gt3-evo/model/amg-gt3-evo.glb', config: AMG_GT3_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['amg-gt3'] },
+  'amg-gt3': { url: carById('amg-gt3').modelUrl ?? '/cars/amg-gt3-evo/model/amg-gt3-evo.glb', config: AMG_GT3_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['amg-gt3'] },
   'bmw-m6-gt3': { url: '/cars/bmw-m6-gt3/model/bmw-m6-gt3.glb', config: BMW_M6_GT3_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['bmw-m6-gt3'] },
   liana: { url: '/cars/liana/model/liana.glb', config: SUZUKI_LIANA_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG.liana },
   'mtr-496r': { url: '/cars/mtr-496r/model/mtr-496r.glb', config: MTR_496R_CONFIG, lockDeg: CAR_WHEEL_LOCKS_DEG['mtr-496r'] },
@@ -2044,9 +2053,10 @@ export function shouldRenderRb22Opponent(
 ): boolean {
   return rigKind(vehicle) === 'f1' && (!isAiPeer || aiRb22Enabled);
 }
-const prewarmKey = (kind: string, rb22: boolean) => `${kind}${kind === 'f1' && rb22 ? ':rb22' : ''}`;
-const poolKey = (vehicle: VehicleModelId | undefined, ghost: boolean, rb22 = false) =>
-  `${prewarmKey(rigKind(vehicle), rb22)}${ghost ? ':ghost' : ''}`;
+const prewarmKey = (kind: string, rb22: boolean, quality: RB22ModelQuality = 'high') =>
+  `${kind}${kind === 'f1' && rb22 ? `:rb22:${quality}` : ''}`;
+const poolKey = (vehicle: VehicleModelId | undefined, ghost: boolean, rb22 = false, quality: RB22ModelQuality = 'high') =>
+  `${prewarmKey(rigKind(vehicle), rb22, quality)}${ghost ? ':ghost' : ''}`;
 
 export function opponentGtTyreBrand(vehicle: VehicleModelId | undefined): GtTyreBrand | null {
   if (!vehicle) return null;
@@ -2059,13 +2069,14 @@ function buildOpponentRig(
   livery: LiveryConfig,
   skin: PortedSkin | null,
   ghost: boolean,
-  rb22 = false
+  rb22 = false,
+  rb22ModelQuality: RB22ModelQuality = 'high',
 ): SimCarRig {
   let rig: SimCarRig;
   const kind = rigKind(vehicle);
   if (kind === 'f1' && rb22) {
     const model = vehicleModelSpec(vehicle ?? 'lc26');
-    rig = createRB22CarRig(model.rigConfig.chassis, livery, 'opponents', skin);
+    rig = createRB22CarRig(model.rigConfig.chassis, livery, 'opponents', skin, rb22ModelQuality);
   } else if (kind === 'f1') {
     rig = createF1Car2026(livery, 'medium', undefined, { opponent: true });
   } else if (kind === 'lc25') {

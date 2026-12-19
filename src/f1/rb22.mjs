@@ -13,7 +13,15 @@ const TIRE_COMPOUNDS = Object.freeze({
   wet: true,
 });
 
-export const RB22_URL = '/cars/hyper-rb22/model/redbull22.glb';
+const CURSORRACING_ASSET_BASE = process.env.NEXT_PUBLIC_GITHUB_PAGES === '1'
+  ? 'https://notparthyt.github.io/cursorracing-assets'
+  : '';
+const rb22Asset = (name) => CURSORRACING_ASSET_BASE
+  ? `${CURSORRACING_ASSET_BASE}/${name}`
+  : `/cars/hyper-rb22/model/${name}`;
+export const RB22_URL = rb22Asset('redbull22.glb');
+export const RB22_LOD1_URL = rb22Asset('redbull22-LOD1.glb');
+export const RB22_LOD1_OPTIMIZED_URL = rb22Asset('redbull22-LOD1-textured-optimized.glb');
 export const DRIVER_SUIT_STYLES = Object.freeze([
   { name: 'Racing Red', hue: 0.005, swatch: '#e53935' },
   { name: 'Ocean Blue', hue: 0.59, swatch: '#1769aa' },

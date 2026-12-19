@@ -1,0 +1,5 @@
+﻿Mercedes-AMG GT3 Red Bull Racing model by VTX (@VTX_car)
+Source: https://sketchfab.com/3d-models/mercedes-amg-gt3-red-bull-racing-035f061cb6624effbc483d5f9b5ecaba
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+Adaptation: transforms and rig nodes prepared for CursorRacing; see repository CREDITS.md.

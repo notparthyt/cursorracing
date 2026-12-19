@@ -44,6 +44,8 @@ export interface RB22Visual {
 }
 
 export declare const RB22_URL: string;
+export declare const RB22_LOD1_URL: string;
+export declare const RB22_LOD1_OPTIMIZED_URL: string;
 export declare const STEERING_RATIO: number;
 export declare function handTransferForAngle(angle: number, gripZ: number, lockAngle?: number): number;
 export declare function createRB22LiveryMaps(

@@ -99,6 +99,10 @@ public/tracks/*/*
 # The locally shipped RB22's skin-picker previews (all other hosted car assets stay in R2)
 !/public/cars/hyper-rb22/
 /public/cars/hyper-rb22/*
+!/public/cars/hyper-rb22/model/
+!/public/cars/hyper-rb22/model/redbull22.glb
+!/public/cars/hyper-rb22/model/redbull22-LOD1.glb
+!/public/cars/hyper-rb22/model/redbull22-LOD1-textured-optimized.glb
 !/public/cars/hyper-rb22/thumb.webp
 !/public/cars/hyper-rb22/thumbs/
 /public/cars/hyper-rb22/thumbs/*
@@ -108,6 +112,10 @@ public/tracks/*/*
 !/public/cars/hyper-rb22/skins/*/
 /public/cars/hyper-rb22/skins/*/*
 !/public/cars/hyper-rb22/skins/*/*.png
+!/public/cars/amg-gt3-evo/
+!/public/cars/amg-gt3-evo/model/
+!/public/cars/amg-gt3-evo/model/amg-gt3-evo.glb
+!/public/cars/amg-gt3-evo/ATTRIBUTION.txt
 /public/gt3/
 # The LC26's first engine bank (src/lib/sim/lc26-audio.ts) and its car pictures, hosted with the car
 /public/lc26/

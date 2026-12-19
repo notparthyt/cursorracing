@@ -1,5 +1,12 @@
 import * as THREE from "three";
-import { buildRB22Car, loadRB22Template, RB22_URL, STEERING_RATIO } from "@/f1/rb22.mjs";
+import {
+  buildRB22Car,
+  loadRB22Template,
+  RB22_LOD1_OPTIMIZED_URL,
+  RB22_LOD1_URL,
+  RB22_URL,
+  STEERING_RATIO,
+} from "@/f1/rb22.mjs";
 import type { Lc26ModelInstance } from "@/lib/lc26-car-model";
 import type { PortedSkin, SimCarRig } from "@/lib/car-builder-2026";
 import { cornerRoadHeight, wheelVisualRotationRad, type RigCorner, type WheelSeating } from "@/lib/render/corner-rig";
@@ -54,7 +61,17 @@ const SHIFT_LED_COLORS = {
   shift: 0x2f7bff,
 } as const;
 
-let templateLoad: Promise<THREE.Group> | null = null;
+export type RB22ModelQuality = "low" | "medium" | "high";
+
+export function rb22ModelUrlForQuality(quality: RB22ModelQuality): string {
+  return quality === "low"
+    ? RB22_LOD1_OPTIMIZED_URL
+    : quality === "medium"
+      ? RB22_LOD1_URL
+      : RB22_URL;
+}
+
+const templateLoads = new Map<string, Promise<THREE.Group>>();
 const skinTextureCache = new Map<string, Promise<THREE.Texture>>();
 
 function loadSkinTexture(url: string): Promise<THREE.Texture> {
@@ -76,15 +93,17 @@ function loadSkinTexture(url: string): Promise<THREE.Texture> {
   return texture;
 }
 
-function loadTemplate(): Promise<THREE.Group> {
-  if (!templateLoad) {
-    templateLoad = loadRB22Template(withBasePath(RB22_URL))
-      .catch((error: unknown) => {
-        templateLoad = null;
-        throw error;
-      });
+function loadTemplate(url: string): Promise<THREE.Group> {
+  const source = withBasePath(url);
+  let load = templateLoads.get(source);
+  if (!load) {
+    load = loadRB22Template(source).catch((error: unknown) => {
+      templateLoads.delete(source);
+      throw error;
+    });
+    templateLoads.set(source, load);
   }
-  return templateLoad;
+  return load;
 }
 
 function cameraAnchor(pos: THREE.Vector3, pitchDeg: number, fovDeg: number): Lc26ModelInstance["cameraAnchors"]["cockpit"] {
@@ -96,6 +115,7 @@ export function createRB22CarRig(
   initialLivery: LiveryConfig,
   assetTask: AssetTaskId = "car",
   initialSkin?: PortedSkin | null,
+  modelQuality: RB22ModelQuality = "high",
 ): SimCarRig {
   const root = new THREE.Group();
   root.name = "RB22_RIG";
@@ -246,7 +266,8 @@ export function createRB22CarRig(
   };
 
   assetProgress.begin(assetTask);
-  void loadTemplate()
+  const modelUrl = assetTask === "opponents" ? rb22ModelUrlForQuality(modelQuality) : RB22_URL;
+  void loadTemplate(modelUrl)
     .then((template) => {
       assetProgress.done(assetTask);
       if (!disposed) installVisual(template);

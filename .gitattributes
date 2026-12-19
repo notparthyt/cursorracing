@@ -1,3 +1,5 @@
 public/tracks/*/*.glb filter=lfs diff=lfs merge=lfs -text
 public/cars/hyper-rb22/model/redbull22.glb filter=lfs diff=lfs merge=lfs -text
+public/cars/hyper-rb22/model/redbull22-LOD*.glb filter=lfs diff=lfs merge=lfs -text
+public/cars/amg-gt3-evo/model/*.glb filter=lfs diff=lfs merge=lfs -text
 public/cars/pit-stop/pit-stop.glb filter=lfs diff=lfs merge=lfs -text

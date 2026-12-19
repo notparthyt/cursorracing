@@ -6,6 +6,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const OUT = path.join(ROOT, "out");
 const ASSET_BASE = "https://notparthyt.github.io/cursorracing-assets";
 const EXTERNAL_MODELS = ["nurburgring_nordschleife", "shanghai_blckbox_2021"];
+const EXTERNAL_CAR_MODELS = [
+  "cars/hyper-rb22/model/redbull22.glb",
+  "cars/hyper-rb22/model/redbull22-LOD1.glb",
+  "cars/hyper-rb22/model/redbull22-LOD1-textured-optimized.glb",
+  "cars/amg-gt3-evo/model/amg-gt3-evo.glb",
+];
 
 for (const id of EXTERNAL_MODELS) {
   const trackDir = path.resolve(OUT, "tracks", id);
@@ -22,4 +28,12 @@ for (const id of EXTERNAL_MODELS) {
   writeFileSync(dataFile, `${JSON.stringify(data)}\n`);
   unlinkSync(modelFile);
   console.log(`${id}: model URL moved to ${ASSET_BASE}/${id}.glb`);
+}
+
+for (const relativePath of EXTERNAL_CAR_MODELS) {
+  const modelFile = path.resolve(OUT, relativePath);
+  if (!modelFile.startsWith(`${path.resolve(OUT)}${path.sep}`)) throw new Error(`Refusing to edit outside the Pages output: ${modelFile}`);
+  if (!existsSync(modelFile)) throw new Error(`Missing Pages car model for asset hosting: ${relativePath}`);
+  unlinkSync(modelFile);
+  console.log(`${relativePath}: served from ${ASSET_BASE}/${path.basename(relativePath)}`);
 }

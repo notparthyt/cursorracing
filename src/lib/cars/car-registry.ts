@@ -513,17 +513,19 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     badge: "GT3 EVO",
     quality: "own",
     credit: {
-      title: "Mercedes-AMG GT3",
-      author: "Vecarz",
-      url: "https://sketchfab.com/3d-models/mercedes-amg-gt3-wwwvecarzcom-6a3f7e3455064721b74b7f0b66427a07",
+      title: "Mercedes-AMG GT3 Red Bull Racing",
+      author: "VTX",
+      url: "https://sketchfab.com/3d-models/mercedes-amg-gt3-red-bull-racing-035f061cb6624effbc483d5f9b5ecaba",
       ...CC_BY_NC_SA,
-      note: "In the Red Bull Racing livery of toddeppe's and VTX's versions of it.",
+      note: "Adapted for the simulator from the downloaded GLB; the source model and its livery are shared under CC BY-NC-SA 4.0.",
     },
     tyreCredit: SAGATRON_GT_TYRES,
     physics: "amg-gt3",
     // The model's title gives no year: the Evo's homologation year
     year: 2020,
-    modelUrl: "/cars/amg-gt3-evo/model/amg-gt3-evo.glb",
+    modelUrl: process.env.NEXT_PUBLIC_GITHUB_PAGES === "1"
+      ? "https://notparthyt.github.io/cursorracing-assets/amg-gt3-evo.glb"
+      : "/cars/amg-gt3-evo/model/amg-gt3-evo.glb",
     skins: AMG_GT3_SKINS,
     sound: AMG_GT3_SOUND,
   },

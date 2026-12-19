@@ -3456,7 +3456,8 @@ export class DriveSession {
     };
 
     // Persistent 4-Wheel Skidmarks, Instanced Tire Smoke/Gravel & Multiplayer/AI Opponent Renderer
-    const visualFx = new SimVisualFxManager(effectsGpu, initialCar === "hyper-rb22");
+    const initialQuality = renderQuality(currentGraphicsQuality());
+    const visualFx = new SimVisualFxManager(effectsGpu, initialCar === "hyper-rb22", initialQuality);
     scene.add(visualFx.group);
     // Every render of the scene (view, mirrors, probe faces, headset) refills the opponents' shared shadow and flare
     // pools first: after three updates the world matrices, before anything is culled or drawn
@@ -3700,6 +3701,7 @@ export class DriveSession {
       }
       // Ultra draws High's look in the effects that have no Ultra of their own (the tables below have an Ultra entry)
       const drawn = renderQuality(selectedQuality);
+      visualFx.setRB22ModelQuality(drawn);
       venueNight?.setQuality(drawn);
       circuitScreens?.setQuality(selectedQuality);
       // the lamps on the cars cost the cars' pixels only (no recompile either way): every rung but Low keeps them
