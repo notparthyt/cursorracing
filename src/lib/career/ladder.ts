@@ -18,7 +18,7 @@
 import type { CarId } from "@/lib/cars/car-registry";
 import type { DamageLevel } from "@/lib/sim/car-damage";
 
-export type CareerDisciplineId = "road" | "historic";
+export type CareerDisciplineId = "road" | "historic" | "f1" | "hypercar";
 export type CareerRegion = "americas" | "europe" | "asiaPacific";
 /** Series family: the name of a series in every region */
 export type CareerSeriesFamily =
@@ -30,6 +30,8 @@ export type CareerSeriesFamily =
   | "gt3"
   | "endurance"
   | "grandPrix"
+  | "formula"
+  | "hypercar"
   | "procar"
   | "group4"
   | "canAm";
@@ -232,6 +234,36 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     next: [],
     final: true,
   },
+  {
+    id: "f1_championship",
+    family: "formula",
+    discipline: "f1",
+    tier: 0,
+    cars: ["lc26"],
+    calendar: ["rwanda_official", "spielberg", "istanbul_park", "monaco", "chang", "qiddiya", "watkins_glen", "sachsenring", "vir_grand_east", "okayama"],
+    raceKm: 305,
+    grid: 12,
+    skill: 90,
+    promoteTop: 3,
+    stops: { medium: 1, long: 1, full: 1 },
+    next: [],
+    final: true,
+  },
+  {
+    id: "hypercar_championship",
+    family: "hypercar",
+    discipline: "hypercar",
+    tier: 0,
+    cars: ["lc-lmdh"],
+    calendar: ["le_mans_82", "spielberg", "watkins_glen", "chang", "istanbul_park", "vir_grand_west", "rwanda_official", "qiddiya"],
+    raceKm: 240,
+    grid: 10,
+    skill: 90,
+    promoteTop: 3,
+    stops: { medium: 1, long: 2, full: 2 },
+    next: [],
+    final: true,
+  },
   // ---- Historic
   {
     id: "procar",
@@ -277,7 +309,7 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
   },
 ];
 
-export const CAREER_DISCIPLINES: readonly CareerDisciplineId[] = ["road", "historic"];
+export const CAREER_DISCIPLINES: readonly CareerDisciplineId[] = ["road", "historic", "f1", "hypercar"];
 
 export function seriesById(id: string): CareerSeries | undefined {
   return CAREER_SERIES.find((s) => s.id === id);

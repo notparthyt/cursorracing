@@ -133,11 +133,15 @@ export interface BuiltTrackData {
   meshUrl?: string;
   /** Materials of the circuit GLB's scan that are the racing surface (asphalt shader); none for a circuit with its own road meshes */
   roadMaterials?: string[];
+  /** Optional replacement base-color texture for the scanned road and apron */
+  roadTextureUrl?: string;
+  /** Scanned road, pit lane and apron material names using `roadTextureUrl` */
+  roadTextureMaterials?: string[];
   /** Track-specific maximum distance to fit rendered asphalt onto its physics surface (m); defaults to 0.32 */
   visualRoadFitWindowM?: number;
   /** World-space boxes of the scan's geometry to leave out (scenery-cuts.ts) */
   sceneryCuts?: SceneryCutBox[];
-  /** Scan materials whose meshes are left out (scenery-cuts.ts) */
+  /** Scan material groups left out, including primitives combined into one glTF mesh (scenery-cuts.ts) */
   sceneryCutMaterials?: string[];
   /** Named scan meshes whose geometry is only a flat physics helper and should not draw */
   sceneryCutMeshes?: string[];
@@ -1258,6 +1262,8 @@ export interface TrackMetaExtras {
   mesh?: {
     url?: string;
     roadMaterials?: string[];
+    roadTextureUrl?: string;
+    roadTextureMaterials?: string[];
     visualAsphaltMaterials?: string[];
     visualAsphaltPatches?: TrackAsphaltPatch[];
     visualRoadFitWindowM?: number;
@@ -2430,6 +2436,8 @@ export function getActiveTrackData(numSamples = GAME_TRACK_SAMPLES): BuiltTrackD
     pointToPoint: getActiveTrackMetadata().pointToPoint,
     meshUrl,
     roadMaterials: meshMeta?.roadMaterials,
+    roadTextureUrl: meshMeta?.roadTextureUrl,
+    roadTextureMaterials: meshMeta?.roadTextureMaterials,
     visualRoadFitWindowM: meshMeta?.visualRoadFitWindowM,
     sceneryCuts: meshMeta?.cutBoxes,
     sceneryCutMaterials: meshMeta?.cutMaterials,

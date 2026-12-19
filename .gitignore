@@ -91,6 +91,7 @@ UI-RESEARCH-*.md
 public/tracks/*/*
 !/public/tracks/*/*.glb
 !/public/tracks/*/track_data.json
+!/public/tracks/cota/asphalt-aggregate.webp
 /public/tracks/las_vegas/las_vegas.25c79e3f.glb
 /public/cars/*
 !/public/cars/f12026/

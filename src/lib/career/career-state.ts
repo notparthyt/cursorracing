@@ -902,7 +902,7 @@ export function parseCareerSave(raw: unknown): CareerSave {
         Boolean(c) &&
         typeof c === "object" &&
         typeof c.id === "string" &&
-        (c.discipline === "road" || c.discipline === "historic") &&
+        (c.discipline === "road" || c.discipline === "historic" || c.discipline === "f1" || c.discipline === "hypercar") &&
         Array.isArray(c.rivals) &&
         Array.isArray(c.history) &&
         (c.season === null || (typeof c.season === "object" && Boolean(seriesById(movedSeriesId(c.season)))))

@@ -3,14 +3,20 @@ import * as THREE from "three";
 /** A world-space box `[minX, minY, minZ, maxX, maxY, maxZ]` (m) of scan geometry to leave out (track data `mesh.cutBoxes`) */
 export type SceneryCutBox = readonly [number, number, number, number, number, number];
 
-/**
- * Whether a scan mesh is drawn only in materials the track data leaves out (`mesh.cutMaterials`): a structure the scan
- * draws in its own material, which no box can separate from the road it dips into
- */
-export function isCutMaterialMesh(mesh: THREE.Mesh, materials: ReadonlySet<string>): boolean {
-  if (!materials.size) return false;
+/** Remove material groups from a scan mesh, including a single mesh that contains many glTF primitives. */
+export function cutSceneryMaterialGroups(mesh: THREE.Mesh, materials: ReadonlySet<string>): "none" | "some" | "all" {
+  if (!materials.size) return "none";
   const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-  return mats.every((m) => materials.has(m.name));
+  const groups = mesh.geometry.groups;
+  if (!groups.length) return mats.every((m) => materials.has(m.name)) ? "all" : "none";
+
+  const keep = groups.filter((group) => !materials.has(mats[group.materialIndex ?? 0]?.name ?? ""));
+  if (keep.length === groups.length) return "none";
+  if (!keep.length) return "all";
+
+  mesh.geometry.clearGroups();
+  for (const group of keep) mesh.geometry.addGroup(group.start, group.count, group.materialIndex);
+  return "some";
 }
 
 /**

@@ -28,7 +28,7 @@ import { fillRoadSeams, type SeamFillOptions } from "@/lib/render/seam-fill";
 import type { GroundQuery } from "@/lib/sim/f12026-car/TrackColliderQuery";
 import { createRacingLineVisual, type RacingLineVisual } from "@/lib/render/racing-line-visual";
 import { createTrackEdgeVisual, type TrackEdgeVisual } from "@/lib/render/track-edge-visual";
-import { cutSceneryBoxes, isCutMaterialMesh, type SceneryCutBox } from "@/lib/scenery-cuts";
+import { cutSceneryBoxes, cutSceneryMaterialGroups, type SceneryCutBox } from "@/lib/scenery-cuts";
 import { freezeStaticTransforms, singlePassTransparency } from "@/lib/render/static-scene";
 import { attachDriftingObjects, type DriftingObjects } from "@/lib/render/drifting-objects";
 import { loadVenueLayout } from "@/lib/render/venue-model";
@@ -284,9 +284,13 @@ function loadTrackGlb(
   sceneryUrls: readonly string[] = [],
   /** The scan's racing-surface materials (track data `mesh.roadMaterials`): drawn with the asphalt shader */
   roadMaterials: readonly string[] = [],
+  /** Base-color texture replacing the scan's low-resolution road texture */
+  roadTextureUrl?: string,
+  /** Road and apron materials using `roadTextureUrl` */
+  roadTextureMaterials: readonly string[] = [],
   /** World boxes of the scan to leave out (track data `mesh.cutBoxes`) */
   cutBoxes: readonly SceneryCutBox[] = [],
-  /** Scan materials whose meshes are left out (track data `mesh.cutMaterials`) */
+  /** Scan material groups left out, even within combined glTF meshes (track data `mesh.cutMaterials`) */
   cutMaterials: readonly string[] = [],
   /** Named helper meshes left out without affecting the material elsewhere */
   cutMeshes: readonly string[] = [],
@@ -312,6 +316,7 @@ function loadTrackGlb(
   const cutMaterialNames = new Set(cutMaterials);
   const cutMeshNames = new Set(cutMeshes);
   const roadMaterialNames = new Set(roadMaterials);
+  const roadTextureMaterialNames = new Set(roadTextureMaterials);
   const visualAsphaltMaterialNames = new Set(visualAsphaltMaterials);
   const visualAsphaltPatchByMesh = new Map(visualAsphaltPatches.map((patch) => [patch.mesh, patch]));
   const conservativeLasVegasShaders = url?.includes("/tracks/las_vegas/");
@@ -395,6 +400,15 @@ function loadTrackGlb(
   loaded
     .then(async (root) => {
       root.name = "CircuitTrack";
+      let roadTexture: THREE.Texture | null = null;
+      if (roadTextureUrl) {
+        try {
+          roadTexture = await new THREE.TextureLoader().loadAsync(withBasePath(roadTextureUrl));
+          roadTexture.colorSpace = THREE.SRGBColorSpace;
+        } catch (error) {
+          console.warn("Road texture %s not available; keeping the scan texture:", roadTextureUrl, error);
+        }
+      }
       const box = new THREE.Box3();
       const size = new THREE.Vector3();
       root.updateMatrixWorld(true);
@@ -428,9 +442,12 @@ function loadTrackGlb(
           return;
         }
         if (!(obj instanceof THREE.Mesh)) return;
-        if (topName === "Track_Model" && (isCutMaterialMesh(obj, cutMaterialNames) || cutMeshNames.has(obj.name))) {
-          obj.visible = false;
-          return;
+        if (topName === "Track_Model") {
+          const cut = cutSceneryMaterialGroups(obj, cutMaterialNames);
+          if (cut === "all" || cutMeshNames.has(obj.name)) {
+            obj.visible = false;
+            return;
+          }
         }
         if (topName === "Track_Model" && cutBoxes.length) cutSceneryBoxes(obj, cutBoxes);
         // The scans show their own kerbs: the generated red / white overlay older builds drew over them stays hidden
@@ -489,6 +506,24 @@ function loadTrackGlb(
         if (topName === "Track_Model") {
           for (const m of Array.isArray(obj.material) ? obj.material : [obj.material]) {
             cleanScanMaterial(m);
+            if (roadTexture && roadTextureMaterialNames.has(m.name) && m instanceof THREE.MeshStandardMaterial) {
+              const source = m.map;
+              if (source) {
+                roadTexture.wrapS = source.wrapS;
+                roadTexture.wrapT = source.wrapT;
+                roadTexture.repeat.copy(source.repeat);
+                roadTexture.offset.copy(source.offset);
+                roadTexture.center.copy(source.center);
+                roadTexture.rotation = source.rotation;
+                roadTexture.flipY = source.flipY;
+                roadTexture.magFilter = source.magFilter;
+                roadTexture.minFilter = source.minFilter;
+                roadTexture.generateMipmaps = source.generateMipmaps;
+                roadTexture.updateMatrix();
+              }
+              m.map = roadTexture;
+              m.needsUpdate = true;
+            }
             const override = materialOverrideByName.get(m.name);
             if (override && m instanceof THREE.MeshStandardMaterial) {
               if (override.color) m.color.setRGB(...override.color, THREE.LinearSRGBColorSpace);
@@ -1716,6 +1751,8 @@ export function buildCircuitScene(
     sheenMask,
     track.sceneryUrls ?? [],
     track.roadMaterials ?? [],
+    track.roadTextureUrl,
+    track.roadTextureMaterials ?? [],
     track.sceneryCuts ?? [],
     track.sceneryCutMaterials ?? [],
     track.sceneryCutMeshes ?? [],
