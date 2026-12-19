@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { bumpStaticShadows } from "@/lib/render/static-shadow-epoch";
-import type { BuiltTrackData, TrackMaterialOverride } from "@/lib/track-data";
+import type { BuiltTrackData, TrackAsphaltPatch, TrackMaterialOverride } from "@/lib/track-data";
 import { withBasePath } from "@/lib/base-path";
 import type { BrakingGuide } from "@/lib/sim/speed-profile";
 import {
@@ -288,6 +288,8 @@ function loadTrackGlb(
   cutBoxes: readonly SceneryCutBox[] = [],
   /** Scan materials whose meshes are left out (track data `mesh.cutMaterials`) */
   cutMaterials: readonly string[] = [],
+  /** Named helper meshes left out without affecting the material elsewhere */
+  cutMeshes: readonly string[] = [],
   /** The layout's split model (venue-models.ts): loaded in place of `url`, which stays the fallback */
   split?: VenueModelFiles,
   /** The lap's edges are the ones whose seams get filled (seam-fill.ts) */
@@ -298,13 +300,20 @@ function loadTrackGlb(
   noShadowMaterials: readonly string[] = [],
   /** Authored material corrections for scan textures whose source PBR values cause visual artifacts */
   materialOverrides: readonly TrackMaterialOverride[] = [],
+  /** Asphalt-like appearance without changing the surface's off-track physics */
+  visualAsphaltMaterials: readonly string[] = [],
+  /** Specific scan regions whose original paint is replaced with asphalt appearance */
+  visualAsphaltPatches: readonly TrackAsphaltPatch[] = [],
   /** Maximum visual-road correction for tracks whose rendered asphalt differs from the physics surface */
   visualRoadFitWindowM?: number,
   /** Maximum decoded image memory for the circuit model on Low or touch devices */
   embeddedTextureBudget?: number
 ): () => void {
   const cutMaterialNames = new Set(cutMaterials);
+  const cutMeshNames = new Set(cutMeshes);
   const roadMaterialNames = new Set(roadMaterials);
+  const visualAsphaltMaterialNames = new Set(visualAsphaltMaterials);
+  const visualAsphaltPatchByMesh = new Map(visualAsphaltPatches.map((patch) => [patch.mesh, patch]));
   const conservativeLasVegasShaders = url?.includes("/tracks/las_vegas/");
   const noShadowMeshNames = new Set(noShadowMeshes);
   const noShadowMaterialNames = new Set(noShadowMaterials);
@@ -419,7 +428,7 @@ function loadTrackGlb(
           return;
         }
         if (!(obj instanceof THREE.Mesh)) return;
-        if (topName === "Track_Model" && isCutMaterialMesh(obj, cutMaterialNames)) {
+        if (topName === "Track_Model" && (isCutMaterialMesh(obj, cutMaterialNames) || cutMeshNames.has(obj.name))) {
           obj.visible = false;
           return;
         }
@@ -429,6 +438,25 @@ function loadTrackGlb(
         if (topName === "Track_Kerbs_Visual") {
           obj.visible = false;
           return;
+        }
+        const asphaltPatch = visualAsphaltPatchByMesh.get(obj.name);
+        if (asphaltPatch) {
+          const replacePatchMaterial = (material: THREE.Material) => {
+            if (material.name !== asphaltPatch.material || !(material instanceof THREE.MeshStandardMaterial)) return material;
+            const asphalt = material.clone();
+            asphalt.map = null;
+            asphalt.normalMap = null;
+            asphalt.roughnessMap = null;
+            asphalt.metalnessMap = null;
+            asphalt.color.setRGB(...asphaltPatch.color, THREE.LinearSRGBColorSpace);
+            asphalt.metalness = 0;
+            asphalt.roughness = 0.92;
+            asphalt.needsUpdate = true;
+            return asphalt;
+          };
+          obj.material = Array.isArray(obj.material)
+            ? obj.material.map(replacePatchMaterial)
+            : replacePatchMaterial(obj.material);
         }
 
         const receiveOnly = SHADOW_RECEIVE_ONLY.has(topName) || isDecal;
@@ -463,6 +491,7 @@ function loadTrackGlb(
             cleanScanMaterial(m);
             const override = materialOverrideByName.get(m.name);
             if (override && m instanceof THREE.MeshStandardMaterial) {
+              if (override.color) m.color.setRGB(...override.color, THREE.LinearSRGBColorSpace);
               if (override.metalness !== undefined) m.metalness = THREE.MathUtils.clamp(override.metalness, 0, 1);
               if (override.roughness !== undefined) m.roughness = THREE.MathUtils.clamp(override.roughness, 0, 1);
             }
@@ -500,11 +529,12 @@ function loadTrackGlb(
           registerCutout(mat, SPARSE_CUTOUT.test(mat.name ?? "") || THIN_NODE.test(obj.name ?? ""));
           if (!conservativeLasVegasShaders) applySceneryDetail(mat, { baseY, treeShading });
           if (!(mat instanceof THREE.MeshStandardMaterial)) continue;
-          if (!isDecal && topName === "Track_Model" && roadMaterialNames.has(mat.name)) {
+          const asphaltAppearance = roadMaterialNames.has(mat.name) || visualAsphaltMaterialNames.has(mat.name) || asphaltPatch?.material === mat.name;
+          if (!isDecal && topName === "Track_Model" && asphaltAppearance) {
             // Some converted scans have reversed road-face winding; keep the racing surface visible from either side.
             mat.side = THREE.DoubleSide;
           }
-          if (!isDecal && !mat.transparent && (topName === "Track_Asphalt_Road" || (topName === "Track_Model" && roadMaterialNames.has(mat.name)))) {
+          if (!isDecal && !mat.transparent && (topName === "Track_Asphalt_Road" || (topName === "Track_Model" && asphaltAppearance))) {
             // A third-party Las Vegas model can ship Tarmac materials whose authored shader inputs do not match the
             // supplied conversion. Keeping their stock MeshStandardMaterial avoids custom-patch shader validation failure.
             if (mat.name !== "Tarmac001" && mat.name !== "TarmacDarkAC") {
@@ -1688,12 +1718,15 @@ export function buildCircuitScene(
     track.roadMaterials ?? [],
     track.sceneryCuts ?? [],
     track.sceneryCutMaterials ?? [],
+    track.sceneryCutMeshes ?? [],
     venueModelFiles(track.id),
     // The road edges a driver sees: across the track and 15 m beyond its sides (the run-off's own asphalt, the pit exit)
     samples.map((p) => ({ x: p.position.x, z: p.position.z, reach: p.width / 2 + 15 })),
     track.noShadowMeshes ?? [],
     track.noShadowMaterials ?? [],
     track.materialOverrides ?? [],
+    track.visualAsphaltMaterials ?? [],
+    track.visualAsphaltPatches ?? [],
     track.visualRoadFitWindowM,
     options.embeddedTextureBudget
   );

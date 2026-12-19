@@ -139,6 +139,12 @@ export interface BuiltTrackData {
   sceneryCuts?: SceneryCutBox[];
   /** Scan materials whose meshes are left out (scenery-cuts.ts) */
   sceneryCutMaterials?: string[];
+  /** Named scan meshes whose geometry is only a flat physics helper and should not draw */
+  sceneryCutMeshes?: string[];
+  /** Asphalt-looking mesh materials which must remain off-track for physics and track limits */
+  visualAsphaltMaterials?: string[];
+  /** Mesh/material pairs whose source paint should be replaced by rendered asphalt */
+  visualAsphaltPatches?: TrackAsphaltPatch[];
   /** Scenery files drawn with the circuit (relative to the base path) */
   sceneryUrls?: string[];
   /** Mesh/node names whose meshes do not cast shadows (scene-builder.ts) */
@@ -196,8 +202,17 @@ export interface BuiltTrackData {
 /** A small PBR correction for an authored scan material with incorrect source values. */
 export interface TrackMaterialOverride {
   name: string;
+  /** Linear RGB base colour for repairing an incorrectly tinted scan material. */
+  color?: [number, number, number];
   metalness?: number;
   roughness?: number;
+}
+
+/** A single authored mesh/material region rendered as asphalt while retaining its original off-track physics. */
+export interface TrackAsphaltPatch {
+  mesh: string;
+  material: string;
+  color: [number, number, number];
 }
 
 /** Reusable target for `BuiltTrackData.projectWorldToTrackInto` */
@@ -1229,8 +1244,10 @@ export interface TrackMetaExtras {
   baseAltitudeM?: number;
   startLineOffsetM?: number;
   /**
-   * `roadMaterials`: the scan's racing-surface materials (build_track.py), drawn with the asphalt shader;
-   * `cutBoxes` / `cutMaterials`: scan geometry standing on the racing line, left out at load (scenery-cuts.ts);
+   * `roadMaterials`: the scan's racing-surface materials (build_track.py), drawn with the asphalt shader and used by
+   *   track-limit physics;
+   * `visualAsphaltMaterials`: surfaces drawn with asphalt detail but not treated as drivable road;
+   * `cutBoxes` / `cutMaterials` / `cutMeshes`: scan geometry left out at load (scenery-cuts.ts);
    * `conformSurfaces`: the off-road collider bands and the visual road are fitted to `Track_Surface_Road` at load
    * (TrackColliderQuery.ts), for converted circuits whose surfaces don't meet the road edge as exported, and the bands
    * are taken off the road where they lie on it;
@@ -1241,9 +1258,12 @@ export interface TrackMetaExtras {
   mesh?: {
     url?: string;
     roadMaterials?: string[];
+    visualAsphaltMaterials?: string[];
+    visualAsphaltPatches?: TrackAsphaltPatch[];
     visualRoadFitWindowM?: number;
     cutBoxes?: SceneryCutBox[];
     cutMaterials?: string[];
+    cutMeshes?: string[];
     conformSurfaces?: boolean;
     scenery?: string[];
     barrierMeshes?: string[];
@@ -2413,6 +2433,9 @@ export function getActiveTrackData(numSamples = GAME_TRACK_SAMPLES): BuiltTrackD
     visualRoadFitWindowM: meshMeta?.visualRoadFitWindowM,
     sceneryCuts: meshMeta?.cutBoxes,
     sceneryCutMaterials: meshMeta?.cutMaterials,
+    sceneryCutMeshes: meshMeta?.cutMeshes,
+    visualAsphaltMaterials: meshMeta?.visualAsphaltMaterials,
+    visualAsphaltPatches: meshMeta?.visualAsphaltPatches,
     sceneryUrls: meshMeta?.scenery,
     noShadowMeshes,
     noShadowMaterials,
