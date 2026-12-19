@@ -77,6 +77,9 @@ jobs:
       - name: Build static site
         run: npm run build
 
+      - name: Move large track models to the free Pages asset site
+        run: node scripts/site/prepare-pages-assets.mjs
+
       - name: Prepare and check Pages artifact
         run: |
           # The rebuilt Las Vegas file is byte-identical to its base model; Pages needs only the base copy.
