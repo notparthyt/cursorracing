@@ -97,11 +97,11 @@ check("Medium at 100%: resolution twice, reflections, mirrors, distant cars, sha
 check("High: the same, with MSAA before the shadows", ids("high", 1) === "res85,res70,reflections,mirrors,farCars,msaa,shadows,scenery", ids("high", 1));
 check("Medium anti-aliases with FXAA, not MSAA", !presetPlan("medium", 1).msaa && presetPlan("high", 1).msaa);
 check(
-  "Mobile mode disables costly effects and shortens the scenery",
+  "Mobile mode disables costly effects while retaining full scenery",
   (() => {
     const p = mobileOptimizedPlan(1, true);
     return p.quality === "low" && !p.reflections && !p.msaa && !p.bloom && p.shadows === "off" &&
-      p.sharpLow === true && p.halfMirrors === true && p.farCars === true && p.shortScenery === true;
+      p.sharpLow === true && p.halfMirrors === true && p.farCars === true && p.fullScenery === true && !p.shortScenery;
   })()
 );
 check(

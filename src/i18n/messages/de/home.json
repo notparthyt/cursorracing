@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "Die Strecken und Autos von LibreCorsa, darunter RISE Motordrome und die Prototypen LC26 und LC25, liegen nur auf librecorsa.org: Eine Kopie des Repositorys enthält sie nicht.",
+    "lead": "Die Strecken und Autos von CursorRacing, darunter RISE Motordrome und die Prototypen LC26 und LC25, liegen nur auf librecorsa.org: Eine Kopie des Repositorys enthält sie nicht.",
     "read": "Spiel das Spiel auf <site>librecorsa.org</site>. Zum Mitentwickeln fährt <code>npm run dev</code> RISE Motordrome, den LC26 und den LC25 mit Dateien, die von dort geladen werden; mehr steht in der README."
   },
   "notice": {
@@ -27,7 +27,7 @@
     "unread": "(ungelesene Updates)",
     "sections": "Bereiche",
     "skip": "Zum Inhalt springen",
-    "heading": "LibreCorsa: kostenloser Open-Source-Rennsimulator im Browser",
+    "heading": "CursorRacing: kostenloser Open-Source-Rennsimulator im Browser",
     "drive": "Fahren",
     "prompts": {
       "move": "Bewegen",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Spenden",
-      "hint": "Damit LibreCorsa kostenlos bleibt und die Server laufen",
-      "label": "Spenden: LibreCorsa über das Spendenformular von Buy Me a Coffee unterstützen, das sich über dieser Seite öffnet"
+      "hint": "Damit CursorRacing kostenlos bleibt und die Server laufen",
+      "label": "Spenden: CursorRacing über das Spendenformular von Buy Me a Coffee unterstützen, das sich über dieser Seite öffnet"
     },
     "whatsNew": {
       "intro": "Patch Notes und aktuelle Updates.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Kostenloser Open-Source-Rennsimulator im Browser.",
       "addMod": "Deine Mod hinzufügen",
-      "addModText": "Du hast eine Auto- oder Streckenmod gebaut und möchtest sie in LibreCorsa sehen? Schreib mir eine E-Mail an <mail>{email}</mail> mit einem Link dazu. Jeder Modder wird im Spiel namentlich genannt.",
+      "addModText": "Du hast eine Auto- oder Streckenmod gebaut und möchtest sie in CursorRacing sehen? Schreib mir eine E-Mail an <mail>{email}</mail> mit einem Link dazu. Jeder Modder wird im Spiel namentlich genannt.",
       "modders": "Die Modder",
       "moddersText": "Die Strecken und Autos sind ihr Werk. In den Credits steht, wie jedes davon enthalten ist: mit der Erlaubnis seines Machers, unter der Lizenz, mit der es veröffentlicht wurde, oder ohne angegebene Lizenz. Wenn dir eines gefällt, kannst du dich direkt beim Macher bedanken.",
       "contributors": "Code-Mitwirkende",

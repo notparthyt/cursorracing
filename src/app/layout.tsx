@@ -6,7 +6,7 @@ import { buildIdFromEnv } from "@/lib/build-id";
 import { FORWARD_TO_GAME } from "@/lib/home/forward-to-game";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { LauncherHeartbeat } from "@/components/launcher/LauncherHeartbeat";
-import { AUTHOR_PROFILES, DOCS_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, SUBREDDIT_URL } from "@/lib/site";
+import { AUTHOR_PROFILES, COMMUNITY_URL, DOCS_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 /*
  * The UI fonts ship with the app (Latin subsets, as Google Fonts serves them; SIL OFL 1.1, licences in ./fonts). Geist
@@ -63,8 +63,8 @@ export const metadata: Metadata = {
     "force feedback",
     "WebGL",
   ],
-  authors: [{ name: "KhazP", url: "https://github.com/KhazP" }],
-  creator: "KhazP",
+  authors: [{ name: "NotParthYT", url: "https://github.com/notparthyt" }],
+  creator: "NotParthYT",
   category: "games",
   // The patch notes as RSS (src/app/feed.xml): pages with their own alternates leave it to the home page
   alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: "CursorRacing: What's new" }] } },
@@ -112,9 +112,9 @@ export const viewport: Viewport = {
 const AUTHOR = {
   "@type": "Person",
   "@id": `${SITE_URL}/#author`,
-  name: "KhazP",
-  alternateName: "Alp Yalay",
-  url: "https://github.com/KhazP",
+  name: "NotParthYT",
+  alternateName: "Parth",
+  url: "https://github.com/notparthyt",
   sameAs: AUTHOR_PROFILES,
 };
 const WEBSITE = {
@@ -143,8 +143,7 @@ const GAME = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   license: "https://www.gnu.org/licenses/agpl-3.0.html",
   codeRepository: REPO_URL,
-  // The subreddit too, so search ties r/librecorsa to this site rather than to the sites copying the name
-  sameAs: [REPO_URL, DOCS_URL, SUBREDDIT_URL],
+  sameAs: [REPO_URL, DOCS_URL, COMMUNITY_URL],
   author: { "@id": AUTHOR["@id"] },
   publisher: { "@id": AUTHOR["@id"] },
 };

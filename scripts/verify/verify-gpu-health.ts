@@ -127,6 +127,8 @@ const T0 = 1_800_000_000_000;
   check("no loss, a capable GPU: normal start", !plan0.gentle && !plan0.switchToLow);
   check("no loss, an older Intel chip: gentle, preset kept", safeStartPlan(null, "weak").gentle && !safeStartPlan(null, "weak").switchToLow);
   check("no loss, a CPU rasteriser: gentle", safeStartPlan(null, "software").gentle);
+  check("a two-core CPU starts gently even with a capable GPU", safeStartPlan(null, "ok", 2).gentle);
+  check("four logical processors keep the normal warm-up on a capable GPU", !safeStartPlan(null, "ok", 4).gentle);
   check("no loss, unknown GPU: normal start (no guessing)", !safeStartPlan(null, "unknown").gentle);
 
   // A loss the player saw

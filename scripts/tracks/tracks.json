@@ -990,5 +990,57 @@
       "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
     },
     "type": "permanent"
+  },
+  "silverstone_2024": {
+    "name": "Silverstone Circuit",
+    "layout": "2024 Grand Prix layout",
+    "country": "United Kingdom",
+    "city": "Silverstone, Northamptonshire",
+    "baseAltitudeM": 150,
+    "scale": 1.0071,
+    "trace": [55],
+    "road": [],
+    "kerb": [44, 56],
+    "notRoad": ["grass.001", "grass_NM.001", "sand_new.001", "sand-bordini.001", "top2.001", "top2_NM.001"],
+    "start": [0, -870],
+    "ahead": [10, -870],
+    "waypoints": [[300, 300], [0, 850], [-500, 450], [-300, 100], [0, 0], [360, -110], [-300, -650]],
+    "realLengthM": 5891.0,
+    "credit": {
+      "title": "Silverstone Circuit 2024 layout",
+      "author": "Dave Love SketchFab",
+      "url": "https://sketchfab.com/3d-models/silverstone-circuit-2024-layout-bbaf4b12d5244c76998fd44f771fc0b3",
+      "short": null,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Converted from the model-only GLB; track physics and racing lines generated for this project."
+    },
+    "type": "permanent"
+  },
+  "nurburgring_nordschleife": {
+    "name": "Nürburgring Nordschleife",
+    "layout": "Nordschleife endurance sim layout",
+    "description": "CursorRacing original AI scan of the 20.832 km Nürburgring Nordschleife, prepared as an endurance simulation circuit.",
+    "country": "Germany",
+    "city": "Nürburg, Rhineland-Palatinate",
+    "baseAltitudeM": 550,
+    "scale": 1.0047,
+    "trace": [84],
+    "road": [],
+    "kerb": [],
+    "start": [-502.35, 2371.1],
+    "ahead": [-512.4, 2371.1],
+    "realLengthM": 20832.0,
+    "credit": {
+      "title": "Nürburgring Nordschleife AI scan",
+      "author": "Notparthyt (CursorRacing)",
+      "url": "https://github.com/notparthyt",
+      "short": null,
+      "license": "Original CursorRacing asset",
+      "licenseUrl": "https://github.com/notparthyt",
+      "note": "AI scan supplied by CursorRacing as original project content."
+    },
+    "quality": "original",
+    "type": "permanent"
   }
 }

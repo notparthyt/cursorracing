@@ -1773,7 +1773,7 @@ def update_index(tid, cfg, data):
     m = data['metadata']
     entry = {'id': tid, 'name': cfg['name'], 'layout': cfg['layout'], 'country': cfg['country'], 'city': cfg['city'],
              'lengthM': m['lengthMeters'], 'turns': len(data['turns']), 'direction': m['direction'],
-             'dataUrl': f'/tracks/{tid}/track_data.json', 'credit': m['credit'], 'quality': 'sketchfab',
+             'dataUrl': f'/tracks/{tid}/track_data.json', 'credit': m['credit'], 'quality': cfg.get('quality', 'sketchfab'),
              **({'defaultTimeOfDay': cfg['defaultTimeOfDay']} if cfg.get('defaultTimeOfDay') else {})}
     # `unlisted`: built but not offered (e.g. one material covers the circuit, the other roads, pit lane and
     # paddock, so the traced route is not yet the real layout)

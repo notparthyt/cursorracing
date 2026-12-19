@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} يدويًا",
     "recordDetail": "{boards}: اضغط لعرض الحلبات",
-    "ogDetail": "قاد في LibreCorsa على فيزياء V1",
+    "ogDetail": "قاد في CursorRacing على فيزياء V1",
     "bulbDetailNote": "مساهم بالأفكار: {note}",
     "bulbDetail": "فكرة أو مساهمة مجتمعية",
     "creator": "المُنشئ",
-    "creatorDetail": "صنع LibreCorsa",
+    "creatorDetail": "صنع CursorRacing",
     "supporter": "داعم",
     "supporterMonthly": "داعم شهري",
-    "supporterDetail": "يدعم LibreCorsa",
-    "supporterMonthlyDetail": "يدعم LibreCorsa كل شهر",
+    "supporterDetail": "يدعم CursorRacing",
+    "supporterMonthlyDetail": "يدعم CursorRacing كل شهر",
     "goat": "الأعظم",
     "goatDetail": "السائق الأكثر تتويجًا في قاعة المشاهير. يتقاسمه المتعادلون في الصدارة.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "تعمل بفيزياء 2026، لذا تتصرف كسيارة 2026 وليس كما كانت في موسمها الأصلي.",
     "modBadge": "مود",
     "mod": "المودات المثبتة",
-    "modDetail": "من حزمة مود ثبّتها، على أحد نماذج المركبات في اللعبة. لم يفحصها LibreCorsa، ولا تدخل لفاتها لوحات الأزمنة على الإنترنت."
+    "modDetail": "من حزمة مود ثبّتها، على أحد نماذج المركبات في اللعبة. لم يفحصها CursorRacing، ولا تدخل لفاتها لوحات الأزمنة على الإنترنت."
   },
   "physicsCheck": {
     "amgGt3": "فيزياؤها مُتحقَّق منها بمقارنتها ببيانات القياس عن بُعد لسيارة GT3 Evo حقيقية.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "أصلية",
-    "original": "حلبات LibreCorsa الأصلية",
-    "originalDetail": "مصممة خصيصًا لـ LibreCorsa بأسطح وأرصفة وارتفاعات ومشاهد محيطة خاصة بها.",
+    "original": "حلبات CursorRacing الأصلية",
+    "originalDetail": "مصممة خصيصًا لـ CursorRacing بأسطح وأرصفة وارتفاعات ومشاهد محيطة خاصة بها.",
     "simBadge": "بمعيار المحاكاة",
     "sim": "حلبات بمعيار المحاكاة",
     "simDetail": "حلبة محاكاة مبنية يدويًا بأسطح وأرصفة وحواجز وفيزياء طريق مخصصة.",
@@ -295,7 +295,7 @@
     "scanDetail": "محوّلة تلقائيًا من نموذج ثلاثي الأبعاد أنشأه أفراد من المجتمع: يُستخلص الطريق والأرصفة ومناطق الأمان والحواجز من الشبكة المضلعة، لذا قد تختلف التفاصيل عن الحلبة الواقعية.",
     "modBadge": "مود",
     "mod": "المودات المثبتة",
-    "modDetail": "من حزمة مود ثبّتها. لم يفحصها LibreCorsa، ولا تدخل لفاتها لوحات الأزمنة على الإنترنت."
+    "modDetail": "من حزمة مود ثبّتها. لم يفحصها CursorRacing، ولا تدخل لفاتها لوحات الأزمنة على الإنترنت."
   },
   "circuitType": {
     "permanent": "دائمة",
@@ -897,9 +897,9 @@
     "raceStarted": "بدأ هذا السباق بدونك. انضم إلى السباق التالي.",
     "raceTaken": "أنت مشارك بالفعل في هذا السباق في نافذة أخرى.",
     "raceBad": "تعذر الانضمام إلى السباق. أعد تحميل اللعبة وحاول مجددًا.",
-    "raceUpdate": "تم تحديث LibreCorsa. أعد تحميل الصفحة للانضمام إلى السباق.",
+    "raceUpdate": "تم تحديث CursorRacing. أعد تحميل الصفحة للانضمام إلى السباق.",
     "raceBanned": "لا يمكنك الانضمام إلى السباقات عبر الإنترنت.",
-    "versionMismatch": "تعمل هذه الغرفة بإصدار آخر من LibreCorsa. يحتاج الجميع فيها إلى إعادة تحميل الصفحة.",
+    "versionMismatch": "تعمل هذه الغرفة بإصدار آخر من CursorRacing. يحتاج الجميع فيها إلى إعادة تحميل الصفحة.",
     "roomServerUnreachable": "تعذر الوصول إلى خادم الغرف. تحقق من اتصالك وأعد المحاولة، أو استخدم الاتصال اليدوي ضمن متقدم.",
     "idle": "استضف غرفة وأرسل الرابط، أو انضم باستخدام رمز صديق.",
     "openingRoom": "جارٍ فتح الغرفة {code}…",
@@ -931,15 +931,15 @@
     "kickedByHost": "أزالَك المضيف من الغرفة."
   },
   "downloads": {
-    "windowsZipNote": "فُكّ الضغط في أي مكان تستطيع الكتابة فيه (غير Program Files) وشغّل LibreCorsa.exe في مجلد LibreCorsa. إلى أن يُعتمد توقيع الشيفرة عبر SignPath Foundation، قد يوقفه SmartScreen: انقر «مزيد من المعلومات» ثم «التشغيل على أي حال».",
+    "windowsZipNote": "فُكّ الضغط في أي مكان تستطيع الكتابة فيه (غير Program Files) وشغّل CursorRacing.exe في مجلد CursorRacing. إلى أن يُعتمد توقيع الشيفرة عبر SignPath Foundation، قد يوقفه SmartScreen: انقر «مزيد من المعلومات» ثم «التشغيل على أي حال».",
     "windowsZipLabel": "تنزيل .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "افتح ملف .dmg واسحب LibreCorsa إلى «التطبيقات». وثّقته Apple، لذا يفتحه macOS كأي تطبيق آخر.",
+    "macosDmgNote": "افتح ملف .dmg واسحب CursorRacing إلى «التطبيقات». وثّقته Apple، لذا يفتحه macOS كأي تطبيق آخر.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "أجهزة Mac بشرائح Apple Silicon",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "أجهزة Mac بمعالجات Intel x64",
-    "linuxTarNote": "فُكّ الحزمة في أي مكان وشغّل librecorsa في مجلد LibreCorsa. عند أول تشغيل يُضاف LibreCorsa إلى قائمة تطبيقاتك:",
+    "linuxTarNote": "فُكّ الحزمة في أي مكان وشغّل librecorsa في مجلد CursorRacing. عند أول تشغيل يُضاف CursorRacing إلى قائمة تطبيقاتك:",
     "linuxTarLabel": "تنزيل .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "ملف APK موقّع للإصدار. اسمح بالتثبيت من متصفحك عند الطلب؛ يتحقق التطبيق من librecorsa.org ويفتح دون شريط عنوان.",
@@ -1053,7 +1053,7 @@
     "retry": "إعادة المحاولة"
   },
   "browserSupport": {
-    "title": "لا يستطيع هذا المتصفح تشغيل LibreCorsa",
+    "title": "لا يستطيع هذا المتصفح تشغيل CursorRacing",
     "missing": "ينقصه ما تحتاجه اللعبة لتبدأ:",
     "webgl2": "WebGL 2، للرسومات ثلاثية الأبعاد",
     "wasm": "WebAssembly، الذي يفك ضغط السيارات والحلبات",

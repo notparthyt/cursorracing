@@ -30,7 +30,7 @@
     "cancelJoin": "取消",
     "practise": "开赛前自由练习",
     "practiseHint": "等待期间可用本场赛事的赛道与车款练习。发车灯亮起前 30 秒会将你送上发车位。",
-    "donations": "在线比赛运行在由赞助帮忙负担费用的服务器上。<link>赞助 LibreCorsa</link>"
+    "donations": "在线比赛运行在由赞助帮忙负担费用的服务器上。<link>赞助 CursorRacing</link>"
   },
   "raceRules": {
     "region": "赛事规则",
@@ -305,7 +305,7 @@
       "newRoom": "建立新房间",
       "codeTooShort": "请输入至少 3 个字元。",
       "joinFailed": "无法加入该房间，请确认代码无误。",
-      "shareTitle": "LibreCorsa 赛事",
+      "shareTitle": "CursorRacing 赛事",
       "shareText": "一起来加入我的比赛",
       "racingAs": "目前参赛身分：{name}",
       "edit": "编辑"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "让 LibreCorsa 保持免费，并支持模组作者",
+    "title": "让 CursorRacing 保持免费，并支持模组作者",
     "body": "捐款让线上赛事和圈速榜持续运作，而车辆与赛道都出自模组作者之手。",
     "monthly": "按月赞助",
     "donate": "赞助",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "录制声音时，重播会以正常速度播放。随后逐帧录制画面。",
       "ready": "片段已完成（{size} MB）。",
       "share": "分享",
-      "shareTitle": "LibreCorsa 重播",
+      "shareTitle": "CursorRacing 重播",
       "save": "保存",
       "stopped": "录制在结束前中断了：重播已关闭。未保存任何内容。",
       "failed": "此浏览器无法录制片段。未保存任何内容。",

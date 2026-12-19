@@ -274,7 +274,7 @@
     },
     "customRotationHint": "Saisissez le chiffre exact du logiciel de votre volant, pour que le volant à l’écran tourne avec le vôtre",
     "rotationExact": "Degrés",
-    "supportLine": "LibreCorsa est gratuit. S’il se conduit bien avec votre volant, un don l’aide à le rester. <link>Soutenir LibreCorsa</link>"
+    "supportLine": "CursorRacing est gratuit. S’il se conduit bien avec votre volant, un don l’aide à le rester. <link>Soutenir CursorRacing</link>"
   },
   "pedals": {
     "title": "Pédales",

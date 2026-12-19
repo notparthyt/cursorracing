@@ -274,7 +274,7 @@
     },
     "customRotationHint": "输入方向盘官方软件中的精确数值，屏幕上的方向盘就会跟着你的方向盘转动",
     "rotationExact": "度数",
-    "supportLine": "LibreCorsa 是免费的。如果用你的方向盘开起来顺手，赞助能帮它保持下去。<link>赞助 LibreCorsa</link>"
+    "supportLine": "CursorRacing 是免费的。如果用你的方向盘开起来顺手，赞助能帮它保持下去。<link>赞助 CursorRacing</link>"
   },
   "pedals": {
     "title": "踏板",

@@ -30,7 +30,7 @@
     "cancelJoin": "Annulla",
     "practise": "Allenati fino al via",
     "practiseHint": "Guida sul circuito e con l’auto della gara mentre aspetti. Vai in griglia 30 s prima del semaforo.",
-    "donations": "Le gare online girano su server che le donazioni aiutano a pagare. <link>Sostieni LibreCorsa</link>"
+    "donations": "Le gare online girano su server che le donazioni aiutano a pagare. <link>Sostieni CursorRacing</link>"
   },
   "raceRules": {
     "region": "Regole di gara",
@@ -305,7 +305,7 @@
       "newRoom": "Nuova stanza",
       "codeTooShort": "Inserisci almeno 3 caratteri.",
       "joinFailed": "Impossibile unirsi a quella stanza. Controlla il codice.",
-      "shareTitle": "Gara su LibreCorsa",
+      "shareTitle": "Gara su CursorRacing",
       "shareText": "Unisciti alla mia gara",
       "racingAs": "In gara come {name}",
       "edit": "Modifica"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "Mantieni LibreCorsa gratuito e sostieni i modder",
+    "title": "Mantieni CursorRacing gratuito e sostieni i modder",
     "body": "Le donazioni tengono attive le gare online e le classifiche, e auto e circuiti sono opera dei modder.",
     "monthly": "Sostieni ogni mese",
     "donate": "Dona",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "Il replay scorre a velocità normale mentre se ne registra il suono. Poi si registra l’immagine, fotogramma per fotogramma.",
       "ready": "La clip è pronta ({size} MB).",
       "share": "Condividi",
-      "shareTitle": "Replay di LibreCorsa",
+      "shareTitle": "Replay di CursorRacing",
       "save": "Salva",
       "stopped": "La registrazione si è interrotta prima della fine: il replay è stato chiuso. Non è stato salvato nulla.",
       "failed": "Questo browser non è riuscito a registrare la clip. Non è stato salvato nulla.",

@@ -30,7 +30,7 @@
     "cancelJoin": "İptal",
     "practise": "Başlangıca kadar antrenman yap",
     "practiseHint": "Beklerken yarışın pistinde, yarışın aracıyla sür. Işıklardan 30 sn önce gride alınırsın.",
-    "donations": "Çevrim içi yarışlar, masraflarına bağışların katkı sağladığı sunucularda çalışır. <link>LibreCorsa’yı destekle</link>"
+    "donations": "Çevrim içi yarışlar, masraflarına bağışların katkı sağladığı sunucularda çalışır. <link>CursorRacing’yı destekle</link>"
   },
   "raceRules": {
     "region": "Yarış kuralları",
@@ -305,7 +305,7 @@
       "newRoom": "Yeni oda",
       "codeTooShort": "En az 3 karakter gir.",
       "joinFailed": "Bu odaya katılınamadı. Kodu kontrol et.",
-      "shareTitle": "LibreCorsa yarışı",
+      "shareTitle": "CursorRacing yarışı",
       "shareText": "Yarışıma katıl",
       "racingAs": "{name} olarak yarışıyorsun",
       "edit": "Düzenle"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "LibreCorsa’yı ücretsiz tut, mod yapımcılarını destekle",
+    "title": "CursorRacing’yı ücretsiz tut, mod yapımcılarını destekle",
     "body": "Bağışlar çevrimiçi yarışları ve tur tablolarını ayakta tutar; araçlar ve pistler ise mod yapımcılarının eseri.",
     "monthly": "Aylık destek ol",
     "donate": "Bağış yap",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "Ses kaydedilirken tekrar normal hızda oynar. Ardından görüntü kare kare kaydedilir.",
       "ready": "Klip hazır ({size} MB).",
       "share": "Paylaş",
-      "shareTitle": "LibreCorsa tekrarı",
+      "shareTitle": "CursorRacing tekrarı",
       "save": "Kaydet",
       "stopped": "Kayıt bitmeden durdu: tekrar kapatıldı. Hiçbir şey kaydedilmedi.",
       "failed": "Bu tarayıcı klibi kaydedemedi. Hiçbir şey kaydedilmedi.",

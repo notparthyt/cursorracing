@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} thủ công",
     "recordDetail": "{boards}: chạm để xem đường đua",
-    "ogDetail": "Đã lái LibreCorsa trên Vật lý V1",
+    "ogDetail": "Đã lái CursorRacing trên Vật lý V1",
     "bulbDetailNote": "Đóng góp ý tưởng: {note}",
     "bulbDetail": "Ý tưởng hoặc đóng góp cho cộng đồng",
     "creator": "Người tạo",
-    "creatorDetail": "Đã tạo ra LibreCorsa",
+    "creatorDetail": "Đã tạo ra CursorRacing",
     "supporter": "Người ủng hộ",
     "supporterMonthly": "Người ủng hộ hằng tháng",
-    "supporterDetail": "Ủng hộ LibreCorsa",
-    "supporterMonthlyDetail": "Ủng hộ LibreCorsa mỗi tháng",
+    "supporterDetail": "Ủng hộ CursorRacing",
+    "supporterMonthlyDetail": "Ủng hộ CursorRacing mỗi tháng",
     "goat": "GOAT",
     "goatDetail": "Tay đua giàu thành tích nhất Đại sảnh Danh vọng. Nếu đồng hạng đầu, tất cả cùng nhận huy hiệu.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "Chạy trên mô hình vật lý 2026, nên cảm giác lái giống xe năm 2026 hơn là như ở mùa giải gốc của nó.",
     "modBadge": "MOD",
     "mod": "Mod đã cài",
-    "modDetail": "Từ gói mod bạn đã cài, dùng một trong các mô hình xe của trò chơi. LibreCorsa chưa kiểm tra gói này và thành tích vòng sẽ không xuất hiện trên bảng xếp hạng trực tuyến."
+    "modDetail": "Từ gói mod bạn đã cài, dùng một trong các mô hình xe của trò chơi. CursorRacing chưa kiểm tra gói này và thành tích vòng sẽ không xuất hiện trên bảng xếp hạng trực tuyến."
   },
   "physicsCheck": {
     "amgGt3": "Mô hình vật lý được đối chiếu với dữ liệu đo từ xa của một chiếc GT3 Evo thật.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "Nguyên bản",
-    "original": "Đường đua nguyên bản LibreCorsa",
-    "originalDetail": "Được xây dựng riêng cho LibreCorsa với mặt đường, gờ lề, độ cao địa hình và cảnh quan ven đường riêng.",
+    "original": "Đường đua nguyên bản CursorRacing",
+    "originalDetail": "Được xây dựng riêng cho CursorRacing với mặt đường, gờ lề, độ cao địa hình và cảnh quan ven đường riêng.",
     "simBadge": "Chuẩn mô phỏng",
     "sim": "Đường đua chuẩn mô phỏng",
     "simDetail": "Đường đua mô phỏng được dựng thủ công với lưới mặt đường, gờ lề, rào chắn và vật lý bề mặt riêng.",
@@ -295,7 +295,7 @@
     "scanDetail": "Chuyển đổi tự động từ mô hình 3D cộng đồng: mặt đường, gờ lề, vùng thoát hiểm và rào chắn được dựng lại từ lưới nên chi tiết có thể khác ngoài đời thực.",
     "modBadge": "MOD",
     "mod": "Mod đã cài",
-    "modDetail": "Từ gói mod bạn đã cài. LibreCorsa chưa kiểm tra gói này và thành tích vòng sẽ không xuất hiện trên bảng xếp hạng trực tuyến."
+    "modDetail": "Từ gói mod bạn đã cài. CursorRacing chưa kiểm tra gói này và thành tích vòng sẽ không xuất hiện trên bảng xếp hạng trực tuyến."
   },
   "circuitType": {
     "permanent": "Cố định",
@@ -897,9 +897,9 @@
     "raceStarted": "Cuộc đua đó đã bắt đầu mà chưa có bạn. Hãy tham gia lượt tiếp theo.",
     "raceTaken": "Bạn đã ở trong cuộc đua này ở một cửa sổ khác.",
     "raceBad": "Không thể tham gia cuộc đua. Hãy tải lại game và thử lại.",
-    "raceUpdate": "LibreCorsa vừa được cập nhật. Hãy tải lại trang để tham gia cuộc đua.",
+    "raceUpdate": "CursorRacing vừa được cập nhật. Hãy tải lại trang để tham gia cuộc đua.",
     "raceBanned": "Bạn không thể tham gia các cuộc đua trực tuyến.",
-    "versionMismatch": "Phòng này đang chạy phiên bản LibreCorsa khác. Mọi người trong phòng cần tải lại trang.",
+    "versionMismatch": "Phòng này đang chạy phiên bản CursorRacing khác. Mọi người trong phòng cần tải lại trang.",
     "roomServerUnreachable": "Không thể kết nối tới máy chủ phòng. Hãy kiểm tra kết nối và thử lại, hoặc dùng kết nối thủ công trong mục Nâng cao.",
     "idle": "Tạo phòng và gửi liên kết, hoặc tham gia bằng mã của bạn bè.",
     "openingRoom": "Đang mở phòng {code}…",
@@ -931,15 +931,15 @@
     "kickedByHost": "Chủ phòng đã mời bạn ra khỏi phòng."
   },
   "downloads": {
-    "windowsZipNote": "Giải nén vào bất kỳ thư mục nào có quyền ghi (không phải Program Files) rồi chạy LibreCorsa.exe trong thư mục LibreCorsa. Cho đến khi việc ký mã qua SignPath Foundation được duyệt, SmartScreen có thể chặn tệp: nhấp Thông tin thêm, rồi chọn Vẫn chạy.",
+    "windowsZipNote": "Giải nén vào bất kỳ thư mục nào có quyền ghi (không phải Program Files) rồi chạy CursorRacing.exe trong thư mục CursorRacing. Cho đến khi việc ký mã qua SignPath Foundation được duyệt, SmartScreen có thể chặn tệp: nhấp Thông tin thêm, rồi chọn Vẫn chạy.",
     "windowsZipLabel": "Tải xuống .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "Mở tệp .dmg và kéo LibreCorsa vào Ứng dụng. Apple đã công chứng ứng dụng này, nên macOS mở nó như mọi ứng dụng khác.",
+    "macosDmgNote": "Mở tệp .dmg và kéo CursorRacing vào Ứng dụng. Apple đã công chứng ứng dụng này, nên macOS mở nó như mọi ứng dụng khác.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Máy Mac chip Apple Silicon",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Máy Mac Intel x64",
-    "linuxTarNote": "Giải nén vào bất kỳ đâu rồi chạy librecorsa trong thư mục LibreCorsa. Lần khởi chạy đầu tiên sẽ thêm LibreCorsa vào menu ứng dụng của bạn:",
+    "linuxTarNote": "Giải nén vào bất kỳ đâu rồi chạy librecorsa trong thư mục CursorRacing. Lần khởi chạy đầu tiên sẽ thêm CursorRacing vào menu ứng dụng của bạn:",
     "linuxTarLabel": "Tải xuống .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "Tệp APK phát hành đã ký số. Cho phép cài đặt từ trình duyệt khi được hỏi; ứng dụng xác thực với librecorsa.org và mở không có thanh địa chỉ.",
@@ -1053,7 +1053,7 @@
     "retry": "Thử lại"
   },
   "browserSupport": {
-    "title": "Trình duyệt này không chạy được LibreCorsa",
+    "title": "Trình duyệt này không chạy được CursorRacing",
     "missing": "Trình duyệt thiếu những gì game cần để khởi động:",
     "webgl2": "WebGL 2, cho đồ họa 3D",
     "wasm": "WebAssembly, dùng để giải nén xe và đường đua",

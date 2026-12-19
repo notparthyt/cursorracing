@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "I circuiti e le auto di LibreCorsa, tra cui RISE Motordrome e i prototipi LC26 e LC25, sono disponibili solo su librecorsa.org: una copia del repository non li contiene.",
+    "lead": "I circuiti e le auto di CursorRacing, tra cui RISE Motordrome e i prototipi LC26 e LC25, sono disponibili solo su librecorsa.org: una copia del repository non li contiene.",
     "read": "Gioca su <site>librecorsa.org</site>. Per lavorare al gioco, <code>npm run dev</code> fa girare RISE Motordrome, la LC26 e la LC25 con i loro file scaricati da lì; il README spiega di più."
   },
   "notice": {
@@ -27,7 +27,7 @@
     "unread": "(aggiornamenti non letti)",
     "sections": "Sezioni",
     "skip": "Vai al contenuto",
-    "heading": "LibreCorsa: simulatore di corse open source e gratuito nel browser",
+    "heading": "CursorRacing: simulatore di corse open source e gratuito nel browser",
     "drive": "Guida",
     "prompts": {
       "move": "Muovi",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Dona",
-      "hint": "Per tenere LibreCorsa gratuito e i server accesi",
-      "label": "Dona: sostieni LibreCorsa con il modulo di Buy Me a Coffee, che si apre sopra questa pagina"
+      "hint": "Per tenere CursorRacing gratuito e i server accesi",
+      "label": "Dona: sostieni CursorRacing con il modulo di Buy Me a Coffee, che si apre sopra questa pagina"
     },
     "whatsNew": {
       "intro": "Note di rilascio e ultimi aggiornamenti.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Simulatore di corse gratuito e open source nel browser.",
       "addMod": "Aggiungi la tua mod",
-      "addModText": "Hai creato una mod di un’auto o di una pista e vuoi vederla in LibreCorsa? Scrivimi a <mail>{email}</mail> con un link. Ogni modder è citato per nome nel gioco.",
+      "addModText": "Hai creato una mod di un’auto o di una pista e vuoi vederla in CursorRacing? Scrivimi a <mail>{email}</mail> con un link. Ogni modder è citato per nome nel gioco.",
       "modders": "I modder",
       "moddersText": "Circuiti e auto sono opera loro. I crediti indicano come è incluso ciascuno: con il permesso di chi l’ha creato, con la licenza con cui è stato pubblicato o senza licenza indicata. Se ne apprezzi uno, puoi ringraziare direttamente chi l’ha creato.",
       "contributors": "Contributori al codice",

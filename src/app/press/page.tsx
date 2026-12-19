@@ -19,7 +19,7 @@ import {
   RISE_PRESS_KIT_ZIP,
   RISE_RENDERS,
 } from "@/lib/press";
-import { DOCS_URL, PRESS_EMAIL, REPO_URL, SITE_NAME, SUBREDDIT_NAME, SUBREDDIT_URL } from "@/lib/site";
+import { DOCS_URL, PRESS_EMAIL, REPO_SOURCE_URL, SITE_NAME, SUBREDDIT_NAME, SUBREDDIT_URL } from "@/lib/site";
 import { CoverageList } from "./CoverageList";
 import { CreatorList } from "./CreatorList";
 import { PlayerNumbers } from "./PlayerNumbers";
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 const TRAILER_URL = "/media/librecorsa-trailer.mp4";
 
 const FACTS: [string, React.ReactNode][] = [
-  ["Developer", "Alp Yalay, solo"],
+  ["Developer", "NotParthYT"],
   ["Released", "October 2026, free to play in the browser"],
   ["Plays on", "Any modern browser (computer, phone or tablet), plus desktop and Android apps"],
   ["Controls", "Keyboard, gamepad, touch or a force-feedback wheel"],
@@ -64,19 +64,19 @@ const FACTS: [string, React.ReactNode][] = [
   [
     "Website",
     <Link key="site" href="/" translate="no" className={TEXT_LINK}>
-      librecorsa.org
+      CursorRacing
     </Link>,
   ],
   [
     "Source",
-    <a key="src" href={REPO_URL} translate="no" className={TEXT_LINK}>
-      github.com/librecorsa/librecorsa
+    <a key="src" href={REPO_SOURCE_URL} translate="no" className={TEXT_LINK}>
+      Open source project repository
     </a>,
   ],
   [
     "Docs",
     <a key="docs" href={DOCS_URL} translate="no" className={TEXT_LINK}>
-      docs.librecorsa.org
+      CursorRacing documentation
     </a>,
   ],
   [
@@ -232,18 +232,18 @@ export default function PressPage() {
         {articles.length ? (
           <CoverageList items={articles} />
         ) : (
-          <p className={READ}>Nothing yet. If you write about LibreCorsa or film it, tell me and I’ll add it here.</p>
+          <p className={READ}>Nothing yet. If you write about CursorRacing or film it, send it to us and we’ll add it here.</p>
         )}
       </SiteSection>
 
       {videos.length ? (
         <SiteSection id="creators" title="Creators">
           <p className={READ}>
-            Videos other people have made about LibreCorsa. Making one yourself? Use anything in the{" "}
+            Videos other people have made about CursorRacing. Making one yourself? Use anything in the{" "}
             <a href="#kit" className={TEXT_LINK}>
               press kit
             </a>
-            , put librecorsa.org in your caption or description so viewers find the real site, and send me the link at{" "}
+            , put CursorRacing in your caption or description so viewers find the game, and send us the link at{" "}
             <a href={`mailto:${PRESS_EMAIL}`} translate="no" className={TEXT_LINK}>
               {PRESS_EMAIL}
             </a>
@@ -327,7 +327,7 @@ export default function PressPage() {
                   </li>
                 ))}
               </ul>
-              <p className="lc-hint m-0 text-[13px]">Use these freely when writing about LibreCorsa. Please keep the logo’s colours as they are.</p>
+              <p className="lc-hint m-0 text-[13px]">Use these assets when writing about CursorRacing. Please keep the original colours.</p>
             </section>
           </div>
         </div>
@@ -335,7 +335,7 @@ export default function PressPage() {
         <div className="grid gap-3 lg:grid-cols-2">
           <div className={`${CARD} flex flex-col gap-4 p-4.5 sm:p-6`}>
             <p className="lc-body m-0 text-[16px] leading-[1.6]">
-              LibreCorsa is a free racing simulator that runs in a web browser, with nothing to install. You drive 15 cars across
+              CursorRacing by NotParthYT is a free racing simulator that runs in a web browser, with nothing to install. You drive 15 cars across
               five classes (2026, 2025 and 2007 open-wheelers, GT3 cars, prototypes, classics and road cars) on 20 circuits and two hill
               climbs, in the dry or the rain, by day or at night. Work through a career ladder, take on weekly and permanent time
               trials, race AI drivers, set lap times against players around the world, or race friends online. It plays with a
@@ -343,7 +343,7 @@ export default function PressPage() {
               source.
             </p>
             <p className="lc-hint m-0 text-[13px]">
-              LibreCorsa is an independent fan project. It is not affiliated with Formula 1, the FIA, any team or any circuit.
+              CursorRacing is an independent racing game. It is not affiliated with Formula 1, the FIA, any team or any circuit.
             </p>
           </div>
 

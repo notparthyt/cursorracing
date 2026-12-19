@@ -266,6 +266,8 @@ export interface RenderPlan {
   farCars?: boolean;
   /** Shorter trackside scenery draw distance: tighter foliage LOD switch distances and thinner instanced trees */
   shortScenery?: boolean;
+  /** Keep all scenery instances and their full tile reach while low-cost effects are active. */
+  fullScenery?: boolean;
 }
 
 export interface PlanOptions {
@@ -339,7 +341,7 @@ export function presetPlan(quality: GraphicsQuality, renderScale: number, opts?:
 
 /**
  * A fixed low-cost profile for handhelds and constrained devices. Sharp Low keeps the preset's 1.5x pixel-ratio cap,
- * and renderScale is passed through unchanged, so enabling this profile never lowers the selected render resolution.
+ * renderScale is passed through unchanged, and the full circuit scenery stays available.
  */
 export function mobileOptimizedPlan(renderScale: number, sharpen: boolean): RenderPlan {
   return {
@@ -355,7 +357,7 @@ export function mobileOptimizedPlan(renderScale: number, sharpen: boolean): Rend
     sharpen,
     halfMirrors: true,
     farCars: true,
-    shortScenery: true,
+    fullScenery: true,
   };
 }
 
@@ -981,7 +983,8 @@ const samePlan = (a: RenderPlan, b: RenderPlan) =>
   Boolean(a.sharpen) === Boolean(b.sharpen) &&
   Boolean(a.halfMirrors) === Boolean(b.halfMirrors) &&
   Boolean(a.farCars) === Boolean(b.farCars) &&
-  Boolean(a.shortScenery) === Boolean(b.shortScenery);
+  Boolean(a.shortScenery) === Boolean(b.shortScenery) &&
+  Boolean(a.fullScenery) === Boolean(b.fullScenery);
 
 /** The rungs that change something for this preset and render scale, in order: level n has the first n on */
 export function ladderFor(quality: GraphicsQuality, renderScale: number, opts?: PlanOptions): readonly Rung[] {

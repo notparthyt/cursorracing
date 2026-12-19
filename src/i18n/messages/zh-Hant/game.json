@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} 項手動頒發",
     "recordDetail": "{boards}：點擊檢視賽道",
-    "ogDetail": "曾於物理 V1 駕駛 LibreCorsa",
+    "ogDetail": "曾於物理 V1 駕駛 CursorRacing",
     "bulbDetailNote": "點子貢獻者：{note}",
     "bulbDetail": "點子或社群貢獻",
     "creator": "創作者",
-    "creatorDetail": "打造了 LibreCorsa",
+    "creatorDetail": "打造了 CursorRacing",
     "supporter": "贊助者",
     "supporterMonthly": "每月贊助者",
-    "supporterDetail": "贊助 LibreCorsa",
-    "supporterMonthlyDetail": "每月贊助 LibreCorsa",
+    "supporterDetail": "贊助 CursorRacing",
+    "supporterMonthlyDetail": "每月贊助 CursorRacing",
     "goat": "GOAT",
     "goatDetail": "名人堂中獎牌最多的車手。並列榜首時，所有並列者共享此徽章。",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "採用 2026 物理模型，因此操控感受近似 2026 賽車，而非該車款當年的實際手感。",
     "modBadge": "模組",
     "mod": "已安裝的模組",
-    "modDetail": "來自你安裝的模組套件，套用於遊戲內的車輛模型。LibreCorsa 尚未驗證此模組，其單圈紀錄不會上傳至線上圈速榜。"
+    "modDetail": "來自你安裝的模組套件，套用於遊戲內的車輛模型。CursorRacing 尚未驗證此模組，其單圈紀錄不會上傳至線上圈速榜。"
   },
   "physicsCheck": {
     "amgGt3": "其物理模型已對照真實 GT3 Evo 的遙測數據校驗。",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "原創",
-    "original": "LibreCorsa 原創賽道",
-    "originalDetail": "專為 LibreCorsa 打造，具備專屬路面、路緣石、高低起伏與場邊景觀。",
+    "original": "CursorRacing 原創賽道",
+    "originalDetail": "專為 CursorRacing 打造，具備專屬路面、路緣石、高低起伏與場邊景觀。",
     "simBadge": "擬真級",
     "sim": "擬真級賽道",
     "simDetail": "手工打造的模擬賽道，擁有專屬道路、路緣石、護欄網格與路面物理。",
@@ -295,7 +295,7 @@
     "scanDetail": "由社群 3D 模型自動轉換：道路、路緣石、緩衝區與護欄皆自網格擷取，細節可能與真實場地略有差異。",
     "modBadge": "模組",
     "mod": "已安裝的模組",
-    "modDetail": "來自你安裝的模組套件。LibreCorsa 尚未驗證此模組，其單圈紀錄不會上傳至線上圈速榜。"
+    "modDetail": "來自你安裝的模組套件。CursorRacing 尚未驗證此模組，其單圈紀錄不會上傳至線上圈速榜。"
   },
   "circuitType": {
     "permanent": "常設賽道",
@@ -897,9 +897,9 @@
     "raceStarted": "該場賽事已經開始，請加入下一場。",
     "raceTaken": "你已在另一個視窗中參與這場賽事。",
     "raceBad": "無法加入賽事，請重新載入遊戲後再試。",
-    "raceUpdate": "LibreCorsa 已更新，請重新整理頁面以加入賽事。",
+    "raceUpdate": "CursorRacing 已更新，請重新整理頁面以加入賽事。",
     "raceBanned": "你無法加入線上賽事。",
-    "versionMismatch": "此房間執行不同版本的 LibreCorsa，房內所有人都需要重新整理頁面。",
+    "versionMismatch": "此房間執行不同版本的 CursorRacing，房內所有人都需要重新整理頁面。",
     "roomServerUnreachable": "無法連線至房間伺服器。請檢查網路連線後重試，或改用「進階」中的手動連線。",
     "idle": "建立房間並分享連結，或輸入好友代碼加入。",
     "openingRoom": "正在建立房間 {code}……",
@@ -931,15 +931,15 @@
     "kickedByHost": "房主已將你移出房間。"
   },
   "downloads": {
-    "windowsZipNote": "解壓縮至任何可寫入的位置（請勿放在 Program Files），並執行 LibreCorsa 資料夾內的 LibreCorsa.exe。在透過 SignPath Foundation 申請的程式碼簽章核准前，SmartScreen 可能會跳出警告：請點選「其他資訊」，再按「仍要執行」。",
+    "windowsZipNote": "解壓縮至任何可寫入的位置（請勿放在 Program Files），並執行 CursorRacing 資料夾內的 CursorRacing.exe。在透過 SignPath Foundation 申請的程式碼簽章核准前，SmartScreen 可能會跳出警告：請點選「其他資訊」，再按「仍要執行」。",
     "windowsZipLabel": "下載 .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "開啟 .dmg 並將 LibreCorsa 拖曳至「應用程式」。它已通過 Apple 公證，macOS 會像開啟其他 App 一樣直接開啟。",
+    "macosDmgNote": "開啟 .dmg 並將 CursorRacing 拖曳至「應用程式」。它已通過 Apple 公證，macOS 會像開啟其他 App 一樣直接開啟。",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Apple Silicon Mac",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Intel x64 Mac",
-    "linuxTarNote": "解壓縮至任意位置，並執行 LibreCorsa 資料夾內的 librecorsa。首次啟動時會將 LibreCorsa 加入你的應用程式選單：",
+    "linuxTarNote": "解壓縮至任意位置，並執行 CursorRacing 資料夾內的 librecorsa。首次啟動時會將 CursorRacing 加入你的應用程式選單：",
     "linuxTarLabel": "下載 .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "已簽章的正式版 APK。出現提示時請允許瀏覽器安裝；安裝檔會與 librecorsa.org 驗證並以無網址列模式開啟。",
@@ -1053,7 +1053,7 @@
     "retry": "重試"
   },
   "browserSupport": {
-    "title": "此瀏覽器無法執行 LibreCorsa",
+    "title": "此瀏覽器無法執行 CursorRacing",
     "missing": "它缺少遊戲啟動所需的功能：",
     "webgl2": "WebGL 2，用於 3D 畫面",
     "wasm": "WebAssembly，用於解壓縮車輛與賽道",

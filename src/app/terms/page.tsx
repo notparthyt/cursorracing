@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEAD, READ, SiteIntro, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
-import { CONTACT_EMAIL, REPO_URL, SITE_NAME, TAKEDOWN_URL } from "@/lib/site";
+import { CONTACT_EMAIL, REPO_FILE_URL, REPO_URL, SITE_NAME, TAKEDOWN_URL } from "@/lib/site";
 
-// Plain-language terms for librecorsa.org, its online features and the apps.
+// Plain-language terms for CursorRacing, its online features and the apps.
 // Keep this page in sync with what the site and online API actually do.
 const DESCRIPTION = "Terms for using CursorRacing, its online boards, open races, accounts and apps.";
 const UPDATED = "1 December 2026";
@@ -24,7 +24,7 @@ export default function TermsPage() {
     <SitePage>
       <SiteIntro title="Terms of service">
         <p className={LEAD}>
-          These are the terms for using librecorsa.org, its online features (lap boards, open races, multiplayer rooms
+          These are the terms for using CursorRacing, its online features (lap boards, open races, multiplayer rooms
           and optional accounts) and the CursorRacing apps. By playing online or creating an account, you agree to them.
         </p>
         <p className="lc-hint m-0">Last changed {UPDATED}</p>
@@ -32,18 +32,23 @@ export default function TermsPage() {
 
       <SiteSection id="game" title="The game and its licences">
         <p className={READ}>
-          CursorRacing is free and made as an independent, non-commercial project by Alp Yalay. Its source code is
+          CursorRacing by NotParthYT is an independent, non-commercial project. This repository is derived from LibreCorsa;
+          its upstream attribution and license history are recorded in{" "}
+          <a href={REPO_FILE_URL("CREDITS.md")} className={TEXT_LINK}>
+            CREDITS.md
+          </a>
+          . Its source code is
           licensed under the{" "}
-          <a href={`${REPO_URL}/blob/main/LICENSE`} className={TEXT_LINK}>
+          <a href={REPO_FILE_URL("LICENSE")} className={TEXT_LINK}>
             GNU AGPL v3.0 or later
           </a>{" "}
           (code released before 15 November 2026 under MIT). Cars, circuits, textures and sounds keep their own licences
           or author permissions (see{" "}
-          <a href={`${REPO_URL}/blob/main/CREDITS.md`} className={TEXT_LINK}>
+          <a href={REPO_FILE_URL("CREDITS.md")} className={TEXT_LINK}>
             CREDITS.md
           </a>
           ), and the CursorRacing name and logos are covered by the{" "}
-          <a href={`${REPO_URL}/blob/main/TRADEMARK.md`} className={TEXT_LINK}>
+          <a href={REPO_FILE_URL("TRADEMARK.md")} className={TEXT_LINK}>
             trademark policy
           </a>
           .
@@ -105,7 +110,7 @@ export default function TermsPage() {
         </p>
         <p className={READ}>
           Force-feedback steering wheels can exert strong forces; configure strength safely for your hardware and hands.
-          To the extent permitted by law, Alp Yalay is not liable for hardware damage, data loss or indirect damages
+          To the extent permitted by law, NotParthYT is not liable for hardware damage, data loss or indirect damages
           arising from using the game or third-party mods.
         </p>
       </SiteSection>

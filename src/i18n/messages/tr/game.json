@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} elle",
     "recordDetail": "{boards}: pistleri görmek için dokun",
-    "ogDetail": "LibreCorsa’yı Fizik V1 ile sürdü",
+    "ogDetail": "CursorRacing’yı Fizik V1 ile sürdü",
     "bulbDetailNote": "Fikir Veren: {note}",
     "bulbDetail": "Fikir veya topluluk katkısı",
     "creator": "Yapımcı",
-    "creatorDetail": "LibreCorsa’yı yaptı",
+    "creatorDetail": "CursorRacing’yı yaptı",
     "supporter": "Destekçi",
     "supporterMonthly": "Aylık Destekçi",
-    "supporterDetail": "LibreCorsa’yı destekliyor",
-    "supporterMonthlyDetail": "LibreCorsa’yı her ay destekliyor",
+    "supporterDetail": "CursorRacing’yı destekliyor",
+    "supporterMonthlyDetail": "CursorRacing’yı her ay destekliyor",
     "goat": "GOAT",
     "goatDetail": "Onur Listesi’nin en çok madalyalı pilotu. Zirvede eşitlik varsa rozeti hepsi paylaşır.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "2026 fiziğiyle sürülür; kendi sezonundaki gibi değil 2026 aracı gibi tepki verir.",
     "modBadge": "MOD",
     "mod": "Yüklü modlar",
-    "modDetail": "Yüklediğin bir mod paketinden gelir ve oyunun araç modellerinden birini kullanır. LibreCorsa bunu denetlemedi; turları çevrimiçi tur tablolarına girmez."
+    "modDetail": "Yüklediğin bir mod paketinden gelir ve oyunun araç modellerinden birini kullanır. CursorRacing bunu denetlemedi; turları çevrimiçi tur tablolarına girmez."
   },
   "physicsCheck": {
     "amgGt3": "Fiziği, gerçek bir GT3 Evo’nun telemetrisiyle karşılaştırılarak doğrulanır.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "Özgün",
-    "original": "LibreCorsa özgünleri",
-    "originalDetail": "Kendi yüzeyleri, kerbleri, yükseltisi ve pist kenarı detaylarıyla LibreCorsa için yapıldı.",
+    "original": "CursorRacing özgünleri",
+    "originalDetail": "Kendi yüzeyleri, kerbleri, yükseltisi ve pist kenarı detaylarıyla CursorRacing için yapıldı.",
     "simBadge": "Sim seviyesi",
     "sim": "Sim seviyesi pistler",
     "simDetail": "Kendi yol, kerb ve bariyer modelleri ile yüzey fiziğine sahip, elle yapılmış sim pisti.",
@@ -295,7 +295,7 @@
     "scanDetail": "Topluluk yapımı 3B modelden otomatik dönüştürüldü: yol, kerbler, kaçış alanları ve bariyerler modelden çıkarıldığı için gerçek pistten farklılıklar olabilir.",
     "modBadge": "MOD",
     "mod": "Yüklü modlar",
-    "modDetail": "Yüklediğin bir mod paketinden gelir. LibreCorsa bunu denetlemedi; turları çevrimiçi tur tablolarına girmez."
+    "modDetail": "Yüklediğin bir mod paketinden gelir. CursorRacing bunu denetlemedi; turları çevrimiçi tur tablolarına girmez."
   },
   "circuitType": {
     "permanent": "Kalıcı",
@@ -897,9 +897,9 @@
     "raceStarted": "Bu yarış sensiz başladı. Bir sonrakine katıl.",
     "raceTaken": "Bu yarışta zaten başka bir pencerede yer alıyorsun.",
     "raceBad": "Yarışa katılınamadı. Oyunu yenileyip tekrar dene.",
-    "raceUpdate": "LibreCorsa güncellendi. Yarışa katılmak için sayfayı yenile.",
+    "raceUpdate": "CursorRacing güncellendi. Yarışa katılmak için sayfayı yenile.",
     "raceBanned": "Çevrimiçi yarışlara katılamazsın.",
-    "versionMismatch": "Bu oda LibreCorsa’nın farklı bir sürümünü çalıştırıyor. Odadaki herkesin sayfayı yenilemesi gerekiyor.",
+    "versionMismatch": "Bu oda CursorRacing’nın farklı bir sürümünü çalıştırıyor. Odadaki herkesin sayfayı yenilemesi gerekiyor.",
     "roomServerUnreachable": "Oda sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene veya Gelişmiş altından manuel bağlantı kullan.",
     "idle": "Bir oda kurup bağlantıyı gönder ya da arkadaşının koduyla katıl.",
     "openingRoom": "{code} odası açılıyor…",
@@ -931,15 +931,15 @@
     "kickedByHost": "Oda kurucusu seni odadan çıkardı."
   },
   "downloads": {
-    "windowsZipNote": "Yazma iznin olan herhangi bir yere (Program Files olmasın) çıkar ve LibreCorsa klasöründeki LibreCorsa.exe dosyasını çalıştır. SignPath Foundation üzerinden kod imzalaması onaylanana kadar SmartScreen onu durdurabilir: Ek bilgi’ye, ardından Yine de çalıştır’a tıkla.",
+    "windowsZipNote": "Yazma iznin olan herhangi bir yere (Program Files olmasın) çıkar ve CursorRacing klasöründeki CursorRacing.exe dosyasını çalıştır. SignPath Foundation üzerinden kod imzalaması onaylanana kadar SmartScreen onu durdurabilir: Ek bilgi’ye, ardından Yine de çalıştır’a tıkla.",
     "windowsZipLabel": ".zip indir",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": ".dmg dosyasını aç ve LibreCorsa’yı Uygulamalar’a sürükle. Apple onu onayladı, bu yüzden macOS onu diğer uygulamalar gibi açar.",
+    "macosDmgNote": ".dmg dosyasını aç ve CursorRacing’yı Uygulamalar’a sürükle. Apple onu onayladı, bu yüzden macOS onu diğer uygulamalar gibi açar.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Apple Silicon Mac’ler",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Intel x64 Mac’ler",
-    "linuxTarNote": "Herhangi bir yere çıkar ve LibreCorsa klasöründeki librecorsa programını çalıştır. İlk açılışta LibreCorsa uygulama menüne eklenir:",
+    "linuxTarNote": "Herhangi bir yere çıkar ve CursorRacing klasöründeki librecorsa programını çalıştır. İlk açılışta CursorRacing uygulama menüne eklenir:",
     "linuxTarLabel": ".tar.gz indir",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "İmzalı sürüm APK’sı. İstendiğinde tarayıcıdan yüklemeye izin ver; librecorsa.org üzerinden doğrulanır ve adres çubuğu olmadan açılır.",
@@ -1053,7 +1053,7 @@
     "retry": "Tekrar dene"
   },
   "browserSupport": {
-    "title": "Bu tarayıcı LibreCorsa’yı çalıştıramıyor",
+    "title": "Bu tarayıcı CursorRacing’yı çalıştıramıyor",
     "missing": "Oyunun başlamak için ihtiyaç duyduğu şeyler eksik:",
     "webgl2": "3D grafikler için WebGL 2",
     "wasm": "Araçları ve pistleri açan WebAssembly",

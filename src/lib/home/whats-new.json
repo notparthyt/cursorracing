@@ -38,7 +38,7 @@
       "The MFD is now three tabs, Car, Pit and Info, worked like the F1 games': tap the MFD button (B on a controller, I on the keyboard) for the next tab and hold it to open or close the MFD, and the prompts show your own buttons. When damage changes how the car drives, a warning now shows at the top of the screen, such as a puncture and which tyre or steering damage and which way it pulls. In open-wheel races against the AI with a required stop, you now have to use two different dry compounds, as in F1, or get 30 s at the flag, the pause menu has one Restart race, and AI drivers now take care on cold tyres, can make mistakes under pressure, try a switchback when you defend and use their hybrid energy to attack and defend.",
       "Wheels are now recognised by their USB id across brands (MOZA, Logitech, Thrustmaster, Fanatec, Simagic and more), so the game steers with the base, never with pedals or a button box. MOZA, Logitech, Thrustmaster and Fanatec bases get their paddles and D-pad bound on first setup, and MOZA, Logitech and Thrustmaster pedals bind the first time you press them in Chrome and Edge. Force feedback over 100 % now eases into full force instead of clipping, the force curve slider reads the right way round, Thrustmaster bases on browser force feedback get their full force, and the steering goes light just before the front tyres let go. DualSense HD haptics now also work over Bluetooth in Chrome and Edge, with kerb strikes on the side that hits them and shifts in the triggers. With a wheel on the force feedback bridge, your car's physics and its force now run in a background thread, so a busy page no longer holds them up (with sandesh-saidapur, #261).",
       "Force feedback on the Thrustmaster T150 and TMX in the browser now really pulls (#144), and force feedback and rev lights work on the Logitech G923 for PlayStation in PC mode (#307, #308). With a wheel plugged in, setup now starts by pairing it for force feedback, a wheel the game sets up by itself switches your input to Wheel and asks for its pedals (#276), pedals whose axis moves only a little, like the Venym Atrax, now calibrate (#290), the Windows force feedback bridge carries on when a wheel refuses the autocentre setting (#319), and on Linux the wheel setup shows the two terminal lines that let the browser open your wheel (#280).",
-      "The desktop app's 0.4.0 update for Windows, macOS and Linux (librecorsa.org/download) converts far more circuits and cars from other games into mods: put a download in Documents/LibreCorsa/import as it is (.zip, .7z or .rar, packs of several) and press Convert, and the Mods panel shows each step and says why something didn't convert. On one big library 637 of 645 cars and 239 of 259 circuits now convert (305 of those cars did before), hybrid and electric cars keep their own battery and motors, and every car keeps its own engine sound. The app now runs the force feedback bridge itself, so a wheel on Windows needs neither Node.js nor a terminal, keeps the game at full speed when another window covers it, can add LibreCorsa to Steam with its art and puts it in the Windows Start menu, and on macOS is notarised by Apple, so it opens without a warning. Save all under Settings > Profile and data > Data on the website brings your settings, progress and driver key into the app.",
+      "The desktop app's 0.4.0 update for Windows, macOS and Linux (librecorsa.org/download) converts far more circuits and cars from other games into mods: put a download in Documents/CursorRacing/import as it is (.zip, .7z or .rar, packs of several) and press Convert, and the Mods panel shows each step and says why something didn't convert. On one big library 637 of 645 cars and 239 of 259 circuits now convert (305 of those cars did before), hybrid and electric cars keep their own battery and motors, and every car keeps its own engine sound. The app now runs the force feedback bridge itself, so a wheel on Windows needs neither Node.js nor a terminal, keeps the game at full speed when another window covers it, can add CursorRacing to Steam with its art and puts it in the Windows Start menu, and on macOS is notarised by Apple, so it opens without a warning. Save all under Settings > Profile and data > Data on the website brings your settings, progress and driver key into the app.",
       "On a controller, the right stick now looks around from the in-car views (#255), and Settings > Display > Camera has a helmet cam (your head moves with the braking, the corners and the bumps; it starts off) and an At speed card for speed field of view, vignette, blur and shake. With mouse steering, moving the mouse up and down can work the throttle and brake (#229), or the mouse buttons can be the pedals or shift gears (#291). You can drag the touch controls anywhere on the screen and resize them with Edit layout under Controls > Touch > Size and position (#292, #228), tilt steering has its own card with a live meter, Invert tilt, Recentre and a dead zone (#258), and tilting an iPad in landscape now steers like a wheel (#241). On a phone the lap time tucks under the timing pod, a long press no longer opens the browser's menu (#334, #333, #324), the Phone HUD can show tyre temperatures and wear (#288), and F1 2007 races now fit in an iPhone's memory (#283). An Android handheld's own controller now reads as a controller, not a wheel, and on Xbox the game asks Edge for the controller instead of its cursor.",
       "Export clip on the replay bar saves the replay as a video from the camera you're watching (1080p at 60 fps on a computer, 720p at 30 fps on phones and tablets), with the cars' sound where the browser can add it. The pause menu opens on a new Quick settings tab with your view, HUD, cameras, controls and music, and sessions start at midday instead of golden hour. On the manual clutch, paddle-shift cars now have anti-stall while the older foot-clutch cars still stall in gear, and picking heavy rain no longer leaves you on slicks. Added Simplified Chinese, in mainland terms (#318), entering VR on a PC headset no longer freezes the browser (#321), laps sent while the board's server had an error are kept and sent again, and the 2007 grid's teams and drivers now go by made-up names in the livery picker.",
       "Since the update went out, AI races start again instead of waiting on the grid with no lights (#357); if you switched to librecorsa.org/play?sim=main to get round it, open librecorsa.org/play?sim=worker once to go back. Head movement now starts Locked, and a save still on Natural moves to Locked once (Natural is under Settings > Display > Camera). The Telemetry and Minimal HUD layouts are retired, and a save on either opens on Blade. After a race you finish at the flag, or a session with a personal best, a card now offers the game's monthly support and tip links and the support pages of the modders who made your car and circuit, from your third session, at most once a week and never in a store build. The loading screen now says when JavaScript is off, and what to try if the game hasn't started after 45 seconds (#352).",
@@ -179,7 +179,7 @@
   },
   {
     "date": "2026-11-15",
-    "title": "Fairer track limits, Straight Mode fixes, smoother phones, and LibreCorsa apps",
+    "title": "Fairer track limits, Straight Mode fixes, smoother phones, and CursorRacing apps",
     "items": [
       "Reworked track limits from marked corner images: Norisring's whole street now counts as track up to the corner kerbs, cutting inside the Red Bull Ring's Turn 1 and Remus over the yellow kerbs now invalidates the lap, and Goodwood's limits follow the road edge instead of the grass verges.",
       "Touching a barrier on a hill climb now ends the run, and riding the wall on a circuit deletes the lap, while a brief brush still keeps it.",
@@ -191,7 +191,7 @@
       "Laps now reach the online board even when the first connection check fails: the game keeps trying, says so on the lap card, and posts the lap once the board is back.",
       "Downloaded circuits and cars now stay across updates, the menus say when an update is ready, and Your best laps shows which laps never made the online board and why.",
       "Smoothed the bump outside Remus at the Red Bull Ring, sped up circuit loading with decoding off the main thread, and fixed the loading bar on compressed circuits.",
-      "Released LibreCorsa apps for Android, Windows, macOS and Linux, moved the code to the AGPL-3.0 licence, and published the circuit converters with a porting guide."
+      "Released CursorRacing apps for Android, Windows, macOS and Linux, moved the code to the AGPL-3.0 licence, and published the circuit converters with a porting guide."
     ],
     "commits": 151,
     "lastSha": "e0f1d44e51d42673c23aaadb196f9d8d302f232c"
@@ -237,7 +237,7 @@
     "date": "2026-11-11",
     "title": "Home hub launch, Istanbul Park, and full LC26 clean-room architecture",
     "items": [
-      "Launched the LibreCorsa home hub at the root URL with circuit lap maps, car cards, and Sim grade vs 3D model badges, moving the simulator into /play.",
+      "Launched the CursorRacing home hub at the root URL with circuit lap maps, car cards, and Sim grade vs 3D model badges, moving the simulator into /play.",
       "Added Istanbul Park, rebuilt RISE Motordrome with FIA-style 3D kerb blocks and scanned asphalt and gravel textures, and completed the clean-room 6-DOF LC26 chassis, active aero, hybrid powertrain, and 3-layer Pirelli C1-C5 tyre physics.",
       "Added official race results with podium grid shots, automatic post-race AI cool-down laps, yellow and green multiplayer race flags, and time-trial rules for the Weekly challenge.",
       "Added automatic personal-best posting to online leaderboards, a privacy page explaining local and online storage, and real-time tyre smoke and skid marks tied to tread slip and lock-ups."
@@ -309,7 +309,7 @@
     "date": "2026-11-05",
     "title": "librecorsa.org launch, live car reflections, and starting fuel loads",
     "items": [
-      "Moved LibreCorsa to librecorsa.org with Cloudflare edge delivery, a migration bridge for saved browser data from GitHub Pages, and full static asset compression.",
+      "Moved CursorRacing to librecorsa.org with Cloudflare edge delivery, a migration bridge for saved browser data from GitHub Pages, and full static asset compression.",
       "Added live environment reflections and soft contact shadows on every car, positional 3D audio for AI opponents and remote multiplayer cars, and meshopt-compressed trackside props.",
       "Added fuel tank weight simulation and starting fuel sliders on the F1 and GT3 setup sheets, alongside realism-ranked online leaderboards that record assists, tyres, and physics versions.",
       "Tightened multiplayer packet validation, dry-line syncing in wet sessions, ABS slip-angle behaviour, and WebHID 500 Hz force-feedback subframe playback."
@@ -355,7 +355,7 @@
     "date": "2026-10-30",
     "title": "Official cryptocurrency disclaimer",
     "items": [
-      "Added an explicit disclaimer warning players about unauthorized cryptocurrency tokens claiming association with LibreCorsa."
+      "Added an explicit disclaimer warning players about unauthorized cryptocurrency tokens claiming association with CursorRacing."
     ],
     "commits": 1,
     "lastSha": "ba7ba77583f7d8f638e8ccd59e08d6276b4ee573"
@@ -402,9 +402,9 @@
   },
   {
     "date": "2026-10-18",
-    "title": "LibreCorsa rebrand, Broadcast HUDs, and online leaderboards",
+    "title": "CursorRacing rebrand, Broadcast HUDs, and online leaderboards",
     "items": [
-      "Rebranded the project to LibreCorsa with Broadcast, Wheel Dash, and Telemetry HUD presets and an in-menu car and track request form.",
+      "Rebranded the project to CursorRacing with Broadcast, Wheel Dash, and Telemetry HUD presets and an in-menu car and track request form.",
       "Added online lap leaderboards with device-key driver name claiming and first-lap upload validation fixes.",
       "Compressed circuit models, refined Suzuka's track geometry, and improved WebHID wheel pairing status feedback."
     ],

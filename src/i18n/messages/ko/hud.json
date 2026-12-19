@@ -30,7 +30,7 @@
     "cancelJoin": "취소",
     "practise": "시작 전까지 연습",
     "practiseHint": "기다리는 동안 레이스의 서킷과 차량으로 주행하십시오. 출발 신호 30초 전에 그리드로 이동됩니다.",
-    "donations": "온라인 레이스는 후원금이 비용을 돕는 서버에서 운영됩니다. <link>LibreCorsa 후원하기</link>"
+    "donations": "온라인 레이스는 후원금이 비용을 돕는 서버에서 운영됩니다. <link>CursorRacing 후원하기</link>"
   },
   "raceRules": {
     "region": "레이스 규칙",
@@ -305,7 +305,7 @@
       "newRoom": "새 방",
       "codeTooShort": "최소 3자 이상 입력해 주십시오.",
       "joinFailed": "해당 방에 참가할 수 없습니다. 코드를 확인해 주십시오.",
-      "shareTitle": "LibreCorsa 레이스",
+      "shareTitle": "CursorRacing 레이스",
       "shareText": "내 레이스에 참가하세요",
       "racingAs": "{name}(으)로 참가 중",
       "edit": "편집"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "LibreCorsa를 무료로 지키고 모더를 후원해 주세요",
+    "title": "CursorRacing를 무료로 지키고 모더를 후원해 주세요",
     "body": "후원금은 온라인 레이스와 랩 보드 운영에 쓰이며, 차량과 서킷은 모더들이 만들었습니다.",
     "monthly": "매월 후원하기",
     "donate": "후원하기",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "소리를 녹음하는 동안 리플레이가 정상 속도로 재생됩니다. 그다음 화면을 한 프레임씩 녹화합니다.",
       "ready": "클립이 준비되었습니다({size} MB).",
       "share": "공유",
-      "shareTitle": "LibreCorsa 리플레이",
+      "shareTitle": "CursorRacing 리플레이",
       "save": "저장",
       "stopped": "녹화가 끝나기 전에 멈췄습니다: 리플레이가 닫혔습니다. 아무것도 저장되지 않았습니다.",
       "failed": "이 브라우저에서는 클립을 녹화할 수 없습니다. 저장된 것은 없습니다.",

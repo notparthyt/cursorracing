@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "LibreCorsa's circuits and cars, RISE Motordrome and the LC26 and LC25 Prototypes among them, are served on librecorsa.org only: a copy of the repository doesn't carry them.",
+    "lead": "CursorRacing's circuits and cars, RISE Motordrome and the LC26 and LC25 Prototypes among them, are served on librecorsa.org only: a copy of the repository doesn't carry them.",
     "read": "Play the game at <site>librecorsa.org</site>. To work on it, <code>npm run dev</code> drives RISE Motordrome, the LC26 and the LC25 with their files fetched from there; the README says more."
   },
   "notice": {
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Free, open-source browser racing simulator.",
       "addMod": "Add your mod",
-      "addModText": "Made a car or track mod and want to see it in LibreCorsa? Email me at <mail>{email}</mail> with a link to it. Every modder gets credited by name in the game.",
+      "addModText": "Made a car or track mod and want to see it in CursorRacing? Email me at <mail>{email}</mail> with a link to it. Every modder gets credited by name in the game.",
       "modders": "The modders",
       "moddersText": "The circuits and cars are their work. The credits say how each one is included: with its maker's permission, under the licence it was released with, or with no licence stated. If you enjoy one, you can thank its maker directly.",
       "contributors": "Code contributors",

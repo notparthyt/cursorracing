@@ -20,22 +20,45 @@ const PROBE_SOURCE = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4,
 ];
 
-/** 2 to 4 decode threads: half the cores, leaving the main thread and the simulation worker theirs */
-function workerCount(): number {
-  const cores = typeof navigator !== "undefined" && navigator.hardwareConcurrency > 0 ? navigator.hardwareConcurrency : 4;
+/** The usual decoder pool, or a smaller pool on two-core machines when the player opts in. */
+export function meshoptWorkerCountFor(logicalProcessors: number, cooperativeOptimization = false): number {
+  const cores = Number.isFinite(logicalProcessors) && logicalProcessors > 0 ? logicalProcessors : 4;
+  if (cooperativeOptimization && cores <= 2) return 1;
   return Math.min(4, Math.max(2, Math.floor(cores / 2)));
+}
+
+let cooperativeOptimization = false;
+let pending = 0;
+let workersReady: Promise<boolean> | null = null;
+let workersFailed = false;
+let idleTimer: ReturnType<typeof setTimeout> | null = null;
+let workerConfigurationDirty = false;
+
+function resetWorkersWhenIdle(): void {
+  if (idleTimer !== null) clearTimeout(idleTimer);
+  idleTimer = null;
+  workersReady = null;
+  workersFailed = false;
+  workerConfigurationDirty = false;
+  ThreeMeshoptDecoder.useWorkers(0);
+}
+
+/** Selects the decoder pool for subsequent loads; if idle, it releases the old worker pool immediately. */
+export function setMeshoptCooperativeOptimization(on: boolean): void {
+  if (cooperativeOptimization === on) return;
+  cooperativeOptimization = on;
+  if (pending !== 0) workerConfigurationDirty = true;
+  else resetWorkersWhenIdle();
+}
+
+function workerCount(): number {
+  const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency : 4;
+  return meshoptWorkerCountFor(cores, cooperativeOptimization);
 }
 
 /** Whether this runtime can run the decoder's workers (a browser; Node scripts decode on their own thread) */
 const workersAvailable = () =>
   typeof window !== "undefined" && typeof Worker !== "undefined" && typeof Blob !== "undefined" && typeof URL?.createObjectURL === "function";
-
-/** Resolves true once the workers answered the probe decode correctly; false sends every decode to the main thread */
-let workersReady: Promise<boolean> | null = null;
-/** The workers failed their probe once: this page decodes on the main thread from then on, without trying again */
-let workersFailed = false;
-let pending = 0;
-let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
 function startWorkers(): Promise<boolean> {
   if (workersReady) return workersReady;
@@ -91,7 +114,10 @@ export const MeshoptDecoder: typeof ThreeMeshoptDecoder = {
       await startWorkers();
       return await ThreeMeshoptDecoder.decodeGltfBufferAsync(...args);
     } finally {
-      if (--pending === 0) scheduleIdleStop();
+      if (--pending === 0) {
+        if (workerConfigurationDirty) resetWorkersWhenIdle();
+        else scheduleIdleStop();
+      }
     }
   },
 };

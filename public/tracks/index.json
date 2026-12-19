@@ -1242,5 +1242,47 @@
     },
     "type": "permanent",
     "quality": "sketchfab"
+  },
+  {
+    "id": "silverstone_2024",
+    "name": "Silverstone Circuit",
+    "layout": "2024 Grand Prix layout",
+    "country": "United Kingdom",
+    "city": "Silverstone, Northamptonshire",
+    "lengthM": 5885.74,
+    "turns": 18,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/silverstone_2024/track_data.json",
+    "credit": {
+      "title": "Silverstone Circuit 2024 layout",
+      "author": "Dave Love SketchFab",
+      "url": "https://sketchfab.com/3d-models/silverstone-circuit-2024-layout-bbaf4b12d5244c76998fd44f771fc0b3",
+      "short": null,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Converted from the model-only GLB; track physics and racing lines generated for this project."
+    },
+    "quality": "sketchfab"
+  },
+  {
+    "id": "nurburgring_nordschleife",
+    "name": "Nürburgring Nordschleife",
+    "layout": "Nordschleife endurance sim layout",
+    "country": "Germany",
+    "city": "Nürburg, Rhineland-Palatinate",
+    "lengthM": 20834.48,
+    "turns": 65,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/nurburgring_nordschleife/track_data.json",
+    "credit": {
+      "title": "Nürburgring Nordschleife AI scan",
+      "author": "NotParthYT (CursorRacing)",
+      "url": "https://github.com/notparthyt",
+      "short": null,
+      "license": "Original CursorRacing asset",
+      "licenseUrl": "https://github.com/notparthyt",
+      "note": "AI scan supplied by CursorRacing as original project content."
+    },
+    "quality": "original"
   }
 ]

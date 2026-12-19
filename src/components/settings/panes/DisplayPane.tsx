@@ -17,6 +17,7 @@ import {
   cameraFeelRows,
   displayTimePose,
   lowLatencyCanvas,
+  cooperativeLoadOptimization,
   roadDetailBlur,
   boardWidget,
   deltaBar,
@@ -124,6 +125,7 @@ export function GraphicsTab() {
         roadDetailBlur,
         displayTimePose,
         lowLatencyCanvas,
+        cooperativeLoadOptimization,
       ]}
       first
     >

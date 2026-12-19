@@ -6,6 +6,7 @@ import { DETAIL_LAYER, SHADOW_PROXY_LAYER } from "@/lib/render/layers";
 import { applySceneryDetail, sceneryKind } from "@/lib/render/scenery-detail";
 import { leafShading } from "./leaf-shading";
 import { registerCutout } from "./alpha-coverage";
+import { traverseObjectCooperatively } from "./cooperative-traverse";
 
 /**
  * Trackside scenery that replaces some of a circuit's own (public/tracks/<id>/scenery/*.glb). Each file's root
@@ -102,12 +103,12 @@ export async function loadSceneryInstances(url: string): Promise<THREE.Object3D 
  * cascades) are skipped. Plain meshes get one copy of each flat scenery material, patched with their own foot
  * height (the stands stand between 20 and 90 m up the hill).
  */
-export function attachSceneryInstances(trackRoot: THREE.Object3D, scenery: THREE.Object3D): void {
+export async function attachSceneryInstances(trackRoot: THREE.Object3D, scenery: THREE.Object3D): Promise<void> {
   let replaces: string[] = [];
   scenery.updateMatrixWorld(true);
   const box = new THREE.Box3();
   const tiles = new Map<string, TileLevel[]>();
-  scenery.traverse((obj) => {
+  await traverseObjectCooperatively(scenery, (obj) => {
     const lod = obj.userData as Partial<TileLevel["extras"]>;
     if (typeof lod.tile === "string" && typeof lod.level === "number") {
       if (!tiles.has(lod.tile)) tiles.set(lod.tile, []);

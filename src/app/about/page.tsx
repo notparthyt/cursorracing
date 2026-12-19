@@ -3,7 +3,7 @@ import Link from "next/link";
 import { GAME_FACTS } from "@/components/home/home-data";
 import { LEAD, READ, SiteIntro, SitePage, SiteSection, TEXT_LINK } from "@/components/home/SitePage";
 import enHome from "@/i18n/messages/en/home.json";
-import { CONTACT_EMAIL, DOCS_URL, REPO_URL, SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, DOCS_URL, REPO_SOURCE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // What CursorRacing is and what signing in is for, as a page that reads the same without running any script: the home
 // page's About tab says the same only once the page runs. It is also the home page link on Google's sign-in consent
@@ -73,7 +73,7 @@ export default function AboutPage() {
       <SiteSection id="maker" title="Who makes it">
         <p className={READ}>
           {SITE_NAME} is a one-person project. Its code is open source on{" "}
-          <a href={REPO_URL} className={TEXT_LINK}>
+          <a href={REPO_SOURCE_URL} className={TEXT_LINK}>
             GitHub
           </a>
           , and the{" "}
@@ -87,8 +87,7 @@ export default function AboutPage() {
           .
         </p>
         <p className={READ}>
-          This site, librecorsa.org, is the only official one. librecorsa.com and other guide sites using the name are run
-          by other people.
+          The official CursorRacing site is <a href={SITE_URL} className={TEXT_LINK}>{SITE_URL}</a>.
         </p>
         <p className={READ}>
           <Link href="/stats" className={TEXT_LINK}>

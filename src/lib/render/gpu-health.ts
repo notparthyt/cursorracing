@@ -10,7 +10,7 @@
  *     says nothing about the driver.
  *
  * What a remembered loss does (`safeStartPlan`)
- *   - `gentle` (also on a software renderer or an older Intel HD / UHD chip): no physical sky, and the loading
+ *   - `gentle` (also on a software renderer, an older Intel HD / UHD chip, or a two-core CPU): no physical sky, and the loading
  *     warm-up draws what the camera sees rather than the whole circuit at once.
  *   - `switchToLow` once per loss: the saved preset goes to Low at the next start unless the player already chose on
  *     the notice (Try again keeps their settings, Switch to Low sets it). Never again for the same loss, so one bad
@@ -216,10 +216,10 @@ export interface SafeStart {
   switchToLow: boolean;
 }
 
-/** How a session starts, from the remembered loss and the GPU (`gpu` unknown before a context exists) */
-export function safeStartPlan(loss: GpuLossMemory | null, gpu: GpuClass): SafeStart {
+/** How a session starts, from the remembered loss, GPU, and CPU (`gpu` unknown before a context exists) */
+export function safeStartPlan(loss: GpuLossMemory | null, gpu: GpuClass, logicalProcessors = 4): SafeStart {
   return {
-    gentle: loss !== null || gpu === "software" || gpu === "weak",
+    gentle: loss !== null || gpu === "software" || gpu === "weak" || (logicalProcessors > 0 && logicalProcessors <= 2),
     switchToLow: loss !== null && !loss.settled,
   };
 }

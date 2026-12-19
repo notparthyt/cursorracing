@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} manual",
     "recordDetail": "{boards}: toca para ver los circuitos",
-    "ogDetail": "Condujo LibreCorsa con la física V1",
+    "ogDetail": "Condujo CursorRacing con la física V1",
     "bulbDetailNote": "Colaborador de ideas: {note}",
     "bulbDetail": "Idea o aporte a la comunidad",
     "creator": "Creador",
-    "creatorDetail": "Creó LibreCorsa",
+    "creatorDetail": "Creó CursorRacing",
     "supporter": "Mecenas",
     "supporterMonthly": "Mecenas mensual",
-    "supporterDetail": "Apoya a LibreCorsa",
-    "supporterMonthlyDetail": "Apoya a LibreCorsa cada mes",
+    "supporterDetail": "Apoya a CursorRacing",
+    "supporterMonthlyDetail": "Apoya a CursorRacing cada mes",
     "goat": "GOAT",
     "goatDetail": "Piloto más condecorado del Salón de la Fama. Si hay empate en cabeza, todos comparten la insignia.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "Usa la física de 2026, así que se comporta como un auto de 2026 y no como en su propia temporada.",
     "modBadge": "MOD",
     "mod": "Mods instalados",
-    "modDetail": "Viene de un paquete de mods que instalaste y usa uno de los modelos de vehículo del juego. LibreCorsa no lo ha revisado y sus vueltas no entran en las clasificaciones en línea."
+    "modDetail": "Viene de un paquete de mods que instalaste y usa uno de los modelos de vehículo del juego. CursorRacing no lo ha revisado y sus vueltas no entran en las clasificaciones en línea."
   },
   "physicsCheck": {
     "amgGt3": "Su física se contrasta con la telemetría de un GT3 Evo real.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "ORIGINAL",
-    "original": "Originales de LibreCorsa",
-    "originalDetail": "Hecho para LibreCorsa, con sus propias superficies, pianos, desniveles y entorno.",
+    "original": "Originales de CursorRacing",
+    "originalDetail": "Hecho para CursorRacing, con sus propias superficies, pianos, desniveles y entorno.",
     "simBadge": "NIVEL SIM",
     "sim": "Circuitos de nivel sim",
     "simDetail": "Circuito de simulador hecho a mano, con sus propias mallas de pista, pianos y barreras, y física de superficie.",
@@ -295,7 +295,7 @@
     "scanDetail": "Convertido automáticamente de un modelo 3D de la comunidad: la pista, los pianos, las zonas de escape y las barreras se trazan a partir de la malla, así que los detalles pueden diferir del lugar real.",
     "modBadge": "MOD",
     "mod": "Mods instalados",
-    "modDetail": "Viene de un paquete de mods que instalaste. LibreCorsa no lo ha revisado y sus vueltas no entran en las clasificaciones en línea."
+    "modDetail": "Viene de un paquete de mods que instalaste. CursorRacing no lo ha revisado y sus vueltas no entran en las clasificaciones en línea."
   },
   "circuitType": {
     "permanent": "Permanente",
@@ -897,9 +897,9 @@
     "raceStarted": "Esa carrera empezó sin ti. Únete a la siguiente.",
     "raceTaken": "Ya estás en esta carrera en otra ventana.",
     "raceBad": "No se pudo unir a la carrera. Recarga el juego e inténtalo de nuevo.",
-    "raceUpdate": "LibreCorsa se actualizó. Recarga la página para unirte a la carrera.",
+    "raceUpdate": "CursorRacing se actualizó. Recarga la página para unirte a la carrera.",
     "raceBanned": "No puedes unirte a las carreras en línea.",
-    "versionMismatch": "Esta sala usa otra versión de LibreCorsa. Todos deben recargar la página.",
+    "versionMismatch": "Esta sala usa otra versión de CursorRacing. Todos deben recargar la página.",
     "roomServerUnreachable": "No se pudo conectar con el servidor de salas. Revisa tu conexión e inténtalo de nuevo, o usa una conexión manual en Avanzado.",
     "idle": "Crea una sala y envía el enlace, o únete con el código de un amigo.",
     "openingRoom": "Abriendo la sala {code}…",
@@ -931,15 +931,15 @@
     "kickedByHost": "El anfitrión te quitó de la sala."
   },
   "downloads": {
-    "windowsZipNote": "Descomprímelo en cualquier carpeta donde puedas escribir (no en Program Files) y ejecuta LibreCorsa.exe en la carpeta LibreCorsa. Hasta que se apruebe su firma de código a través de SignPath Foundation, SmartScreen puede detenerlo: haz clic en Más información y luego en Ejecutar de todas formas.",
+    "windowsZipNote": "Descomprímelo en cualquier carpeta donde puedas escribir (no en Program Files) y ejecuta CursorRacing.exe en la carpeta CursorRacing. Hasta que se apruebe su firma de código a través de SignPath Foundation, SmartScreen puede detenerlo: haz clic en Más información y luego en Ejecutar de todas formas.",
     "windowsZipLabel": "Descargar .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "Abre el .dmg y arrastra LibreCorsa a Aplicaciones. Apple lo ha certificado, así que macOS lo abre como cualquier otra app.",
+    "macosDmgNote": "Abre el .dmg y arrastra CursorRacing a Aplicaciones. Apple lo ha certificado, así que macOS lo abre como cualquier otra app.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Macs Apple Silicon",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Macs Intel x64",
-    "linuxTarNote": "Descomprímelo en cualquier lugar y ejecuta librecorsa en la carpeta LibreCorsa. Al iniciarse por primera vez, añade LibreCorsa a tu menú de aplicaciones:",
+    "linuxTarNote": "Descomprímelo en cualquier lugar y ejecuta librecorsa en la carpeta CursorRacing. Al iniciarse por primera vez, añade CursorRacing a tu menú de aplicaciones:",
     "linuxTarLabel": "Descargar .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "APK de lanzamiento firmado. Permite la instalación desde tu navegador cuando se te pida; se verifica con librecorsa.org y se abre sin barra de URL.",
@@ -1053,7 +1053,7 @@
     "retry": "Reintentar"
   },
   "browserSupport": {
-    "title": "Este navegador no puede ejecutar LibreCorsa",
+    "title": "Este navegador no puede ejecutar CursorRacing",
     "missing": "Le falta lo que el juego necesita para arrancar:",
     "webgl2": "WebGL 2, para los gráficos 3D",
     "wasm": "WebAssembly, que descomprime los autos y los circuitos",

@@ -20,6 +20,8 @@ import { createF1Car2026, type F1CarRig2026, type PortedSkin, type SimCarRig } f
 import { LC25_MODEL_URL, LC26_MODEL_URL } from "@/lib/lc26-car-model";
 import { createGt3CarRig, gt3RigCameraAnchors } from "@/lib/gt3-car-model";
 import { disposeTree } from "@/lib/render/dispose-tree";
+import { setCooperativeTraversalEnabled } from "@/lib/render/cooperative-traverse";
+import { setMeshoptCooperativeOptimization } from "@/lib/render/gltf-loader";
 import { setKtx2Renderer } from "@/lib/render/ktx2";
 import { LOW_TRACK_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { Gt3DashDisplay, gt3MirrorPatches } from "@/lib/render/gt3-dash-display";
@@ -189,7 +191,7 @@ import { OffroadMap } from "@/lib/render/offroad-map";
 import { offroadUniforms } from "@/lib/render/offroad-uniforms";
 import { GrassEdge, type GpuReadback } from "@/lib/render/grass-edge";
 import { applyRetroreflection, retroUniforms, updateRetroBeams } from "@/lib/render/retroreflection";
-import { setSceneryDensityScale, setSceneryReach, SHORT_SCENERY_DENSITY, SHORT_SCENERY_REACH, ULTRA_REACH } from "@/lib/render/scenery-instances";
+import { setSceneryDensity, setSceneryDensityScale, setSceneryReach, SHORT_SCENERY_DENSITY, SHORT_SCENERY_REACH, ULTRA_REACH } from "@/lib/render/scenery-instances";
 import { setSurfaceDetailQuality, surfaceMotion, surfaceQuality } from "@/lib/render/surface-detail";
 import { setAnisotropyQuality } from "@/lib/render/texture-anisotropy";
 import { setTracksideWetness } from "@/lib/render/trackside-wet";
@@ -1160,6 +1162,9 @@ export class DriveSession {
       trackId,
       settings: initialSettings,
     } = host;
+
+    setCooperativeTraversalEnabled(initialSettings.graphics.cooperativeLoadOptimization);
+    setMeshoptCooperativeOptimization(initialSettings.graphics.cooperativeLoadOptimization);
 
     let disposed = false;
     // High-frequency telemetry goes to HUD subscribers only; the top-level snapshot updates only on structural changes
@@ -2157,7 +2162,14 @@ export class DriveSession {
     const gpuClass = classifyRenderer(gpuName);
     // The owner's option `?lever-msaa2=on` (shader-levers.ts): High's MSAA at 2x on an Apple GPU, WebGL only
     setHighSamples(!prepared && leverOptIn("msaa2") && /apple/i.test(gpuName ?? "") ? 2 : 4);
-    const { gentle } = safeStartPlan(readLossMemory(browserStore(), Date.now()), gpuClass);
+    const logicalProcessors = typeof navigator !== "undefined" ? navigator.hardwareConcurrency : 4;
+    const constrainedCpu = () => settings.graphics.cooperativeLoadOptimization && logicalProcessors > 0 && logicalProcessors <= 2;
+    const compileSliceBudgetMs = () => (constrainedCpu() ? 3 : undefined);
+    const { gentle } = safeStartPlan(
+      readLossMemory(browserStore(), Date.now()),
+      gpuClass,
+      settings.graphics.cooperativeLoadOptimization ? logicalProcessors : 4
+    );
     console.info(`[gpu] ${gpuName ?? "renderer not named"} (${gpuClass})${gentle ? ": gentle start" : ""}`);
     // Drawn on the CPU (graphics acceleration off or blocked): the menus say so once, with where the switch is
     if (gpuClass === "software" && !mobileClassGpu() && adviceOpen(browserStore(), "software")) this.publish({ browserAdvice: { kind: "software" } });
@@ -3725,6 +3737,8 @@ export class DriveSession {
       // Ultra's trees keep their detail further out; the auto-quality `scenery` rung pulls reach and density in
       setSceneryReach(plan.shortScenery ? SHORT_SCENERY_REACH : webgpuKit !== null && selectedQuality === "ultra" && plan.reach === true ? ULTRA_REACH : 1);
       setSceneryDensityScale(plan.shortScenery ? SHORT_SCENERY_DENSITY : 1);
+      // Mobile mode lowers effect quality but retains the complete circuit view and every instanced scenery tile.
+      if (plan.fullScenery) setSceneryDensity("high");
       // Ultra's moving water in the harbour, ponds and pools (WebGPU)
       setCircuitWater(webgpuKit !== null && plan.water === true);
       // Ultra's darker contact shadows under the cars (its sky fills the cars' shadows more)
@@ -3838,6 +3852,10 @@ export class DriveSession {
       const next = forSession(raw);
       if (disposed || next === prev) return;
       settings = next;
+      if (next.graphics.cooperativeLoadOptimization !== prev.graphics.cooperativeLoadOptimization) {
+        setCooperativeTraversalEnabled(next.graphics.cooperativeLoadOptimization);
+        setMeshoptCooperativeOptimization(next.graphics.cooperativeLoadOptimization);
+      }
       if (next.gamepadEvents !== prev.gamepadEvents) setGamepadEvents(next.gamepadEvents);
       // From the next hit (switched off, the frame loop repairs the car)
       practiceDamage.level = next.practiceDamage;
@@ -6221,7 +6239,14 @@ export class DriveSession {
         // way: linked there, each piece is a hitch; what is left is linked where it first draws)
         const stop = scope ? () => disposed || gpuLost || drivingNow() : () => disposed || gpuLost || warmupSettled;
         // Each material is a step of the shaders' row (the loading screen moves with the compile, a program at a time)
-        return compileView(renderer, scene, camera, { target: postFx.composer.inputBuffer, stop, progress: shaderSpan(0, SHADER_LINK_SHARE * 0.65) })
+        return compileView(renderer, scene, camera, {
+          target: postFx.composer.inputBuffer,
+          stop,
+          budgetMs: compileSliceBudgetMs(),
+          forceSliced: constrainedCpu(),
+          frustumCull: settings.graphics.cooperativeLoadOptimization,
+          progress: shaderSpan(0, SHADER_LINK_SHARE * 0.65),
+        })
           .then(() => compileProbeView(stop, shaderSpan(SHADER_LINK_SHARE * 0.65, SHADER_LINK_SHARE * 0.82)))
           .then(() => compileShadowViews(camera, stop, shaderSpan(SHADER_LINK_SHARE * 0.82, SHADER_LINK_SHARE)))
           .then(() => compileTrackMaps());
@@ -6230,7 +6255,7 @@ export class DriveSession {
       // The loading's compile (not a gentle start's, which draws the camera's view only): every view's programs made
       // and their links started at once, then the linked ones' materials drawn ahead while the rest link
       // (compile-slices.ts pipelinesBesideLinks)
-      if (!scope && !gentle && !warmupSettled && leverOn("ahead")) {
+      if (!scope && !gentle && !constrainedCpu() && !warmupSettled && leverOn("ahead")) {
         const before = new Set(programList());
         const stop = () => disposed || gpuLost;
         renderer.setRenderTarget(postFx.composer.inputBuffer);
@@ -6247,8 +6272,18 @@ export class DriveSession {
       try {
         // and the reflection probe's view, which films without the player's car (its spots): the parked rigs' own
         // materials are drawn there by the cars near the player's from the race's first seconds
+        const mainCompile = constrainedCpu()
+          ? compileView(renderer, scene, camera, {
+              target: postFx.composer.inputBuffer,
+              stop: () => disposed || gpuLost,
+              progress: shaderSpan(0, SHADER_LINK_SHARE * 0.65),
+              budgetMs: compileSliceBudgetMs(),
+              forceSliced: true,
+              frustumCull: settings.graphics.cooperativeLoadOptimization,
+            })
+          : renderer.compileAsync(scene, camera);
         return Promise.all([
-          renderer.compileAsync(scene, camera),
+          mainCompile,
           compileProbeView(() => disposed || gpuLost),
           compileTrackMaps(),
           compileShadowViews(camera, () => disposed || gpuLost),
@@ -6379,14 +6414,23 @@ export class DriveSession {
     const compileShadowViews = (view: THREE.Camera, stop: () => boolean, progress?: (done: number, total: number) => void, wait = true): Promise<void> => {
       if (prepared) return Promise.resolve();
       const target = postFx.composer.inputBuffer;
-      return compileShadowCasters(renderer, scene, view, { target, stop, progress, wait }, shadowDepthKeep).then(() =>
-        compileShadowCasters(renderer, scene, view, { target, stop, progress, leaveOut: carRig.root, wait }, shadowDepthKeep)
+      return compileShadowCasters(renderer, scene, view, { target, stop, progress, wait, budgetMs: compileSliceBudgetMs(), forceSliced: constrainedCpu() }, shadowDepthKeep).then(() =>
+        compileShadowCasters(renderer, scene, view, { target, stop, progress, leaveOut: carRig.root, wait, budgetMs: compileSliceBudgetMs(), forceSliced: constrainedCpu() }, shadowDepthKeep)
       );
     };
     const compileProbeView = (stop: () => boolean, progress?: (done: number, total: number) => void, wait = true): Promise<void> => {
       const view = reflectionProbe.filmingView();
       if (!view || prepared) return Promise.resolve();
-      return compileView(renderer, scene, view.camera, { target: view.target, leaveOut: carRig.root, stop, progress, wait });
+      return compileView(renderer, scene, view.camera, {
+        target: view.target,
+        leaveOut: carRig.root,
+        stop,
+        progress,
+        wait,
+        budgetMs: compileSliceBudgetMs(),
+        forceSliced: constrainedCpu(),
+        frustumCull: settings.graphics.cooperativeLoadOptimization,
+      });
     };
     /**
      * WebGL with parallel compile, the loading's compile: waits for `made` to link while drawing the materials linked

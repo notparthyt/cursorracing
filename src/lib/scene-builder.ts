@@ -36,6 +36,7 @@ import { tieredAnisotropy } from "@/lib/render/texture-anisotropy";
 import { venueModelFiles, type VenueModelFiles, type VenuePair } from "@/lib/venue-models";
 import { disposeTree } from "@/lib/render/dispose-tree";
 import { LOW_TRACK_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
+import { traverseObjectCooperatively } from "@/lib/render/cooperative-traverse";
 
 /** Height of a racing-line dash over the driving surface: clear of its ripple, low enough to read as paint */
 const DASH_SEAT_LIFT_M = 0.012;
@@ -380,7 +381,7 @@ function loadTrackGlb(
   // The transcoder's workers are freed once the circuit's textures are in
   const loaded = ktx2 ? chosen.finally(releaseKtx2Loader) : chosen;
   loaded
-    .then((root) => {
+    .then(async (root) => {
       root.name = "CircuitTrack";
       const box = new THREE.Box3();
       const size = new THREE.Vector3();
@@ -392,7 +393,7 @@ function loadTrackGlb(
         // sky's ground: filled with the terrain's own surface (seam-fill.ts)
         fillRoadSeams(root, roadMaterials, { lap });
       }
-      root.traverse((obj) => {
+      await traverseObjectCooperatively(root, (obj) => {
         // Exported node extras land on the node; the mesh child inherits nothing, so walk up.
         let node: THREE.Object3D | null = obj;
         let topName = obj.name;
@@ -530,15 +531,14 @@ function loadTrackGlb(
         // The harbour, ponds and pools: Ultra draws them as moving water (circuit-water.ts; WebGPU only)
         if (!isDecal && !Array.isArray(obj.material) && isCircuitWater(obj.material.name)) registerCircuitWater(obj);
       });
-      return sceneryLoad.then((files) => {
-        if (!current()) {
-          disposeTree(root);
-          throw new SupersededLoad();
-        }
-        // Before onLoaded, so the camera occlusion pass and the shader warm-up see them
-        for (const scenery of files) if (scenery) attachSceneryInstances(root, scenery);
-        return root;
-      });
+      const files = await sceneryLoad;
+      if (!current()) {
+        disposeTree(root);
+        throw new SupersededLoad();
+      }
+      // Before onLoaded, so the camera occlusion pass and the shader warm-up see them
+      for (const scenery of files) if (scenery) await attachSceneryInstances(root, scenery);
+      return root;
     })
     .then((root) => {
       if (!current()) {

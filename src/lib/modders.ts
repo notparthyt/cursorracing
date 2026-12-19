@@ -57,4 +57,4 @@ export function carMaker(carId: CarId): MakerLine {
 }
 
 /** The game itself, as the site names its maker */
-export const GAME_MAKER: MakerLine = { role: "Game", name: "Alp Yalay" };
+export const GAME_MAKER: MakerLine = { role: "Game", name: "NotParthYT" };

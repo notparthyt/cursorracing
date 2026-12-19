@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "LibreCorsa 的赛道和赛车（包括 RISE Motordrome 以及 LC26 和 LC25 原型车）仅在 librecorsa.org 上提供：代码仓库的副本不包含它们。",
+    "lead": "CursorRacing 的赛道和赛车（包括 RISE Motordrome 以及 LC26 和 LC25 原型车）仅在 librecorsa.org 上提供：代码仓库的副本不包含它们。",
     "read": "请在 <site>librecorsa.org</site> 上游玩。如需参与开发，<code>npm run dev</code> 会从该网站获取文件，运行 RISE Motordrome、LC26 和 LC25；详情见 README。"
   },
   "notice": {
@@ -27,7 +27,7 @@
     "unread": "（有未读更新）",
     "sections": "页面分区",
     "skip": "跳至主要内容",
-    "heading": "LibreCorsa：免费开源的浏览器模拟赛车游戏",
+    "heading": "CursorRacing：免费开源的浏览器模拟赛车游戏",
     "drive": "开始驾驶",
     "prompts": {
       "move": "移动",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "赞助",
-      "hint": "让 LibreCorsa 保持免费、服务器持续运作",
-      "label": "赞助：通过在本页上方打开的 Buy Me a Coffee 赞助表单支持 LibreCorsa"
+      "hint": "让 CursorRacing 保持免费、服务器持续运作",
+      "label": "赞助：通过在本页上方打开的 Buy Me a Coffee 赞助表单支持 CursorRacing"
     },
     "whatsNew": {
       "intro": "更新日志与近期变动。",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "免费、开源的浏览器模拟赛车游戏。",
       "addMod": "投稿你的模组",
-      "addModText": "制作了车辆或赛道模组，想在 LibreCorsa 中登场吗？欢迎附上链接寄信给我：<mail>{email}</mail>。每位模组作者都会在游戏内署名致谢。",
+      "addModText": "制作了车辆或赛道模组，想在 CursorRacing 中登场吗？欢迎附上链接寄信给我：<mail>{email}</mail>。每位模组作者都会在游戏内署名致谢。",
       "modders": "模组作者群",
       "moddersText": "这些赛道和车辆都是他们的作品。制作群中写明了每一项的收录方式：经作者许可、依照其发布时附带的许可证，或未注明许可证。如果你喜欢某个作品，可以直接向它的作者致谢。",
       "contributors": "程序码贡献者",

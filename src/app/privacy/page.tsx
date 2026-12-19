@@ -266,7 +266,7 @@ export default function PrivacyPage() {
 
       <SiteSection id="choices" title="Legal basis and your rights">
         <p className={READ}>
-          LibreCorsa is made and run by Alp Yalay (data controller), reachable at{" "}
+          CursorRacing is operated by NotParthYT (site contact), reachable at{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className={TEXT_LINK}>
             {CONTACT_EMAIL}
           </a>

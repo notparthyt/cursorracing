@@ -228,7 +228,7 @@ void (async () => {
     scenery.add(tile);
     resetSceneryInstances();
     setSceneryDensity('high');
-    attachSceneryInstances(trackRoot, scenery);
+    await attachSceneryInstances(trackRoot, scenery);
     check('the replaced circuit nodes are hidden', !oldTrees.visible && !oldCards.visible);
     check('the scenery hangs under the circuit', scenery.parent === trackRoot);
     check('tiles cast and receive shadows, and cull', tile.castShadow && tile.receiveShadow && tile.frustumCulled && tile.boundingSphere !== null);
@@ -274,7 +274,7 @@ void (async () => {
     furthest.userData = { tile: 'acacia:2:-1', level: 2, from: 520, shadow: false };
     lodScenery.add(near, far, furthest);
     resetSceneryInstances();
-    attachSceneryInstances(lodTrack, lodScenery);
+    await attachSceneryInstances(lodTrack, lodScenery);
     const lodObj = lodScenery.getObjectByName('Scenery_Tile_acacia:2:-1') as THREE.LOD | undefined;
     check('a tile\'s levels go under one LOD', !!lodObj?.isLOD && near.parent === lodObj && far.parent === lodObj && lodObj.levels.map((l) => l.distance).join() === '0,80,520');
     lodTrack.updateMatrixWorld(true);
@@ -329,7 +329,7 @@ void (async () => {
         poolScenery.add(nMesh, fMesh);
       }
       resetSceneryInstances();
-      attachSceneryInstances(poolTrack, poolScenery);
+      await attachSceneryInstances(poolTrack, poolScenery);
       const batchMesh = poolScenery.getObjectByName('Acacia_LOD3_FarBatch') as THREE.InstancedMesh | undefined;
       check('6 far tiles pool into one InstancedMesh on DETAIL_LAYER with tight bounds', !!batchMesh?.isInstancedMesh && batchMesh.layers.mask === 1 << DETAIL_LAYER && batchMesh.frustumCulled && batchMesh.boundingSphere !== null);
       check('pooled far batch starts at count 0 so pre-frame occlusion skips it', batchMesh?.count === 0);
@@ -397,7 +397,7 @@ void (async () => {
     standsRoot.add(standA, standB, seatRow);
     const oldStands = Object.assign(new THREE.Group(), { name: 'Prop_Stands_Open' });
     trackRoot.add(oldStands);
-    attachSceneryInstances(trackRoot, standsRoot);
+    await attachSceneryInstances(trackRoot, standsRoot);
     const matA = standA.material as THREE.MeshStandardMaterial;
     const matB = standB.material as THREE.MeshStandardMaterial;
     check('a stand file hides what it replaces too', !oldStands.visible);

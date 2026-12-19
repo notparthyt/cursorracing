@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} manuell",
     "recordDetail": "{boards} – tippen, um Strecken zu sehen",
-    "ogDetail": "Fuhr LibreCorsa auf Physik V1",
+    "ogDetail": "Fuhr CursorRacing auf Physik V1",
     "bulbDetailNote": "Ideengeber: {note}",
     "bulbDetail": "Idee oder Beitrag der Community",
     "creator": "Entwickler",
-    "creatorDetail": "Hat LibreCorsa entwickelt",
+    "creatorDetail": "Hat CursorRacing entwickelt",
     "supporter": "Unterstützer",
     "supporterMonthly": "Monatlicher Unterstützer",
-    "supporterDetail": "Unterstützt LibreCorsa",
-    "supporterMonthlyDetail": "Unterstützt LibreCorsa jeden Monat",
+    "supporterDetail": "Unterstützt CursorRacing",
+    "supporterMonthlyDetail": "Unterstützt CursorRacing jeden Monat",
     "goat": "GOAT",
     "goatDetail": "Fahrer mit den meisten Medaillen in der Hall of Fame. Bei Gleichstand an der Spitze teilen sich alle das Abzeichen.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "Fährt mit der 2026-Physik, verhält sich also wie ein 2026er-Auto und nicht wie in seiner eigenen Saison.",
     "modBadge": "MOD",
     "mod": "Installierte Mods",
-    "modDetail": "Aus einem Mod-Paket, das du installiert hast, auf einem der Fahrzeugmodelle des Spiels. LibreCorsa hat es nicht geprüft, und seine Runden bleiben außerhalb der Online-Bestenlisten."
+    "modDetail": "Aus einem Mod-Paket, das du installiert hast, auf einem der Fahrzeugmodelle des Spiels. CursorRacing hat es nicht geprüft, und seine Runden bleiben außerhalb der Online-Bestenlisten."
   },
   "physicsCheck": {
     "amgGt3": "Seine Physik wird mit der Telemetrie eines echten GT3 Evo abgeglichen.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "ORIGINAL",
-    "original": "LibreCorsa-Originale",
-    "originalDetail": "Für LibreCorsa gebaut, mit eigenen Oberflächen, Kerbs, Höhenprofil und Streckenumgebung.",
+    "original": "CursorRacing-Originale",
+    "originalDetail": "Für CursorRacing gebaut, mit eigenen Oberflächen, Kerbs, Höhenprofil und Streckenumgebung.",
     "simBadge": "SIM-GRADE",
     "sim": "Sim-Grade-Strecken",
     "simDetail": "Eine handgebaute Sim-Strecke mit eigenen Straßen-, Kerb- und Banden-Meshes und Oberflächenphysik.",
@@ -295,7 +295,7 @@
     "scanDetail": "Automatisch aus einem 3D-Modell der Community konvertiert: Straße, Kerbs, Auslaufzonen und Banden werden aus dem Mesh nachgezeichnet, Details können also von der echten Strecke abweichen.",
     "modBadge": "MOD",
     "mod": "Installierte Mods",
-    "modDetail": "Aus einem Mod-Paket, das du installiert hast. LibreCorsa hat es nicht geprüft, und seine Runden bleiben außerhalb der Online-Bestenlisten."
+    "modDetail": "Aus einem Mod-Paket, das du installiert hast. CursorRacing hat es nicht geprüft, und seine Runden bleiben außerhalb der Online-Bestenlisten."
   },
   "circuitType": {
     "permanent": "Permanent",
@@ -897,9 +897,9 @@
     "raceStarted": "Das Rennen hat ohne dich begonnen. Tritt dem nächsten bei.",
     "raceTaken": "Du bist bereits in einem anderen Fenster in diesem Rennen.",
     "raceBad": "Beitritt zum Rennen fehlgeschlagen. Lade das Spiel neu und versuche es erneut.",
-    "raceUpdate": "LibreCorsa wurde aktualisiert. Lade die Seite neu, um dem Rennen beizutreten.",
+    "raceUpdate": "CursorRacing wurde aktualisiert. Lade die Seite neu, um dem Rennen beizutreten.",
     "raceBanned": "Du kannst den Online-Rennen nicht beitreten.",
-    "versionMismatch": "Dieser Raum läuft mit einer anderen Version von LibreCorsa. Alle darin müssen die Seite neu laden.",
+    "versionMismatch": "Dieser Raum läuft mit einer anderen Version von CursorRacing. Alle darin müssen die Seite neu laden.",
     "roomServerUnreachable": "Der Raumserver ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut, oder nutze unter Erweitert eine manuelle Verbindung.",
     "idle": "Hoste einen Raum und sende den Link, oder tritt mit dem Code eines Freundes bei.",
     "openingRoom": "Raum {code} wird geöffnet…",
@@ -931,15 +931,15 @@
     "kickedByHost": "Der Host hat dich aus dem Raum entfernt."
   },
   "downloads": {
-    "windowsZipNote": "Entpacke es an einem Ort, an dem du schreiben darfst (nicht Program Files), und starte LibreCorsa.exe im Ordner LibreCorsa. Bis die Codesignierung über SignPath Foundation genehmigt ist, kann SmartScreen es anhalten: Klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
+    "windowsZipNote": "Entpacke es an einem Ort, an dem du schreiben darfst (nicht Program Files), und starte CursorRacing.exe im Ordner CursorRacing. Bis die Codesignierung über SignPath Foundation genehmigt ist, kann SmartScreen es anhalten: Klicke auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
     "windowsZipLabel": ".zip herunterladen",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "Öffne die .dmg und ziehe LibreCorsa in den Ordner „Programme“. Apple hat die App beglaubigt, daher öffnet macOS sie wie jede andere App.",
+    "macosDmgNote": "Öffne die .dmg und ziehe CursorRacing in den Ordner „Programme“. Apple hat die App beglaubigt, daher öffnet macOS sie wie jede andere App.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Apple-Silicon-Macs",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Intel-x64-Macs",
-    "linuxTarNote": "Entpacke es an einem beliebigen Ort und starte librecorsa im Ordner LibreCorsa. Der erste Start fügt LibreCorsa deinem App-Menü hinzu:",
+    "linuxTarNote": "Entpacke es an einem beliebigen Ort und starte librecorsa im Ordner CursorRacing. Der erste Start fügt CursorRacing deinem App-Menü hinzu:",
     "linuxTarLabel": ".tar.gz herunterladen",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "Signierte Release-APK. Erlaube die Installation aus deinem Browser, wenn du dazu aufgefordert wirst; sie wird gegen librecorsa.org geprüft und öffnet sich ohne Adressleiste.",
@@ -1053,7 +1053,7 @@
     "retry": "Erneut versuchen"
   },
   "browserSupport": {
-    "title": "Dieser Browser kann LibreCorsa nicht ausführen",
+    "title": "Dieser Browser kann CursorRacing nicht ausführen",
     "missing": "Ihm fehlt, was das Spiel zum Starten braucht:",
     "webgl2": "WebGL 2, für die 3D-Grafik",
     "wasm": "WebAssembly, das die Autos und Strecken entpackt",

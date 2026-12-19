@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} manuali",
     "recordDetail": "{boards}: tocca per vedere le piste",
-    "ogDetail": "Ha guidato LibreCorsa con la fisica V1",
+    "ogDetail": "Ha guidato CursorRacing con la fisica V1",
     "bulbDetailNote": "Autore di idee: {note}",
     "bulbDetail": "Idea o contributo della community",
     "creator": "Creatore",
-    "creatorDetail": "Ha creato LibreCorsa",
+    "creatorDetail": "Ha creato CursorRacing",
     "supporter": "Sostenitore",
     "supporterMonthly": "Sostenitore mensile",
-    "supporterDetail": "Sostiene LibreCorsa",
-    "supporterMonthlyDetail": "Sostiene LibreCorsa ogni mese",
+    "supporterDetail": "Sostiene CursorRacing",
+    "supporterMonthlyDetail": "Sostiene CursorRacing ogni mese",
     "goat": "GOAT",
     "goatDetail": "Il pilota più decorato della Hall of Fame. In caso di parità in vetta, tutti condividono il badge.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "Usa la fisica 2026, quindi si comporta come un’auto del 2026 e non come nella sua stagione.",
     "modBadge": "MOD",
     "mod": "Mod installate",
-    "modDetail": "Da un pacchetto mod che hai installato, su uno dei modelli di veicolo del gioco. LibreCorsa non l’ha verificato e i suoi giri restano fuori dalle classifiche online."
+    "modDetail": "Da un pacchetto mod che hai installato, su uno dei modelli di veicolo del gioco. CursorRacing non l’ha verificato e i suoi giri restano fuori dalle classifiche online."
   },
   "physicsCheck": {
     "amgGt3": "La sua fisica è verificata sulla telemetria di una vera GT3 Evo.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "ORIGINALE",
-    "original": "Originali LibreCorsa",
-    "originalDetail": "Creato per LibreCorsa con superfici, cordoli, altimetria e scenografia a bordo pista propri.",
+    "original": "Originali CursorRacing",
+    "originalDetail": "Creato per CursorRacing con superfici, cordoli, altimetria e scenografia a bordo pista propri.",
     "simBadge": "LIVELLO SIM",
     "sim": "Circuiti livello sim",
     "simDetail": "Un circuito sim costruito a mano, con mesh di strada, cordoli e barriere e fisica delle superfici proprie.",
@@ -295,7 +295,7 @@
     "scanDetail": "Convertito automaticamente da un modello 3D della community: strada, cordoli, vie di fuga e barriere sono ricavati dalla mesh, quindi i dettagli possono differire dal circuito reale.",
     "modBadge": "MOD",
     "mod": "Mod installate",
-    "modDetail": "Da un pacchetto mod che hai installato. LibreCorsa non l’ha verificato e i suoi giri restano fuori dalle classifiche online."
+    "modDetail": "Da un pacchetto mod che hai installato. CursorRacing non l’ha verificato e i suoi giri restano fuori dalle classifiche online."
   },
   "circuitType": {
     "permanent": "Permanente",
@@ -897,9 +897,9 @@
     "raceStarted": "Quella gara è partita senza di te. Unisciti alla prossima.",
     "raceTaken": "Sei già in questa gara in un’altra finestra.",
     "raceBad": "Impossibile unirsi alla gara. Ricarica il gioco e riprova.",
-    "raceUpdate": "LibreCorsa è stato aggiornato. Ricarica la pagina per unirti alla gara.",
+    "raceUpdate": "CursorRacing è stato aggiornato. Ricarica la pagina per unirti alla gara.",
     "raceBanned": "Non puoi partecipare alle gare online.",
-    "versionMismatch": "Questa stanza usa un’altra versione di LibreCorsa. Tutti devono ricaricare la pagina.",
+    "versionMismatch": "Questa stanza usa un’altra versione di CursorRacing. Tutti devono ricaricare la pagina.",
     "roomServerUnreachable": "Impossibile raggiungere il server delle stanze. Controlla la connessione e riprova, oppure usa una connessione manuale in Avanzate.",
     "idle": "Crea una stanza e invia il link, oppure unisciti con il codice di un amico.",
     "openingRoom": "Apertura della stanza {code}…",
@@ -931,15 +931,15 @@
     "kickedByHost": "L’host ti ha rimosso dalla stanza."
   },
   "downloads": {
-    "windowsZipNote": "Estrailo in una cartella in cui puoi scrivere (non Program Files) ed esegui LibreCorsa.exe nella cartella LibreCorsa. Finché la firma del codice tramite SignPath Foundation non viene approvata, SmartScreen può bloccarlo: fai clic su «Ulteriori informazioni», poi su «Esegui comunque».",
+    "windowsZipNote": "Estrailo in una cartella in cui puoi scrivere (non Program Files) ed esegui CursorRacing.exe nella cartella CursorRacing. Finché la firma del codice tramite SignPath Foundation non viene approvata, SmartScreen può bloccarlo: fai clic su «Ulteriori informazioni», poi su «Esegui comunque».",
     "windowsZipLabel": "Scarica .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "Apri il .dmg e trascina LibreCorsa in Applicazioni. Apple l’ha autenticata, quindi macOS la apre come qualsiasi altra app.",
+    "macosDmgNote": "Apri il .dmg e trascina CursorRacing in Applicazioni. Apple l’ha autenticata, quindi macOS la apre come qualsiasi altra app.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Mac Apple Silicon",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Mac Intel x64",
-    "linuxTarNote": "Estrailo dove vuoi ed esegui librecorsa nella cartella LibreCorsa. Il primo avvio aggiunge LibreCorsa al menu delle applicazioni:",
+    "linuxTarNote": "Estrailo dove vuoi ed esegui librecorsa nella cartella CursorRacing. Il primo avvio aggiunge CursorRacing al menu delle applicazioni:",
     "linuxTarLabel": "Scarica .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "APK di rilascio firmato. Consenti l’installazione dal browser quando richiesto; viene verificato su librecorsa.org e si apre senza barra degli indirizzi.",
@@ -1053,7 +1053,7 @@
     "retry": "Riprova"
   },
   "browserSupport": {
-    "title": "Questo browser non può eseguire LibreCorsa",
+    "title": "Questo browser non può eseguire CursorRacing",
     "missing": "Gli manca ciò che serve al gioco per avviarsi:",
     "webgl2": "WebGL 2, per la grafica 3D",
     "wasm": "WebAssembly, che decomprime le auto e i circuiti",

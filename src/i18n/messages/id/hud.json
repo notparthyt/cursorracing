@@ -30,7 +30,7 @@
     "cancelJoin": "Batal",
     "practise": "Latihan sampai start",
     "practiseHint": "Kendarai sirkuit dan mobil balapan itu sambil menunggu. Kamu dipindahkan ke grid 30 dtk sebelum lampu start.",
-    "donations": "Balapan online berjalan di server yang biayanya dibantu oleh donasi. <link>Dukung LibreCorsa</link>"
+    "donations": "Balapan online berjalan di server yang biayanya dibantu oleh donasi. <link>Dukung CursorRacing</link>"
   },
   "raceRules": {
     "region": "Aturan balapan",
@@ -305,7 +305,7 @@
       "newRoom": "Ruang baru",
       "codeTooShort": "Masukkan minimal 3 karakter.",
       "joinFailed": "Gagal bergabung ke ruang itu. Periksa kodenya.",
-      "shareTitle": "Balapan LibreCorsa",
+      "shareTitle": "Balapan CursorRacing",
       "shareText": "Gabung ke balapanku",
       "racingAs": "Membalap sebagai {name}",
       "edit": "Ubah"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "Jaga LibreCorsa tetap gratis dan dukung para modder",
+    "title": "Jaga CursorRacing tetap gratis dan dukung para modder",
     "body": "Donasi menjaga balapan daring dan papan waktu lap tetap berjalan, dan mobil serta sirkuitnya dibuat oleh para modder.",
     "monthly": "Dukung tiap bulan",
     "donate": "Donasi",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "Tayangan ulang diputar dengan kecepatan normal selagi suaranya direkam. Setelah itu gambar direkam, bingkai demi bingkai.",
       "ready": "Klip siap ({size} MB).",
       "share": "Bagikan",
-      "shareTitle": "Tayangan ulang LibreCorsa",
+      "shareTitle": "Tayangan ulang CursorRacing",
       "save": "Simpan",
       "stopped": "Perekaman berhenti sebelum selesai: tayangan ulang ditutup. Tidak ada yang disimpan.",
       "failed": "Browser ini tidak bisa merekam klip. Tidak ada yang disimpan.",

@@ -30,7 +30,7 @@
     "cancelJoin": "Abbrechen",
     "practise": "Bis zum Start trainieren",
     "practiseHint": "Fahr die Strecke und das Auto des Rennens, während du wartest. 30 s vor dem Start wirst du in die Startaufstellung gesetzt.",
-    "donations": "Online-Rennen laufen auf Servern, die Spenden mitfinanzieren. <link>LibreCorsa unterstützen</link>"
+    "donations": "Online-Rennen laufen auf Servern, die Spenden mitfinanzieren. <link>CursorRacing unterstützen</link>"
   },
   "raceRules": {
     "region": "Rennregeln",
@@ -305,7 +305,7 @@
       "newRoom": "Neuer Raum",
       "codeTooShort": "Gib mindestens 3 Zeichen ein.",
       "joinFailed": "Beitritt zu diesem Raum fehlgeschlagen. Prüfe den Code.",
-      "shareTitle": "LibreCorsa-Rennen",
+      "shareTitle": "CursorRacing-Rennen",
       "shareText": "Tritt meinem Rennen bei",
       "racingAs": "Fährt als {name}",
       "edit": "Bearbeiten"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "Halte LibreCorsa kostenlos und unterstütze die Modder",
+    "title": "Halte CursorRacing kostenlos und unterstütze die Modder",
     "body": "Spenden halten Online-Rennen und die Bestenlisten am Laufen, und die Autos und Strecken stammen von Moddern.",
     "monthly": "Monatlich unterstützen",
     "donate": "Spenden",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "Das Replay läuft in normaler Geschwindigkeit, während der Ton aufgenommen wird. Danach wird das Bild aufgenommen, Bild für Bild.",
       "ready": "Der Clip ist fertig ({size} MB).",
       "share": "Teilen",
-      "shareTitle": "LibreCorsa-Replay",
+      "shareTitle": "CursorRacing-Replay",
       "save": "Speichern",
       "stopped": "Die Aufnahme wurde vor dem Ende beendet: Das Replay wurde geschlossen. Nichts wurde gespeichert.",
       "failed": "Dieser Browser konnte den Clip nicht aufnehmen. Nichts wurde gespeichert.",

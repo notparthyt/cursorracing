@@ -462,6 +462,8 @@ export interface GraphicsSettings {
    * (WebGPU's canvas has no such option). Off by default
    */
   lowLatencyCanvas: boolean;
+  /** Cooperative scene preparation and a smaller Meshopt worker pool on two-core devices; opt-in under Display > Graphics. */
+  cooperativeLoadOptimization: boolean;
 }
 
 /**
@@ -703,6 +705,7 @@ export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
   roadDetailBlur: false,
   displayTimePose: false,
   lowLatencyCanvas: false,
+  cooperativeLoadOptimization: false,
 };
 
 /**
@@ -1211,6 +1214,7 @@ function parseGraphics(v: unknown): GraphicsSettings {
     roadDetailBlur: bool(v.roadDetailBlur, d.roadDetailBlur),
     displayTimePose: bool(v.displayTimePose, d.displayTimePose),
     lowLatencyCanvas: bool(v.lowLatencyCanvas, d.lowLatencyCanvas),
+    cooperativeLoadOptimization: bool(v.cooperativeLoadOptimization, d.cooperativeLoadOptimization),
   };
 }
 

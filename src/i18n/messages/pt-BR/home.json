@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "Os circuitos e carros do LibreCorsa, entre eles o RISE Motordrome e os protótipos LC26 e LC25, ficam somente em librecorsa.org: uma cópia do repositório não os inclui.",
+    "lead": "Os circuitos e carros do CursorRacing, entre eles o RISE Motordrome e os protótipos LC26 e LC25, ficam somente em librecorsa.org: uma cópia do repositório não os inclui.",
     "read": "Jogue em <site>librecorsa.org</site>. Para trabalhar no jogo, <code>npm run dev</code> roda o RISE Motordrome, o LC26 e o LC25 com os arquivos baixados de lá; o README explica mais."
   },
   "notice": {
@@ -27,7 +27,7 @@
     "unread": "(atualizações não lidas)",
     "sections": "Seções",
     "skip": "Pular para o conteúdo",
-    "heading": "LibreCorsa: simulador de corrida gratuito e de código aberto no seu navegador",
+    "heading": "CursorRacing: simulador de corrida gratuito e de código aberto no seu navegador",
     "drive": "Dirigir",
     "prompts": {
       "move": "Mover",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Doar",
-      "hint": "Para manter o LibreCorsa gratuito e os servidores no ar",
-      "label": "Doar: apoie o LibreCorsa pelo formulário de gorjeta do Buy Me a Coffee, que abre sobre esta página"
+      "hint": "Para manter o CursorRacing gratuito e os servidores no ar",
+      "label": "Doar: apoie o CursorRacing pelo formulário de gorjeta do Buy Me a Coffee, que abre sobre esta página"
     },
     "whatsNew": {
       "intro": "Notas de atualização e mudanças recentes.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Simulador de corrida gratuito e de código aberto no navegador.",
       "addMod": "Adicione seu mod",
-      "addModText": "Fez um mod de carro ou pista e quer vê-lo no LibreCorsa? Escreva para mim em <mail>{email}</mail> com um link. Todo modder é creditado pelo nome no jogo.",
+      "addModText": "Fez um mod de carro ou pista e quer vê-lo no CursorRacing? Escreva para mim em <mail>{email}</mail> com um link. Todo modder é creditado pelo nome no jogo.",
       "modders": "Os modders",
       "moddersText": "Os circuitos e carros são trabalho deles. Os créditos dizem como cada um está incluído: com a permissão de quem o fez, sob a licença com que foi lançado ou sem licença declarada. Se curtir algum, você pode agradecer diretamente a quem fez.",
       "contributors": "Contribuidores de código",

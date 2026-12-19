@@ -511,6 +511,10 @@
       "softwareSlow": "Graphics acceleration is off, so this runs slowly: Low suits it.",
       "offMobile": "Turn Mobile mode off to change the graphics preset."
     },
+    "cooperativeLoadOptimization": {
+      "label": "Experimental loading optimizations",
+      "hint": "Spreads large scene preparation across frames and culls shader warm-up to the view. On two-core CPUs it also uses smaller shader batches and one decode worker. Off by default; applies to the next track load."
+    },
     "mobileMode": {
       "label": "Mobile mode",
       "options": {
@@ -1341,17 +1345,17 @@
       "clearBody": "Permanently removes all settings, driver key, laps, ghosts and setups from this browser, then reloads. A signed-in device is signed out of its account first; the account and its cloud save stay.",
       "steam": "Steam",
       "steamLibrary": "Steam library",
-      "steamHint": "Adds LibreCorsa to your Steam library as a non-Steam game, with its cover, background, logo and icon.",
+      "steamHint": "Adds CursorRacing to your Steam library as a non-Steam game, with its cover, background, logo and icon.",
       "steamAdd": "Add to Steam",
-      "steamInLibrary": "LibreCorsa is in your Steam library. Update art puts its cover, background, logo and icon back.",
+      "steamInLibrary": "CursorRacing is in your Steam library. Update art puts its cover, background, logo and icon back.",
       "steamUpdateArt": "Update art",
-      "steamOtherCopy": "Your Steam library has LibreCorsa from another folder. Update in Steam points it here, with its art.",
+      "steamOtherCopy": "Your Steam library has CursorRacing from another folder. Update in Steam points it here, with its art.",
       "steamUpdateEntry": "Update in Steam",
-      "steamAdded": "Added. Start Steam to find LibreCorsa in your library.",
+      "steamAdded": "Added. Start Steam to find CursorRacing in your library.",
       "steamUpdated": "Updated in Steam, with its art.",
       "steamRunning": "Quit Steam first, then press again: Steam rewrites its library when it quits.",
-      "steamFailed": "LibreCorsa couldn't be added to Steam: {error}",
-      "steamMoveApp": "Move LibreCorsa to Applications first: until then macOS runs it from a copy that goes away.",
+      "steamFailed": "CursorRacing couldn't be added to Steam: {error}",
+      "steamMoveApp": "Move CursorRacing to Applications first: until then macOS runs it from a copy that goes away.",
       "identityKeyHintApp": "Signs online laps. Drove on librecorsa.org? Choose Save all under Data there, then Load the file here",
       "saveAllLabel": "Settings and progress",
       "saveAllHint": "Settings, setups, liveries, careers and race history, with your driver key, in one file. Load opens it in the desktop app or another browser",

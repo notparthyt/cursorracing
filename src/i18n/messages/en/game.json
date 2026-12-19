@@ -250,7 +250,7 @@
     "eraDetail": "Drives on 2026 physics, so it handles like a 2026 car rather than the way it did in its own season.",
     "modBadge": "MOD",
     "mod": "Installed mods",
-    "modDetail": "From a mod package you installed, on one of the game's vehicle models. LibreCorsa hasn't checked it, and its laps stay off the online boards."
+    "modDetail": "From a mod package you installed, on one of the game's vehicle models. CursorRacing hasn't checked it, and its laps stay off the online boards."
   },
   "physicsCheck": {
     "amgGt3": "Its physics are checked against a real GT3 Evo's telemetry.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "ORIGINAL",
-    "original": "LibreCorsa originals",
-    "originalDetail": "Built for LibreCorsa with its own surfaces, kerbs, elevation and trackside scenery.",
+    "original": "CursorRacing originals",
+    "originalDetail": "Built for CursorRacing with its own surfaces, kerbs, elevation and trackside scenery.",
     "simBadge": "SIM GRADE",
     "sim": "Sim-grade circuits",
     "simDetail": "A hand-built sim circuit, with its own road, kerb and barrier meshes and surface physics.",
@@ -295,7 +295,7 @@
     "scanDetail": "Converted automatically from a community 3D model: the road, kerbs, run-off and barriers are traced from the mesh, so details can differ from the real venue.",
     "modBadge": "MOD",
     "mod": "Installed mods",
-    "modDetail": "From a mod package you installed. LibreCorsa hasn't checked it, and its laps stay off the online boards."
+    "modDetail": "From a mod package you installed. CursorRacing hasn't checked it, and its laps stay off the online boards."
   },
   "circuitType": {
     "permanent": "Permanent",
@@ -897,9 +897,9 @@
     "raceStarted": "That race has started without you. Join the next one.",
     "raceTaken": "You are already in this race in another window.",
     "raceBad": "Couldn't join the race. Reload the game and try again.",
-    "raceUpdate": "LibreCorsa has been updated. Reload the page to join the race.",
+    "raceUpdate": "CursorRacing has been updated. Reload the page to join the race.",
     "raceBanned": "You can't join the online races.",
-    "versionMismatch": "This room runs another version of LibreCorsa. Everyone in it needs to reload the page.",
+    "versionMismatch": "This room runs another version of CursorRacing. Everyone in it needs to reload the page.",
     "roomServerUnreachable": "Couldn't reach the room server. Check your connection and try again, or use a manual connection under Advanced.",
     "idle": "Host a room and send the link, or join with a friend's code.",
     "openingRoom": "Opening room {code}…",
@@ -931,15 +931,15 @@
     "kickedByHost": "The host removed you from the room."
   },
   "downloads": {
-    "windowsZipNote": "Unzip it anywhere you can write to (not Program Files) and run LibreCorsa.exe in the LibreCorsa folder. Until its code signing through SignPath Foundation is approved, SmartScreen may stop it: click More info, then Run anyway.",
+    "windowsZipNote": "Unzip it anywhere you can write to (not Program Files) and run CursorRacing.exe in the CursorRacing folder. Until its code signing through SignPath Foundation is approved, SmartScreen may stop it: click More info, then Run anyway.",
     "windowsZipLabel": "Download .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "Open the .dmg and drag LibreCorsa to Applications. Apple has notarised it, so macOS opens it like any other app.",
+    "macosDmgNote": "Open the .dmg and drag CursorRacing to Applications. Apple has notarised it, so macOS opens it like any other app.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Apple Silicon Macs",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Intel x64 Macs",
-    "linuxTarNote": "Unpack it anywhere and run librecorsa in the LibreCorsa folder. Its first start adds LibreCorsa to your app menu:",
+    "linuxTarNote": "Unpack it anywhere and run librecorsa in the CursorRacing folder. Its first start adds CursorRacing to your app menu:",
     "linuxTarLabel": "Download .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "Signed release APK. Allow installing from your browser when prompted; it verifies against librecorsa.org and opens without a URL bar.",

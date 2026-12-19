@@ -196,15 +196,15 @@
     "recordCar": "{car} ×{count}",
     "recordManual": "+{count} manual",
     "recordDetail": "{boards}: ketuk untuk melihat sirkuit",
-    "ogDetail": "Mengemudikan LibreCorsa di Fisika V1",
+    "ogDetail": "Mengemudikan CursorRacing di Fisika V1",
     "bulbDetailNote": "Kontributor Ide: {note}",
     "bulbDetail": "Ide atau kontribusi komunitas",
     "creator": "Pembuat",
-    "creatorDetail": "Membuat LibreCorsa",
+    "creatorDetail": "Membuat CursorRacing",
     "supporter": "Pendukung",
     "supporterMonthly": "Pendukung Bulanan",
-    "supporterDetail": "Mendukung LibreCorsa",
-    "supporterMonthlyDetail": "Mendukung LibreCorsa setiap bulan",
+    "supporterDetail": "Mendukung CursorRacing",
+    "supporterMonthlyDetail": "Mendukung CursorRacing setiap bulan",
     "goat": "GOAT",
     "goatDetail": "Pembalap peraih medali terbanyak di Hall of Fame. Jika seri di puncak, semua berbagi lencana ini.",
     "stig": "S.T.I.G.",
@@ -250,7 +250,7 @@
     "eraDetail": "Menggunakan fisika 2026, sehingga pengendaliannya seperti mobil 2026, bukan seperti pada musim aslinya.",
     "modBadge": "MOD",
     "mod": "Mod terpasang",
-    "modDetail": "Dari paket mod yang kamu pasang, berbasis salah satu model kendaraan game. LibreCorsa belum memeriksanya, dan lap-nya tidak masuk ke papan waktu lap daring."
+    "modDetail": "Dari paket mod yang kamu pasang, berbasis salah satu model kendaraan game. CursorRacing belum memeriksanya, dan lap-nya tidak masuk ke papan waktu lap daring."
   },
   "physicsCheck": {
     "amgGt3": "Fisikanya diperiksa terhadap telemetri GT3 Evo sungguhan.",
@@ -285,8 +285,8 @@
   },
   "circuitQuality": {
     "originalBadge": "Orisinal",
-    "original": "Orisinal LibreCorsa",
-    "originalDetail": "Dibuat khusus untuk LibreCorsa dengan permukaan, kerb, elevasi, dan lanskap sisi trek tersendiri.",
+    "original": "Orisinal CursorRacing",
+    "originalDetail": "Dibuat khusus untuk CursorRacing dengan permukaan, kerb, elevasi, dan lanskap sisi trek tersendiri.",
     "simBadge": "Kelas sim",
     "sim": "Sirkuit kelas sim",
     "simDetail": "Sirkuit sim buatan tangan, dengan mesh jalan, kerb, pembatas, dan fisika permukaan tersendiri.",
@@ -295,7 +295,7 @@
     "scanDetail": "Dikonversi otomatis dari model 3D komunitas: jalan, kerb, area run-off, dan pembatas ditelusuri dari mesh, sehingga detailnya bisa berbeda dari sirkuit aslinya.",
     "modBadge": "MOD",
     "mod": "Mod terpasang",
-    "modDetail": "Dari paket mod yang kamu pasang. LibreCorsa belum memeriksanya, dan lap-nya tidak masuk ke papan waktu lap daring."
+    "modDetail": "Dari paket mod yang kamu pasang. CursorRacing belum memeriksanya, dan lap-nya tidak masuk ke papan waktu lap daring."
   },
   "circuitType": {
     "permanent": "Permanen",
@@ -897,9 +897,9 @@
     "raceStarted": "Balapan itu sudah dimulai tanpamu. Gabung ke balapan berikutnya.",
     "raceTaken": "Kamu sudah berada di balapan ini pada jendela lain.",
     "raceBad": "Gagal bergabung ke balapan. Muat ulang game dan coba lagi.",
-    "raceUpdate": "LibreCorsa telah diperbarui. Muat ulang halaman untuk bergabung ke balapan.",
+    "raceUpdate": "CursorRacing telah diperbarui. Muat ulang halaman untuk bergabung ke balapan.",
     "raceBanned": "Kamu tidak bisa bergabung ke balapan daring.",
-    "versionMismatch": "Ruang ini menjalankan versi LibreCorsa yang berbeda. Semua pemain di dalamnya perlu memuat ulang halaman.",
+    "versionMismatch": "Ruang ini menjalankan versi CursorRacing yang berbeda. Semua pemain di dalamnya perlu memuat ulang halaman.",
     "roomServerUnreachable": "Tidak dapat menghubungi server ruang. Periksa koneksimu dan coba lagi, atau gunakan koneksi manual di bawah Lanjutan.",
     "idle": "Buat ruang dan kirim tautannya, atau gabung dengan kode temanmu.",
     "openingRoom": "Membuka ruang {code}…",
@@ -931,15 +931,15 @@
     "kickedByHost": "Host mengeluarkanmu dari ruang."
   },
   "downloads": {
-    "windowsZipNote": "Ekstrak di mana saja yang bisa ditulis (bukan Program Files), lalu jalankan LibreCorsa.exe di dalam folder LibreCorsa. Sebelum penandatanganan kode lewat SignPath Foundation disetujui, SmartScreen mungkin menghentikannya: klik Info selengkapnya, lalu Tetap jalankan.",
+    "windowsZipNote": "Ekstrak di mana saja yang bisa ditulis (bukan Program Files), lalu jalankan CursorRacing.exe di dalam folder CursorRacing. Sebelum penandatanganan kode lewat SignPath Foundation disetujui, SmartScreen mungkin menghentikannya: klik Info selengkapnya, lalu Tetap jalankan.",
     "windowsZipLabel": "Unduh .zip",
     "windowsZipDetail": "Windows x64",
-    "macosDmgNote": "Buka .dmg dan seret LibreCorsa ke Aplikasi. Apple sudah menotarisasinya, jadi macOS membukanya seperti aplikasi lain.",
+    "macosDmgNote": "Buka .dmg dan seret CursorRacing ke Aplikasi. Apple sudah menotarisasinya, jadi macOS membukanya seperti aplikasi lain.",
     "macosArm64Label": "Apple Silicon (.dmg)",
     "macosArm64Detail": "Mac Apple Silicon",
     "macosX64Label": "Intel (.dmg)",
     "macosX64Detail": "Mac Intel x64",
-    "linuxTarNote": "Ekstrak di mana saja lalu jalankan librecorsa di dalam folder LibreCorsa. Saat pertama kali dijalankan, LibreCorsa akan ditambahkan ke menu aplikasimu:",
+    "linuxTarNote": "Ekstrak di mana saja lalu jalankan librecorsa di dalam folder CursorRacing. Saat pertama kali dijalankan, CursorRacing akan ditambahkan ke menu aplikasimu:",
     "linuxTarLabel": "Unduh .tar.gz",
     "linuxX64Detail": "Linux x64",
     "androidInstallNote": "APK rilis bertanda tangan. Izinkan pemasangan dari browser saat diminta; aplikasi diverifikasi terhadap librecorsa.org dan terbuka tanpa bilah URL.",
@@ -1053,7 +1053,7 @@
     "retry": "Coba lagi"
   },
   "browserSupport": {
-    "title": "Browser ini tidak bisa menjalankan LibreCorsa",
+    "title": "Browser ini tidak bisa menjalankan CursorRacing",
     "missing": "Browser ini tidak punya yang dibutuhkan game untuk mulai:",
     "webgl2": "WebGL 2, untuk grafis 3D",
     "wasm": "WebAssembly, yang membuka kemasan mobil dan sirkuit",

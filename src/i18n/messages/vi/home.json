@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "Các đường đua và xe của LibreCorsa, trong đó có RISE Motordrome cùng các mẫu thử LC26 và LC25, chỉ được cung cấp trên librecorsa.org: bản sao của kho mã không chứa chúng.",
+    "lead": "Các đường đua và xe của CursorRacing, trong đó có RISE Motordrome cùng các mẫu thử LC26 và LC25, chỉ được cung cấp trên librecorsa.org: bản sao của kho mã không chứa chúng.",
     "read": "Chơi game tại <site>librecorsa.org</site>. Để phát triển, <code>npm run dev</code> chạy RISE Motordrome, LC26 và LC25 với các tệp tải về từ đó; README có thêm thông tin."
   },
   "notice": {
@@ -27,7 +27,7 @@
     "unread": "(có cập nhật chưa đọc)",
     "sections": "Các mục",
     "skip": "Chuyển đến nội dung chính",
-    "heading": "LibreCorsa: game mô phỏng đua xe miễn phí, mã nguồn mở ngay trên trình duyệt",
+    "heading": "CursorRacing: game mô phỏng đua xe miễn phí, mã nguồn mở ngay trên trình duyệt",
     "drive": "Lái xe",
     "prompts": {
       "move": "Di chuyển",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Ủng hộ",
-      "hint": "Giữ LibreCorsa miễn phí và máy chủ luôn chạy",
-      "label": "Ủng hộ: ủng hộ LibreCorsa qua biểu mẫu Buy Me a Coffee, mở ngay trên trang này"
+      "hint": "Giữ CursorRacing miễn phí và máy chủ luôn chạy",
+      "label": "Ủng hộ: ủng hộ CursorRacing qua biểu mẫu Buy Me a Coffee, mở ngay trên trang này"
     },
     "whatsNew": {
       "intro": "Ghi chú bản vá và các cập nhật gần đây.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Game mô phỏng đua xe trên trình duyệt miễn phí, mã nguồn mở.",
       "addMod": "Đóng góp bản mod của bạn",
-      "addModText": "Bạn có bản mod xe hoặc đường đua muốn đưa vào LibreCorsa? Hãy gửi email cho tôi tại <mail>{email}</mail> kèm liên kết. Mọi tác giả mod đều được ghi tên trong game.",
+      "addModText": "Bạn có bản mod xe hoặc đường đua muốn đưa vào CursorRacing? Hãy gửi email cho tôi tại <mail>{email}</mail> kèm liên kết. Mọi tác giả mod đều được ghi tên trong game.",
       "modders": "Các tác giả mod",
       "moddersText": "Các đường đua và xe là công sức của họ. Phần Ghi công cho biết mỗi mẫu được đưa vào như thế nào: với sự cho phép của tác giả, theo giấy phép mà mẫu được phát hành kèm, hoặc không nêu giấy phép. Nếu bạn thích mẫu nào, bạn có thể cảm ơn trực tiếp tác giả.",
       "contributors": "Người đóng góp mã nguồn",

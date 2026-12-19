@@ -1232,6 +1232,14 @@ export const lowLatencyCanvas = toggle({
   ...graphics("lowLatencyCanvas"),
 });
 
+export const cooperativeLoadOptimization = toggle({
+  id: "cooperativeLoadOptimization",
+  get label() { return rt("cooperativeLoadOptimization.label"); },
+  hint: () => rt("cooperativeLoadOptimization.hint"),
+  advanced: true,
+  ...graphics("cooperativeLoadOptimization"),
+});
+
 // ---- Display > HUD
 
 /* The layout itself is chosen in its own picker (HudLayoutPicker, the list in hud-layouts.ts) */

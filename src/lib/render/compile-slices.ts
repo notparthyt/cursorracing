@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { traverseObjectCooperatively } from "./cooperative-traverse";
 
 /**
  * WebGL shader compiles ahead of the draws, in frame-sized pieces where the browser has no
@@ -32,6 +33,10 @@ export interface SlicedCompileOptions {
   target: THREE.WebGLRenderTarget | null;
   /** The time one piece may take (ms); a piece always takes at least one material */
   budgetMs?: number;
+  /** Slices main-thread program setup even when the driver can link programs in parallel. */
+  forceSliced?: boolean;
+  /** Compiles only geometry in this camera's current view; objects without fresh bounds stay included. */
+  frustumCull?: boolean;
   /** Stops it where it is (the session went, the context was lost) */
   stop?: () => boolean;
   /** After each piece: materials done and the total */
@@ -47,7 +52,7 @@ export interface SlicedCompileOptions {
   wait?: boolean;
 }
 
-type Drawable = THREE.Mesh | THREE.Points | THREE.Line | THREE.Sprite;
+export type Drawable = THREE.Mesh | THREE.Points | THREE.Line | THREE.Sprite;
 
 /** What in an object, besides its material, picks another program (three's program parameters) */
 function objectKey(obj: Drawable): string {
@@ -56,6 +61,26 @@ function objectKey(obj: Drawable): string {
   const morphs = g ? Object.keys(g.morphAttributes).join(",") : "";
   const inst = (obj as THREE.InstancedMesh).isInstancedMesh ? ((obj as THREE.InstancedMesh).instanceColor ? "ic" : "i") : "";
   return `${obj.type}|${attrs}|${morphs}|${inst}`;
+}
+
+/** Missing or stale bounds stay in the warm-up so a conservative cull cannot defer a shader hitch into the race. */
+export function compileObjectInsideFrustum(
+  obj: Drawable,
+  camera: THREE.Camera,
+  frustum: THREE.Frustum,
+  worldSphere = new THREE.Sphere()
+): boolean {
+  if (!obj.frustumCulled || !obj.layers.test(camera.layers)) return true;
+  const geometry = obj.geometry as THREE.BufferGeometry | undefined;
+  const instanced = obj as THREE.InstancedMesh;
+  const localSphere = instanced.isInstancedMesh ? instanced.boundingSphere : geometry?.boundingSphere;
+  if (!localSphere) return true;
+  for (let parent: THREE.Object3D | null = obj; parent; parent = parent.parent) {
+    // matrixWorldAutoUpdate=false freezes static scenery; its world matrix is valid until it is dirtied.
+    if (parent.matrixWorldNeedsUpdate) return true;
+  }
+  worldSphere.copy(localSphere).applyMatrix4(obj.matrixWorld);
+  return frustum.intersectsSphere(worldSphere);
 }
 
 /**
@@ -441,15 +466,27 @@ async function compileUnits(
   const leaveOut = opts.leaveOut ?? null;
   const units: Unit[] = [];
   const seen = new Set<string>();
+  const frustum = opts.frustumCull ? new THREE.Frustum() : null;
+  const viewProjection = opts.frustumCull ? new THREE.Matrix4() : null;
+  const worldSphere = opts.frustumCull ? new THREE.Sphere() : null;
+  if (frustum && viewProjection && worldSphere) {
+    camera.updateWorldMatrix(true, false);
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(viewProjection);
+  }
+  const inView = (obj: Drawable): boolean => {
+    return !frustum || !worldSphere || compileObjectInsideFrustum(obj, camera, frustum, worldSphere);
+  };
   const left = (o: THREE.Object3D) => {
     for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p === leaveOut) return true;
     return false;
   };
   // three's compile takes every object, shown or not (a pool's hidden meshes draw later)
-  (opts.only ?? scene).traverse((o) => {
+  await traverseObjectCooperatively(opts.only ?? scene, (o) => {
     const obj = o as Drawable;
     if (!((obj as THREE.Mesh).isMesh || (obj as THREE.Points).isPoints || (obj as THREE.Line).isLine || (obj as THREE.Sprite).isSprite)) return;
     if (leaveOut && left(obj)) return;
+    if (!inView(obj)) return;
     const mat = obj.material as THREE.Material | THREE.Material[] | undefined;
     for (const m of Array.isArray(mat) ? mat : mat ? [mat] : []) {
       const p = pick(obj, m);
@@ -461,13 +498,18 @@ async function compileUnits(
       const standIn = p.standIn ? (Object.assign(Object.create(obj), { material: p.material }) as Drawable) : obj;
       units.push({ obj: standIn, material: p.material, source: m, real: obj });
     }
-  });
+  }, { budgetMs: opts.budgetMs ?? 12 });
   // The lights as compile gathers them (shown ones on the camera's layers), once for all the pieces: a stand-in for
   // the scene hands them over and inherits the rest (fog, environment) from the real one
   const lights: THREE.Light[] = [];
-  scene.traverseVisible((o) => {
-    if ((o as THREE.Light).isLight && o.layers.test(camera.layers) && !(leaveOut && left(o))) lights.push(o as THREE.Light);
-  });
+  await traverseObjectCooperatively(scene, (o) => {
+    if (!(o as THREE.Light).isLight || !o.layers.test(camera.layers) || (leaveOut && left(o))) return;
+    for (let parent: THREE.Object3D | null = o; parent; parent = parent.parent) {
+      if (!parent.visible) return;
+      if (parent === scene) break;
+    }
+    lights.push(o as THREE.Light);
+  }, { budgetMs: opts.budgetMs ?? 12 });
   const lightsScene = Object.create(scene) as THREE.Scene;
   lightsScene.traverseVisible = (fn: (o: THREE.Object3D) => void) => {
     for (const l of lights) fn(l);
@@ -501,7 +543,8 @@ async function compileUnits(
       renderer.setRenderTarget(prevTarget);
     }
   };
-  if (hasParallelCompile(renderer)) {
+  const parallel = hasParallelCompile(renderer);
+  if (parallel && !opts.forceSliced) {
     // Linked off the main thread: all at once, then waited for (as compileAsync does)
     objs = units.filter(current).map((u) => u.obj);
     compileNow();
@@ -529,14 +572,27 @@ async function compileUnits(
       try {
         // compile() prepares every material of the object; the others come back from the cache at once
         compileNow();
-        // Linked here and now, not at the first draw: the uniforms' lookup reads the link status
-        props.get(u.material).currentProgram?.getUniforms();
+        // Drivers without parallel compile link on the page, so finish the program now. Otherwise the link runs off-thread.
+        if (!parallel) props.get(u.material).currentProgram?.getUniforms();
       } catch (err) {
         console.warn("[gpu] a material failed to compile ahead (its first draw will)", err);
       }
     } while (i < units.length && performance.now() - t0 < budgetMs);
     opts.progress?.(i, units.length);
     if (i < units.length) await afterPaint();
+  }
+  if (parallel) {
+    if (opts.wait === false) return;
+    const programs = new Set<Program>();
+    for (const u of units) {
+      const p = props.get(u.material).currentProgram;
+      if (p) programs.add(p);
+    }
+    while (programs.size > 0 && !opts.stop?.()) {
+      for (const p of programs) if (p.isReady()) programs.delete(p);
+      if (programs.size > 0) await afterPaint();
+    }
+    opts.progress?.(units.length, units.length);
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "hostedOnly": {
-    "lead": "Les circuits et les voitures de LibreCorsa, dont RISE Motordrome et les prototypes LC26 et LC25, sont servis uniquement sur librecorsa.org : une copie du dépôt ne les contient pas.",
+    "lead": "Les circuits et les voitures de CursorRacing, dont RISE Motordrome et les prototypes LC26 et LC25, sont servis uniquement sur librecorsa.org : une copie du dépôt ne les contient pas.",
     "read": "Jouez sur <site>librecorsa.org</site>. Pour travailler sur le jeu, <code>npm run dev</code> fait rouler RISE Motordrome, la LC26 et la LC25 avec leurs fichiers récupérés depuis le site ; le README en dit plus."
   },
   "notice": {
@@ -27,7 +27,7 @@
     "unread": "(mises à jour non lues)",
     "sections": "Sections",
     "skip": "Passer au contenu",
-    "heading": "LibreCorsa : simulateur de course gratuit et open source dans votre navigateur",
+    "heading": "CursorRacing : simulateur de course gratuit et open source dans votre navigateur",
     "drive": "Conduire",
     "prompts": {
       "move": "Déplacer",
@@ -70,8 +70,8 @@
     },
     "donateTile": {
       "title": "Faire un don",
-      "hint": "Pour garder LibreCorsa gratuit et ses serveurs en marche",
-      "label": "Faire un don : soutenir LibreCorsa avec le formulaire de pourboire de Buy Me a Coffee, qui s’ouvre par-dessus cette page"
+      "hint": "Pour garder CursorRacing gratuit et ses serveurs en marche",
+      "label": "Faire un don : soutenir CursorRacing avec le formulaire de pourboire de Buy Me a Coffee, qui s’ouvre par-dessus cette page"
     },
     "whatsNew": {
       "intro": "Notes de version et mises à jour récentes.",
@@ -125,7 +125,7 @@
     "about": {
       "lead": "Simulateur de course gratuit et open source dans le navigateur.",
       "addMod": "Ajoutez votre mod",
-      "addModText": "Vous avez créé un mod de voiture ou de circuit et vous voulez le voir dans LibreCorsa ? Écrivez-moi à <mail>{email}</mail> avec un lien. Chaque moddeur est crédité par son nom dans le jeu.",
+      "addModText": "Vous avez créé un mod de voiture ou de circuit et vous voulez le voir dans CursorRacing ? Écrivez-moi à <mail>{email}</mail> avec un lien. Chaque moddeur est crédité par son nom dans le jeu.",
       "modders": "Les moddeurs",
       "moddersText": "Les circuits et les voitures sont leur travail. Les crédits indiquent comment chacun est inclus : avec l’autorisation de son auteur, sous la licence avec laquelle il a été publié, ou sans licence indiquée. Si l’un d’eux vous plaît, vous pouvez remercier directement son auteur.",
       "contributors": "Contributeurs au code",

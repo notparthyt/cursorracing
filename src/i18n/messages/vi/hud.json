@@ -30,7 +30,7 @@
     "cancelJoin": "Hủy",
     "practise": "Luyện tập đến giờ xuất phát",
     "practiseHint": "Lái trên đường đua và với xe của cuộc đua trong lúc chờ. Bạn sẽ được đưa lên hàng xuất phát 30 giây trước khi đèn xuất phát bật.",
-    "donations": "Các cuộc đua trực tuyến chạy trên máy chủ mà tiền ủng hộ giúp chi trả. <link>Ủng hộ LibreCorsa</link>"
+    "donations": "Các cuộc đua trực tuyến chạy trên máy chủ mà tiền ủng hộ giúp chi trả. <link>Ủng hộ CursorRacing</link>"
   },
   "raceRules": {
     "region": "Luật cuộc đua",
@@ -305,7 +305,7 @@
       "newRoom": "Phòng mới",
       "codeTooShort": "Nhập ít nhất 3 ký tự.",
       "joinFailed": "Không thể tham gia phòng đó. Hãy kiểm tra lại mã.",
-      "shareTitle": "Cuộc đua LibreCorsa",
+      "shareTitle": "Cuộc đua CursorRacing",
       "shareText": "Tham gia cuộc đua cùng tôi",
       "racingAs": "Đang đua với tên {name}",
       "edit": "Sửa"
@@ -590,7 +590,7 @@
     }
   },
   "supportCard": {
-    "title": "Giữ LibreCorsa miễn phí và ủng hộ các tác giả mod",
+    "title": "Giữ CursorRacing miễn phí và ủng hộ các tác giả mod",
     "body": "Tiền ủng hộ giúp các cuộc đua trực tuyến và bảng xếp hạng vòng tiếp tục hoạt động, còn xe và đường đua đến từ các tác giả mod.",
     "monthly": "Ủng hộ hằng tháng",
     "donate": "Ủng hộ",
@@ -764,7 +764,7 @@
       "recordingSoundNote": "Bản phát lại chạy ở tốc độ bình thường trong khi ghi âm thanh. Sau đó hình ảnh được ghi từng khung một.",
       "ready": "Clip đã sẵn sàng ({size} MB).",
       "share": "Chia sẻ",
-      "shareTitle": "Phát lại LibreCorsa",
+      "shareTitle": "Phát lại CursorRacing",
       "save": "Lưu",
       "stopped": "Quá trình ghi đã dừng trước khi xong: bản phát lại đã bị đóng. Không có gì được lưu.",
       "failed": "Trình duyệt này không ghi được clip. Không có gì được lưu.",
