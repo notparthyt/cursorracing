@@ -1042,5 +1042,40 @@
     },
     "quality": "original",
     "type": "permanent"
+  },
+  "qiddiya": {
+    "folder": "qiddiya_2028",
+    "name": "Qiddiya Speed Park",
+    "layout": "Grand Prix layout",
+    "country": "Saudi Arabia",
+    "city": "Qiddiya, Riyadh",
+    "baseAltitudeM": 800,
+    "credit": {
+      "title": "Qiddiya Speed Park Track 2028 F1",
+      "author": "Maxim555 (circuit) & Zhenix (scenery)",
+      "url": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
+      "note": "Circuit by Maxim555; scenery by Zhenix. Used with permission for non-commercial distribution."
+    },
+    "defaultTimeOfDay": "night"
+  },
+  "algarve_portimao_2023": {
+    "folder": "algarve_portimao_2023",
+    "name": "Autodromo Internacional do Algarve",
+    "layout": "Grand Prix layout",
+    "country": "Portugal",
+    "city": "Portimao",
+    "baseAltitudeM": 100,
+    "credit": {
+      "title": "Algarve Portimao 2023",
+      "author": "LuisB",
+      "url": "https://www.overtake.gg/downloads/algarve_portimao_2023.64613/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/algarve_portimao_2023.64613/",
+      "note": "Track by LuisB, with technical support credits to RMI, Mascot, leBluem, Fanapryde, Breathe and ChrisT86. Used with permission for non-commercial distribution."
+    }
   }
 }

@@ -48,7 +48,8 @@ People whose pull requests are in the game (the list the home page's About secti
   | Circuit de Monaco 2022 (`public/tracks/monaco_asw_2022/`) | Pyyer (track; [Patreon](https://www.patreon.com/pyyer)), Blackcelica (2021 skins), KevenK2 and TheRealCeeBee (extensions); AssettoCorsaOfficial permits non-commercial conversion and play by others, with source URLs required |
   | Sepang International Circuit (`public/tracks/sepang_chq_2026/`) | CHQ Sepang 2.0 - 2026 by **CHiQuiFReaKy** ([mod download](https://mega.nz/file/ReZGyLab#kjpqtdDD-A5VDqRtYAMcmdszCveRXc3WLPVbr-0Z46M), [Patreon](https://www.patreon.com/CHiQuiFReaKy), [YouTube](https://www.youtube.com/channel/UC4Wtx3ivRyBx6IUe7K72HUQ)); converted and redistributed with the creator's permission; credit requested |
   | Circuit de Spa-Francorchamps (`public/tracks/spa_fenryr_2025/`) | Spa-Francorchamps 2025 by **@fenryr** ([Garage ACTK listing](https://www.assetto-fr.com/asphalt/belgium/)); permission for non-commercial use in this game, with credit required |
-  | Chang, Okayama, Spielberg (Red Bull Ring), Automotodrom Grobnik, Oschersleben and Monaco circuits | By **Mitja Bonca** (Used with permission) |
+  | Chang, Okayama, Automotodrom Grobnik, Oschersleben and Monaco circuits | By **Mitja Bonca** (Used with permission) |
+  | Red Bull Ring original track | **SMD Team**, converted and substantially rebuilt by **Mitja Bonca** (Used with permission) |
   | Barbagallo Raceway and Virginia International Raceway circuits | By **dazzyb2k3** (Used with permission) |
   | Sachsenring, Norisring and Circuit de la Sarthe (1982) circuits, and the Goodwood and Borgloh hill climbs | By **gunnar333** (Used with permission) |
   | Istanbul Park circuit (`public/tracks/istanbul_park/`) | Intercity İstanbul Park by **[Enver Bozkaya](https://www.enverbozkaya.com/) (SRTR)** (Used with the author's permission; the mod's other contributors are listed under *Istanbul Park*) |
@@ -222,10 +223,20 @@ Each circuit below is created by **Mitja Bonca** and used with the author's perm
 
 * `"Chang International Circuit"` ([https://www.overtake.gg/downloads/chang-international-circuit.20997/](https://www.overtake.gg/downloads/chang-international-circuit.20997/)) by **Mitja Bonca** (`chang`), used with permission
 * `"Okayama International Circuit"` ([https://www.overtake.gg/downloads/okayama-international-circuit.15846/](https://www.overtake.gg/downloads/okayama-international-circuit.15846/)) by **Mitja Bonca**, used for the Grand Prix layout (`okayama`), Piper course (`okayama_piper`), and Formula Drift layout (`okayama_drift`), used with permission
-* `"Spielberg (Red Bull Ring)"` ([https://www.overtake.gg/downloads/spielberg.6437/](https://www.overtake.gg/downloads/spielberg.6437/)) by **Mitja Bonca**, used for the Grand Prix layout (`spielberg`), South course (`spielberg_south`), and Inner skill course (`spielberg_inner`), used with permission
+* `"Spielberg (Red Bull Ring)"` ([https://www.overtake.gg/downloads/spielberg.6437/](https://www.overtake.gg/downloads/spielberg.6437/)) originally by **SMD Team**, converted and substantially rebuilt by **Mitja Bonca**, used for the Grand Prix layout (`spielberg`), South course (`spielberg_south`), and Inner skill course (`spielberg_inner`), used with permission
 * `"Monaco"` ([https://www.overtake.gg/downloads/monaco.3340/](https://www.overtake.gg/downloads/monaco.3340/)) by **Mitja Bonca** (`monaco`), used with permission
 * `"Automotodrom Grobnik"` v2.71 ([https://www.overtake.gg/downloads/automotodrom-grobnik.4835/](https://www.overtake.gg/downloads/automotodrom-grobnik.4835/)) by **Mitja Bonca** (`grobnik`), used with permission. Its rocky ground (`ROCK`) drives as grass, its kerb stones (`CONCRET`) as kerbs, its road surfaces are picked by texture rather than by material name, and the Croatian corner names of `sections.ini` get back their diacritics
 * `"Oschersleben"` v1.06 ([https://www.overtake.gg/downloads/oschersleben.4549/](https://www.overtake.gg/downloads/oschersleben.4549/)) by **Mitja Bonca**, the Grand Prix layout (`oschersleben`), used with permission. Its own surface names are mapped: the rumble strips (`CUBE`) as kerb and the green paint past the kerbs (`CARPET`) as run-off. The mod has no `sections.ini`, so its 14 turns are numbered, not named
+
+#### Assetto Corsa circuit by LuisB (`public/tracks/algarve_portimao_2023/`)
+
+* `"Algarve Portimao 2023"` ([https://www.overtake.gg/downloads/algarve_portimao_2023.64613/](https://www.overtake.gg/downloads/algarve_portimao_2023.64613/)) by **LuisB**, with technical support credits to **RMI, Mascot, leBluem, Fanapryde, Breathe and ChrisT86**, used with permission for non-commercial distribution. Converted from the Assetto Corsa layout; the AI lane supplies the lap, grid and pit path.
+
+#### rFactor circuits (`public/tracks/<id>/`)
+
+* `"Daytona Final Version"` ([https://www.overtake.gg/downloads/daytona.81385/](https://www.overtake.gg/downloads/daytona.81385/)) by **JoaozinFilipin373**, used with permission for non-commercial distribution. Both the 24-hour road course (`daytona`) and oval course (`daytona_oval`) are converted from the provided rFactor archives; their AIW files supply their grid and pit positions.
+* `"Lusail International Circuit 2025"` ([https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/](https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/)) by **andres_ramos**, used with permission for non-commercial distribution. Converted from the rFactor archive; its painted grid, AIW lane and pit data provide the start, line and pit path.
+* `"Buddh International Circuit"` ([https://www.overtake.gg/downloads/buddh-international-circuit.2806/](https://www.overtake.gg/downloads/buddh-international-circuit.2806/)) by **AlfredoR**, used with permission for non-commercial distribution. Converted from the rFactor archive; its AIW file supplies the racing line, grid and pit positions.
 
 #### Assetto Corsa circuits by dazzyb2k3 (`public/tracks/<id>/`)
 
@@ -270,7 +281,7 @@ Each circuit below is created by **Nukedrop** ([https://www.patreon.com/cw/nuked
 
 #### Qiddiya Speed Park (`public/tracks/qiddiya/`)
 
-* `"Qiddiya Speed Park"` (`qiddiya`): circuit by **[Maxim555](https://www.overtake.gg/members/maxim555king.1524527/)** (originally made for Assetto Corsa), scenery by **Zhenix (Quaresma)** from his F1 25 version. Both used with permission. Extracted from the Ego ERPK archive (`scripts/tracks/extract_erp_track.py`) and built with `scripts/tracks/build_blender_track.py` with third-party sponsor billboards stripped and custom night lighting added.
+* `"Qiddiya Speed Park Track 2028 F1"` ([https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/](https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/)) (`qiddiya`): circuit by **Maxim555**, scenery by **Zhenix (Quaresma)**. Both used with permission for non-commercial distribution. Converted from the Assetto Corsa Grand Prix layout, including its pit lane and turn data.
 
 #### Istanbul Park (`public/tracks/istanbul_park/`)
 

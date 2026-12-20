@@ -66,7 +66,131 @@ VALENCIA_ROLES = [
     ('paint', r''),                                  # anything else lying on a HATTarget mesh: paint and decals
 ]
 
+DAYTONA_ROLES = [
+    ('pit', r'PIT'),
+    ('kerb', r'CURB|KERB|RMBL|DAYKERB'),
+    ('road', r'^ROAD(_TARMAC\d+[A-Z]?|_LIGHT|1|INFIELD|_ROUGH)?$'),
+    ('runoff', r'PAVING'),
+    ('grass', r'GRASS'),
+    ('gravel', r'SAND|GRAVEL'),
+    ('paint', r''),
+]
+
+LUSAIL_ROLES = [
+    ('pit', r'^ASFALTO PIT.*|^PITLINE$'),
+    ('kerb', r'KERB|CURB|RMBL|BORDILLO'),
+    ('road', r'^ASFALTO (BASE|1|GRID|GRID INICIO|PUNTEADA|FINAL|DRS|SALIDA PITS.*|ENTRADA PITS.*)$'),
+    ('gravel', r'^ARENA$|^GRAVA'),
+    ('grass', r'^GRASS|^PASTO'),
+    ('runoff', r'^ASFALTO|^MORADO$|^BLANCO1$|^LADO$'),
+    ('paint', r''),
+]
+
+BUDDH_ROLES = [
+    ('pit', r'SERVICEROAD|PFFLOOR|GARAGE_PIT'),
+    ('kerb', r'RUMB|ANTICUT'),
+    ('road', r'^ROAD$|^DEL_TARMAC|^DEL_TRMC_(?!WHIT)'),
+    ('runoff', r'INFIELD|RNF|CONC'),
+    ('grass', r'GRS|GRASS|FEATGRASS'),
+    ('gravel', r'GRAVEL'),
+    ('paint', r''),
+]
+
 RF1_TRACKS = {
+    'daytona': {
+        'folder': 'Daytona',
+        'layout': 'Daytona',
+        'roles': DAYTONA_ROLES,
+        'settings': {
+            'name': 'Daytona International Speedway',
+            'layout': '24-hour road course',
+            'country': 'United States',
+            'city': 'Daytona Beach, Florida',
+            'baseAltitudeM': 5,
+            'pitboxes': 44,
+            'description': 'Daytona International Speedway 24-hour road course.',
+            'credit': {
+                'title': 'Daytona Final Version',
+                'author': 'JoaozinFilipin373',
+                'url': 'https://www.overtake.gg/downloads/daytona.81385/',
+                'short': None,
+                'license': 'Used with permission; non-commercial',
+                'licenseUrl': 'https://www.overtake.gg/downloads/daytona.81385/',
+                'note': 'Used with permission for non-commercial distribution.',
+            },
+        },
+    },
+    'daytona_oval': {
+        'folder': 'Daytona',
+        'layout': 'DaytonaOval',
+        'roles': DAYTONA_ROLES,
+        'settings': {
+            'name': 'Daytona International Speedway',
+            'layout': 'Oval course',
+            'country': 'United States',
+            'city': 'Daytona Beach, Florida',
+            'baseAltitudeM': 5,
+            'pitboxes': 44,
+            'description': 'Daytona International Speedway oval course.',
+            'credit': {
+                'title': 'Daytona Final Version',
+                'author': 'JoaozinFilipin373',
+                'url': 'https://www.overtake.gg/downloads/daytona.81385/',
+                'short': None,
+                'license': 'Used with permission; non-commercial',
+                'licenseUrl': 'https://www.overtake.gg/downloads/daytona.81385/',
+                'note': 'Used with permission for non-commercial distribution.',
+            },
+        },
+    },
+    'lusail': {
+        'folder': 'Qatar25',
+        'layout': 'Qatar25',
+        'roles': LUSAIL_ROLES,
+        'startLineTexture': 'ASFALTO GRID INICIO',
+        'settings': {
+            'name': 'Lusail International Circuit',
+            'layout': '2025 Grand Prix layout',
+            'country': 'Qatar',
+            'city': 'Lusail',
+            'baseAltitudeM': 10,
+            'pitboxes': 11,
+            'defaultTimeOfDay': 'night',
+            'description': 'Lusail International Circuit, 2025 Grand Prix layout.',
+            'credit': {
+                'title': 'Lusail International Circuit 2025',
+                'author': 'andres_ramos',
+                'url': 'https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/',
+                'short': None,
+                'license': 'Used with permission; non-commercial',
+                'licenseUrl': 'https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/',
+                'note': 'Used with permission for non-commercial distribution.',
+            },
+        },
+    },
+    'buddh': {
+        'folder': 'Jaypee',
+        'layout': 'Jaypee',
+        'roles': BUDDH_ROLES,
+        'settings': {
+            'name': 'Buddh International Circuit',
+            'layout': 'Grand Prix layout',
+            'country': 'India',
+            'city': 'Greater Noida, Uttar Pradesh',
+            'baseAltitudeM': 200,
+            'pitboxes': 12,
+            'description': 'Buddh International Circuit Grand Prix layout.',
+            'credit': {
+                'title': 'Buddh International Circuit',
+                'author': 'AlfredoR',
+                'url': 'https://www.overtake.gg/downloads/buddh-international-circuit.2806/',
+                'short': None,
+                'license': 'Used with permission; non-commercial',
+                'licenseUrl': 'https://www.overtake.gg/downloads/buddh-international-circuit.2806/',
+                'note': 'Used with permission for non-commercial distribution.',
+            },
+        },
+    },
     'valencia': {
         'folder': 'ValenciaF1',
         'layout': '2025',
@@ -160,6 +284,10 @@ def read_gmt(path):
     r = mat_off + 4
     for _ in range(u32(mat_off)):
         n_tex = u32(r + 968)
+        # A few rFactor signal meshes have an uninitialised texture count at the end of the material table. Treat
+        # those materials as untextured instead of iterating the bogus count (which can be over a billion).
+        if n_tex > 64 or r + 972 + n_tex * 172 > len(b):
+            n_tex = 0
         texs = [cstr(b[r + 972 + t * 172: r + 972 + t * 172 + 64]) for t in range(n_tex)]
         mats.append({'name': cstr(b[r:r + 64]), 'flags': u32(r + 64), 'textures': texs})
         r += 972 + n_tex * 172
@@ -181,6 +309,12 @@ def read_gmt(path):
         nrm = V[:, 3:6].astype(np.float64) * (1, 1, -1)
         # colour: D3D's ARGB as bytes B, G, R, A
         col = np.stack([(C >> 16) & 255, (C >> 8) & 255, C & 255, C >> 24], 1).astype(np.uint8)
+        # Some rFactor exports contain unreferenced vertices with NaN positions, normals or UVs. Drop triangles that
+        # touch them here so they cannot poison the centreline's ground queries or produce invalid glTF attributes.
+        finite = np.isfinite(np.concatenate([pos, nrm, UV], axis=1)).all(1)
+        idx = idx[finite[idx].all(1)]
+        if not len(idx):
+            continue
         groups.append({'material': u32(r + 56), 'format': fmt, 'pos': pos, 'nrm': nrm, 'col': col,
                        'uv': UV.astype(np.float32), 'idx': idx})
     return mats, groups

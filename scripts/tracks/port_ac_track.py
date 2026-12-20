@@ -370,10 +370,6 @@ AC_TRACKS = {
         'folder': 'spielberg_ver2',
         'layout_dir': 'circuit_full',
         'modelledKerbs': True,
-        # Issue #113: the road and run-off outside Remus (s 1254-1324) laid on the mod's drawn ground, where this
-        # build's lie up to 0.8 m under it (made on this build without the patch, which this source rebuilds vertex
-        # for vertex)
-        'physicsPatches': ('scripts/tracks/patches/spielberg-remus-v3.json',),
         'models_ini': 'models_circuit_full.ini',
         'name': 'Red Bull Ring',
         'layout': 'Grand Prix layout',
@@ -385,7 +381,7 @@ AC_TRACKS = {
         'description': 'Red Bull Ring in Spielberg, Styria, Austria — 4.32 km Grand Prix circuit with 65 m of elevation change, heavy braking zones, and fast downhill sweeps.',
         'credit': {
             'title': 'Spielberg (Red Bull Ring)',
-            'author': 'Mitja Bonca',
+            'author': 'SMD Team (original), Mitja Bonca (conversion)',
             'url': 'https://www.overtake.gg/downloads/spielberg.6437/',
             'short': None,
             'license': 'Used with permission',
@@ -408,7 +404,7 @@ AC_TRACKS = {
         'description': 'Red Bull Ring — 2.33 km South course (Südschleife) linking the Castrol Edge shortcut directly into the infield corners and Rindt / Red Bull Mobile.',
         'credit': {
             'title': 'Spielberg (Red Bull Ring)',
-            'author': 'Mitja Bonca',
+            'author': 'SMD Team (original), Mitja Bonca (conversion)',
             'url': 'https://www.overtake.gg/downloads/spielberg.6437/',
             'short': None,
             'license': 'Used with permission',
@@ -434,7 +430,7 @@ AC_TRACKS = {
         'description': 'Red Bull Ring — 0.94 km Inner skill course in the driving-centre paddock.',
         'credit': {
             'title': 'Spielberg (Red Bull Ring)',
-            'author': 'Mitja Bonca',
+            'author': 'SMD Team (original), Mitja Bonca (conversion)',
             'url': 'https://www.overtake.gg/downloads/spielberg.6437/',
             'short': None,
             'license': 'Used with permission',
@@ -703,6 +699,28 @@ AC_TRACKS = {
             'short': None,
             'license': 'Used with permission',
             'licenseUrl': 'https://www.overtake.gg/downloads/automotodrom-grobnik.4835/',
+        },
+    },
+    'qiddiya': {
+        'folder': 'qiddiya_2028',
+        'layout_dir': 'gp',
+        'models_ini': 'models_gp.ini',
+        'name': 'Qiddiya Speed Park',
+        'layout': 'Grand Prix layout',
+        'country': 'Saudi Arabia',
+        'city': 'Qiddiya, Riyadh',
+        'baseAltitudeM': 800,
+        'pitboxes': 50,
+        'defaultTimeOfDay': 'night',
+        'description': 'Qiddiya Speed Park Grand Prix circuit, a 8.16 km clockwise layout in Qiddiya, Saudi Arabia.',
+        'credit': {
+            'title': 'Qiddiya Speed Park Track 2028 F1',
+            'author': 'Maxim555 (circuit) & Zhenix (scenery)',
+            'url': 'https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/',
+            'short': None,
+            'license': 'Used with permission; non-commercial',
+            'licenseUrl': 'https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/',
+            'note': 'Circuit by Maxim555; scenery by Zhenix. Used with permission for non-commercial distribution.',
         },
     },
     'oschersleben': {

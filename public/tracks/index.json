@@ -29,19 +29,18 @@
     "layout": "Grand Prix layout",
     "country": "Saudi Arabia",
     "city": "Qiddiya, Riyadh",
-    "lengthM": 8156.71,
-    "turns": 20,
+    "lengthM": 8179.47,
+    "turns": 19,
     "direction": "anticlockwise",
     "dataUrl": "/tracks/qiddiya/track_data.json",
     "credit": {
-      "title": "Qiddiya Speed Park",
+      "title": "Qiddiya Speed Park Track 2028 F1",
       "author": "Maxim555 (circuit) & Zhenix (scenery)",
-      "authorUrl": "https://www.overtake.gg/members/maxim555king.1524527/",
-      "url": "https://www.overtake.gg/members/maxim555king.1524527/",
+      "url": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
       "short": null,
-      "license": "Used with permission",
-      "licenseUrl": "https://www.overtake.gg/members/maxim555king.1524527/",
-      "note": "Circuit by Maxim555, scenery by Zhenix (Quaresma) from his F1 25 version. Both used with permission."
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
+      "note": "Circuit by Maxim555; scenery by Zhenix. Used with permission for non-commercial distribution."
     },
     "quality": "sim",
     "defaultTimeOfDay": "night"
@@ -159,7 +158,7 @@
     "dataUrl": "/tracks/spielberg/track_data.json",
     "credit": {
       "title": "Spielberg (Red Bull Ring)",
-      "author": "Mitja Bonca",
+      "author": "SMD Team (original), Mitja Bonca (conversion)",
       "url": "https://www.overtake.gg/downloads/spielberg.6437/",
       "short": null,
       "license": "Used with permission",
@@ -179,7 +178,7 @@
     "dataUrl": "/tracks/spielberg_south/track_data.json",
     "credit": {
       "title": "Spielberg (Red Bull Ring)",
-      "author": "Mitja Bonca",
+      "author": "SMD Team (original), Mitja Bonca (conversion)",
       "url": "https://www.overtake.gg/downloads/spielberg.6437/",
       "short": null,
       "license": "Used with permission",
@@ -199,7 +198,7 @@
     "dataUrl": "/tracks/spielberg_inner/track_data.json",
     "credit": {
       "title": "Spielberg (Red Bull Ring)",
-      "author": "Mitja Bonca",
+      "author": "SMD Team (original), Mitja Bonca (conversion)",
       "url": "https://www.overtake.gg/downloads/spielberg.6437/",
       "short": null,
       "license": "Used with permission",
@@ -275,7 +274,7 @@
     "layout": "Grand Prix layout",
     "country": "Germany",
     "city": "Oschersleben, Saxony-Anhalt",
-    "lengthM": 3686.26,
+    "lengthM": 3686.65,
     "turns": 14,
     "direction": "clockwise",
     "dataUrl": "/tracks/oschersleben/track_data.json",
@@ -375,7 +374,7 @@
     "layout": "Grand Prix layout",
     "country": "Germany",
     "city": "Hohenstein-Ernstthal, Saxony",
-    "lengthM": 3655.88,
+    "lengthM": 3655.83,
     "turns": 11,
     "direction": "anticlockwise",
     "dataUrl": "/tracks/sachsenring/track_data.json",
@@ -1179,24 +1178,23 @@
   {
     "id": "lusail",
     "name": "Lusail International Circuit",
-    "layout": "Grand Prix layout",
+    "layout": "2025 Grand Prix layout",
     "country": "Qatar",
     "city": "Lusail",
-    "lengthM": 5411.46,
+    "lengthM": 5215.61,
     "turns": 15,
     "direction": "clockwise",
     "dataUrl": "/tracks/lusail/track_data.json",
     "credit": {
-      "title": "Lusail International Circuit",
-      "author": "CursorRacing (AI-generated with code and Python GLB tools)",
-      "url": "",
+      "title": "Lusail International Circuit 2025",
+      "author": "andres_ramos",
+      "url": "https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/",
       "short": null,
-      "license": "Created for CursorRacing",
-      "licenseUrl": "",
-      "note": "AI-generated for CursorRacing using custom code and Python GLB tools."
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/",
+      "note": "Used with permission for non-commercial distribution."
     },
-    "type": "permanent",
-    "quality": "sketchfab",
+    "quality": "sim",
     "defaultTimeOfDay": "night"
   },
   {
@@ -1303,6 +1301,93 @@
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
+    },
+    "quality": "sim"
+  },
+{
+    "id": "algarve_portimao_2023",
+    "name": "Autodromo Internacional do Algarve",
+    "layout": "Grand Prix layout",
+    "country": "Portugal",
+    "city": "Portimao",
+    "lengthM": 4642.8,
+    "turns": 13,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/algarve_portimao_2023/track_data.json",
+    "credit": {
+      "title": "Algarve Portimao 2023",
+      "author": "LuisB",
+      "url": "https://www.overtake.gg/downloads/algarve_portimao_2023.64613/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/algarve_portimao_2023.64613/",
+      "note": "Track by LuisB, with technical support credits to RMI, Mascot, leBluem, Fanapryde, Breathe and ChrisT86. Used with permission for non-commercial distribution."
+    },
+    "quality": "sim"
+  }
+,
+{
+    "id": "daytona",
+    "name": "Daytona International Speedway",
+    "layout": "24-hour road course",
+    "country": "United States",
+    "city": "Daytona Beach, Florida",
+    "lengthM": 5746.32,
+    "turns": 12,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/daytona/track_data.json",
+    "credit": {
+      "title": "Daytona Final Version",
+      "author": "JoaozinFilipin373",
+      "url": "https://www.overtake.gg/downloads/daytona.81385/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/daytona.81385/",
+      "note": "Used with permission for non-commercial distribution."
+    },
+    "quality": "sim"
+  }
+,
+{
+    "id": "daytona_oval",
+    "name": "Daytona International Speedway",
+    "layout": "Oval course",
+    "country": "United States",
+    "city": "Daytona Beach, Florida",
+    "lengthM": 3987.15,
+    "turns": 3,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/daytona_oval/track_data.json",
+    "credit": {
+      "title": "Daytona Final Version",
+      "author": "JoaozinFilipin373",
+      "url": "https://www.overtake.gg/downloads/daytona.81385/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/daytona.81385/",
+      "note": "Used with permission for non-commercial distribution."
+    },
+    "quality": "sim"
+  }
+,
+{
+    "id": "buddh",
+    "name": "Buddh International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "India",
+    "city": "Greater Noida, Uttar Pradesh",
+    "lengthM": 5163.92,
+    "turns": 17,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/buddh/track_data.json",
+    "credit": {
+      "title": "Buddh International Circuit",
+      "author": "AlfredoR",
+      "url": "https://www.overtake.gg/downloads/buddh-international-circuit.2806/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/buddh-international-circuit.2806/",
+      "note": "Used with permission for non-commercial distribution."
     },
     "quality": "sim"
   }

@@ -24,7 +24,7 @@ jobs:
       NEXT_PUBLIC_BUILD: ${{ github.sha }}
       NEXT_PUBLIC_ONLINE_API: ""
       NEXT_PUBLIC_HOSTED_CONTENT: "0"
-      NEXT_PUBLIC_TRACK_ALLOW: "baku_f1_2022,cota,interlagos_f1_2023,jeddah_f1_2024,las_vegas,lusail,madrid_2026,melbourne,mexico_city,monaco,monaco_asw_2022,monza_f1_2023,nurburgring_gp_2016,nurburgring_nordschleife,sepang_chq_2026,shanghai_blckbox_2021,silverstone_2024,singapore_2020,spa_fenryr_2025,yas_marina_2021,zandvoort_euroracers"
+      NEXT_PUBLIC_TRACK_ALLOW: "algarve_portimao_2023,baku_f1_2022,buddh,cota,daytona,daytona_oval,interlagos_f1_2023,jeddah_f1_2024,las_vegas,lusail,madrid_2026,melbourne,mexico_city,monaco,monaco_asw_2022,monza_f1_2023,nurburgring_gp_2016,nurburgring_nordschleife,oschersleben,qiddiya,sachsenring,sachsenring_short,sepang_chq_2026,shanghai_blckbox_2021,silverstone_2024,singapore_2020,spa_fenryr_2025,spielberg,spielberg_inner,spielberg_south,yas_marina_2021,zandvoort_euroracers"
       NEXT_PUBLIC_DEFAULT_TRACK_ID: "interlagos_f1_2023"
       NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1"
     permissions:
@@ -62,7 +62,7 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const ids = process.env.NEXT_PUBLIC_TRACK_ALLOW.split(",");
-            if (ids.length !== 21) throw new Error(`Expected 21 tracks, found ${ids.length}`);
+            if (ids.length !== 32) throw new Error(`Expected 32 tracks, found ${ids.length}`);
             for (const id of ids) {
               for (const file of [`public/tracks/${id}/${id}.glb`, `public/tracks/${id}/track_data.json`]) {
                 if (!fs.existsSync(file)) throw new Error(`Missing track asset: ${file}`);
