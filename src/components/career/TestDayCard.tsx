@@ -22,8 +22,11 @@ export const TestDayCard: React.FC<{
   onTestDay: () => void;
   /** Without the circuit's drawing (the season's next race shows it) */
   compact?: boolean;
+  /** The first F1 career season requires this test before the team seat is awarded. */
+  required?: boolean;
+  teamName?: string | null;
   className?: string;
-}> = ({ season, onTestDay, compact, className }) => {
+}> = ({ season, onTestDay, compact, required = false, teamName, className }) => {
   const tx = useTranslations("menu.career");
   const format = useFormatter();
   const at = testCircuit(season);
@@ -49,8 +52,8 @@ export const TestDayCard: React.FC<{
         preseason ? tx("testPreseasonBody", { car, circuit: track.name }) : tx("testSeasonBody", { car, round: at.roundIndex + 1 })
       }
       action={
-        <Badge tone="neutral" size="sm">
-          {tx("testOptional")}
+        <Badge tone={required ? "warn" : "neutral"} size="sm">
+          {required ? "F1 SEAT TEST REQUIRED" : tx("testOptional")}
         </Badge>
       }
       bodyClassName="flex flex-col gap-3"
@@ -77,6 +80,7 @@ export const TestDayCard: React.FC<{
               ) : (
                 <p className="lc-hint m-0">{result.targetMs ? tx("testNoOwnLap") : tx("testNoTargetHint")}</p>
               )}
+              {teamName ? <Badge tone="good" size="md">F1 seat awarded: {teamName}</Badge> : null}
             </>
           ) : (
             <p className="lc-body m-0 max-w-[60ch]">{tx("testProgramme")}</p>

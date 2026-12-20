@@ -23,7 +23,9 @@ import {
   raceMultiplier,
   raceScore,
   seasonStandings,
+  f1TeamName,
   type CareerRun,
+  type F1TeamId,
   type RaceSettings,
   type SeasonRecord,
   type SeasonSettings,
@@ -89,6 +91,7 @@ export const CareerActiveView: React.FC<{
   onUpdateRaceSettings: (patch: Partial<RaceSettings>) => void;
   onStartSeason: () => void;
   onChooseSeries: (seriesId: string) => void;
+  onAcceptF1TeamOffer: (teamId: F1TeamId) => void;
   onRaceNext: () => void;
   onTestDay: () => void;
   onGoToTab: (tab: CareerTab) => void;
@@ -105,6 +108,7 @@ export const CareerActiveView: React.FC<{
   onUpdateRaceSettings,
   onStartSeason,
   onChooseSeries,
+  onAcceptF1TeamOffer,
   onRaceNext,
   onTestDay,
   onGoToTab,
@@ -139,6 +143,7 @@ export const CareerActiveView: React.FC<{
       onUpdateRaceSettings={onUpdateRaceSettings}
       onStartSeason={onStartSeason}
       onChooseSeries={onChooseSeries}
+      onAcceptF1TeamOffer={onAcceptF1TeamOffer}
       onRaceNext={onRaceNext}
       onTestDay={onTestDay}
       onGoToTab={onGoToTab}
@@ -160,6 +165,7 @@ const CareerSeasonTab: React.FC<{
   onUpdateRaceSettings: (patch: Partial<RaceSettings>) => void;
   onStartSeason: () => void;
   onChooseSeries: (seriesId: string) => void;
+  onAcceptF1TeamOffer: (teamId: F1TeamId) => void;
   onRaceNext: () => void;
   onTestDay: () => void;
   onGoToTab: (tab: CareerTab) => void;
@@ -175,6 +181,7 @@ const CareerSeasonTab: React.FC<{
   onUpdateRaceSettings,
   onStartSeason,
   onChooseSeries,
+  onAcceptF1TeamOffer,
   onRaceNext,
   onTestDay,
   onGoToTab,
@@ -223,7 +230,7 @@ const CareerSeasonTab: React.FC<{
   }
 
   if (run.choices.length > 0) {
-    return <ChooseNextSeriesView run={run} content={content} onChooseSeries={onChooseSeries} />;
+    return <ChooseNextSeriesView run={run} content={content} onChooseSeries={onChooseSeries} onAcceptF1TeamOffer={onAcceptF1TeamOffer} />;
   }
 
   return <CareerEndView run={run} onGoToTab={onGoToTab} onBackToHome={onBackToHome} />;
@@ -264,6 +271,8 @@ const PreSeasonView: React.FC<{
   const promo = promotionPlaces(series, season.race.gridSize);
   const requiredStops = series.stops?.[season.race.raceLength] ?? 0;
   const seasonNum = run.history.length + 1;
+  const isFirstF1Season = series.id === "f1_championship" && run.history.every((record) => record.seriesId !== series.id);
+  const f1Team = f1TeamName(run.f1TeamId);
   const neededRounds = roundsFor(season.settings.length, avail.calendar.length);
   const liveMulliganBonus = mulliganBonus(season.settings.mulligans);
   const canSwitchSeries = run.choices.filter((id) => id !== season.seriesId).length > 0;
@@ -298,6 +307,8 @@ const PreSeasonView: React.FC<{
                 <Badge tone="neutral" size="sm">
                   {tx("seasonNumber", { season: seasonNum })}
                 </Badge>
+                {season.year ? <Badge tone="info" size="sm">{season.year} F1 season</Badge> : null}
+                {f1Team ? <Badge tone="good" size="sm">{f1Team}</Badge> : null}
                 {season.attempt > 1 ? (
                   <Badge tone="bad" size="sm">
                     {tx("attemptBadge", { attempt: season.attempt, max: MAX_ATTEMPTS })}
@@ -318,6 +329,7 @@ const PreSeasonView: React.FC<{
                 variant="primary"
                 size="lg"
                 icon={<Icon name="race" />}
+                disabled={isFirstF1Season && !run.f1TeamId}
                 onClick={() => setConfirmStart(true)}
                 data-nav-default=""
               >
@@ -338,7 +350,12 @@ const PreSeasonView: React.FC<{
       </section>
 
       {/* The pre-season test: optional, before Round 1 */}
-      <TestDayCard season={season} onTestDay={onTestDay} />
+      {isFirstF1Season && !run.f1TeamId ? (
+        <p className="lc-hint m-0 rounded-lc-row border border-lc-line bg-lc-well px-3 py-2">
+          Drive a clean preseason test lap to earn your first F1 team seat. Your lap pace decides which team selects you.
+        </p>
+      ) : null}
+      <TestDayCard season={season} onTestDay={onTestDay} required={isFirstF1Season && !run.f1TeamId} teamName={f1Team} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 short:gap-3">
         {/* Season settings */}
@@ -863,13 +880,27 @@ const ChooseNextSeriesView: React.FC<{
   run: CareerRun;
   content: CareerContent;
   onChooseSeries: (seriesId: string) => void;
-}> = ({ run, content, onChooseSeries }) => {
+  onAcceptF1TeamOffer: (teamId: F1TeamId) => void;
+}> = ({ run, content, onChooseSeries, onAcceptF1TeamOffer }) => {
   const tx = useTranslations("menu.career");
   const choices = run.choices
     .map((id) => seriesById(id))
     .filter((s): s is CareerSeries => Boolean(s));
 
   return (
+    <div className="flex min-w-0 flex-col gap-4">
+      {run.f1TeamOffers?.length ? (
+        <Card title={`${(run.lastSeason?.year ?? 2027) + 1} F1 team offers`} description="Choose a seat offer before the next season.">
+          <div className="flex flex-wrap gap-2.5">
+            {run.f1TeamOffers.map((teamId) => (
+              <Button key={teamId} variant="primary" size="md" onClick={() => onAcceptF1TeamOffer(teamId)}>
+                Accept {f1TeamName(teamId)}
+              </Button>
+            ))}
+          </div>
+        </Card>
+      ) : null}
+      {run.f1TeamOffers?.length ? null : (
     <Card
       title={tx("chooseNextTitle")}
       description={tx("chooseNextDesc")}
@@ -912,6 +943,8 @@ const ChooseNextSeriesView: React.FC<{
         );
       })}
     </Card>
+      )}
+    </div>
   );
 };
 

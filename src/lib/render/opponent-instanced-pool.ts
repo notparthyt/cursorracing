@@ -74,6 +74,8 @@ interface CarParts {
   matrices: Float32Array;
   /** A painted part's livery tile (4), switch, carbon, specular (3 of 4) and finish (roughness, metalness, coat, coat roughness) */
   extras: Float32Array;
+  /** Index of each drawn instance in `meshes`, for parts the far level cannot represent. */
+  meshIndices: number[];
   count: number;
   /** The car's values this frame: dirt, wetness, speed share (car-surface.ts) */
   grime: number;
@@ -508,7 +510,7 @@ export class OpponentCarPool {
     this.warm = roots.map((root) => {
       const parts = this.partsOf(root, nowMs);
       // A copy of the car's values, its own count: the rig's own entry is the frame's (add)
-      return { root, parts: { ...parts, plane: parts.plane.clone(), lamp: parts.lamp.clone(), center: new THREE.Vector3(), buckets: [], owns: [], lenses: [], matrices: new Float32Array(64 * 16), extras: new Float32Array(64 * EXTRA), count: 0 } };
+      return { root, parts: { ...parts, plane: parts.plane.clone(), lamp: parts.lamp.clone(), center: new THREE.Vector3(), buckets: [], owns: [], lenses: [], meshIndices: [], matrices: new Float32Array(64 * 16), extras: new Float32Array(64 * EXTRA), count: 0 } };
     });
     if (!this.warm.length) this.warm = null;
   }
@@ -581,6 +583,7 @@ export class OpponentCarPool {
     const parts = this.partsOf(root, nowMs);
     parts.count = 0;
     parts.lenses.length = 0;
+    parts.meshIndices.length = 0;
     parts.grime = car.grime ? car.grime.x : 0;
     parts.wet = car.grime ? car.grime.z : 0;
     parts.speed = car.grime ? car.grime.w : 0;
@@ -589,7 +592,8 @@ export class OpponentCarPool {
     if (car.lamp) parts.lamp.copy(car.lamp);
     const min = _min.set(Infinity, Infinity, Infinity);
     const max = _max.set(-Infinity, -Infinity, -Infinity);
-    for (const p of parts.parts) {
+    for (let partIndex = 0; partIndex < parts.parts.length; partIndex++) {
+      const p = parts.parts[partIndex];
       const mesh = p.mesh;
       if (mesh.layers.mask !== 0) {
         // Not hidden, or something gave it layers since: those are its own now
@@ -618,6 +622,7 @@ export class OpponentCarPool {
       } else _m.multiplyMatrices(_inv, mesh.matrixWorld).toArray(parts.matrices, n * 16);
       parts.buckets[n] = bucket;
       parts.owns[n] = Array.isArray(mesh.material) ? null : mesh.material;
+      parts.meshIndices[n] = partIndex;
       if (isLampLens(parts.owns[n])) parts.lenses.push(n);
       if (parts.extras.length < (n + 1) * EXTRA) {
         const grown = new Float32Array(parts.extras.length * 2);
@@ -661,6 +666,10 @@ export class OpponentCarPool {
       const key = parts.farKey;
       let model = this.farModels.get(key);
       if (!model) {
+        // A car model or skin that arrives after warm-up keeps using its pooled parts this session. Building its far
+        // mesh walks every source triangle on the main thread; doing that on the driving path caused a long hitch a
+        // few seconds into a race as late opponent models finished loading.
+        if (hide) return;
         model = new FarModel();
         this.farModels.set(key, model);
         const m = model;
@@ -741,6 +750,11 @@ export class OpponentCarPool {
           fade = THREE.MathUtils.clamp((this.farStartPx - px) / span, 0, 1);
         }
       }
+      // A partial far bake can drop a transparent body group. Keep this car at its pooled meshes unless the far
+      // level represents every visible part; drawing both levels would double the opaque groups.
+      let farComplete = Boolean(car.far);
+      for (let i = 0; i < car.count && farComplete; i++) farComplete = car.far!.coversPart(car.meshIndices[i]);
+      if (fade > 0 && !farComplete) fade = 0;
       if (fade < 1 || all) for (let i = 0; i < car.count; i++) car.buckets[i].push(car.matrices, i * 16, car, car.owns[i], i * EXTRA);
       if (fade > 0) this.farBucket(car.far!, car.layers).push(car.rootMatrix, 0, car, null, fade);
     }
@@ -820,6 +834,7 @@ export class OpponentCarPool {
         glowFront: 0,
         matrices: new Float32Array(64 * 16),
         extras: new Float32Array(64 * EXTRA),
+        meshIndices: [],
         count: 0,
         grime: 0,
         wet: 0,

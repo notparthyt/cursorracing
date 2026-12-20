@@ -58,7 +58,11 @@ const allContent: CareerContent = { tracks: new Set(index.map((t) => t.id)), car
 for (const s of CAREER_SERIES) {
   const badCars = s.cars.filter((c) => !anyCarById(c));
   const badTracks = s.calendar.filter((t) => !allContent.tracks.has(t) || NO_PIT.has(t) || index.find((x) => x.id === t)?.type === "hillclimb");
-  const badNext = s.next.filter((n) => !seriesById(n) || seriesById(n)!.discipline !== s.discipline || seriesById(n)!.tier <= s.tier);
+  const badNext = s.next.filter((n) => {
+    // F1 is a recurring championship: each promoted season may re-enter the same series after a team offer.
+    if (s.id === "f1_championship" && n === s.id) return false;
+    return !seriesById(n) || seriesById(n)!.discipline !== s.discipline || seriesById(n)!.tier <= s.tier;
+  });
   check(`${s.id}: cars, circuits with a pit lane, next series up the ladder`, !badCars.length && !badTracks.length && !badNext.length, [...badCars, ...badTracks, ...badNext].join(","));
   check(`${s.id}: ends the ladder or leads on`, Boolean(s.final) !== s.next.length > 0);
 }

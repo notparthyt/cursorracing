@@ -103,6 +103,10 @@ export interface RoundResult {
 
 export interface SeasonState {
   seriesId: string;
+  /** Championship year for the recurring F1 career. */
+  year?: number;
+  /** The full, stable calendar order from which the selected season circuits are drawn. */
+  calendar?: string[];
   attempt: number;
   /** Started (the season's settings locked) */
   started: boolean;
@@ -139,6 +143,8 @@ export interface TestDayResult {
 
 export interface SeasonRecord {
   seriesId: string;
+  year?: number;
+  teamId?: F1TeamId;
   attempt: number;
   car: CarId;
   position: number;
@@ -184,7 +190,22 @@ export interface CareerRun {
   raced: string[];
   /** The season just finished, kept for the next one: its race settings and who moved up with the player */
   lastSeason?: SeasonState | null;
+  /** The driver's F1 team seat, awarded after the first preseason test or renewed through a later offer. */
+  f1TeamId?: F1TeamId;
+  /** New F1 team seats offered after a promoted season; an empty array means an offer was accepted. */
+  f1TeamOffers?: F1TeamId[];
 }
+
+export const F1_TEAMS = [
+  { id: "aurora", name: "Aurora GP" },
+  { id: "apex", name: "Apex Motorsport" },
+  { id: "northstar", name: "Northstar Racing" },
+  { id: "vertex", name: "Vertex GP" },
+  { id: "vanguard", name: "Vanguard Racing" },
+  { id: "solstice", name: "Solstice Motorsport" },
+] as const;
+export type F1TeamId = (typeof F1_TEAMS)[number]["id"];
+export const f1TeamName = (id: F1TeamId | undefined): string | null => F1_TEAMS.find((team) => team.id === id)?.name ?? null;
 
 export interface CareerSave {
   v: 1;
@@ -458,6 +479,39 @@ function raceSettingsFor(series: CareerSeries, prev?: RaceSettings, prevSeries?:
   return { ...DEFAULT_RACE_SETTINGS, ...(prev ?? {}), gridSize: Math.max(4, Math.min(series.grid, grid, 12)) };
 }
 
+/** A saved F1 year uses a seeded permutation, so a calendar cannot change between renders or loads. */
+function seededCalendar(calendar: readonly string[], seed: number): string[] {
+  const out = [...calendar];
+  const rng = careerRng(seed);
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** The first F1 team seat is determined by the driver's clean test lap against the field's promotion pace. */
+function f1TeamFromTest(bestMs: number, targetMs: number): F1TeamId {
+  const ratio = bestMs / targetMs;
+  if (ratio <= 0.985) return "aurora";
+  if (ratio <= 1.0) return "apex";
+  if (ratio <= 1.025) return "northstar";
+  if (ratio <= 1.055) return "vertex";
+  return "vanguard";
+}
+
+function f1OffersFor(run: CareerRun, place: number, year: number | undefined): F1TeamId[] {
+  const count = place === 1 ? 3 : place === 2 ? 2 : place === 3 ? 1 : 0;
+  if (!count) return [];
+  const rng = careerRng(run.seed ^ ((year ?? 2027) * 0x27d4eb2d) ^ (run.history.length * 7919));
+  const pool = F1_TEAMS.map((team) => team.id).filter((id) => id !== run.f1TeamId);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
 /** A new season in a series: pre-season, the calendar's first circuits, the series' first car */
 export function newSeason(run: CareerRun, seriesId: string, content: CareerContent, attempt = 1, prev?: SeasonState): SeasonState | null {
   const series = seriesById(seriesId);
@@ -471,14 +525,25 @@ export function newSeason(run: CareerRun, seriesId: string, content: CareerConte
   const carried = attempt > 1 && prev ? prev.grid : (prev?.carried ?? []);
   const gridSeed = run.seed ^ (run.history.length * 7919) ^ (attempt * 104729);
   const grid = drawGrid(run.rivals, race.gridSize - 1, carried, used, gridSeed);
-  const circuits = prev && prev.seriesId === seriesId ? prev.settings.circuits.filter((c) => calendar.includes(c)) : calendar.slice(0, n);
+  const f1 = seriesId === "f1_championship";
+  const year = f1 ? 2027 + run.history.filter((r) => r.seriesId === seriesId && r.promoted).length : undefined;
+  const seasonCalendar = f1 && attempt > 1 && prev?.calendar?.length
+    ? [...prev.calendar]
+    : f1
+      ? seededCalendar(calendar, run.seed ^ (year! * 0x45d9f3b),)
+      : [...calendar];
+  const circuits = prev && prev.seriesId === seriesId && (!f1 || attempt > 1)
+    ? prev.settings.circuits.filter((c) => seasonCalendar.includes(c))
+    : seasonCalendar.slice(0, n);
   return {
     seriesId,
+    ...(year !== undefined ? { year } : {}),
+    calendar: seasonCalendar,
     attempt,
     started: false,
     settings: {
       length,
-      circuits: circuits.length >= 3 ? circuits : calendar.slice(0, n),
+      circuits: circuits.length >= 3 ? circuits : seasonCalendar.slice(0, n),
       mulligans: prev?.settings.mulligans ?? 3,
       car: prev && cars.includes(prev.settings.car) ? prev.settings.car : cars[0],
     },
@@ -521,15 +586,16 @@ export function updateSeasonSettings(run: CareerRun, patch: Partial<SeasonSettin
   if (!season || season.started) return run;
   const series = seriesById(season.seriesId)!;
   const { calendar, cars } = seriesContent(series, content);
+  const fixedCalendar = season.calendar?.length ? season.calendar : calendar;
   const next = { ...season.settings, ...patch };
   if (!cars.includes(next.car)) next.car = cars[0];
   next.mulligans = Math.max(0, Math.min(MAX_MULLIGANS, Math.round(next.mulligans)));
   const n = roundsFor(next.length, calendar.length);
-  if (patch.length && !patch.circuits) next.circuits = calendar.slice(0, n);
-  next.circuits = [...new Set(next.circuits.filter((c) => calendar.includes(c)))];
+  if (patch.length && !patch.circuits) next.circuits = fixedCalendar.slice(0, n);
+  next.circuits = [...new Set(next.circuits.filter((c) => fixedCalendar.includes(c)))];
   if (next.circuits.length !== n) {
-    // Keep the player's picks and fill (or trim) to the season's length in calendar order
-    const fill = calendar.filter((c) => !next.circuits.includes(c));
+    // Keep the player's picks and fill (or trim) to the season's stable calendar order
+    const fill = fixedCalendar.filter((c) => !next.circuits.includes(c));
     next.circuits = [...next.circuits, ...fill].slice(0, n);
   }
   return touch({ ...run, season: { ...season, settings: next } });
@@ -555,6 +621,7 @@ export function startSeason(run: CareerRun): CareerRun {
   const season = run.season;
   if (!season || season.started) return run;
   const series = seriesById(season.seriesId)!;
+  if (season.seriesId === "f1_championship" && run.history.every((r) => r.seriesId !== season.seriesId) && !run.f1TeamId) return run;
   // The season's laps, near enough for the objectives' targets: each round at a mid-length lap
   const seasonLaps = season.settings.circuits.length * lapsFor(series, season.race.raceLength, 4000);
   const objectives = drawObjectives(
@@ -643,7 +710,25 @@ export function recordTestDay(run: CareerRun, add: TestDayResult): CareerRun {
   const merged: TestDayResult = had
     ? { ...had, laps: had.laps + add.laps, bestMs: better(had.bestMs, add.bestMs), targetMs: add.targetMs ?? had.targetMs }
     : { ...add };
-  return touch({ ...run, season: { ...season, tests: had ? tests.map((t) => (t === had ? merged : t)) : [...tests, merged] } });
+  const f1TeamId =
+    season.seriesId === "f1_championship" &&
+    run.history.every((r) => r.seriesId !== season.seriesId) &&
+    !run.f1TeamId &&
+    merged.bestMs !== null &&
+    merged.targetMs !== null
+      ? f1TeamFromTest(merged.bestMs, merged.targetMs)
+      : run.f1TeamId;
+  return touch({
+    ...run,
+    ...(f1TeamId ? { f1TeamId } : {}),
+    season: { ...season, tests: had ? tests.map((t) => (t === had ? merged : t)) : [...tests, merged] },
+  });
+}
+
+/** Accept one of the F1 seats offered after a season. */
+export function acceptF1TeamOffer(run: CareerRun, teamId: F1TeamId): CareerRun {
+  if (!run.f1TeamOffers?.includes(teamId) || run.season) return run;
+  return touch({ ...run, f1TeamId: teamId, f1TeamOffers: [] });
 }
 
 /**
@@ -807,9 +892,12 @@ export function endSeason(run: CareerRun, content: CareerContent): SeasonEnd | n
   const places = promotionPlaces(series, season.race.gridSize);
   const promoted = place <= places;
   const parts = seasonScore(season, series, promoted);
+  const teamOffers = season.seriesId === "f1_championship" && promoted ? f1OffersFor(run, place, season.year) : undefined;
   const me = rows[place - 1];
   const record: SeasonRecord = {
     seriesId: season.seriesId,
+    ...(season.year !== undefined ? { year: season.year } : {}),
+    ...(run.f1TeamId ? { teamId: run.f1TeamId } : {}),
     attempt: season.attempt,
     car: season.settings.car,
     position: place,
@@ -849,7 +937,15 @@ export function endSeason(run: CareerRun, content: CareerContent): SeasonEnd | n
       const s = seriesById(id);
       return s && seriesContent(s, content).cars.length > 0 && seriesContent(s, content).calendar.length >= 3;
     });
-    next = { ...run, history, score, season: null, choices, lastSeason: { ...season, carried: alongside } };
+    next = {
+      ...run,
+      history,
+      score,
+      season: null,
+      choices,
+      ...(teamOffers ? { f1TeamOffers: teamOffers } : {}),
+      lastSeason: { ...season, carried: alongside },
+    };
     if (!choices.length) {
       outcome = "complete";
       next.status = "complete";

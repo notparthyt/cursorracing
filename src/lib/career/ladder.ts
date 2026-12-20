@@ -246,8 +246,8 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     skill: 90,
     promoteTop: 3,
     stops: { medium: 1, long: 1, full: 1 },
-    next: [],
-    final: true,
+    // The F1 career continues each year on the same ladder step. Each saved season gets its own seeded calendar.
+    next: ["f1_championship"],
   },
   {
     id: "hypercar_championship",

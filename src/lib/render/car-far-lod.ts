@@ -305,6 +305,8 @@ export class FarModel {
   readonly stats = { bakeMs: 0, tris: 0, verts: 0, srcTris: 0, srcVerts: 0, why: "" };
 
   private readonly sources: Source[] = [];
+  /** Pool mesh parts whose visible material groups are all represented by this far level. */
+  private readonly coveredParts = new Set<number>();
   /** Per far vertex: its source, its colour factors (map mean x vertex colour x occlusion) and livery taps */
   private src = new Uint16Array(0);
   private shade = new Float32Array(0);
@@ -337,6 +339,9 @@ export class FarModel {
    */
   bake(root: THREE.Object3D, meshes: readonly THREE.Mesh[], shown: (mesh: THREE.Mesh) => boolean): void {
     const t0 = performance.now();
+    this.sources.length = 0;
+    this.coveredParts.clear();
+    this.glowUsed = 0;
     _inv.copy(root.matrixWorld).invert();
     const pos: number[] = [];
     const nrm: number[] = [];
@@ -362,6 +367,8 @@ export class FarModel {
       _nm.getNormalMatrix(_m);
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const groups = g.groups.length ? g.groups : [{ start: 0, count: index ? index.count : P.count, materialIndex: 0 }];
+      let meshFullyCovered = true;
+      let drewGroup = false;
       for (const grp of groups) {
         const slot = grp.materialIndex ?? 0;
         const mat = mats[slot] as THREE.MeshStandardMaterial | undefined;
@@ -381,7 +388,11 @@ export class FarModel {
             const ch = mat.emissiveMap.channel ?? 0;
             emUv = g.getAttribute(ch === 0 ? "uv" : `uv${ch}`);
           }
-        } else if (mat.transparent) continue;
+        } else if (mat.transparent) {
+          meshFullyCovered = false;
+          continue;
+        }
+        drewGroup = true;
         const emFlip = mat.emissiveMap?.flipY ?? false;
         const lv = poolLiveryOf(mat);
         const painted = Boolean(lv?.project);
@@ -452,6 +463,7 @@ export class FarModel {
         const rem = idx.length % 3;
         if (rem) idx.length -= rem;
       }
+      if (drewGroup && meshFullyCovered) this.coveredParts.add(part);
     });
     const verts = pos.length / 3;
     this.stats.srcTris = idx.length / 3;
@@ -530,6 +542,11 @@ export class FarModel {
     };
     const target = Math.min(TARGET_TRIS, Math.floor(indices.length / 3)) * 3;
     void simplifyIndices(positions.slice(), indices.slice(), target, TARGET_ERROR).then((s) => finish(s, true));
+  }
+
+  /** Whether the far mesh represents every visible material group from this pooled mesh. */
+  coversPart(part: number): boolean {
+    return this.coveredParts.has(part);
   }
 
   /** Called when the bake gives nothing usable (the model stays on its parts) */

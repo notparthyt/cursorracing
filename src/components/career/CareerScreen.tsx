@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { useFormatter, useTranslations } from "use-intl/react";
 import {
   chooseSeries,
+  acceptF1TeamOffer,
   newCareer,
   nextRound,
   startSeason,
@@ -13,6 +14,7 @@ import {
   withRun,
   withoutRun,
   type CareerRun,
+  type F1TeamId,
   type RaceSettings,
   type SeasonSettings,
 } from "@/lib/career/career-state";
@@ -246,6 +248,14 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({
     [activeRun, content, onSave, save],
   );
 
+  const handleAcceptF1TeamOffer = useCallback(
+    (teamId: F1TeamId) => {
+      if (!activeRun) return;
+      onSave(withRun(save, acceptF1TeamOffer(activeRun, teamId)));
+    },
+    [activeRun, onSave, save],
+  );
+
   const prompts: Prompt[] = [
     { action: "move", label: tx("prompts.move") },
     { action: "select", label: tx("prompts.select") },
@@ -375,6 +385,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({
               onUpdateRaceSettings={handleUpdateRaceSettings}
               onStartSeason={handleStartSeason}
               onChooseSeries={handleChooseSeries}
+              onAcceptF1TeamOffer={handleAcceptF1TeamOffer}
               onRaceNext={() => onRaceNext(activeRun.id)}
               onTestDay={() => onTestDay(activeRun.id)}
               onGoToTab={setTab}
