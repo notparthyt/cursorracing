@@ -157,6 +157,47 @@ const YAS_MARINA: CircuitNightSpec = {
     },
   ],
 };
+const QATAR_LUSAIL: CircuitNightSpec = {
+  mode: "floodlit",
+  nightLook: FLOODLIT_NIGHT_LOOK,
+  // The Lusail model already contains the stadium fixtures and lamp heads.
+  lamps: [
+    {
+      materials: ["LIGHT_GLOW", "LIGHTA", "LIGHTS1"],
+      color: COOL_WHITE,
+      glowMaterial: true,
+      glow: 10,
+      pool: 1.35,
+      glowSizeM: 5.5,
+      beam: { intensity: 260, distanceM: 125, angleRad: 0.68, penumbra: 0.5 },
+    },
+  ],
+};
+const QIDDIYA: CircuitNightSpec = {
+  mode: "floodlit",
+  nightLook: FLOODLIT_NIGHT_LOOK,
+  // Both named fixture meshes are already arranged around Qiddiya's circuit.
+  lamps: [
+    {
+      materials: ["Street Light", "Lightpole1"],
+      color: COOL_WHITE,
+      glowMaterial: false,
+      pool: 1.35,
+      glowSizeM: 5.5,
+      beam: { intensity: 260, distanceM: 125, angleRad: 0.68, penumbra: 0.5 },
+    },
+  ],
+};
+const DAYTONA: CircuitNightSpec = {
+  mode: "floodlit",
+  nightLook: FLOODLIT_NIGHT_LOOK,
+  lamps: [{ materials: ["FLOODLIGHT"], color: COOL_WHITE, glowMaterial: true, glow: 9, pool: 1.3, glowSizeM: 5 }],
+};
+const INTERLAGOS: CircuitNightSpec = {
+  mode: "floodlit",
+  nightLook: FLOODLIT_NIGHT_LOOK,
+  lamps: [{ materials: ["FLOODLIGHT_LAMP"], color: COOL_WHITE, glowMaterial: true, glow: 9, pool: 1.2, glowSizeM: 4.5 }],
+};
 const SINGAPORE: CircuitNightSpec = {
   mode: "floodlit",
   nightLook: FLOODLIT_NIGHT_LOOK,
@@ -276,9 +317,14 @@ const CIRCUIT_NIGHT_SPECS: Readonly<Record<string, CircuitNightSpec>> = {
   rwanda_official: RISE,
   rwanda_official_short: RISE,
   yas_marina_2021: YAS_MARINA,
+  lusail: QATAR_LUSAIL,
+  qiddiya: QIDDIYA,
   singapore_2020: SINGAPORE,
   jeddah_f1_2024: JEDDAH,
   las_vegas: LAS_VEGAS,
+  daytona: DAYTONA,
+  daytona_oval: DAYTONA,
+  interlagos_f1_2023: INTERLAGOS,
   speedvegas: {
     mode: "lamps",
     lamps: [{ materials: ["lightpole_emitter"], color: WARM_WHITE, glowMaterial: true, glow: 6, pool: 1, glowSizeM: 3.2 }],
