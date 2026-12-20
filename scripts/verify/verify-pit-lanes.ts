@@ -324,6 +324,8 @@ for (const id of ids) {
       const n = walls.near(p0.x, p0.z, 2.5, nearBuf);
       for (let k = 0; k < n; k++) {
         const o = nearBuf[k] * WALL_SEGMENT_STRIDE;
+        // An overpass wall cannot hit a car on the lower deck.
+        if (segs[o + 4] > p0.y + 2 || segs[o + 5] < p0.y - 0.5) continue;
         if (crosses(p0.x, p0.z, p1.x, p1.z, segs[o], segs[o + 1], segs[o + 2], segs[o + 3])) blockedWalls++;
       }
     }
@@ -771,6 +773,19 @@ function laneShake(track: Track, root: THREE.Object3D, lane: PitLaneModel, kmh: 
     pts.push({ x: p.x, z: p.z });
   }
   const log = shakeAlong(track, root, pts, kmh, false, (x, z) => lane.nearestLaneM(x, z).laneM);
+  if (lane.hasTunnel) {
+    const drive = shakeAlong(track, root, pts, 36, false, (x, z) => lane.nearestLaneM(x, z).laneM);
+    if (lane.rejoinM < 990 || (drive.at(-1)?.m ?? 0) < 999) fail('yas_marina_2021', 'GT3 did not reach the exit beyond the tunnel');
+    const sim = createAmgGt3Sim(track, root);
+    for (let m = 530; m <= 820; m += 0.5) {
+      const p = lane.pointAt(m);
+      sim.driveInPitLane!(p.x, p.z, Math.atan2(p.tx, p.tz), 10, m, 0);
+      if (Math.abs(sim.worldPosition.y - p.y) > 0.65) {
+        fail('yas_marina_2021', `assisted car left tunnel floor at ${m} m (y=${sim.worldPosition.y}, lane=${p.y})`);
+        break;
+      }
+    }
+  }
   const by: Record<string, { gs: number[]; lo: number; hi: number }> = {};
   for (const f of log) {
     if (f.m < lane.leaveM || f.m > lane.rejoinM) continue;

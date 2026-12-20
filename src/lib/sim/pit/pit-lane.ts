@@ -124,6 +124,7 @@ const STAY_PAST_BOX_M = 6;
  * Ignored once a circuit ships real `boxes` in its `track_data.json`.
  */
 interface PitBoxStripOverride {
+  readonly spacingM?: number;
   readonly startM: number;
   readonly endM: number;
   readonly offsetKnots: readonly (readonly [number, number])[];
@@ -159,6 +160,8 @@ const okayamaBoxStrip = (startM: number, endM: number): PitBoxStripOverride => (
 });
 
 const PIT_BOX_STRIP_OVERRIDES: Readonly<Record<string, PitBoxStripOverride>> = {
+  // The editor's first and last garage markers project to lane metres 264 and 488.
+  yas_marina_2021: { startM: 264, endM: 488, spacingM: 7, offsetKnots: [[264, 5.9], [372, 7.7], [488, 6.1]] },
   watkins_glen: WATKINS_GLEN_BOX_STRIP,
   watkins_glen_short: WATKINS_GLEN_BOX_STRIP,
   okayama: okayamaBoxStrip(444, 697),
@@ -249,6 +252,7 @@ function sampleKnotOffset(knots: readonly (readonly [number, number])[], m: numb
 }
 
 export class PitLaneModel {
+  readonly hasTunnel: boolean;
   /** x, y, z per point, resampled to `STEP_M` (read-only outside: the verify script and the box visual) */
   readonly px: Float64Array;
   readonly py: Float64Array;
@@ -287,6 +291,7 @@ export class PitLaneModel {
     cum: Float64Array;
     lapS: Float64Array;
     leaveM: number;
+    hasTunnel: boolean;
     rejoinM: number;
     limitStartM: number;
     limitEndM: number;
@@ -305,6 +310,7 @@ export class PitLaneModel {
     this.n = args.px.length;
     this.lengthM = args.cum[args.cum.length - 1];
     this.leaveM = args.leaveM;
+    this.hasTunnel = args.hasTunnel;
     this.rejoinM = args.rejoinM;
     this.limitStartM = args.limitStartM;
     this.limitEndM = args.limitEndM;
@@ -492,8 +498,7 @@ export class PitLaneModel {
     }
     if (lines && lines.kmh >= 30 && lines.kmh <= 120) limitKmh = lines.kmh;
     let boxes: PitBox[] = [];
-    const realBoxes = Array.isArray(data.boxes) && data.boxes.length > 0;
-    if (realBoxes) {
+    if (Array.isArray(data.boxes)) {
       for (const b of data.boxes!) {
         if (!Array.isArray(b) || b.length < 4 || !b.every(Number.isFinite)) continue;
         const pr = projectPolyline(shape, b[0], b[2], 0, n - 1);
@@ -502,7 +507,8 @@ export class PitLaneModel {
       }
       boxes.sort((a, b) => a.laneM - b.laneM);
     }
-    if (boxes.length < 4) {
+    const realBoxes = boxes.length >= 4;
+    if (!realBoxes) {
       boxes = layOutBoxes(shape, boxesFromM, limitEndM, side, pitboxes, trackId ? PIT_BOX_STRIP_OVERRIDES[trackId] : undefined);
     }
     boxes.forEach((b, i) => (b.index = i));
@@ -513,6 +519,7 @@ export class PitLaneModel {
       cum,
       lapS,
       leaveM,
+      hasTunnel: trackId === 'yas_marina_2021',
       rejoinM,
       limitStartM,
       limitEndM,
@@ -520,7 +527,7 @@ export class PitLaneModel {
       boxes,
       side,
       entrySide,
-      realBoxes: realBoxes && boxes.length >= 4,
+      realBoxes,
       trackLen: L,
     });
   }
@@ -727,7 +734,7 @@ function layOutBoxes(
   const b = override ? Math.min(limitEndM, override.endM) : limitEndM - BOX_MARGIN_M;
   const span = Math.max(0, b - a);
   const want = Math.max(10, Math.min(40, Math.round(pitboxes ?? 20)));
-  const count = Math.max(1, Math.min(want, Math.floor(span / BOX_SPACING_M) + 1));
+  const count = Math.max(1, Math.min(want, Math.floor(span / (override?.spacingM ?? BOX_SPACING_M)) + 1));
   const step = count > 1 ? span / (count - 1) : 0;
   const mid = count > 1 ? a : (a + b) / 2;
   const out: PitBox[] = [];

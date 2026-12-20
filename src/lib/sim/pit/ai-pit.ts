@@ -219,6 +219,10 @@ export class AiPitRun {
         this.holdS += dt;
         v = Math.max(0, Math.min(v, Math.sqrt(2 * BOX_DECEL * Math.max(0, zoneEnd - m))));
       } else v = Math.min(EXIT_SPEED_MS, v + EXIT_ACCEL * dt);
+      // Brake on the descent before the tight underground hairpin and accelerate up the exit ramp.
+      if (lane.hasTunnel && m >= zoneEnd && m < 686) {
+        v = Math.min(v, Math.sqrt(10 ** 2 + 2 * BOX_DECEL * Math.max(0, 622 - m)));
+      }
     }
     this.speedMs = v;
     this.laneM = Math.min(lane.lengthM, m + v * dt);

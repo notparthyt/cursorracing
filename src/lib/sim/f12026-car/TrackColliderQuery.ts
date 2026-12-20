@@ -1604,6 +1604,7 @@ export type WallSegmentFilter = (ax: number, az: number, bx: number, bz: number,
 
 /** Minimal pit-lane shape needed to clear blocking wall collider segments at entry, exit, lane and boxes */
 export interface PitLaneWallMask {
+  readonly py?: ArrayLike<number>;
   readonly px: ArrayLike<number>;
   readonly pz: ArrayLike<number>;
   readonly cum: ArrayLike<number>;
@@ -1639,6 +1640,7 @@ export function pitLaneWallExcluder(pitLane: PitLaneWallMask | null | undefined)
   const xs: number[] = [];
   const zs: number[] = [];
   const ms: number[] = [];
+  const ys: number[] = [];
   let minX = Infinity;
   let minZ = Infinity;
   let maxX = -Infinity;
@@ -1651,6 +1653,7 @@ export function pitLaneWallExcluder(pitLane: PitLaneWallMask | null | undefined)
     xs.push(x);
     zs.push(z);
     ms.push(m);
+    ys.push(pitLane.py?.[i] ?? NaN);
     if (x < minX) minX = x;
     if (x > maxX) maxX = x;
     if (z < minZ) minZ = z;
@@ -1718,11 +1721,13 @@ export function pitLaneWallExcluder(pitLane: PitLaneWallMask | null | undefined)
   const corridor2 = PIT_CORRIDOR_CLEAR_M * PIT_CORRIDOR_CLEAR_M;
   const box2 = PIT_BOX_CLEAR_M * PIT_BOX_CLEAR_M;
 
-  return (ax: number, az: number, bx: number, bz: number): boolean => {
+  return (ax: number, az: number, bx: number, bz: number, yMin = -Infinity, yMax = Infinity): boolean => {
     if (Math.max(ax, bx) < minX || Math.min(ax, bx) > maxX || Math.max(az, bz) < minZ || Math.min(az, bz) > maxZ) {
       return false;
     }
     for (let i = 0; i < xs.length; i++) {
+      // Keep the main straight's barriers above a pit tunnel.
+      if (ys[i] + 2 < yMin || ys[i] - 0.5 > yMax) continue;
       const m = ms[i];
       const inMouth =
         (m >= startM && m <= leaveM + PIT_MOUTH_SPAN_M) ||

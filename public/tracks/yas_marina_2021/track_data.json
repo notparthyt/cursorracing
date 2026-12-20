@@ -1571,6 +1571,11 @@
     }
   ],
   "pitLane": {
+    "v": 2,
+    "leaveM": 69.32,
+    "rejoinM": 999,
+    "limitStartM": 84.32,
+    "limitEndM": 550,
     "entryS": 5142.7,
     "exitS": 160.2,
     "widthM": 10,

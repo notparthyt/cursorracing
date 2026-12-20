@@ -128,6 +128,7 @@ const PIT_EDGE_WALL_UP_M = 1.6;
 const PIT_EDGE_WALL_HALF_M = 0.6;
 
 type PitGroundLane = PitLaneWallMask & {
+  readonly hasTunnel?: boolean;
   readonly py: ArrayLike<number>;
   readonly boxes: readonly { readonly laneM: number; readonly offsetM: number }[];
 };
@@ -418,6 +419,7 @@ function buildPitLaneGround(
   // on the last ground before it, unless that is the lap's road edge
   const wallOff = [new Float64Array(mCount).fill(NaN), new Float64Array(mCount).fill(NaN)];
   const wallY = [new Float64Array(mCount), new Float64Array(mCount)];
+  const yasTunnel = pitLane.hasTunnel;
   let hintS: number | undefined;
   const nearRoad = (x: number, z: number): boolean => {
     if (!track) return false;
@@ -431,6 +433,24 @@ function buildPitLaneGround(
   for (let k = 0; k < mCount; k++) {
     for (let side = 0; side < 2; side++) {
       const sign = side === 0 ? -1 : 1;
+      // Probe outwards on the lower deck. A tall cast here picks the straight or the
+      // landscape above it, leaving a gap in the tunnel wall at the hairpin.
+      if (yasTunnel && pitRoad && ms[k] >= 600 && ms[k] <= 770) {
+        let edge = 0;
+        let y = cy[k];
+        for (let o = 0; o <= 8; o += PIT_EDGE_STEP_M) {
+          if (!pitRoad.query(cx[k] + rx[k] * o * sign, cz[k] + rz[k] * o * sign, cy[k] + 0.6, hit) ||
+              Math.abs(hit.height - cy[k]) > 0.6) break;
+          edge = o;
+          y = hit.height;
+        }
+        if (edge >= 2.25 && edge < 8) {
+          wallOff[side][k] = edge * sign;
+          wallY[side][k] = y;
+          edgeCount++;
+        }
+        continue;
+      }
       const reach = side === 0 ? reachL[k] : reachR[k];
       const outerCol = side === 0 ? 0 : cols - 1;
       const refY = Math.min(centerY[k], gridH[k * cols + outerCol]);
@@ -771,7 +791,7 @@ function buildPitRoad(
     ): {
       s: number;
       lateralOffset: number;
-      sample: { width: number; position: { x: number; z: number }; binormal: { x: number; z: number } };
+      sample: { width: number; position: { x: number; y: number; z: number }; binormal: { x: number; z: number } };
     };
   },
   walls?: WallQuery
@@ -869,11 +889,13 @@ function buildPitRoad(
   const LAP_ROAD = 2;
   /** How far past the lap's road edge the last point `lapZone` looked at is (m) */
   let lapPast = Infinity;
-  const lapZone = (x: number, z: number): number => {
+  const lapZone = (x: number, z: number, laneY: number): number => {
     lapPast = Infinity;
     if (!track) return LAP_CLEAR;
     const p = track.projectWorldToTrack(x, z, hintS);
     hintS = p.s;
+    // The main straight above an underpass cannot serve as the pit lane floor.
+    if (p.sample.position.y - laneY > PIT_VOID_DROP_M) return LAP_CLEAR;
     const half = p.sample.width / 2;
     const past = Math.abs(p.lateralOffset) - half;
     lapPast = past;
@@ -954,7 +976,7 @@ function buildPitRoad(
         const off = side * i * PIT_ROAD_COL_M;
         const x = cx[k] + rx[k] * off;
         const z = cz[k] + rz[k] * off;
-        let zone = lapZone(x, z);
+        let zone = lapZone(x, z, cy[k]);
         const refY = Number.isFinite(prevH) ? prevH : cy[k];
         const grounded = ground.query(x, z, Math.max(refY, cy[k]) + 2.5, hit) && hit.height >= refY - PIT_VOID_DROP_M;
         if (zone === LAP_ROAD) {
@@ -1475,7 +1497,7 @@ export function trackColliders(root: THREE.Object3D): TrackColliders {
       if (edges) root.add(edges);
       const lane = pitLaneWallExcluder(track.pitLane);
       const exclude = (ax: number, az: number, bx: number, bz: number, yMin?: number, yMax?: number) =>
-        Boolean(lane?.(ax, az, bx, bz)) ||
+        Boolean(lane?.(ax, az, bx, bz, yMin, yMax)) ||
         Boolean(nurburgringWallCuts?.(ax, az, bx, bz, yMin, yMax)) ||
         Boolean(unseen?.(ax, az, bx, bz));
       const built = TrackWallQuery.fromTrackRoot(root, mesh?.barrierMeshes, roadFacing, exclude);

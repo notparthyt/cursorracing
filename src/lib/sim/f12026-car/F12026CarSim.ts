@@ -4373,7 +4373,8 @@ export class F12026CarSim implements SimulatorCar {
     const tr = this.pitTracker ?? (this.pitTracker = new PitLaneTracker(lane));
     this.pitDriven = true;
     tr.place(laneM, offsetM);
-    this.vehicle.driveKinematic(x, z, yawRad, speedMs);
+    const tunnelY = lane.hasTunnel && laneM >= 565 && laneM <= 810 ? lane.pointAt(laneM).y : undefined;
+    this.vehicle.driveKinematic(x, z, yawRad, speedMs, tunnelY);
     this.syncPose();
   }
 

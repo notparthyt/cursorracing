@@ -1809,7 +1809,7 @@ export class AiOpponentField implements AiRace {
       this.syncPeer(car);
     }
     if (this.pitLane) {
-      let slot = 1;
+      let slot = this.cars.some(c => c.isPlayer) ? 1 : 0;
       for (const c of this.cars) if (!c.remote) c.pitBox = pitBoxIndex(this.pitLane, c.isPlayer ? 0 : slot++, this.cars.length);
       this.environment.aiTyresByField = (sim) => this.callsTyres(sim);
     }
@@ -2218,7 +2218,7 @@ export class AiOpponentField implements AiRace {
     // Pit boxes: the player's near the middle of the lane (the page works out the same one), the AI cars' spread over
     // the rest; and with a pit lane, rain tyres go on through a stop
     if (this.pitLane) {
-      let slot = 1;
+      let slot = this.cars.some(c => c.isPlayer) ? 1 : 0;
       for (const c of this.cars) c.pitBox = pitBoxIndex(this.pitLane, c.isPlayer ? 0 : slot++, this.cars.length);
       this.environment.aiTyresByField = (sim) => this.callsTyres(sim);
     }
@@ -4689,11 +4689,16 @@ export class AiOpponentField implements AiRace {
     const toTurn = ((((lane.entryTrackS(AI_PIT_TAKEOVER_BEFORE_M) - me.sMeters) % L) + L) % L);
     if (toTurn > AI_PIT_MOVE_OVER_M) return null;
     // Not when it will reach the turn-off too soon after the last car in (`turnIntoPits`): it stays on its line
-    if (!this.weatherTyres.entryOpen(car.code, this.raceTimeS + toTurn / Math.max(10, me.vxMs), this.lapsLeft(car) <= 1)) return null;
+    if (!this.weatherTyres.entryOpen(car.code, this.raceTimeS + toTurn / Math.max(10, me.vxMs), this.lastPitWindow(car))) return null;
     const sample = this.track.getSampleAtDistance(me.sMeters);
     const edge = lane.side * Math.max(0, sample.width / 2 - 1.6);
     const want = edge - aiLineOffsetM(sample, me.racingLineId);
     return car.biasM + clamp(want - car.biasM, -2.5 * dt, 2.5 * dt);
+  }
+
+  // A mandatory stop needs to finish before the final crossing, which can be inside the lane.
+  private lastPitWindow(car: FieldCar): boolean {
+    return this.lapsLeft(car) <= 1 + Math.max(0, this.pitStopsRequired - car.pitStops);
   }
 
   /** A car that means to stop turns off the road at the lane's turn-off: the field drives it from here (`stepPit`) */
@@ -4711,7 +4716,7 @@ export class AiOpponentField implements AiRace {
     const past = ((((sim.sMeters - lane.entryTrackS(AI_PIT_TAKEOVER_BEFORE_M)) % L) + L) % L);
     if (past > 40) return false;
     // One car at a time into the lane: one too soon after the last car in stays out a lap, unless this lap is its last
-    if (!this.weatherTyres.entryOpen(car.code, this.raceTimeS, this.lapsLeft(car) <= 1)) {
+    if (!this.weatherTyres.entryOpen(car.code, this.raceTimeS, this.lastPitWindow(car))) {
       this.weatherTyres.turnedAway(car.code, this.raceTimeS);
       return false;
     }

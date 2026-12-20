@@ -2692,13 +2692,14 @@ export class VehiclePhysics {
    * (pit/pit-lane.ts, ai-opponents.ts). The body keeps the height over the ground it had when this began, seated on the
    * road's grade and camber; the wheels roll at the speed. `endKinematic` before the car is placed back on the road
    */
-  public driveKinematic(x: number, z: number, yawRad: number, speedMs: number): void {
+  public driveKinematic(x: number, z: number, yawRad: number, speedMs: number, laneY?: number): void {
     const hit = this.kinHit;
     if (this.kinLift === null) {
       const hereY = this.ground.query(this.position.x, this.position.z, this.position.y + 3, hit) ? hit.height : this.position.y - this.config.chassis.cgHeight;
       this.kinLift = this.position.y - hereY;
     }
-    const groundY = this.ground.query(x, z, this.position.y + 3, hit) ? hit.height : this.position.y - this.kinLift;
+    const probeY = laneY === undefined ? this.position.y + 3 : laneY + 0.6;
+    const groundY = this.ground.query(x, z, probeY, hit) ? hit.height : laneY ?? this.position.y - this.kinLift;
     const road = this.roadAttitude(x, z, yawRad, groundY, hit);
     const pitch = Math.asin(this.staticPitchSin());
     this.quaternion.setFromEuler(_kinEuler.set(pitch - road.gradeRad, yawRad, road.bankRad, 'YXZ'));
