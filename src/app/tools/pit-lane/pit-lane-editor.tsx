@@ -5,6 +5,8 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
+import { setActiveTrack, type RawTrackJson } from "@/lib/track-data";
+import { trackColliders } from "@/lib/sim/track-colliders";
 
 interface TrackChoice {
   id: string;
@@ -178,6 +180,43 @@ function isWallCollider(object: THREE.Object3D): boolean {
     if (node.userData.collider === "wall" || node.name.startsWith("Track_Collider_Wall")) return true;
   }
   return false;
+}
+
+function makeWallColliderOverlay(root: THREE.Object3D, segments: Float32Array): THREE.Mesh {
+  root.updateMatrixWorld(true);
+  const worldToLocal = root.matrixWorld.clone().invert();
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const point = new THREE.Vector3();
+  for (let i = 0; i + 5 < segments.length; i += 6) {
+    const base = positions.length / 3;
+    for (const [x, y, z] of [
+      [segments[i], segments[i + 4], segments[i + 1]],
+      [segments[i + 2], segments[i + 4], segments[i + 3]],
+      [segments[i + 2], segments[i + 5], segments[i + 3]],
+      [segments[i], segments[i + 5], segments[i + 1]],
+    ]) {
+      point.set(x, y, z).applyMatrix4(worldToLocal);
+      positions.push(point.x, point.y, point.z);
+    }
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+    color: "#ff3b49",
+    transparent: true,
+    opacity: 0.62,
+    side: THREE.DoubleSide,
+    depthTest: false,
+    depthWrite: false,
+  }));
+  mesh.name = "Nurburgring_Active_Wall_Colliders";
+  mesh.userData.editorWallOverlay = true;
+  mesh.renderOrder = 1000;
+  return mesh;
 }
 
 function isModelBarrier(object: THREE.Object3D, configuredNames: readonly string[] = []): boolean {
@@ -462,12 +501,22 @@ export default function PitLaneEditor() {
         sourceTrackDataRef.current = { trackId: selected.id, data };
         setSavedDraft(draft);
         setDraftSavedAt(draft?.savedAt ?? null);
+        let activeWallOverlay = false;
+        if (selected.id === "nurburgring_gp_2016") {
+          setActiveTrack(selected.id, data as unknown as RawTrackJson);
+          const walls = trackColliders(gltf.scene).walls.segments;
+          gltf.scene.add(makeWallColliderOverlay(gltf.scene, walls));
+          activeWallOverlay = true;
+        }
         gltf.scene.traverse((object) => {
           if (
             !(object instanceof THREE.Mesh) ||
             (!isModelBarrier(object, data.metadata.mesh?.barrierMeshes) && !isWallCollider(object))
           ) return;
-          object.visible = !(data.pitLane?.removedModelBarriers ?? []).includes(object.name);
+          object.visible =
+            !(data.pitLane?.removedModelBarriers ?? []).includes(object.name) &&
+            !(activeWallOverlay && isWallCollider(object));
+          if (activeWallOverlay && isWallCollider(object)) return;
           const wallMaterial = new THREE.MeshBasicMaterial({
             color: "#ff3b49",
             transparent: true,

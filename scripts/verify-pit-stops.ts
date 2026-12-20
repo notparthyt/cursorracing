@@ -9,7 +9,7 @@ import { WorkerAiField } from "../src/lib/sim/runtime/worker-ai-field";
 import type { SimRaceLink } from "../src/lib/sim/runtime/sim-host";
 import type { RaceCommand, SimEvent } from "../src/lib/sim/runtime/sim-protocol";
 import { PitStopManager } from "../src/lib/sim/pit/pit-stop";
-import { AiPitRun } from "../src/lib/sim/pit/ai-pit";
+import { AiPitRun, plannedStopLaps } from "../src/lib/sim/pit/ai-pit";
 import { pitTurnInGateState, pitTurnInServiceDurationS, buildPitTurnInSpline, samplePitTurnInSpline } from "../src/lib/sim/pit-stop-turn-in";
 import { TrackEnvironment } from "../src/lib/sim/track-environment";
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from "../src/lib/track-data";
@@ -24,13 +24,15 @@ const check = (name: string, ok: boolean, detail = "") => {
   if (!ok) failed = true;
 };
 
-const green = pitTurnInGateState(6, 10);
+const yellow = pitTurnInGateState(6, 10);
 const purple = pitTurnInGateState(5, 10);
 const red = pitTurnInGateState(-0.1, 10);
+check("two-lap races schedule their mandatory stop on lap one", plannedStopLaps(2, 1, () => 0.5).join(",") === "1");
+check("races without a mandatory stop do not schedule a stop", plannedStopLaps(2, 0, () => 0.5).length === 0);
 check(
-  "turn-in gate captures green, purple, and late red windows",
-  green.state === "green" && purple.state === "purple" && red.state === "red" &&
-    pitTurnInServiceDurationS(green.state) === 2.6 &&
+  "turn-in gate captures average yellow, optimal purple, and late red windows",
+  yellow.state === "yellow" && purple.state === "purple" && red.state === "red" &&
+    pitTurnInServiceDurationS(yellow.state) === 2.6 &&
     pitTurnInServiceDurationS(purple.state) === 2.2 &&
     pitTurnInServiceDurationS(red.state) === 3.3
 );

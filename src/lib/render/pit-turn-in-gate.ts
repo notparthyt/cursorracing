@@ -4,9 +4,15 @@ import type { RaceStatus } from '@/types/f1';
 type PitGateStatus = NonNullable<NonNullable<RaceStatus['pitStop']>['boxInteraction']>;
 
 const GATE_COLORS: Record<PitGateStatus['gateState'], number> = {
-  green: 0x55ff9a,
+  yellow: 0xffd24a,
   purple: 0xc974ff,
   red: 0xff4b53,
+};
+
+const GATE_LABELS: Record<PitGateStatus['gateState'], string> = {
+  yellow: 'AVERAGE PIT STOP',
+  purple: 'OPTIMAL PIT STOP',
+  red: 'GATE MISSED',
 };
 
 export class PitTurnInGateView {
@@ -21,7 +27,7 @@ export class PitTurnInGateView {
 
   constructor() {
     this.canvas.width = 768;
-    this.canvas.height = 256;
+    this.canvas.height = 832;
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.panel = new THREE.Mesh(
@@ -70,7 +76,7 @@ export class PitTurnInGateView {
     const label = `${status.gateState}:${status.assistReady}`;
     if (label !== this.renderedLabel) {
       this.renderedLabel = label;
-      this.drawLabel(status.assistReady);
+      this.drawLabel(status.gateState, status.assistReady);
     }
   }
 
@@ -83,11 +89,11 @@ export class PitTurnInGateView {
     this.texture.dispose();
   }
 
-  private drawLabel(assistReady: boolean): void {
+  private drawLabel(state: PitGateStatus['gateState'], assistReady: boolean): void {
     const context = this.canvas.getContext('2d');
     if (!context) throw new Error('Pit turn-in gate label canvas is unavailable');
     context.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    context.fillStyle = 'rgba(58, 22, 85, 0.46)';
+    context.fillStyle = state === 'purple' ? 'rgba(58, 22, 85, 0.78)' : state === 'yellow' ? 'rgba(68, 48, 8, 0.82)' : 'rgba(72, 18, 24, 0.82)';
     context.fillRect(0, 0, this.canvas.width, this.canvas.height);
     context.strokeStyle = '#ffffff';
     context.lineWidth = 8;
@@ -95,10 +101,12 @@ export class PitTurnInGateView {
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillStyle = '#ffffff';
-    context.font = 'bold 68px sans-serif';
-    context.fillText('YOUR BOX HERE', this.canvas.width / 2, 94);
+    context.font = 'bold 64px sans-serif';
+    context.fillText('YOUR BOX HERE', this.canvas.width / 2, 190);
+    context.font = 'bold 46px sans-serif';
+    context.fillText(GATE_LABELS[state], this.canvas.width / 2, 414);
     context.font = 'bold 34px sans-serif';
-    context.fillText(assistReady ? 'PRESS B TO TURN IN' : 'PIT TURN-IN GATE', this.canvas.width / 2, 184);
+    context.fillText(assistReady ? 'PRESS B TO TURN IN' : 'PIT TURN-IN GATE', this.canvas.width / 2, 640);
     this.texture.needsUpdate = true;
   }
 }

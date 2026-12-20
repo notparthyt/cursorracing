@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export type PitTurnInGateState = 'green' | 'purple' | 'red';
+export type PitTurnInGateState = 'yellow' | 'purple' | 'red';
 export type PitTurnInPoint = [number, number, number];
 
 export interface PitTurnInSpline {
@@ -13,7 +13,7 @@ export interface PitTurnInSpline {
 export const PIT_STOP_TURN_IN_DEFAULTS = {
   optimalWindowS: 0.5,
   lateWindowM: 10,
-  greenServiceS: 2.6,
+  averageServiceS: 2.6,
   purpleServiceS: 2.2,
   redServiceS: 3.3,
   minTurnInS: 0.8,
@@ -29,7 +29,7 @@ export function pitTurnInGateState(distanceM: number, speedMs: number): {
   const timeToGateS = distanceM / Math.max(0.1, Math.abs(speedMs));
   if (distanceM < 0) return { state: 'red', timeToGateS };
   return {
-    state: timeToGateS <= PIT_STOP_TURN_IN_DEFAULTS.optimalWindowS ? 'purple' : 'green',
+    state: timeToGateS <= PIT_STOP_TURN_IN_DEFAULTS.optimalWindowS ? 'purple' : 'yellow',
     timeToGateS,
   };
 }
@@ -38,7 +38,7 @@ export function pitTurnInServiceDurationS(state: PitTurnInGateState): number {
   switch (state) {
     case 'purple': return PIT_STOP_TURN_IN_DEFAULTS.purpleServiceS;
     case 'red': return PIT_STOP_TURN_IN_DEFAULTS.redServiceS;
-    case 'green': return PIT_STOP_TURN_IN_DEFAULTS.greenServiceS;
+    case 'yellow': return PIT_STOP_TURN_IN_DEFAULTS.averageServiceS;
   }
 }
 

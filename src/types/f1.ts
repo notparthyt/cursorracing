@@ -449,7 +449,7 @@ export interface RaceStatus {
       assistReady: boolean;
       distanceM: number;
       timeToGateS: number;
-      gateState: 'green' | 'purple' | 'red';
+      gateState: 'yellow' | 'purple' | 'red';
       interactionS: number;
       serviceDurationS: number | null;
       position: [number, number, number];

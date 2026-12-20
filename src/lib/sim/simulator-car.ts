@@ -556,7 +556,7 @@ export function startHandsOffRunM(speedMs: number): number {
 }
 /** What those tyres may run on: the road and its kerbs, not run-off, gravel, grass, sausage kerbs or the pit lane */
 const START_SURFACES: ReadonlySet<TrackSurfaceKind> = new Set(['road', 'kerb']);
-/** Spacing of the checks along that run (m) */
+/** Spacing of the placement's straight-run checks (m); the physics handoff is tested at its full fixed tick rate */
 const START_RUN_STEP_M = 2;
 /** Spacing of the spots `startPose` tries across the road (m) */
 const START_LATERAL_STEP_M = 0.25;
@@ -690,8 +690,8 @@ function straightRunOnAsphaltM(
  * or a racing line hugging a pit wall), it aims at its line `runM` ahead (or the centreline if the line ahead crowds
  * a barrier), from `lateral` or the nearest spot within `lo`..`hi` that keeps them on and clear, turned no further
  * than `START_MAX_TURN_RAD` and moved no further than `START_MAX_SHIFT_M` (or toward the centreline if a barrier
- * blocks `alongRoad`). Failing a full clean run, it keeps the longest clear pose found when `alongRoad` hits a wall,
- * else stays on its line along the road.
+ * blocks `alongRoad`). Failing a full clean run, it keeps a materially safer pose when `alongRoad` hits a wall or
+ * leaves the road, else stays on its line along the road.
  */
 export function startPose(
   track: StartTrack,
@@ -712,12 +712,17 @@ export function startPose(
   const hit = createGroundHit();
   const run = (pose: StartPose) => straightRunOnAsphaltM(track, ground, walls, hit, s, pose, footprint, runM);
   const alongClean = run(alongRoad);
-  if (alongClean >= runM) return alongRoad;
-  // The centreline is the fallback for a line ahead that crowds a barrier (with no barriers given, the line ahead only)
-  const aimTargets = walls ? [aimLateral(s + runM), 0] : [aimLateral(s + runM)];
+  // A racing line may sit right on the autopilot's usable-road limit. Even when the collider projection calls its
+  // straight run clean, the full car can drift a tyre over the edge as its suspension settles, so seek an inward aim.
+  const nearRoadEdge = lateral - lo <= 0.5 || hi - lateral <= 0.5;
+  if (alongClean >= runM && !nearRoadEdge) return alongRoad;
+  // The centreline is a fallback when the line ahead crowds a barrier or the road edge. Some exported racing lines
+  // intentionally sit near an edge; on a tight run-up they can leave no clean handoff even when the centreline does.
+  const lineAhead = aimLateral(s + runM);
+  const aimTargets = nearRoadEdge ? [0] : Math.abs(lineAhead) > 1e-6 ? [lineAhead, 0] : [0];
   const toCentre = lateral > 0 ? -1 : 1;
   // Allow shifting all the way to the centreline when moving away from a close barrier, otherwise cap at START_MAX_SHIFT_M
-  const maxShift = Math.max(START_MAX_SHIFT_M, walls ? Math.abs(lateral) : 0);
+  const maxShift = Math.max(START_MAX_SHIFT_M, walls || nearRoadEdge ? Math.abs(lateral) + START_LATERAL_STEP_M : 0);
   let bestPose = alongRoad;
   let bestClean = alongClean;
   for (const targetLat of aimTargets) {
@@ -741,9 +746,9 @@ export function startPose(
       }
     }
   }
-  // Keep a strictly safer pose if `alongRoad` itself is blocked by a barrier
+  // Keep a strictly safer pose if `alongRoad` itself is blocked by a barrier or leaves the allowed road surface.
   const wallBlocked = walls !== null && straightRunOnAsphaltM(track, null, walls, hit, s, alongRoad, footprint, runM) < runM;
-  return wallBlocked ? bestPose : alongRoad;
+  return wallBlocked || bestClean > alongClean + 0.5 ? bestPose : alongRoad;
 }
 
 /**

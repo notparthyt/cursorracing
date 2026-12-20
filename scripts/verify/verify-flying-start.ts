@@ -241,6 +241,26 @@ console.log('Flying-start placement, exit-speed cap, and barrier-clearance unit 
     `no-walls lat=${poseNoWalls.lateral.toFixed(2)}m, with-walls lat=${poseWithWalls.lateral.toFixed(2)}m, maxRight=${maxRightEdge.toFixed(2)}m (wall 4.78m)`
   );
 
+  // A fractional edge offset needs the next 0.25 m sample to reach the centreline: stopping at |lateral| leaves the
+  // last candidate just off-centre and can keep a hot-lap car on the runoff (Spielberg Inner, line offset -3.975 m).
+  const narrowGround: GroundQuery = {
+    query(x, _z, _y, out) {
+      if (x < -1.1 || x > 1.1) return false;
+      out.height = 0;
+      out.nx = 0;
+      out.ny = 1;
+      out.nz = 0;
+      out.surface = 'road';
+      return true;
+    },
+  };
+  const edgePose = startPose(straightTrack, narrowGround, 0, -3.975, () => 0, -3.975, 3.975, fp, startHandsOffRunM(7));
+  check(
+    'unit: startPose search reaches centreline from a fractional road edge',
+    Math.abs(edgePose.lateral) <= 0.1,
+    `edge -3.975 m → ${edgePose.lateral.toFixed(3)} m`
+  );
+
   // 5. Hot lap: before the last corner complex, on calm road
   type Bit = { from: number; to: number; v: number; curv?: number; brake?: boolean };
   const madeUp = (L: number, bits: Bit[]) => ({

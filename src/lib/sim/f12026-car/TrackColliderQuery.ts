@@ -1600,7 +1600,7 @@ export interface TrackWallBuffers {
 export type RoadFacing = (x: number, z: number, nx: number, nz: number) => boolean;
 
 /** Predicate returning true when a generated wall-collider segment (ax, az) -> (bx, bz) should be omitted */
-export type WallSegmentFilter = (ax: number, az: number, bx: number, bz: number) => boolean;
+export type WallSegmentFilter = (ax: number, az: number, bx: number, bz: number, yMin?: number, yMax?: number) => boolean;
 
 /** Minimal pit-lane shape needed to clear blocking wall collider segments at entry, exit, lane and boxes */
 export interface PitLaneWallMask {
@@ -1868,7 +1868,7 @@ export class TrackWallQuery implements WallQuery {
           // Order the endpoints so both halves of a quad give the same key
           const swap = a.x > b.x || (a.x === b.x && a.z > b.z);
           const [s, e] = swap ? [b, a] : [a, b];
-          if (!drawn && drawnBarriers?.excludeSegment?.(s.x, s.z, e.x, e.z)) continue;
+          if (!drawn && drawnBarriers?.excludeSegment?.(s.x, s.z, e.x, e.z, yMin, yMax)) continue;
           const key = `${Math.round(s.x * 50)},${Math.round(s.z * 50)},${Math.round(e.x * 50)},${Math.round(e.z * 50)}`;
           if (seen.has(key)) continue;
           seen.add(key);

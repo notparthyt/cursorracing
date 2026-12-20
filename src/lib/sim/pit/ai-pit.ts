@@ -236,7 +236,9 @@ export class AiPitRun {
 
 /** Laps the race's required stops are planned for, spread through the race, with a spread of the driver's own */
 export function plannedStopLaps(raceLaps: number, required: number, rng: () => number): number[] {
-  if (required <= 0 || raceLaps < 3) return [];
+  if (required <= 0 || raceLaps < 2) return [];
+  // A two-lap race has one safe mid-race stop window: pit on lap one, then finish on lap two.
+  if (raceLaps === 2) return required === 1 ? [1] : [];
   const out: number[] = [];
   const stint = raceLaps / (required + 1);
   for (let i = 1; i <= required; i++) {
