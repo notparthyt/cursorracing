@@ -12,7 +12,7 @@ const EXTERNAL_MODELS = [
   "daytona",
   "daytona_oval",
   "lusail",
-  "nurburgring_gp_2016",
+  // Keep the revised GP mesh alongside its matching grid and physics data.
   "nurburgring_nordschleife",
   "oschersleben",
   "qiddiya",

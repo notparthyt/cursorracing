@@ -1289,8 +1289,8 @@
     "layout": "2016 Grand Prix",
     "country": "Germany",
     "city": "Nürburg, Rhineland-Palatinate",
-    "lengthM": 5105.04,
-    "turns": 16,
+    "lengthM": 5140.62,
+    "turns": 15,
     "direction": "clockwise",
     "dataUrl": "/tracks/nurburgring_gp_2016/track_data.json",
     "credit": {

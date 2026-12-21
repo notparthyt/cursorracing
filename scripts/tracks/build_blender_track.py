@@ -311,7 +311,7 @@ def main():
     if not args.no_glb and not args.no_line_opt:
         log(f'  optimising F1 and GT3 racing lines for {args.id}...')
         bt.optimise_lines(args.id, cfg.get('lineMarginM'), light=args.light_lines)
-    if cfg.get('gridBoxes') or cfg.get('pitBoxes') or cfg.get('nightLighting') is not None:
+    if cfg.get('gridBoxes') or cfg.get('pitBoxes') or cfg.get('cutMaterials') or cfg.get('nightLighting') is not None:
         finish_track_data(args.id, cfg, args.glb)
 
 
@@ -322,6 +322,8 @@ def finish_track_data(tid, cfg, glb_path):
     with open(path, encoding='utf-8') as f:
         text = f.read()
     data = json.loads(text)
+    if cfg.get('cutMaterials'):
+        data['metadata']['mesh']['cutMaterials'] = cfg['cutMaterials']
     if cfg.get('gridBoxes'):
         grid = painted_grid.slots(data, cfg['gridBoxes'], log)
         if grid:

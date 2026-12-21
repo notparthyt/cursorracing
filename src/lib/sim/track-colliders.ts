@@ -28,7 +28,6 @@ const cache = new WeakMap<THREE.Object3D, TrackColliders>();
 const BAKU_T17_SPIKE_S = 4578;
 const BAKU_T17_SPIKE_S_WINDOW_M = 8;
 const BAKU_T17_SPIKE_CLEARANCE_M = 2.5;
-const NURBURGRING_GP_COLLIDER_CUTS = [[3030, 3155], [3529, 3685]] as const;
 
 /** Removes the two wall panels whose shared vertex cuts across the inside of Baku T17. */
 function removeBakuT17WallSpike(root: THREE.Object3D, track: ReturnType<typeof getActiveTrackData>): void {
@@ -66,31 +65,6 @@ function removeBakuT17WallSpike(root: THREE.Object3D, track: ReturnType<typeof g
   if (kept.length !== index.count) geometry.setIndex(kept);
 }
 
-/** The Nürburgring GP right-wall mesh has two parallel runs inside the active road; omit those collision strips only. */
-function nurburgringGpWallCuts(track: ReturnType<typeof getActiveTrackData>) {
-  if (getActiveTrackSource().id !== 'nurburgring_gp_2016') return null;
-  const regions = NURBURGRING_GP_COLLIDER_CUTS.map(([startS, endS]) => {
-    let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
-    for (const sample of track.samples) {
-      if (sample.s < startS - 8 || sample.s > endS + 8) continue;
-      const pad = sample.width / 2 + 4;
-      minX = Math.min(minX, sample.position.x - pad);
-      maxX = Math.max(maxX, sample.position.x + pad);
-      minZ = Math.min(minZ, sample.position.z - pad);
-      maxZ = Math.max(maxZ, sample.position.z + pad);
-    }
-    return { startS, endS, hintS: (startS + endS) / 2, minX, minZ, maxX, maxZ };
-  });
-  return (ax: number, az: number, bx: number, bz: number, yMin = -Infinity, yMax = Infinity): boolean => {
-    const x = (ax + bx) / 2, z = (az + bz) / 2;
-    const region = regions.find((r) => x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ);
-    if (!region) return false;
-    const p = track.projectWorldToTrack(x, z, region.hintS);
-    if (p.s < region.startS || p.s > region.endS || Math.abs(p.lateralOffset) >= p.sample.width / 2 - 0.5) return false;
-    const roadY = p.sample.position.y;
-    return yMin <= roadY + 1.8 && yMax >= roadY + 0.15;
-  };
-}
 
 /**
  * A face at (x, z) faces the road when its normal points from it toward the active circuit's centreline, within 60°:
@@ -1483,7 +1457,6 @@ export function trackColliders(root: THREE.Object3D): TrackColliders {
     const mesh = getActiveTrackMetadata().mesh;
     const conformSurfaces = mesh?.conformSurfaces === true;
     const track = getActiveTrackData(1200);
-    const nurburgringWallCuts = nurburgringGpWallCuts(track);
     removeBakuT17WallSpike(root, track);
     // A GLB without a road collider (none of the shipped circuits) leaves the cars on the track samples' ground
     let ground = root.getObjectByName('Track_Collider_Road')
@@ -1498,7 +1471,6 @@ export function trackColliders(root: THREE.Object3D): TrackColliders {
       const lane = pitLaneWallExcluder(track.pitLane);
       const exclude = (ax: number, az: number, bx: number, bz: number, yMin?: number, yMax?: number) =>
         Boolean(lane?.(ax, az, bx, bz, yMin, yMax)) ||
-        Boolean(nurburgringWallCuts?.(ax, az, bx, bz, yMin, yMax)) ||
         Boolean(unseen?.(ax, az, bx, bz));
       const built = TrackWallQuery.fromTrackRoot(root, mesh?.barrierMeshes, roadFacing, exclude);
       if (edges) root.remove(edges);

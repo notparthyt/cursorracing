@@ -8,6 +8,8 @@
   "description": "The 2016 Grand Prix layout at the N\u00fcrburgring.",
   "expectedLengthM": 5148,
   "realLengthM": 5148,
+  "referenceTrackData": "scripts/tracks/settings/nurburgring-gp-2016-guide.json",
+  "cutMaterials": ["Meshespinewallfbxpinewall0971Mtl.001"],
   "surfaces": {
     "road": ["Object6521Mtl.002"]
   },
