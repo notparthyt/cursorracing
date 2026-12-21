@@ -95,7 +95,11 @@ export interface Env {
   ONLINE_BOARD?: string;
   /** Seconds between scheduled races (default 1200) */
   RACE_SLOT_S?: string;
-  /** Cloudflare TURN key (secrets); without them rooms connect directly only */
+  /** Baton dashboard settings. The shared secret belongs in the worker secret store only. */
+  BATON_PROJECT?: string;
+  BATON_HOST?: string;
+  BATON_TURN_SECRET?: string;
+  /** Alternative Cloudflare TURN key (secrets) */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
   /** Extra origins allowed to call the API, comma separated (local development: .dev.vars) */

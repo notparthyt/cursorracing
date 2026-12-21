@@ -13,6 +13,9 @@ node_modules/
 next-env.d.ts
 
 # Local env files
+.env
+.env.production
+.env.development
 .env*.local
 # The key the hosted models are sealed with (docs/HOSTED-CONTENT.md), when kept in a file
 /.content-key

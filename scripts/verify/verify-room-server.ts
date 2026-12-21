@@ -12,6 +12,7 @@ import { MAX_GUESTS, RoomServer } from '../../cloudflare/api/room';
 import { cleanIceServers, generateIceServers } from '../../cloudflare/api/turn';
 import type { Env } from '../../cloudflare/api/types';
 import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import { join } from 'node:path';
 import { FakeSocket, fakeState } from '../lib/fake-cloudflare';
 import { loadStreamerMode, MASKED_ROOM_CODE, maskRoomCode, maskRoomCodesInText, parseInviteRoomCode, saveStreamerMode, STREAMER_MODE_KEY } from '../../src/lib/net/invite-room';
@@ -257,6 +258,20 @@ async function main() {
   check('connection servers: only stun / turn URLs, none on port 53', cleaned.length === 2 && (cleaned[0].urls as string[]).length === 1 && (cleaned[1].urls as string[]).length === 1 && cleaned[1].username === 'u');
   check('no TURN key: no relay servers, and no request made', (await generateIceServers(env, async () => { throw new Error('called'); })).length === 0);
   const keyed = { TURN_KEY_ID: 'k', TURN_KEY_API_TOKEN: 't' } as Env;
+  const baton = { BATON_PROJECT: 'p_fixture.1', BATON_HOST: 'relay.example.org', BATON_TURN_SECRET: 'fixture only' };
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const [issued] = await generateIceServers({ ...keyed, ...baton }, async () => { throw new Error('unexpected request'); });
+  const username = issued?.username ?? '';
+  const expiry = Number(username.split(':')[0]);
+  check('Baton signs a one-hour project credential without a network request',
+    username === expiry + ':p_fixture.1' && expiry >= issuedAt + 3600 && expiry <= Math.floor(Date.now() / 1000) + 3600 &&
+    issued.credential === createHmac('sha1', baton.BATON_TURN_SECRET).update(username).digest('base64'));
+  check('Baton supports STUN, UDP, TCP and TLS', JSON.stringify(issued?.urls) === JSON.stringify([
+    'stun:relay.example.org:3478', 'turn:relay.example.org:3478?transport=udp',
+    'turn:relay.example.org:3478?transport=tcp', 'turns:relay.example.org:443?transport=tcp']));
+  for (const invalid of [{ BATON_HOST: 'https://invalid.example' }, { BATON_PROJECT: 'x:y' }, { BATON_TURN_SECRET: '' }]) {
+    check('invalid Baton ' + Object.keys(invalid)[0] + ' disabled', !(await generateIceServers({ ...baton, ...invalid } as Env)).length);
+  }
   let asked = '';
   const got = await generateIceServers(keyed, (async (url: string, init: RequestInit) => {
     asked = `${url} ${(init.headers as Record<string, string>).Authorization}`;

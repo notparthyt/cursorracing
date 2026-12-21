@@ -1,5 +1,5 @@
 /**
- * Short-lived connection servers from Cloudflare's TURN service, for players whose networks block a direct link
+ * Short-lived connection servers from Baton or Cloudflare, for players whose networks block a direct link
  * (strict routers, mobile data). They are only handed out through a room's socket (room.ts), never from an open
  * endpoint: traffic through them is billed to this account.
  */
@@ -36,12 +36,37 @@ export function cleanIceServers(raw: unknown): IceServer[] {
 }
 
 /** True when a TURN key is configured */
-export const turnConfigured = (env: Env): boolean => Boolean(env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN);
+function batonConfigured(env: Env): boolean {
+  return Boolean(env.BATON_TURN_SECRET?.trim() &&
+    /^[a-zA-Z0-9_.-]{1,128}$/.test(env.BATON_PROJECT ?? "") &&
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(env.BATON_HOST ?? "") &&
+    env.BATON_HOST!.length <= 220);
+}
+
+export const turnConfigured = (env: Env): boolean =>
+  batonConfigured(env) || Boolean(env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN);
+
+// TURN REST as specified by Baton. Sign the timestamp and project locally with
+// the literal UTF-8 secret, not its hex decoding. Only the expiring MAC leaves the worker.
+async function batonIce(env: Env): Promise<IceServer[]> {
+  const host = env.BATON_HOST;
+  const username = `${Math.floor(Date.now() / 1000) + 3600}:${env.BATON_PROJECT}`;
+  const utf8 = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", utf8.encode(env.BATON_TURN_SECRET),
+    { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, utf8.encode(username));
+  return [{
+    username, credential: btoa(String.fromCharCode(...new Uint8Array(signature))),
+    urls: [`stun:${host}:3478`, `turn:${host}:3478?transport=udp`,
+      `turn:${host}:3478?transport=tcp`, `turns:${host}:443?transport=tcp`],
+  }];
+}
 
 /** Fresh connection servers; [] when no key is configured or the service can't be reached (players connect directly) */
 export async function generateIceServers(env: Env, fetcher: typeof fetch = fetch): Promise<IceServer[]> {
   if (!turnConfigured(env)) return [];
   try {
+    if (batonConfigured(env)) return await batonIce(env);
     const res = await fetcher(
       `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env.TURN_KEY_ID ?? "")}/credentials/generate-ice-servers`,
       {
