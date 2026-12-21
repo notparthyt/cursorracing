@@ -4,7 +4,7 @@ import { LEAD, SiteIntro, SitePage } from "@/components/home/SitePage";
 import { SITE_NAME } from "@/lib/site";
 
 const DESCRIPTION =
-  "Download CursorRacing for Windows, macOS, Linux and Android. The free, open-source 500 Hz racing simulator as a desktop app that plays offline and takes mods, and a fullscreen Android app.";
+  "CursorRacing for Windows and Android. Check preview availability or play in the browser.";
 
 const SHARE_IMAGE = {
   url: "/opengraph-image.jpg",
@@ -39,8 +39,7 @@ export default function DownloadPage() {
     <SitePage>
       <SiteIntro title="Download CursorRacing">
         <p className={LEAD}>
-          The desktop app plays offline and takes mods. The Android app runs the game full screen. Or skip both and play in
-          your browser.
+          The Windows and Android previews include Nürburgring GP, Spa and Yas Marina. The Android preview requires signing before installation.
         </p>
       </SiteIntro>
 

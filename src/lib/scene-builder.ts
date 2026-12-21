@@ -812,7 +812,7 @@ function createProceduralRunoffTexture(): THREE.CanvasTexture {
         ctx.fillRect(bx + 450, 0, 10, 1024);
       }
 
-      // Baked "LIBRECORSA.ORG" lettering painted directly into the runoff surface (unmirrored on both sides)
+      // Baked "CURSORRACING" lettering painted directly into the runoff surface (unmirrored on both sides)
       ctx.save();
       ctx.translate(bx + 256, 512);
       ctx.rotate(band === 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
@@ -820,12 +820,12 @@ function createProceduralRunoffTexture(): THREE.CanvasTexture {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "rgba(248, 250, 252, 0.82)";
-      ctx.fillText("LIBRECORSA.ORG", 0, -28);
+      ctx.fillText("CURSORRACING", 0, -28);
       ctx.fillStyle = "rgba(204, 255, 0, 0.9)";
       ctx.fillRect(-390, 24, 780, 10);
       ctx.font = "700 32px system-ui, -apple-system, sans-serif";
       ctx.fillStyle = "rgba(204, 255, 0, 0.85)";
-      ctx.fillText("FREE BROWSER RACING SIM  •  LIBRECORSA.ORG", 0, 62);
+      ctx.fillText("CURSORRACING  •  NOTPARTHYT", 0, 62);
       ctx.restore();
     }
   }
@@ -844,7 +844,7 @@ function createProceduralBoardTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
   if (ctx) {
     // Two contrasting panels tiled seamlessly along every perimeter barrier, ad-board and gantry
-    // Panel 1 (0..1024): charcoal + electric lime LIBRECORSA.ORG
+    // Panel 1 (0..1024): charcoal + electric lime CURSORRACING
     ctx.fillStyle = "#11151d";
     ctx.fillRect(0, 0, 1024, 256);
     ctx.fillStyle = "#ccff00";
@@ -858,21 +858,21 @@ function createProceduralBoardTexture(): THREE.CanvasTexture {
     ctx.lineTo(0, 238);
     ctx.closePath();
     ctx.fill();
-    const drawWordmark = (panelX: number, mainColor: string, orgColor: string) => {
+    const drawWordmark = (panelX: number, mainColor: string, accentColor: string) => {
       ctx.font = "900 96px system-ui, -apple-system, sans-serif";
       ctx.textBaseline = "middle";
-      const wMain = ctx.measureText("LIBRECORSA").width;
-      const wOrg = ctx.measureText(".ORG").width;
-      const startX = panelX + 540 - (wMain + wOrg) * 0.5;
+      const wMain = ctx.measureText("CURSOR").width;
+      const wRacing = ctx.measureText("RACING").width;
+      const startX = panelX + 540 - (wMain + wRacing) * 0.5;
       ctx.textAlign = "left";
       ctx.fillStyle = mainColor;
-      ctx.fillText("LIBRECORSA", startX, 132);
-      ctx.fillStyle = orgColor;
-      ctx.fillText(".ORG", startX + wMain, 132);
+      ctx.fillText("CURSOR", startX, 132);
+      ctx.fillStyle = accentColor;
+      ctx.fillText("RACING", startX + wMain, 132);
     };
     drawWordmark(0, "#f8fafc", "#ccff00");
 
-    // Panel 2 (1024..2048): crisp white + dark LIBRECORSA.ORG with red accent
+    // Panel 2 (1024..2048): crisp white + dark CURSORRACING with red accent
     ctx.fillStyle = "#f4f7fb";
     ctx.fillRect(1024, 0, 1024, 256);
     ctx.fillStyle = "#11151d";
@@ -920,8 +920,8 @@ function createProceduralGroundTexture(): THREE.CanvasTexture {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(236, 245, 228, 0.22)";
-    ctx.fillText("LIBRECORSA.ORG", 512, 340);
-    ctx.fillText("LIBRECORSA.ORG", 512, 720);
+    ctx.fillText("CURSORRACING", 512, 340);
+    ctx.fillText("CURSORRACING", 512, 720);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -1308,7 +1308,7 @@ export function buildCircuitScene(
   fallbackGroup.add(kerbMesh);
 
   // For circuits that have no 3D model, build the proving-ground turf and a single merged mesh of baked
-  // librecorsa.org perimeter barriers, trackside hoarding boards and overhead gantries.
+  // CursorRacing perimeter barriers, trackside hoarding boards and overhead gantries.
   if (proceduralOnly && n > 0) {
     let minX = Infinity;
     let maxX = -Infinity;

@@ -283,7 +283,7 @@
     "aboutMiddleGear": "所有人使用相同车款及原厂底盘调校与胎压、单一轮胎、固定的驾驶辅助与拟真度、干燥路面。飞行单圈，严格赛道边界。",
     "drive": "开始挑战",
     "driveShort": "驾驶",
-    "unavailable": "此版本未收录该赛道或车辆，请至 librecorsa.org 游玩。",
+    "unavailable": "此版本未收录该赛道或车辆，请至 notparthyt.github.io/cursorracing 游玩。",
     "times": "本周圈速",
     "drivers": "{total, plural, other {{count} 位车手}}",
     "physicsVersion": "物理版本",
@@ -464,7 +464,7 @@
     "done": "完成",
     "next": "下一步",
     "fromWebsite": {
-      "body": "曾在 librecorsa.org 上驾驶？请在那里打开“设置”，再依次进入“文件与数据”“数据”，选择“全部保存”。在这里加载该文件，即可带来你的设置、进度与车手密钥。在那里登录过？之后可以在这里的“文件与数据”→“账号”登录。",
+      "body": "曾在 notparthyt.github.io/cursorracing 上驾驶？请在那里打开“设置”，再依次进入“文件与数据”“数据”，选择“全部保存”。在这里加载该文件，即可带来你的设置、进度与车手密钥。在那里登录过？之后可以在这里的“文件与数据”→“账号”登录。",
       "load": "加载文件"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "起跑灯熄灭：已就绪",
     "lights": "起跑灯：已亮起 {lit}／{total} 盏",
     "assetsFailed": "部分素材加载失败，改以备用几何模型显示。",
-    "contentLocked": "此版本的 CursorRacing 无法打开托管在 librecorsa.org 上的赛车和赛道，因此显示的是替代模型。请在 librecorsa.org 或桌面应用程序中游玩。",
+    "contentLocked": "此版本的 CursorRacing 无法打开托管在 notparthyt.github.io/cursorracing 上的赛车和赛道，因此显示的是替代模型。请在 notparthyt.github.io/cursorracing 或桌面应用程序中游玩。",
     "drawing": "正在加载并绘制 {circuit}",
     "trackLine": "{place} · {length} · {turns, plural, other {# 个弯道}}",
     "slowShaders": "这个浏览器会逐个准备图形。游戏在 Chrome 或 Edge 中加载更快。"

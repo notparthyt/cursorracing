@@ -613,7 +613,7 @@
         "blue": "Blau"
       },
       "offCar": "Nur LC26 und LC25",
-      "offCopy": "Nur auf librecorsa.org und in der App"
+      "offCopy": "Nur auf notparthyt.github.io/cursorracing und in der App"
     },
     "helmetCam": {
       "label": "Helmkamera",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Beende Steam zuerst vollständig und drücke dann erneut: Steam schreibt seine Bibliothek beim Beenden neu.",
       "steamFailed": "CursorRacing konnte nicht zu Steam hinzugefügt werden: {error}",
       "steamMoveApp": "Verschiebe CursorRacing zuerst in den Ordner „Programme“: Bis dahin startet macOS es aus einer Kopie, die wieder verschwindet.",
-      "identityKeyHintApp": "Signiert Online-Runden. Schon auf librecorsa.org gefahren? Wähle dort unter Daten Alles speichern und lade die Datei hier mit Laden",
+      "identityKeyHintApp": "Signiert Online-Runden. Schon auf notparthyt.github.io/cursorracing gefahren? Wähle dort unter Daten Alles speichern und lade die Datei hier mit Laden",
       "saveAllLabel": "Einstellungen und Fortschritt",
       "saveAllHint": "Einstellungen, Setups, Lackierungen, Karrieren und Rennverlauf mit deinem Fahrerschlüssel in einer Datei. Laden öffnet sie in der Desktop-App oder einem anderen Browser",
       "saveAll": "Alles speichern",
@@ -1198,7 +1198,7 @@
       "createLabel": "Konto mit einem Passkey erstellen",
       "createHint": "Keine andere Anmeldung nötig",
       "create": "Erstellen",
-      "needsBrowserCode": "Die Anmeldung mit {providers} braucht einen Browser. Melde dich auf librecorsa.org/account an, wähle „Code anzeigen“ und gib ihn hier ein.",
+      "needsBrowserCode": "Die Anmeldung mit {providers} braucht einen Browser. Melde dich auf notparthyt.github.io/cursorracing/account an, wähle „Code anzeigen“ und gib ihn hier ein.",
       "needsBrowser": "Die Anmeldung mit {providers} braucht einen Browser."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Mit einem Konto mit Passkey zusammenführen",
       "combinePasskeyHint": "Dessen Namen, Geräte und Spielstand kommen zu diesem Konto",
       "usePasskey": "Passkey nutzen",
-      "desktopOthers": "Weitere Anmeldungen kannst du auf librecorsa.org/account im Browser hinzufügen."
+      "desktopOthers": "Weitere Anmeldungen kannst du auf notparthyt.github.io/cursorracing/account im Browser hinzufügen."
     },
     "devices": {
       "title": "Geräte",

@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "RISE Motordrome ile LC26 ve LC25 prototipleri dahil CursorRacing'nın pistleri ve araçları yalnızca librecorsa.org'da sunuluyor: deponun bir kopyası bunları içermiyor.",
-    "read": "Oyunu <site>librecorsa.org</site> adresinde oyna. Üzerinde çalışmak için <code>npm run dev</code>, RISE Motordrome'u, LC26'yı ve LC25'i dosyaları oradan çekerek çalıştırır; ayrıntılar README'de."
+    "lead": "RISE Motordrome ile LC26 ve LC25 prototipleri dahil CursorRacing'nın pistleri ve araçları yalnızca notparthyt.github.io/cursorracing'da sunuluyor: deponun bir kopyası bunları içermiyor.",
+    "read": "Oyunu <site>notparthyt.github.io/cursorracing</site> adresinde oyna. Üzerinde çalışmak için <code>npm run dev</code>, RISE Motordrome'u, LC26'yı ve LC25'i dosyaları oradan çekerek çalıştırır; ayrıntılar README'de."
   },
   "notice": {
     "back": "Ana sayfaya dön",

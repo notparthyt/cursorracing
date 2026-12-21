@@ -613,7 +613,7 @@
         "blue": "블루"
       },
       "offCar": "LC26과 LC25 전용",
-      "offCopy": "librecorsa.org와 앱에서만"
+      "offCopy": "notparthyt.github.io/cursorracing와 앱에서만"
     },
     "helmetCam": {
       "label": "헬멧 캠",
@@ -1156,7 +1156,7 @@
       "steamRunning": "먼저 Steam을 완전히 종료한 다음 다시 누르십시오. Steam은 종료할 때 라이브러리를 다시 기록합니다.",
       "steamFailed": "CursorRacing를 Steam에 추가할 수 없습니다: {error}",
       "steamMoveApp": "먼저 CursorRacing를 응용 프로그램 폴더로 옮기십시오. 그 전까지 macOS는 곧 사라지는 임시 사본에서 실행합니다.",
-      "identityKeyHintApp": "온라인 랩에 서명합니다. librecorsa.org에서 주행한 적이 있습니까? 그곳의 데이터에서 모두 저장을 선택한 뒤 여기서 불러오기로 파일을 여십시오",
+      "identityKeyHintApp": "온라인 랩에 서명합니다. notparthyt.github.io/cursorracing에서 주행한 적이 있습니까? 그곳의 데이터에서 모두 저장을 선택한 뒤 여기서 불러오기로 파일을 여십시오",
       "saveAllLabel": "설정 및 진행 상황",
       "saveAllHint": "설정, 셋업, 리버리, 커리어, 레이스 기록과 드라이버 키를 한 파일에 담습니다. 불러오기로 데스크톱 앱이나 다른 브라우저에서 열 수 있습니다",
       "saveAll": "모두 저장",
@@ -1198,7 +1198,7 @@
       "createLabel": "패스키로 계정 만들기",
       "createHint": "다른 로그인 방법이 필요 없습니다",
       "create": "만들기",
-      "needsBrowserCode": "{providers} 로그인에는 브라우저가 필요합니다. librecorsa.org/account에서 로그인하고 코드 표시를 선택한 뒤 여기에 코드를 입력하십시오.",
+      "needsBrowserCode": "{providers} 로그인에는 브라우저가 필요합니다. notparthyt.github.io/cursorracing/account에서 로그인하고 코드 표시를 선택한 뒤 여기에 코드를 입력하십시오.",
       "needsBrowser": "{providers} 로그인에는 브라우저가 필요합니다."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "패스키가 있는 계정과 합치기",
       "combinePasskeyHint": "해당 계정의 이름, 기기, 저장 데이터가 이 계정에 합쳐집니다",
       "usePasskey": "패스키 사용",
-      "desktopOthers": "다른 로그인 방법은 브라우저에서 librecorsa.org/account에서 추가할 수 있습니다."
+      "desktopOthers": "다른 로그인 방법은 브라우저에서 notparthyt.github.io/cursorracing/account에서 추가할 수 있습니다."
     },
     "devices": {
       "title": "기기",

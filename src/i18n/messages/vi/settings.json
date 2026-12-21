@@ -613,7 +613,7 @@
         "blue": "Xanh dương"
       },
       "offCar": "Chỉ LC26 và LC25",
-      "offCopy": "Chỉ có trên librecorsa.org và trong ứng dụng"
+      "offCopy": "Chỉ có trên notparthyt.github.io/cursorracing và trong ứng dụng"
     },
     "helmetCam": {
       "label": "Camera mũ bảo hiểm",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Hãy thoát hẳn Steam trước rồi nhấn lại: Steam ghi lại thư viện khi thoát.",
       "steamFailed": "Không thể thêm CursorRacing vào Steam: {error}",
       "steamMoveApp": "Hãy chuyển CursorRacing vào Ứng dụng trước: cho đến lúc đó, macOS chạy nó từ một bản sao tạm thời sẽ biến mất.",
-      "identityKeyHintApp": "Ký các vòng trực tuyến. Bạn đã lái trên librecorsa.org? Hãy chọn Lưu tất cả trong mục Dữ liệu ở đó, rồi tải tệp vào đây bằng nút Tải",
+      "identityKeyHintApp": "Ký các vòng trực tuyến. Bạn đã lái trên notparthyt.github.io/cursorracing? Hãy chọn Lưu tất cả trong mục Dữ liệu ở đó, rồi tải tệp vào đây bằng nút Tải",
       "saveAllLabel": "Cài đặt và tiến trình",
       "saveAllHint": "Cài đặt, thiết lập xe, màu sơn, sự nghiệp và lịch sử đua, cùng khóa tay đua của bạn, trong một tệp. Nút Tải sẽ mở tệp trong ứng dụng máy tính hoặc trình duyệt khác",
       "saveAll": "Lưu tất cả",
@@ -1198,7 +1198,7 @@
       "createLabel": "Tạo tài khoản bằng khóa truy cập",
       "createHint": "Không cần cách đăng nhập nào khác",
       "create": "Tạo",
-      "needsBrowserCode": "Đăng nhập bằng {providers} cần dùng trình duyệt. Hãy đăng nhập tại librecorsa.org/account, chọn Hiện mã rồi nhập mã vào đây.",
+      "needsBrowserCode": "Đăng nhập bằng {providers} cần dùng trình duyệt. Hãy đăng nhập tại notparthyt.github.io/cursorracing/account, chọn Hiện mã rồi nhập mã vào đây.",
       "needsBrowser": "Đăng nhập bằng {providers} cần dùng trình duyệt."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Gộp với tài khoản có khóa truy cập",
       "combinePasskeyHint": "Tên tay đua, thiết bị và bản lưu của tài khoản đó sẽ gia nhập tài khoản này",
       "usePasskey": "Dùng khóa",
-      "desktopOthers": "Có thể thêm các cách đăng nhập khác tại librecorsa.org/account trong trình duyệt."
+      "desktopOthers": "Có thể thêm các cách đăng nhập khác tại notparthyt.github.io/cursorracing/account trong trình duyệt."
     },
     "devices": {
       "title": "Thiết bị",

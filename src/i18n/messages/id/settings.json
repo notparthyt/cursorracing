@@ -613,7 +613,7 @@
         "blue": "Biru"
       },
       "offCar": "Hanya LC26 dan LC25",
-      "offCopy": "Hanya di librecorsa.org dan di aplikasi"
+      "offCopy": "Hanya di notparthyt.github.io/cursorracing dan di aplikasi"
     },
     "helmetCam": {
       "label": "Kamera helm",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Keluar dari Steam sepenuhnya dulu, lalu tekan lagi: Steam menulis ulang pustakanya saat ditutup.",
       "steamFailed": "CursorRacing tidak dapat ditambahkan ke Steam: {error}",
       "steamMoveApp": "Pindahkan CursorRacing ke Aplikasi dulu: sampai saat itu, macOS menjalankannya dari salinan sementara yang nanti hilang.",
-      "identityKeyHintApp": "Menandatangani lap daring. Pernah mengemudi di librecorsa.org? Pilih Simpan semua di bagian Data di sana, lalu muat file-nya di sini dengan Muat",
+      "identityKeyHintApp": "Menandatangani lap daring. Pernah mengemudi di notparthyt.github.io/cursorracing? Pilih Simpan semua di bagian Data di sana, lalu muat file-nya di sini dengan Muat",
       "saveAllLabel": "Pengaturan dan progres",
       "saveAllHint": "Pengaturan, setup, livery, karier, dan riwayat balapan, beserta kunci pembalapmu, dalam satu file. Muat membukanya di aplikasi desktop atau browser lain",
       "saveAll": "Simpan semua",
@@ -1198,7 +1198,7 @@
       "createLabel": "Buat akun dengan passkey",
       "createHint": "Tanpa cara masuk lain",
       "create": "Buat",
-      "needsBrowserCode": "Masuk dengan {providers} membutuhkan browser. Masuk di librecorsa.org/account, pilih Tampilkan kode, lalu ketik di sini.",
+      "needsBrowserCode": "Masuk dengan {providers} membutuhkan browser. Masuk di notparthyt.github.io/cursorracing/account, pilih Tampilkan kode, lalu ketik di sini.",
       "needsBrowser": "Masuk dengan {providers} membutuhkan browser."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Gabungkan dengan akun yang punya passkey",
       "combinePasskeyHint": "Nama, perangkat, dan simpanannya masuk ke akun ini",
       "usePasskey": "Pakai passkey",
-      "desktopOthers": "Cara masuk lain bisa ditambahkan di librecorsa.org/account lewat browser."
+      "desktopOthers": "Cara masuk lain bisa ditambahkan di notparthyt.github.io/cursorracing/account lewat browser."
     },
     "devices": {
       "title": "Perangkat",

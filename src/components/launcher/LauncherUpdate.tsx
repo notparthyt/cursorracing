@@ -20,7 +20,7 @@ const READ_EVERY_MS = 5 * 60_000;
 const BACK_WITHIN_MS = 90_000;
 
 /** Only the repository's own releases page is linked to */
-const RELEASES = "https://github.com/librecorsa/librecorsa/releases";
+const RELEASES = "https://github.com/notparthyt/cursorracing/releases";
 const releaseLink = (u: UpdateState): string => (u.releaseUrl.startsWith(`${RELEASES}/`) ? u.releaseUrl : RELEASES);
 
 /**

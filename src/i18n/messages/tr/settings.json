@@ -613,7 +613,7 @@
         "blue": "Mavi"
       },
       "offCar": "Yalnızca LC26 ve LC25",
-      "offCopy": "Yalnızca librecorsa.org'da ve uygulamada"
+      "offCopy": "Yalnızca notparthyt.github.io/cursorracing'da ve uygulamada"
     },
     "helmetCam": {
       "label": "Kask kamerası",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Önce Steam’den tamamen çık, sonra yeniden bas: Steam kapanırken kütüphanesini yeniden yazar.",
       "steamFailed": "CursorRacing Steam’e eklenemedi: {error}",
       "steamMoveApp": "Önce CursorRacing’yı Uygulamalar’a taşı: O zamana kadar macOS onu kaybolacak geçici bir kopyadan çalıştırır.",
-      "identityKeyHintApp": "Çevrimiçi turları imzalar. librecorsa.org’da sürdün mü? Orada Veriler altında Tümünü kaydet’i seç, sonra dosyayı burada Yükle ile aç",
+      "identityKeyHintApp": "Çevrimiçi turları imzalar. notparthyt.github.io/cursorracing’da sürdün mü? Orada Veriler altında Tümünü kaydet’i seç, sonra dosyayı burada Yükle ile aç",
       "saveAllLabel": "Ayarlar ve ilerleme",
       "saveAllHint": "Ayarlar, araç ayarları, kaplamalar, kariyerler ve yarış geçmişi, pilot anahtarınla birlikte tek dosyada. Yükle onu masaüstü uygulamasında veya başka bir tarayıcıda açar",
       "saveAll": "Tümünü kaydet",
@@ -1198,7 +1198,7 @@
       "createLabel": "Geçiş anahtarıyla hesap oluştur",
       "createHint": "Başka bir giriş yöntemi gerekmez",
       "create": "Oluştur",
-      "needsBrowserCode": "{providers} girişi için tarayıcı gerekir. librecorsa.org/account adresinde giriş yap, Kod göster’i seç ve kodu buraya yaz.",
+      "needsBrowserCode": "{providers} girişi için tarayıcı gerekir. notparthyt.github.io/cursorracing/account adresinde giriş yap, Kod göster’i seç ve kodu buraya yaz.",
       "needsBrowser": "{providers} girişi için tarayıcı gerekir."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Geçiş anahtarı olan bir hesapla birleştir",
       "combinePasskeyHint": "Adları, cihazları ve kaydı bu hesaba katılır",
       "usePasskey": "Anahtarı kullan",
-      "desktopOthers": "Diğer giriş yöntemleri bir tarayıcıda librecorsa.org/account adresinden eklenebilir."
+      "desktopOthers": "Diğer giriş yöntemleri bir tarayıcıda notparthyt.github.io/cursorracing/account adresinden eklenebilir."
     },
     "devices": {
       "title": "Cihazlar",

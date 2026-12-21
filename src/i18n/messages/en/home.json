@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "CursorRacing's circuits and cars, RISE Motordrome and the LC26 and LC25 Prototypes among them, are served on librecorsa.org only: a copy of the repository doesn't carry them.",
-    "read": "Play the game at <site>librecorsa.org</site>. To work on it, <code>npm run dev</code> drives RISE Motordrome, the LC26 and the LC25 with their files fetched from there; the README says more."
+    "lead": "This build doesn’t include the cars or circuits needed to play.",
+    "read": "Open <site>CursorRacing</site> or run <code>npm run dev</code> with the local game files."
   },
   "notice": {
     "back": "Back to home",
@@ -211,7 +211,7 @@
     "list": "{car} liveries"
   },
   "downloads": {
-    "introApps": "A desktop app for Windows, macOS and Linux that plays offline too and takes mods, and an app for Android. Online, both play the live game, so updates arrive without reinstalling.",
+    "introApps": "The Windows and Android previews include three circuits for offline play.",
     "directLink": "Direct link",
     "platforms": "Platforms",
     "installed": "Installed",

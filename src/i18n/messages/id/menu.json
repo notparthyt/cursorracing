@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Mobil sama untuk semua dengan setup sasis dan tekanan ban bawaan, satu ban, bantuan dan realisme tetap, trek kering. Flying lap, batas trek ketat.",
     "drive": "Mulai tantangan",
     "driveShort": "Mengemudi",
-    "unavailable": "Sirkuit atau mobil tidak tersedia di versi ini. Mainkan di librecorsa.org.",
+    "unavailable": "Sirkuit atau mobil tidak tersedia di versi ini. Mainkan di notparthyt.github.io/cursorracing.",
     "times": "Waktu minggu ini",
     "drivers": "{total, plural, other {{count} pembalap}}",
     "physicsVersion": "Versi fisika",
@@ -464,7 +464,7 @@
     "done": "Selesai",
     "next": "Lanjut",
     "fromWebsite": {
-      "body": "Pernah mengemudi di librecorsa.org? Di sana, buka Pengaturan, lalu Profil dan data, lalu Data, dan pilih Simpan semua. Muat file itu di sini untuk membawa pengaturan, progres, dan kunci pembalapmu. Masuk akun di sana? Kamu bisa masuk di sini nanti lewat Profil dan data, lalu Akun.",
+      "body": "Pernah mengemudi di notparthyt.github.io/cursorracing? Di sana, buka Pengaturan, lalu Profil dan data, lalu Data, dan pilih Simpan semua. Muat file itu di sini untuk membawa pengaturan, progres, dan kunci pembalapmu. Masuk akun di sana? Kamu bisa masuk di sini nanti lewat Profil dan data, lalu Akun.",
       "load": "Muat file"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Lampu start padam: siap",
     "lights": "Lampu start: {lit} dari {total}",
     "assetsFailed": "Sebagian aset gagal dimuat. Menggunakan geometri cadangan.",
-    "contentLocked": "Salinan CursorRacing ini tidak dapat membuka mobil dan sirkuit yang di-hosting di librecorsa.org, jadi model pengganti yang ditampilkan. Mainkan di librecorsa.org atau di aplikasi desktop.",
+    "contentLocked": "Salinan CursorRacing ini tidak dapat membuka mobil dan sirkuit yang di-hosting di notparthyt.github.io/cursorracing, jadi model pengganti yang ditampilkan. Mainkan di notparthyt.github.io/cursorracing atau di aplikasi desktop.",
     "drawing": "Peta {circuit} sedang digambar saat memuat",
     "trackLine": "{place} · {length} · {turns, plural, other {# tikungan}}",
     "slowShaders": "Browser ini menyiapkan grafis satu per satu. Game dimuat lebih cepat di Chrome atau Edge."

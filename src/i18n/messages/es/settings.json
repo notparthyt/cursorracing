@@ -613,7 +613,7 @@
         "blue": "Azul"
       },
       "offCar": "Solo LC26 y LC25",
-      "offCopy": "Solo en librecorsa.org y en la app"
+      "offCopy": "Solo en notparthyt.github.io/cursorracing y en la app"
     },
     "helmetCam": {
       "label": "Cámara de casco",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Cierra Steam por completo y vuelve a pulsar: Steam reescribe su biblioteca al cerrarse.",
       "steamFailed": "No se pudo añadir CursorRacing a Steam: {error}",
       "steamMoveApp": "Primero mueve CursorRacing a Aplicaciones: hasta entonces, macOS lo ejecuta desde una copia temporal que desaparece.",
-      "identityKeyHintApp": "Firma las vueltas en línea. ¿Condujiste en librecorsa.org? Elige Guardar todo en Datos allí y luego carga el archivo aquí con Cargar",
+      "identityKeyHintApp": "Firma las vueltas en línea. ¿Condujiste en notparthyt.github.io/cursorracing? Elige Guardar todo en Datos allí y luego carga el archivo aquí con Cargar",
       "saveAllLabel": "Ajustes y progreso",
       "saveAllHint": "Ajustes, setups, libreas, trayectorias e historial de carreras, con tu clave de piloto, en un solo archivo. Cargar lo abre en la aplicación de escritorio o en otro navegador",
       "saveAll": "Guardar todo",
@@ -1198,7 +1198,7 @@
       "createLabel": "Crear una cuenta con una passkey",
       "createHint": "No hace falta otro método de inicio de sesión",
       "create": "Crear",
-      "needsBrowserCode": "Iniciar sesión con {providers} requiere un navegador. Inicia sesión en librecorsa.org/account, elige Mostrar un código y escríbelo aquí.",
+      "needsBrowserCode": "Iniciar sesión con {providers} requiere un navegador. Inicia sesión en notparthyt.github.io/cursorracing/account, elige Mostrar un código y escríbelo aquí.",
       "needsBrowser": "Iniciar sesión con {providers} requiere un navegador."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Combinar con una cuenta que tiene una passkey",
       "combinePasskeyHint": "Sus nombres, dispositivos y datos guardados se unen a esta cuenta",
       "usePasskey": "Usar passkey",
-      "desktopOthers": "Otros métodos de inicio de sesión se pueden añadir en librecorsa.org/account desde un navegador."
+      "desktopOthers": "Otros métodos de inicio de sesión se pueden añadir en notparthyt.github.io/cursorracing/account desde un navegador."
     },
     "devices": {
       "title": "Dispositivos",

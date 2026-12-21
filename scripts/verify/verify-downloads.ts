@@ -1,6 +1,6 @@
 /**
  * App download catalog and visitor platform detection (src/lib/downloads.ts): every platform has valid URLs from its
- * own release (the desktop app's for Windows, macOS and Linux, the Android app's), an unpublished release never links
+ * own release (the desktop app's for Windows, the Android app's), an unpublished release never links
  * a file (no 404), Android UA is never misclassified as Linux, iOS gets no desktop/APK recommendation, macOS distinguishes Intel
  * from Apple Silicon via UA-CH, and visitor ordering puts the matching platform first without dropping any others.
  *
@@ -31,7 +31,7 @@ function check(name: string, ok: boolean, detail = ""): void {
 
 // --- Catalog integrity ---
 const ids = PLATFORM_DOWNLOADS.map((p) => p.id);
-check("Catalog lists Windows, macOS, Linux and Android", JSON.stringify(ids) === '["windows","macos","linux","android"]', JSON.stringify(ids));
+check("Catalog lists Windows and Android", JSON.stringify(ids) === '["windows","android"]', JSON.stringify(ids));
 check(
   "Every platform has at least one artifact with a valid GitHub URL",
   PLATFORM_DOWNLOADS.every(
@@ -39,24 +39,24 @@ check(
       p.artifacts.length > 0 &&
       p.artifacts.every((a) => {
         const href = artifactHref(a, p.release);
-        return href.startsWith("https://github.com/librecorsa/librecorsa/releases") && !href.includes("undefined");
+        return href.startsWith("https://github.com/notparthyt/cursorracing/releases") && !href.includes("undefined");
       }),
   ),
 );
 check(
-  "Windows, macOS and Linux come from the desktop app's release, Android from its own",
+  "Windows come from the desktop app's release, Android from its own",
   PLATFORM_DOWNLOADS.every((p) => p.release === (p.id === "android" ? ANDROID_RELEASE : DESKTOP_RELEASE)) &&
     DESKTOP_RELEASE !== ANDROID_RELEASE,
 );
 check(
-  "The desktop app's release is a launcher-v tag of its version",
-  DESKTOP_RELEASE.tag === `launcher-v${DESKTOP_RELEASE.version}` && ANDROID_RELEASE.tag.endsWith(`-v${ANDROID_RELEASE.version}`),
+  "The desktop app's release is a cursorracing-v tag of its version",
+  DESKTOP_RELEASE.tag === `cursorracing-v${DESKTOP_RELEASE.version}` && ANDROID_RELEASE.tag.endsWith(`-v${ANDROID_RELEASE.version}`),
   `${DESKTOP_RELEASE.tag}, ${ANDROID_RELEASE.tag}`,
 );
 check(
-  "Desktop files are named as launcher/build.mjs makes them",
-  JSON.stringify(PLATFORM_DOWNLOADS.filter((p) => p.release === DESKTOP_RELEASE).flatMap((p) => p.artifacts.map((a) => a.file))) ===
-    JSON.stringify(["win-x64.zip", "mac-arm64.dmg", "mac-x64.dmg", "linux-x64.tar.gz"].map((f) => `LibreCorsa-${DESKTOP_RELEASE.version}-${f}`)),
+  "CursorRacing release files match the standalone package builders",
+  PLATFORM_DOWNLOADS[0].artifacts[0].file === "CursorRacing.exe" &&
+    PLATFORM_DOWNLOADS[1].artifacts[0].file === "CursorRacing-unsigned.apk",
 );
 check(
   "A published release has its date; an unpublished one none",
@@ -67,7 +67,7 @@ check(
   PLATFORM_DOWNLOADS.every((p) =>
     p.artifacts
       .filter((a) => isDirectDownload(a, p.release))
-      .every((a) => artifactHref(a, p.release) === `https://github.com/librecorsa/librecorsa/releases/download/${p.release.tag}/${a.file}`),
+      .every((a) => artifactHref(a, p.release) === `https://github.com/notparthyt/cursorracing/releases/download/${p.release.tag}/${a.file}`),
   ),
 );
 check(
@@ -78,7 +78,7 @@ check(
 );
 const unpublished: AppRelease = { tag: "launcher-v9.9.9", version: "9.9.9", date: null, published: false };
 const published: AppRelease = { tag: "launcher-v9.9.9", version: "9.9.9", date: "2026-12-01", published: true };
-const someFile: DownloadArtifact = { id: "t", label: "Download .zip", detail: "Windows x64", file: "LibreCorsa-9.9.9-win-x64.zip", sizeBytes: null };
+const someFile: DownloadArtifact = { id: "t", label: "Download .zip", detail: "Windows x64", file: "CursorRacing-9.9.9-win-x64.zip", sizeBytes: null };
 const noFile: DownloadArtifact = { ...someFile, file: null };
 check(
   "An unpublished release links the releases page, for its files and its own page",
@@ -86,8 +86,8 @@ check(
 );
 check(
   "Once published, a file links itself and a missing one the release's page",
-  artifactHref(someFile, published) === "https://github.com/librecorsa/librecorsa/releases/download/launcher-v9.9.9/LibreCorsa-9.9.9-win-x64.zip" &&
-    artifactHref(noFile, published) === "https://github.com/librecorsa/librecorsa/releases/tag/launcher-v9.9.9",
+  artifactHref(someFile, published) === "https://github.com/notparthyt/cursorracing/releases/download/launcher-v9.9.9/CursorRacing-9.9.9-win-x64.zip" &&
+    artifactHref(noFile, published) === "https://github.com/notparthyt/cursorracing/releases/tag/launcher-v9.9.9",
 );
 
 // --- Size formatting ---
@@ -134,19 +134,19 @@ check(
 check("platformIdOf maps macOS architectures to macos", platformIdOf("macos-arm64") === "macos" && platformIdOf("macos-x64") === "macos");
 const androidFirst = orderPlatformsForVisitor(PLATFORM_DOWNLOADS, "android").map((p) => p.id);
 check(
-  "Android visitor gets Android first and keeps all 4 platforms",
-  JSON.stringify(androidFirst) === '["android","windows","macos","linux"]',
+  "Android visitor gets Android first and keeps both platforms",
+  JSON.stringify(androidFirst) === '["android","windows"]',
   JSON.stringify(androidFirst),
 );
 const unknownOrder = orderPlatformsForVisitor(PLATFORM_DOWNLOADS, null).map((p) => p.id);
 check(
   "Unknown visitor keeps default catalog order",
-  JSON.stringify(unknownOrder) === '["windows","macos","linux","android"]',
+  JSON.stringify(unknownOrder) === '["windows","android"]',
   JSON.stringify(unknownOrder),
 );
 
 // --- Buttons: one per direct file, one for every file not out yet (they all go to the same releases page) ---
-const macos = PLATFORM_DOWNLOADS.find((p) => p.id === "macos")!;
+const macos = { release: unpublished, artifacts: [{ ...someFile, detail: "ARM" }, { ...noFile, detail: "Intel" }] };
 const macUnpublished: AppRelease = { ...macos.release, published: false, date: null };
 const pendingButtons = buttonArtifacts(macos.artifacts, macUnpublished);
 check(

@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "Sirkuit dan mobil CursorRacing, termasuk RISE Motordrome serta prototipe LC26 dan LC25, hanya disajikan di librecorsa.org: salinan repositori tidak memuatnya.",
-    "read": "Mainkan game ini di <site>librecorsa.org</site>. Untuk mengembangkannya, <code>npm run dev</code> menjalankan RISE Motordrome, LC26, dan LC25 dengan file yang diambil dari sana; README menjelaskan lebih lanjut."
+    "lead": "Sirkuit dan mobil CursorRacing, termasuk RISE Motordrome serta prototipe LC26 dan LC25, hanya disajikan di notparthyt.github.io/cursorracing: salinan repositori tidak memuatnya.",
+    "read": "Mainkan game ini di <site>notparthyt.github.io/cursorracing</site>. Untuk mengembangkannya, <code>npm run dev</code> menjalankan RISE Motordrome, LC26, dan LC25 dengan file yang diambil dari sana; README menjelaskan lebih lanjut."
   },
   "notice": {
     "back": "Kembali ke beranda",

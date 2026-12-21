@@ -92,9 +92,9 @@ export const metadata: Metadata = {
       { url: withBasePath("/favicon.ico"), sizes: "16x16 32x32 48x48" },
       { url: withBasePath("/branding/favicon-32.png"), sizes: "32x32", type: "image/png" },
       { url: withBasePath("/branding/favicon-16.png"), sizes: "16x16", type: "image/png" },
-      { url: withBasePath("/branding/librecorsa-mark.svg"), type: "image/svg+xml" },
+      { url: withBasePath("/branding/cursor-racing-icon-512.png"), sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: withBasePath("/branding/apple-touch-icon.png"), sizes: "180x180" }],
+    apple: [{ url: withBasePath("/branding/cursor-racing-apple-touch.png"), sizes: "180x180" }],
   },
 };
 

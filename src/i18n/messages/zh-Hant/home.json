@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "CursorRacing 的賽道和賽車（包括 RISE Motordrome 以及 LC26 和 LC25 原型車）僅在 librecorsa.org 上提供：程式碼儲存庫的副本不包含它們。",
-    "read": "請在 <site>librecorsa.org</site> 上遊玩。如需參與開發，<code>npm run dev</code> 會從該網站取得檔案，執行 RISE Motordrome、LC26 和 LC25；詳情請見 README。"
+    "lead": "CursorRacing 的賽道和賽車（包括 RISE Motordrome 以及 LC26 和 LC25 原型車）僅在 notparthyt.github.io/cursorracing 上提供：程式碼儲存庫的副本不包含它們。",
+    "read": "請在 <site>notparthyt.github.io/cursorracing</site> 上遊玩。如需參與開發，<code>npm run dev</code> 會從該網站取得檔案，執行 RISE Motordrome、LC26 和 LC25；詳情請見 README。"
   },
   "notice": {
     "back": "返回首頁",

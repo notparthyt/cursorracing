@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "RISE Motordrome과 LC26, LC25 프로토타입을 포함한 CursorRacing의 서킷과 차량은 librecorsa.org에서만 제공됩니다. 저장소 사본에는 포함되어 있지 않습니다.",
-    "read": "<site>librecorsa.org</site>에서 플레이하세요. 개발하려면 <code>npm run dev</code>로 RISE Motordrome, LC26, LC25를 해당 사이트에서 가져온 파일로 실행할 수 있습니다. 자세한 내용은 README를 참고하세요."
+    "lead": "RISE Motordrome과 LC26, LC25 프로토타입을 포함한 CursorRacing의 서킷과 차량은 notparthyt.github.io/cursorracing에서만 제공됩니다. 저장소 사본에는 포함되어 있지 않습니다.",
+    "read": "<site>notparthyt.github.io/cursorracing</site>에서 플레이하세요. 개발하려면 <code>npm run dev</code>로 RISE Motordrome, LC26, LC25를 해당 사이트에서 가져온 파일로 실행할 수 있습니다. 자세한 내용은 README를 참고하세요."
   },
   "notice": {
     "back": "홈으로 돌아가기",

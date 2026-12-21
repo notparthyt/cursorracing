@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Herkese aynı araç, kendi şasi ayarı ve lastik basınçlarıyla, tek lastik, sabit sürüş yardımları ve gerçekçilik, kuru pist. Uçan turlar, katı pist sınırları.",
     "drive": "Mücadeleyi sür",
     "driveShort": "Sür",
-    "unavailable": "Pist veya araç bu sürümde yok. librecorsa.org üzerinde oyna.",
+    "unavailable": "Pist veya araç bu sürümde yok. notparthyt.github.io/cursorracing üzerinde oyna.",
     "times": "Bu haftanın süreleri",
     "drivers": "{total, plural, one {{count} pilot} other {{count} pilot}}",
     "physicsVersion": "Fizik sürümü",
@@ -464,7 +464,7 @@
     "done": "Tamam",
     "next": "İleri",
     "fromWebsite": {
-      "body": "librecorsa.org’da sürdün mü? Orada Ayarlar’ı, sonra Profil ve veriler’i, sonra Veriler’i aç ve Tümünü kaydet’i seç. Ayarlarını, ilerlemeni ve pilot anahtarını getirmek için o dosyayı burada yükle. Orada giriş yaptın mı? Burada daha sonra Profil ve veriler, ardından Hesap altında giriş yapabilirsin.",
+      "body": "notparthyt.github.io/cursorracing’da sürdün mü? Orada Ayarlar’ı, sonra Profil ve veriler’i, sonra Veriler’i aç ve Tümünü kaydet’i seç. Ayarlarını, ilerlemeni ve pilot anahtarını getirmek için o dosyayı burada yükle. Orada giriş yaptın mı? Burada daha sonra Profil ve veriler, ardından Hesap altında giriş yapabilirsin.",
       "load": "Dosya yükle"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Kalkış ışıkları söndü: hazır",
     "lights": "Kalkış ışıkları: {lit} / {total}",
     "assetsFailed": "Bazı öğeler yüklenemedi. Yedek geometri kullanılıyor.",
-    "contentLocked": "CursorRacing’nın bu kopyası librecorsa.org üzerinde barındırılan araçları ve pistleri açamıyor, bu yüzden yerlerine yedek modeller gösteriliyor. Onları librecorsa.org üzerinden veya masaüstü uygulamasında sürün.",
+    "contentLocked": "CursorRacing’nın bu kopyası notparthyt.github.io/cursorracing üzerinde barındırılan araçları ve pistleri açamıyor, bu yüzden yerlerine yedek modeller gösteriliyor. Onları notparthyt.github.io/cursorracing üzerinden veya masaüstü uygulamasında sürün.",
     "drawing": "{circuit} yüklenirken çiziliyor",
     "trackLine": "{place} · {length} · {turns, plural, one {# viraj} other {# viraj}}",
     "slowShaders": "Bu tarayıcı grafikleri tek tek hazırlıyor. Oyun Chrome veya Edge’de daha hızlı yüklenir."

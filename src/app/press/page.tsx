@@ -19,7 +19,7 @@ import {
   RISE_PRESS_KIT_ZIP,
   RISE_RENDERS,
 } from "@/lib/press";
-import { DOCS_URL, PRESS_EMAIL, REPO_SOURCE_URL, SITE_NAME, SUBREDDIT_NAME, SUBREDDIT_URL } from "@/lib/site";
+import { DOCS_URL, PRESS_URL, REPO_SOURCE_URL, SITE_NAME, SUBREDDIT_NAME, SUBREDDIT_URL } from "@/lib/site";
 import { CoverageList } from "./CoverageList";
 import { CreatorList } from "./CreatorList";
 import { PlayerNumbers } from "./PlayerNumbers";
@@ -97,7 +97,7 @@ const BRAND_FILES = [
   { label: "Logo", detail: "SVG", href: "/branding/librecorsa-logo.svg" },
   { label: "Logo on light", detail: "SVG", href: "/branding/librecorsa-logo-on-light.svg" },
   { label: "Logo in one colour", detail: "SVG", href: "/branding/librecorsa-logo-mono.svg" },
-  { label: "Emblem", detail: "SVG", href: "/branding/librecorsa-mark.svg" },
+  { label: "Emblem", detail: "PNG", href: "/branding/cursor-racing-mark.png" },
   { label: "App icon", detail: "PNG, 512 × 512", href: "/branding/icon-512.png" },
   { label: "Banner", detail: "PNG, 2560 × 720", href: "/press/banner.png" },
 ];
@@ -211,8 +211,8 @@ export default function PressPage() {
           <Button href={withBasePath(TRAILER_URL)} native variant="secondary" icon={<Icon name="play" />}>
             Trailer
           </Button>
-          <Button href={`mailto:${PRESS_EMAIL}`} variant="ghost">
-            Email me
+          <Button href={PRESS_URL} variant="ghost">
+            Contact NotParthYT
           </Button>
         </div>
         <nav aria-label="Parts of the page" className="-mx-2 flex flex-wrap">
@@ -244,8 +244,8 @@ export default function PressPage() {
               press kit
             </a>
             , put CursorRacing in your caption or description so viewers find the game, and send us the link at{" "}
-            <a href={`mailto:${PRESS_EMAIL}`} translate="no" className={TEXT_LINK}>
-              {PRESS_EMAIL}
+            <a href={PRESS_URL} translate="no" className={TEXT_LINK}>
+              CursorRacing on GitHub
             </a>
             .
           </p>
@@ -376,10 +376,10 @@ export default function PressPage() {
 
       <SiteSection id="launcher-art" title="Launcher art" gap="gap-6">
         <p className={READ}>
-          Adding LibreCorsa to Playnite, Steam, Heroic or Lutris? Here are a cover, a wide cover, a background, a logo and an
+          Adding CursorRacing to Playnite, Steam, Heroic or Lutris? Here are a cover, a wide cover, a background, a logo and an
           icon in the sizes those launchers ask for. They’re in the press kit too, and in the desktop app’s art folder,
           and its Add to Steam button (Settings, Profile and data) puts them in Steam for you. The pictures are rendered in
-          the game: the LC26 prototype in its LibreCorsa livery at RISE Motordrome. The car’s body is the F1 2026
+          the game: the LC26 prototype in its CursorRacing livery at RISE Motordrome. The car’s body is the F1 2026
           concept by{" "}
           <a href="https://qvistdesigns.framer.website/" target="_blank" rel="noopener" className={TEXT_LINK}>
             Qvist Designs
@@ -452,7 +452,7 @@ export default function PressPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={withBasePath(`/press/rise/${RISE_AERIAL.file}`)}
-              alt={`${RISE_AERIAL.alt}, from the same angle in LibreCorsa’s model`}
+              alt={`${RISE_AERIAL.alt}, from the same angle in CursorRacing’s model`}
               width={3072}
               height={2048}
               loading="lazy"
@@ -474,11 +474,11 @@ export default function PressPage() {
 
       <SiteSection id="contact" title="Contact">
         <p className={READ}>
-          For interviews, questions or footage, email me at{" "}
-          <a href={`mailto:${PRESS_EMAIL}`} translate="no" className={TEXT_LINK}>
-            {PRESS_EMAIL}
+          For interviews, questions or footage, contact us through{" "}
+          <a href={PRESS_URL} translate="no" className={TEXT_LINK}>
+            CursorRacing on GitHub
           </a>
-          . Wrote something about LibreCorsa or made a video? Send me the link and I’ll add it to this page.
+          . Wrote something about CursorRacing or made a video? Send me the link and I’ll add it to this page.
         </p>
       </SiteSection>
     </SitePage>

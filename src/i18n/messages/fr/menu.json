@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Même voiture pour tous, avec ses réglages de châssis et ses pressions d’origine, un seul pneu, aides et réalisme imposés, piste sèche. Tours lancés, limites de piste strictes.",
     "drive": "Lancer le défi",
     "driveShort": "Conduire",
-    "unavailable": "Circuit ou voiture indisponible dans cette version. Jouez sur librecorsa.org.",
+    "unavailable": "Circuit ou voiture indisponible dans cette version. Jouez sur notparthyt.github.io/cursorracing.",
     "times": "Temps de la semaine",
     "drivers": "{total, plural, one {{count} pilote} other {{count} pilotes}}",
     "physicsVersion": "Version de la physique",
@@ -464,7 +464,7 @@
     "done": "Terminé",
     "next": "Suivant",
     "fromWebsite": {
-      "body": "Vous avez roulé sur librecorsa.org ? Là-bas, ouvrez Paramètres, puis Profil et données, puis Données, et choisissez Tout enregistrer. Chargez ce fichier ici pour récupérer vos paramètres, votre progression et votre clé de pilote. Connecté là-bas ? Vous pourrez vous connecter ici plus tard dans Profil et données, puis Compte.",
+      "body": "Vous avez roulé sur notparthyt.github.io/cursorracing ? Là-bas, ouvrez Paramètres, puis Profil et données, puis Données, et choisissez Tout enregistrer. Chargez ce fichier ici pour récupérer vos paramètres, votre progression et votre clé de pilote. Connecté là-bas ? Vous pourrez vous connecter ici plus tard dans Profil et données, puis Compte.",
       "load": "Charger le fichier"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Extinction des feux : prêt",
     "lights": "Feux de départ : {lit} sur {total}",
     "assetsFailed": "Certains éléments n’ont pas pu être chargés. Utilisation d’une géométrie de secours.",
-    "contentLocked": "Cette copie de CursorRacing ne peut pas ouvrir les voitures et circuits hébergés sur librecorsa.org, des substituts sont donc affichés. Jouez-y sur librecorsa.org ou dans l’application de bureau.",
+    "contentLocked": "Cette copie de CursorRacing ne peut pas ouvrir les voitures et circuits hébergés sur notparthyt.github.io/cursorracing, des substituts sont donc affichés. Jouez-y sur notparthyt.github.io/cursorracing ou dans l’application de bureau.",
     "drawing": "{circuit} se dessine pendant le chargement",
     "trackLine": "{place} · {length} · {turns, plural, one {# virage} other {# virages}}",
     "slowShaders": "Ce navigateur prépare les graphismes un par un. Le jeu se charge plus vite dans Chrome ou Edge."

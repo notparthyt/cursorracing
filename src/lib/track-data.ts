@@ -21,11 +21,8 @@ import type { RawTrackJson } from "./track-json";
 
 export type { RawTrackJson };
 
-/**
- * The circuit the game opens first: RISE Motordrome's short lap. Hosted on librecorsa.org like every other circuit, so
- * it is fetched as they are (track-registry.ts `activateTrack`).
- */
-export const DEFAULT_TRACK_ID = process.env.NEXT_PUBLIC_DEFAULT_TRACK_ID || "rwanda_official_short";
+/** Start on a circuit bundled with CursorRacing. */
+export const DEFAULT_TRACK_ID = process.env.NEXT_PUBLIC_DEFAULT_TRACK_ID || "nurburgring_gp_2016";
 
 /** Where the default circuit's track data sits on disk, from the repository root: hosted, so only where it was put */
 export const DEFAULT_TRACK_FILE = `public/tracks/${DEFAULT_TRACK_ID}/track_data.json`;
@@ -1658,7 +1655,7 @@ export function trackSampleCount(lengthM: number, numSamples = GAME_TRACK_SAMPLE
 export function getActiveTrackData(numSamples = GAME_TRACK_SAMPLES): BuiltTrackData {
   if (!ACTIVE_TRACK_ID) {
     throw new Error(
-      `No circuit is active: activate one first. The default, ${DEFAULT_TRACK_ID}, is hosted on librecorsa.org (npm run fetch-dev-content puts it in public/ for scripts)`
+      `No circuit is active: activate one first. The default, ${DEFAULT_TRACK_ID}, needs its track_data.json in public/tracks/${DEFAULT_TRACK_ID}`
     );
   }
   const count = trackSampleCount(activeRaw.metadata.lengthMeters, numSamples);

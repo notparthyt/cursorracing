@@ -1,19 +1,7 @@
 import { text as t } from "@/lib/text";
 import { DOCS_URL, REPO_URL } from "./site";
 
-/**
- * The apps' downloads, each app from its own GitHub release:
- * - the desktop app for Windows, macOS and Linux (launcher/): a launcher-v* release, made by
- *   .github/workflows/release-launcher.yml with the files launcher/build.mjs names. It is the repository's latest
- *   release, which installed copies update themselves from.
- * - the Android app (android/): an android-v* release, made by .github/workflows/release-android.yml and never marked
- *   latest.
- *
- * A link only ever goes to a file that is there. Until a release is out (`published: false`) the page shows "Coming
- * soon" with no button (the releases page would hand out an older app), though `artifactHref` still answers with the
- * releases page; a file a published release doesn't have (`file: null`) links that release's page. Never a dead 404 link.
- */
-
+// Only enable direct downloads for published CursorRacing files.
 export type PlatformId = "windows" | "macos" | "linux" | "android";
 export type DetectedPlatform = "windows" | "macos-arm64" | "macos-x64" | "linux" | "android" | null;
 
@@ -52,38 +40,20 @@ export interface PlatformDownload {
   artifacts: readonly DownloadArtifact[];
 }
 
-/**
- * The desktop app's release. launcher-v0.3.0 is its first: until it is out Windows, macOS and Linux say "Coming soon".
- * After it is published, set `published: true` and `date`, and fill in each desktop file's
- * `sizeBytes` from the release (`gh release view launcher-v0.4.0 --json assets`). For a later release, change `tag`,
- * `version` and `date` (the file names follow `version`), then the sizes.
- */
 export const DESKTOP_RELEASE: AppRelease = {
-  tag: "launcher-v0.4.0",
-  version: "0.4.0",
-  date: "2026-12-04",
-  published: true,
+  tag: "cursorracing-v0.2.0-preview.1",
+  version: "0.2.0-preview.1",
+  date: null,
+  published: false,
 };
 
-/**
- * The Android app's release. Its APK is still the one released with desktop-v0.2.2, the Electron app's release, which
- * carried the APK too. For an android-v* release, change `tag`, `version`, `date`, and the APK's file name and size.
- */
-export const ANDROID_RELEASE: AppRelease = {
-  tag: "desktop-v0.2.2",
-  version: "0.2.2",
-  date: "2026-11-23",
-  published: true,
-};
+export const ANDROID_RELEASE: AppRelease = { ...DESKTOP_RELEASE };
 
 export const RELEASE_LINKS = {
   allReleasesUrl: `${REPO_URL}/releases`,
   codeSigningPolicyUrl: `${REPO_URL}#code-signing-policy`,
   appGuideUrl: `${DOCS_URL}/playing/downloads/`,
 } as const;
-
-/** A desktop file's name, as launcher/build.mjs makes it: LibreCorsa-<version>-<platform>.<format> */
-const desktopFile = (platform: string): string => `LibreCorsa-${DESKTOP_RELEASE.version}-${platform}`;
 
 export const PLATFORM_DOWNLOADS: readonly PlatformDownload[] = [
   {
@@ -96,46 +66,8 @@ export const PLATFORM_DOWNLOADS: readonly PlatformDownload[] = [
         id: "windows-x64",
         get label() { return t("game.downloads.windowsZipLabel"); },
         get detail() { return t("game.downloads.windowsZipDetail"); },
-        file: desktopFile("win-x64.zip"),
-        sizeBytes: 64513571,
-      },
-    ],
-  },
-  {
-    id: "macos",
-    name: "macOS",
-    release: DESKTOP_RELEASE,
-    get installNote() { return t("game.downloads.macosDmgNote"); },
-    artifacts: [
-      {
-        id: "macos-arm64",
-        get label() { return t("game.downloads.macosArm64Label"); },
-        get detail() { return t("game.downloads.macosArm64Detail"); },
-        file: desktopFile("mac-arm64.dmg"),
-        sizeBytes: 66789280,
-      },
-      {
-        id: "macos-x64",
-        get label() { return t("game.downloads.macosX64Label"); },
-        get detail() { return t("game.downloads.macosX64Detail"); },
-        file: desktopFile("mac-x64.dmg"),
-        sizeBytes: 67285162,
-      },
-    ],
-  },
-  {
-    id: "linux",
-    name: "Linux",
-    release: DESKTOP_RELEASE,
-    get installNote() { return t("game.downloads.linuxTarNote"); },
-    installCommand: `tar -xzf ${desktopFile("linux-x64.tar.gz")} && ./LibreCorsa/librecorsa`,
-    artifacts: [
-      {
-        id: "linux-x64",
-        get label() { return t("game.downloads.linuxTarLabel"); },
-        get detail() { return t("game.downloads.linuxX64Detail"); },
-        file: desktopFile("linux-x64.tar.gz"),
-        sizeBytes: 63389421,
+        file: "CursorRacing.exe",
+        sizeBytes: null,
       },
     ],
   },
@@ -149,8 +81,8 @@ export const PLATFORM_DOWNLOADS: readonly PlatformDownload[] = [
         id: "android-apk",
         get label() { return t("game.downloads.androidApkLabel"); },
         get detail() { return t("game.downloads.androidApkDetail"); },
-        file: "LibreCorsa-0.2.2-android.apk",
-        sizeBytes: 1_329_339,
+        file: "CursorRacing-unsigned.apk",
+        sizeBytes: null,
       },
     ],
   },

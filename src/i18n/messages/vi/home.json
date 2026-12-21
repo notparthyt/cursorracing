@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "Các đường đua và xe của CursorRacing, trong đó có RISE Motordrome cùng các mẫu thử LC26 và LC25, chỉ được cung cấp trên librecorsa.org: bản sao của kho mã không chứa chúng.",
-    "read": "Chơi game tại <site>librecorsa.org</site>. Để phát triển, <code>npm run dev</code> chạy RISE Motordrome, LC26 và LC25 với các tệp tải về từ đó; README có thêm thông tin."
+    "lead": "Các đường đua và xe của CursorRacing, trong đó có RISE Motordrome cùng các mẫu thử LC26 và LC25, chỉ được cung cấp trên notparthyt.github.io/cursorracing: bản sao của kho mã không chứa chúng.",
+    "read": "Chơi game tại <site>notparthyt.github.io/cursorracing</site>. Để phát triển, <code>npm run dev</code> chạy RISE Motordrome, LC26 và LC25 với các tệp tải về từ đó; README có thêm thông tin."
   },
   "notice": {
     "back": "Về trang chủ",

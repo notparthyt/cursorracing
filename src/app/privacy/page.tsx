@@ -163,7 +163,7 @@ export default function PrivacyPage() {
           services. Signing in with Discord or Steam works the same way: the site keeps only the account id they give it.
         </p>
         <p className={READ}>
-          LibreCorsa’s use and transfer of information received from Google APIs adheres to the{" "}
+          CursorRacing’s use and transfer of information received from Google APIs adheres to the{" "}
           <a href="https://developers.google.com/terms/api-services-user-data-policy" className={TEXT_LINK}>
             Google API Services User Data Policy
           </a>
@@ -172,7 +172,7 @@ export default function PrivacyPage() {
         <p className={READ}>
           To delete an account, open Settings, then Profile and data, then Account, or sign in at{" "}
           <Link href="/account" className={TEXT_LINK}>
-            librecorsa.org/account
+            the account page
           </Link>
           , and choose Delete. The account, its sign-ins, passkeys, devices, synced save and account safety-rating
           history are deleted at once. Its driver names and laps stay on the boards, unless you tick “Also remove my
@@ -207,25 +207,9 @@ export default function PrivacyPage() {
 
       <SiteSection id="desktop-app" title="The desktop and mobile apps">
         <p className={READ}>
-          The desktop, Android and Apple apps play the same game. While online they load the game or its cars and
-          circuits from librecorsa.org, talk to librecorsa.org’s online API, and keep cached copies on your device so
-          you can play offline, so everything on this page applies to them too. The desktop app also sends:
-        </p>
-        <ul className={LIST}>
-          <li>
-            <span className={B}>Update checks.</span> Shortly after it starts and every six hours while it runs, it asks
-            GitHub for the app’s latest release, and downloads a newer one from GitHub when there is one. GitHub sees your
-            IP address and which version of the app you have.
-          </li>
-          <li>
-            <span className={B}>The converter’s tools.</span> Only when you convert a circuit or a car and agree to the
-            download: uv and Node.js from GitHub and nodejs.org, then Python and the converter’s packages through uv, from
-            GitHub and the Python Package Index. Those sites see your IP address.
-          </li>
-        </ul>
-        <p className={READ}>
-          Your mods, the files you convert and what the converter makes stay on your computer. The game’s window tells
-          the app it is still open, so the app can quit when you close it; that message never leaves your computer.
+          The CursorRacing Windows and Android preview builds include their own game files and circuits.
+          Settings and progress stay in the app’s local browser storage. Windows serves the game on the loopback
+          interface of your computer. Android reads the files from the app package. Neither preview downloads updates.
         </p>
       </SiteSection>
 

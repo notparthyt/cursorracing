@@ -283,7 +283,7 @@
     "aboutMiddleGear": "모두 같은 차량에 기본 섀시 셋업과 타이어 공기압, 타이어 한 종류, 고정 어시스트와 리얼리즘, 마른 노면. 플라잉 랩, 엄격한 트랙 리밋 적용.",
     "drive": "챌린지 주행",
     "driveShort": "주행",
-    "unavailable": "이 빌드에서는 서킷 또는 차량을 사용할 수 없습니다. librecorsa.org에서 플레이하십시오.",
+    "unavailable": "이 빌드에서는 서킷 또는 차량을 사용할 수 없습니다. notparthyt.github.io/cursorracing에서 플레이하십시오.",
     "times": "이번 주 기록",
     "drivers": "{total, plural, other {드라이버 {count}명}}",
     "physicsVersion": "물리 버전",
@@ -464,7 +464,7 @@
     "done": "완료",
     "next": "다음",
     "fromWebsite": {
-      "body": "librecorsa.org에서 주행한 적이 있습니까? 그곳에서 설정을 열고 프로필 및 데이터, 데이터 순으로 들어가 모두 저장을 선택하십시오. 그 파일을 여기서 불러오면 설정, 진행 상황, 드라이버 키를 가져옵니다. 그곳에서 로그인했습니까? 나중에 여기서 프로필 및 데이터, 계정에서 로그인할 수 있습니다.",
+      "body": "notparthyt.github.io/cursorracing에서 주행한 적이 있습니까? 그곳에서 설정을 열고 프로필 및 데이터, 데이터 순으로 들어가 모두 저장을 선택하십시오. 그 파일을 여기서 불러오면 설정, 진행 상황, 드라이버 키를 가져옵니다. 그곳에서 로그인했습니까? 나중에 여기서 프로필 및 데이터, 계정에서 로그인할 수 있습니다.",
       "load": "파일 불러오기"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "스타트 라이트 소등: 준비 완료",
     "lights": "스타트 라이트: {total}개 중 {lit}개",
     "assetsFailed": "일부 에셋을 불러오지 못했습니다. 대체 지오메트리를 사용합니다.",
-    "contentLocked": "이 CursorRacing 사본은 librecorsa.org에 호스팅된 차량과 서킷을 열 수 없어 대체 모델을 표시합니다. librecorsa.org 또는 데스크톱 앱에서 플레이하세요.",
+    "contentLocked": "이 CursorRacing 사본은 notparthyt.github.io/cursorracing에 호스팅된 차량과 서킷을 열 수 없어 대체 모델을 표시합니다. notparthyt.github.io/cursorracing 또는 데스크톱 앱에서 플레이하세요.",
     "drawing": "불러오는 동안 {circuit} 지도를 그리는 중",
     "trackLine": "{place} · {length} · {turns, plural, other {코너 #개}}",
     "slowShaders": "이 브라우저는 그래픽을 하나씩 준비합니다. Chrome이나 Edge에서는 더 빨리 로드됩니다."

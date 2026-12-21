@@ -1,7 +1,7 @@
 {
   "hostedOnly": {
-    "lead": "Los circuitos y coches de CursorRacing, entre ellos RISE Motordrome y los prototipos LC26 y LC25, se sirven solo en librecorsa.org: una copia del repositorio no los incluye.",
-    "read": "Juega en <site>librecorsa.org</site>. Para trabajar en el juego, <code>npm run dev</code> ejecuta RISE Motordrome, el LC26 y el LC25 con sus archivos descargados desde allí; el README explica más."
+    "lead": "Los circuitos y coches de CursorRacing, entre ellos RISE Motordrome y los prototipos LC26 y LC25, se sirven solo en notparthyt.github.io/cursorracing: una copia del repositorio no los incluye.",
+    "read": "Juega en <site>notparthyt.github.io/cursorracing</site>. Para trabajar en el juego, <code>npm run dev</code> ejecuta RISE Motordrome, el LC26 y el LC25 con sus archivos descargados desde allí; el README explica más."
   },
   "notice": {
     "back": "Volver al inicio",

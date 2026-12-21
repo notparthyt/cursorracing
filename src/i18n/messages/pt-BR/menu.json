@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Mesmo carro para todos com o setup de chassi e as pressões originais, um pneu, assistências e realismo fixos, pista seca. Voltas lançadas, limites de pista rígidos.",
     "drive": "Dirigir desafio",
     "driveShort": "Dirigir",
-    "unavailable": "Circuito ou carro indisponível nesta versão. Jogue em librecorsa.org.",
+    "unavailable": "Circuito ou carro indisponível nesta versão. Jogue em notparthyt.github.io/cursorracing.",
     "times": "Tempos desta semana",
     "drivers": "{total, plural, one {{count} piloto} other {{count} pilotos}}",
     "physicsVersion": "Versão da física",
@@ -464,7 +464,7 @@
     "done": "Concluir",
     "next": "Avançar",
     "fromWebsite": {
-      "body": "Já dirigiu no librecorsa.org? Lá, abra Configurações, depois Perfil e dados, depois Dados, e escolha Salvar tudo. Carregue esse arquivo aqui para trazer suas configurações, seu progresso e sua chave do piloto. Entrou na sua conta lá? Você pode entrar aqui depois em Perfil e dados, depois Conta.",
+      "body": "Já dirigiu no notparthyt.github.io/cursorracing? Lá, abra Configurações, depois Perfil e dados, depois Dados, e escolha Salvar tudo. Carregue esse arquivo aqui para trazer suas configurações, seu progresso e sua chave do piloto. Entrou na sua conta lá? Você pode entrar aqui depois em Perfil e dados, depois Conta.",
       "load": "Carregar arquivo"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Luzes de largada apagadas: pronto",
     "lights": "Luzes de largada: {lit} de {total}",
     "assetsFailed": "Alguns recursos não carregaram. Usando geometria reserva.",
-    "contentLocked": "Esta cópia do CursorRacing não consegue abrir os carros e circuitos hospedados em librecorsa.org, então são exibidos substitutos. Jogue com eles em librecorsa.org ou no app de desktop.",
+    "contentLocked": "Esta cópia do CursorRacing não consegue abrir os carros e circuitos hospedados em notparthyt.github.io/cursorracing, então são exibidos substitutos. Jogue com eles em notparthyt.github.io/cursorracing ou no app de desktop.",
     "drawing": "{circuit} se desenhando enquanto carrega",
     "trackLine": "{place} · {length} · {turns, plural, one {# curva} other {# curvas}}",
     "slowShaders": "Este navegador prepara os gráficos um por um. O jogo carrega mais rápido no Chrome ou no Edge."

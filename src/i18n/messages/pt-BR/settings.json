@@ -613,7 +613,7 @@
         "blue": "Azul"
       },
       "offCar": "Só LC26 e LC25",
-      "offCopy": "Só em librecorsa.org e no app"
+      "offCopy": "Só em notparthyt.github.io/cursorracing e no app"
     },
     "helmetCam": {
       "label": "Câmera de capacete",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Feche o Steam por completo e pressione de novo: o Steam reescreve a biblioteca ao fechar.",
       "steamFailed": "Não foi possível adicionar o CursorRacing ao Steam: {error}",
       "steamMoveApp": "Mova o CursorRacing para Aplicativos primeiro: até lá, o macOS o executa a partir de uma cópia temporária que some.",
-      "identityKeyHintApp": "Assina as voltas online. Já dirigiu no librecorsa.org? Escolha Salvar tudo em Dados lá e carregue o arquivo aqui com Carregar",
+      "identityKeyHintApp": "Assina as voltas online. Já dirigiu no notparthyt.github.io/cursorracing? Escolha Salvar tudo em Dados lá e carregue o arquivo aqui com Carregar",
       "saveAllLabel": "Configurações e progresso",
       "saveAllHint": "Configurações, setups, pinturas, carreiras e histórico de corridas, com sua chave do piloto, em um só arquivo. Carregar abre o arquivo no app de desktop ou em outro navegador",
       "saveAll": "Salvar tudo",
@@ -1198,7 +1198,7 @@
       "createLabel": "Criar uma conta com uma chave de acesso",
       "createHint": "Não precisa de outro login",
       "create": "Criar",
-      "needsBrowserCode": "Entrar com {providers} exige um navegador. Entre em librecorsa.org/account, escolha Mostrar um código e digite aqui.",
+      "needsBrowserCode": "Entrar com {providers} exige um navegador. Entre em notparthyt.github.io/cursorracing/account, escolha Mostrar um código e digite aqui.",
       "needsBrowser": "Entrar com {providers} exige um navegador."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Combinar com uma conta que tem uma chave de acesso",
       "combinePasskeyHint": "Os nomes, dispositivos e o save dela passam para esta conta",
       "usePasskey": "Usar chave de acesso",
-      "desktopOthers": "Outros logins podem ser adicionados em librecorsa.org/account, em um navegador."
+      "desktopOthers": "Outros logins podem ser adicionados em notparthyt.github.io/cursorracing/account, em um navegador."
     },
     "devices": {
       "title": "Dispositivos",

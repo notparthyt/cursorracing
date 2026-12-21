@@ -613,7 +613,7 @@
         "blue": "أزرق"
       },
       "offCar": "LC26 وLC25 فقط",
-      "offCopy": "على librecorsa.org وفي التطبيق فقط"
+      "offCopy": "على notparthyt.github.io/cursorracing وفي التطبيق فقط"
     },
     "helmetCam": {
       "label": "كاميرا الخوذة",
@@ -1156,7 +1156,7 @@
       "steamRunning": "أغلق Steam تمامًا أولًا، ثم اضغط مرة أخرى: يعيد Steam كتابة مكتبته عند إغلاقه.",
       "steamFailed": "تعذّرت إضافة CursorRacing إلى Steam: {error}",
       "steamMoveApp": "انقل CursorRacing إلى «التطبيقات» أولًا: وحتى ذلك الحين يشغّله macOS من نسخة مؤقتة تختفي لاحقًا.",
-      "identityKeyHintApp": "يوقّع اللفات عبر الإنترنت. هل قُدت على librecorsa.org؟ اختر حفظ الكل ضمن البيانات هناك، ثم افتح الملف هنا بزر تحميل",
+      "identityKeyHintApp": "يوقّع اللفات عبر الإنترنت. هل قُدت على notparthyt.github.io/cursorracing؟ اختر حفظ الكل ضمن البيانات هناك، ثم افتح الملف هنا بزر تحميل",
       "saveAllLabel": "الإعدادات والتقدّم",
       "saveAllHint": "الإعدادات وإعدادات السيارات والطلاءات والمسيرات المهنية وسجل السباقات، مع مفتاح السائق، في ملف واحد. يفتحه زر تحميل في تطبيق سطح المكتب أو في متصفح آخر",
       "saveAll": "حفظ الكل",
@@ -1198,7 +1198,7 @@
       "createLabel": "إنشاء حساب بمفتاح مرور",
       "createHint": "دون حاجة إلى طريقة دخول أخرى",
       "create": "إنشاء",
-      "needsBrowserCode": "تسجيل الدخول عبر {providers} يحتاج إلى متصفح. سجّل الدخول في librecorsa.org/account، واختر «عرض رمز»، ثم اكتبه هنا.",
+      "needsBrowserCode": "تسجيل الدخول عبر {providers} يحتاج إلى متصفح. سجّل الدخول في notparthyt.github.io/cursorracing/account، واختر «عرض رمز»، ثم اكتبه هنا.",
       "needsBrowser": "تسجيل الدخول عبر {providers} يحتاج إلى متصفح."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "الدمج مع حساب لديه مفتاح مرور",
       "combinePasskeyHint": "تنضم أسماؤه وأجهزته وحفظه إلى هذا الحساب",
       "usePasskey": "استخدام مفتاح المرور",
-      "desktopOthers": "يمكن إضافة طرق دخول أخرى في librecorsa.org/account عبر المتصفح."
+      "desktopOthers": "يمكن إضافة طرق دخول أخرى في notparthyt.github.io/cursorracing/account عبر المتصفح."
     },
     "devices": {
       "title": "الأجهزة",

@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Stessa auto per tutti con setup del telaio e pressioni di serie, una gomma, aiuti e realismo fissi, pista asciutta. Giri lanciati, limiti della pista severi.",
     "drive": "Guida la sfida",
     "driveShort": "Guida",
-    "unavailable": "Circuito o auto non disponibile in questa versione. Gioca su librecorsa.org.",
+    "unavailable": "Circuito o auto non disponibile in questa versione. Gioca su notparthyt.github.io/cursorracing.",
     "times": "Tempi della settimana",
     "drivers": "{total, plural, one {{count} pilota} other {{count} piloti}}",
     "physicsVersion": "Versione della fisica",
@@ -464,7 +464,7 @@
     "done": "Fatto",
     "next": "Avanti",
     "fromWebsite": {
-      "body": "Hai guidato su librecorsa.org? Lì apri Impostazioni, poi Profilo e dati, poi Dati, e scegli Salva tutto. Carica quel file qui per portare impostazioni, progressi e chiave del pilota. Hai effettuato l’accesso lì? Puoi accedere qui più tardi in Profilo e dati, poi Account.",
+      "body": "Hai guidato su notparthyt.github.io/cursorracing? Lì apri Impostazioni, poi Profilo e dati, poi Dati, e scegli Salva tutto. Carica quel file qui per portare impostazioni, progressi e chiave del pilota. Hai effettuato l’accesso lì? Puoi accedere qui più tardi in Profilo e dati, poi Account.",
       "load": "Carica file"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Semafori spenti: pronto",
     "lights": "Semafori di partenza: {lit} su {total}",
     "assetsFailed": "Alcuni asset non sono stati caricati. In uso la geometria di riserva.",
-    "contentLocked": "Questa copia di CursorRacing non può aprire le auto e i circuiti ospitati su librecorsa.org, quindi vengono mostrati dei sostituti. Usali su librecorsa.org o nell’app desktop.",
+    "contentLocked": "Questa copia di CursorRacing non può aprire le auto e i circuiti ospitati su notparthyt.github.io/cursorracing, quindi vengono mostrati dei sostituti. Usali su notparthyt.github.io/cursorracing o nell’app desktop.",
     "drawing": "{circuit} si disegna mentre carica",
     "trackLine": "{place} · {length} · {turns, plural, one {# curva} other {# curve}}",
     "slowShaders": "Questo browser prepara la grafica un pezzo alla volta. Il gioco si carica più in fretta in Chrome o Edge."

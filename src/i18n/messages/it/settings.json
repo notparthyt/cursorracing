@@ -613,7 +613,7 @@
         "blue": "Blu"
       },
       "offCar": "Solo LC26 e LC25",
-      "offCopy": "Solo su librecorsa.org e nell'app"
+      "offCopy": "Solo su notparthyt.github.io/cursorracing e nell'app"
     },
     "helmetCam": {
       "label": "Camera casco",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Prima esci completamente da Steam, poi premi di nuovo: Steam riscrive la sua libreria quando si chiude.",
       "steamFailed": "Impossibile aggiungere CursorRacing a Steam: {error}",
       "steamMoveApp": "Prima sposta CursorRacing in Applicazioni: fino ad allora macOS la esegue da una copia temporanea che poi sparisce.",
-      "identityKeyHintApp": "Firma i giri online. Hai guidato su librecorsa.org? Lì scegli Salva tutto in Dati, poi carica il file qui con Carica",
+      "identityKeyHintApp": "Firma i giri online. Hai guidato su notparthyt.github.io/cursorracing? Lì scegli Salva tutto in Dati, poi carica il file qui con Carica",
       "saveAllLabel": "Impostazioni e progressi",
       "saveAllHint": "Impostazioni, setup, livree, carriere e storico delle gare, con la tua chiave del pilota, in un unico file. Carica lo apre nell’app desktop o in un altro browser",
       "saveAll": "Salva tutto",
@@ -1198,7 +1198,7 @@
       "createLabel": "Crea un account con una passkey",
       "createHint": "Non serve nessun altro accesso",
       "create": "Crea",
-      "needsBrowserCode": "L’accesso con {providers} richiede un browser. Accedi su librecorsa.org/account, scegli Mostra un codice e digitalo qui.",
+      "needsBrowserCode": "L’accesso con {providers} richiede un browser. Accedi su notparthyt.github.io/cursorracing/account, scegli Mostra un codice e digitalo qui.",
       "needsBrowser": "L’accesso con {providers} richiede un browser."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Unisci a un account che ha una passkey",
       "combinePasskeyHint": "I suoi nomi, dispositivi e salvataggio entrano in questo account",
       "usePasskey": "Usa passkey",
-      "desktopOthers": "Altri accessi si possono aggiungere da un browser su librecorsa.org/account."
+      "desktopOthers": "Altri accessi si possono aggiungere da un browser su notparthyt.github.io/cursorracing/account."
     },
     "devices": {
       "title": "Dispositivi",

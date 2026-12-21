@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Gleiches Auto für alle mit seinem eigenen Fahrwerks-Setup und Reifendruck, ein Reifen, feste Fahrhilfen und fester Realismus, trockene Strecke. Fliegende Runden, strenge Streckenlimits.",
     "drive": "Challenge fahren",
     "driveShort": "Fahren",
-    "unavailable": "Strecke oder Auto in diesem Build nicht verfügbar. Spiele auf librecorsa.org.",
+    "unavailable": "Strecke oder Auto in diesem Build nicht verfügbar. Spiele auf notparthyt.github.io/cursorracing.",
     "times": "Zeiten dieser Woche",
     "drivers": "{total, plural, one {{count} Fahrer} other {{count} Fahrer}}",
     "physicsVersion": "Physikversion",
@@ -464,7 +464,7 @@
     "done": "Fertig",
     "next": "Weiter",
     "fromWebsite": {
-      "body": "Schon auf librecorsa.org gefahren? Öffne dort die Einstellungen, dann Profil, dann Daten, und wähle Alles speichern. Lade diese Datei hier, um deine Einstellungen, deinen Fortschritt und deinen Fahrerschlüssel mitzunehmen. Dort angemeldet? Du kannst dich hier später unter Profil, dann Konto anmelden.",
+      "body": "Schon auf notparthyt.github.io/cursorracing gefahren? Öffne dort die Einstellungen, dann Profil, dann Daten, und wähle Alles speichern. Lade diese Datei hier, um deine Einstellungen, deinen Fortschritt und deinen Fahrerschlüssel mitzunehmen. Dort angemeldet? Du kannst dich hier später unter Profil, dann Konto anmelden.",
       "load": "Datei laden"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Startlichter aus: bereit",
     "lights": "Startlichter: {lit} von {total}",
     "assetsFailed": "Einige Assets konnten nicht geladen werden. Ersatzgeometrie wird verwendet.",
-    "contentLocked": "Diese Kopie von CursorRacing kann die auf librecorsa.org gehosteten Autos und Strecken nicht öffnen, daher werden Platzhalter angezeigt. Spiele sie auf librecorsa.org oder in der Desktop-App.",
+    "contentLocked": "Diese Kopie von CursorRacing kann die auf notparthyt.github.io/cursorracing gehosteten Autos und Strecken nicht öffnen, daher werden Platzhalter angezeigt. Spiele sie auf notparthyt.github.io/cursorracing oder in der Desktop-App.",
     "drawing": "{circuit} zeichnet sich beim Laden selbst",
     "trackLine": "{place} · {length} · {turns, plural, one {# Kurve} other {# Kurven}}",
     "slowShaders": "Dieser Browser bereitet die Grafik Stück für Stück vor. In Chrome oder Edge lädt das Spiel schneller."

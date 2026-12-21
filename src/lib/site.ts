@@ -18,7 +18,7 @@ export const SUPPORT_MONTHLY_URL = "https://buymeacoffee.com/alpyalayg/membershi
 /** Where to write to me: the press page, privacy requests and mods sent in from the home page's About section */
 export const CONTACT_EMAIL = "contact@alpyalay.org";
 /** Where press and creators write: interviews, questions, footage and coverage to list on the press page */
-export const PRESS_EMAIL = "press@librecorsa.org";
+export const PRESS_URL = `${REPO_URL}/issues`;
 /** The Discord community for clips, setups, lap times and questions; bugs still go to GitHub. */
 export const SUBREDDIT_URL = "https://discord.gg/BkaZuHarq";
 export const SUBREDDIT_NAME = "Discord";

@@ -283,7 +283,7 @@
     "aboutMiddleGear": "Mismo auto para todos con su setup de chasis y presiones de fábrica, un neumático, ayudas y realismo fijos, pista seca. Vueltas lanzadas, límites de pista estrictos.",
     "drive": "Conducir el desafío",
     "driveShort": "Conducir",
-    "unavailable": "Circuito o auto no disponible en esta versión. Juega en librecorsa.org.",
+    "unavailable": "Circuito o auto no disponible en esta versión. Juega en notparthyt.github.io/cursorracing.",
     "times": "Tiempos de esta semana",
     "drivers": "{total, plural, one {{count} piloto} other {{count} pilotos}}",
     "physicsVersion": "Versión de la física",
@@ -464,7 +464,7 @@
     "done": "Listo",
     "next": "Siguiente",
     "fromWebsite": {
-      "body": "¿Condujiste en librecorsa.org? Allí, abre Ajustes, luego Perfil y datos, luego Datos, y elige Guardar todo. Carga ese archivo aquí para traer tus ajustes, tu progreso y tu clave de piloto. ¿Iniciaste sesión allí? Puedes iniciar sesión aquí más tarde en Perfil y datos, luego Cuenta.",
+      "body": "¿Condujiste en notparthyt.github.io/cursorracing? Allí, abre Ajustes, luego Perfil y datos, luego Datos, y elige Guardar todo. Carga ese archivo aquí para traer tus ajustes, tu progreso y tu clave de piloto. ¿Iniciaste sesión allí? Puedes iniciar sesión aquí más tarde en Perfil y datos, luego Cuenta.",
       "load": "Cargar archivo"
     }
   },
@@ -560,7 +560,7 @@
     "lightsOut": "Semáforo apagado: listo",
     "lights": "Luces de salida: {lit} de {total}",
     "assetsFailed": "Algunos recursos no se cargaron. Usando geometría de respaldo.",
-    "contentLocked": "Esta copia de CursorRacing no puede abrir los coches y circuitos alojados en librecorsa.org, así que se muestran sustitutos. Juega con ellos en librecorsa.org o en la aplicación de escritorio.",
+    "contentLocked": "Esta copia de CursorRacing no puede abrir los coches y circuitos alojados en notparthyt.github.io/cursorracing, así que se muestran sustitutos. Juega con ellos en notparthyt.github.io/cursorracing o en la aplicación de escritorio.",
     "drawing": "{circuit} dibujándose mientras carga",
     "trackLine": "{place} · {length} · {turns, plural, one {# curva} other {# curvas}}",
     "slowShaders": "Este navegador prepara los gráficos uno a uno. El juego carga más rápido en Chrome o Edge."

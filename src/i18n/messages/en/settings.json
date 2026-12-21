@@ -674,7 +674,7 @@
         "blue": "Blue"
       },
       "offCar": "The LC26 and LC25 only",
-      "offCopy": "Only on librecorsa.org and in the app"
+      "offCopy": "Only on notparthyt.github.io/cursorracing and in the app"
     },
     "helmetCam": {
       "label": "Helmet cam",
@@ -1356,7 +1356,7 @@
       "steamRunning": "Quit Steam first, then press again: Steam rewrites its library when it quits.",
       "steamFailed": "CursorRacing couldn't be added to Steam: {error}",
       "steamMoveApp": "Move CursorRacing to Applications first: until then macOS runs it from a copy that goes away.",
-      "identityKeyHintApp": "Signs online laps. Drove on librecorsa.org? Choose Save all under Data there, then Load the file here",
+      "identityKeyHintApp": "Signs online laps. Drove on notparthyt.github.io/cursorracing? Choose Save all under Data there, then Load the file here",
       "saveAllLabel": "Settings and progress",
       "saveAllHint": "Settings, setups, liveries, careers and race history, with your driver key, in one file. Load opens it in the desktop app or another browser",
       "saveAll": "Save all",
@@ -1398,7 +1398,7 @@
       "createLabel": "Create an account with a passkey",
       "createHint": "No other sign-in needed",
       "create": "Create",
-      "needsBrowserCode": "{providers} sign-in needs a browser. Sign in at librecorsa.org/account, choose Show a code, and type it here.",
+      "needsBrowserCode": "{providers} sign-in needs a browser. Sign in at notparthyt.github.io/cursorracing/account, choose Show a code, and type it here.",
       "needsBrowser": "{providers} sign-in needs a browser."
     },
     "signedIn": {
@@ -1440,7 +1440,7 @@
       "combinePasskey": "Combine with an account that has a passkey",
       "combinePasskeyHint": "Its names, devices and save join this account",
       "usePasskey": "Use passkey",
-      "desktopOthers": "Other sign-ins can be added at librecorsa.org/account in a browser."
+      "desktopOthers": "Other sign-ins can be added at notparthyt.github.io/cursorracing/account in a browser."
     },
     "devices": {
       "title": "Devices",

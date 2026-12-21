@@ -613,7 +613,7 @@
         "blue": "Bleu"
       },
       "offCar": "LC26 et LC25 uniquement",
-      "offCopy": "Uniquement sur librecorsa.org et dans l'application"
+      "offCopy": "Uniquement sur notparthyt.github.io/cursorracing et dans l'application"
     },
     "helmetCam": {
       "label": "Caméra casque",
@@ -1156,7 +1156,7 @@
       "steamRunning": "Quittez d’abord complètement Steam, puis appuyez à nouveau : Steam réécrit sa bibliothèque en quittant.",
       "steamFailed": "Impossible d’ajouter CursorRacing à Steam : {error}",
       "steamMoveApp": "Déplacez d’abord CursorRacing dans Applications : d’ici là, macOS l’exécute depuis une copie temporaire qui disparaît.",
-      "identityKeyHintApp": "Signe les tours en ligne. Vous avez roulé sur librecorsa.org ? Choisissez Tout enregistrer dans Données là-bas, puis chargez le fichier ici avec Charger",
+      "identityKeyHintApp": "Signe les tours en ligne. Vous avez roulé sur notparthyt.github.io/cursorracing ? Choisissez Tout enregistrer dans Données là-bas, puis chargez le fichier ici avec Charger",
       "saveAllLabel": "Paramètres et progression",
       "saveAllHint": "Paramètres, réglages, livrées, carrières et historique des courses, avec votre clé de pilote, dans un seul fichier. Charger l’ouvre dans l’application de bureau ou un autre navigateur",
       "saveAll": "Tout enregistrer",
@@ -1198,7 +1198,7 @@
       "createLabel": "Créer un compte avec une clé d’accès",
       "createHint": "Aucune autre connexion nécessaire",
       "create": "Créer",
-      "needsBrowserCode": "La connexion avec {providers} nécessite un navigateur. Connectez-vous sur librecorsa.org/account, choisissez Afficher un code et saisissez-le ici.",
+      "needsBrowserCode": "La connexion avec {providers} nécessite un navigateur. Connectez-vous sur notparthyt.github.io/cursorracing/account, choisissez Afficher un code et saisissez-le ici.",
       "needsBrowser": "La connexion avec {providers} nécessite un navigateur."
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "Fusionner avec un compte qui a une clé d’accès",
       "combinePasskeyHint": "Ses noms, appareils et sa sauvegarde rejoignent ce compte",
       "usePasskey": "Utiliser la clé",
-      "desktopOthers": "D’autres méthodes de connexion peuvent être ajoutées sur librecorsa.org/account dans un navigateur."
+      "desktopOthers": "D’autres méthodes de connexion peuvent être ajoutées sur notparthyt.github.io/cursorracing/account dans un navigateur."
     },
     "devices": {
       "title": "Appareils",

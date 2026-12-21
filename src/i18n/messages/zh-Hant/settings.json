@@ -613,7 +613,7 @@
         "blue": "藍色"
       },
       "offCar": "僅限 LC26 與 LC25",
-      "offCopy": "僅在 librecorsa.org 與應用程式中提供"
+      "offCopy": "僅在 notparthyt.github.io/cursorracing 與應用程式中提供"
     },
     "helmetCam": {
       "label": "頭盔視角",
@@ -1156,7 +1156,7 @@
       "steamRunning": "請先完全結束 Steam，然後再按一次：Steam 會在結束時重寫其收藏庫。",
       "steamFailed": "無法將 CursorRacing 加入 Steam：{error}",
       "steamMoveApp": "請先將 CursorRacing 移至「應用程式」：在此之前，macOS 會從臨時副本執行它。",
-      "identityKeyHintApp": "為線上單圈簽署。曾在 librecorsa.org 上駕駛？請在那裡的「資料」中選擇「全部儲存」，再在這裡用「載入」開啟檔案",
+      "identityKeyHintApp": "為線上單圈簽署。曾在 notparthyt.github.io/cursorracing 上駕駛？請在那裡的「資料」中選擇「全部儲存」，再在這裡用「載入」開啟檔案",
       "saveAllLabel": "設定與進度",
       "saveAllHint": "設定、調校、塗裝、生涯與比賽紀錄，連同你的車手金鑰，存在同一個檔案中。用「載入」即可在桌面應用程式或其他瀏覽器開啟",
       "saveAll": "全部儲存",
@@ -1198,7 +1198,7 @@
       "createLabel": "以通行密鑰建立帳號",
       "createHint": "不需要其他登入方式",
       "create": "建立",
-      "needsBrowserCode": "{providers} 登入需要使用瀏覽器。請前往 librecorsa.org/account 登入，選擇「顯示代碼」，再於此輸入。",
+      "needsBrowserCode": "{providers} 登入需要使用瀏覽器。請前往 notparthyt.github.io/cursorracing/account 登入，選擇「顯示代碼」，再於此輸入。",
       "needsBrowser": "{providers} 登入需要使用瀏覽器。"
     },
     "signedIn": {
@@ -1240,7 +1240,7 @@
       "combinePasskey": "與已有通行密鑰的帳號合併",
       "combinePasskeyHint": "其車手名稱、裝置與存檔會併入此帳號",
       "usePasskey": "使用通行密鑰",
-      "desktopOthers": "其他登入方式可在瀏覽器前往 librecorsa.org/account 新增。"
+      "desktopOthers": "其他登入方式可在瀏覽器前往 notparthyt.github.io/cursorracing/account 新增。"
     },
     "devices": {
       "title": "裝置",

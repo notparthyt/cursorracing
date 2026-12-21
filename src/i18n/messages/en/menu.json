@@ -338,7 +338,7 @@
     "aboutMiddleGear": "Same car for everyone on its own chassis setup and tyre pressures, one tyre, set assists and realism, a dry track. Flying laps, strict track limits.",
     "drive": "Drive challenge",
     "driveShort": "Drive",
-    "unavailable": "Circuit or car unavailable in this build. Play on librecorsa.org.",
+    "unavailable": "Circuit or car unavailable in this build. Play on notparthyt.github.io/cursorracing.",
     "times": "This week's times",
     "drivers": "{total, plural, one {{count} driver} other {{count} drivers}}",
     "physicsVersion": "Physics version",
@@ -519,7 +519,7 @@
     "done": "Done",
     "next": "Next",
     "fromWebsite": {
-      "body": "Drove on librecorsa.org? There, open Settings, then Profile and data, then Data, and choose Save all. Load that file here to bring your settings, progress and driver key. Signed in there? You can sign in here later under Profile and data, then Account.",
+      "body": "Drove on notparthyt.github.io/cursorracing? There, open Settings, then Profile and data, then Data, and choose Save all. Load that file here to bring your settings, progress and driver key. Signed in there? You can sign in here later under Profile and data, then Account.",
       "load": "Load file"
     }
   },
@@ -615,7 +615,7 @@
     "lightsOut": "Start lights out: ready",
     "lights": "Start lights: {lit} of {total}",
     "assetsFailed": "Some assets failed to load. Using fallback geometry.",
-    "contentLocked": "This copy of CursorRacing can't open the cars and circuits hosted on librecorsa.org, so stand-ins are shown. Play them on librecorsa.org or in the desktop app.",
+    "contentLocked": "Some models could not be opened. The game is showing substitutes.",
     "drawing": "{circuit} drawing itself as it loads",
     "trackLine": "{place} · {length} · {turns, plural, one {# turn} other {# turns}}",
     "slowShaders": "This browser prepares the graphics one at a time. The game loads faster in Chrome or Edge."
