@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import {
   buildRB22Car,
-  loadRB22Template,
+  prepareRB22Template,
   RB22_LOD1_OPTIMIZED_URL,
   RB22_LOD1_URL,
   RB22_URL,
@@ -24,6 +24,9 @@ import { getTrackData } from "@/lib/track-data";
 import { assetProgress, type AssetTaskId } from "@/lib/loading/asset-progress";
 import { withBasePath } from "@/lib/base-path";
 import type { CarTelemetry, LiveryConfig, TireCompound } from "@/types/f1";
+
+import { createGltfLoader } from "@/lib/render/gltf-loader";
+import { PHONE_CAR_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 
 const DRIVER_HEAD_MESH_NAMES = new Set([
   "F1_1_M_Eyes_0",
@@ -93,11 +96,12 @@ function loadSkinTexture(url: string): Promise<THREE.Texture> {
   return texture;
 }
 
-function loadTemplate(url: string): Promise<THREE.Group> {
+export function loadCachedRB22(url: string): Promise<THREE.Group> {
   const source = withBasePath(url);
   let load = templateLoads.get(source);
   if (!load) {
-    load = loadRB22Template(source).catch((error: unknown) => {
+    const embeddedTextureBudget = url === RB22_URL ? undefined : PHONE_CAR_TEXTURE_BUDGET;
+    load = createGltfLoader({ embeddedTextureBudget }).loadAsync(source).then(prepareRB22Template).catch((error: unknown) => {
       templateLoads.delete(source);
       throw error;
     });
@@ -266,8 +270,8 @@ export function createRB22CarRig(
   };
 
   assetProgress.begin(assetTask);
-  const modelUrl = assetTask === "opponents" ? rb22ModelUrlForQuality(modelQuality) : RB22_URL;
-  void loadTemplate(modelUrl)
+  const modelUrl = rb22ModelUrlForQuality(modelQuality);
+  void loadCachedRB22(modelUrl)
     .then((template) => {
       assetProgress.done(assetTask);
       if (!disposed) installVisual(template);

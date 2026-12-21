@@ -5,11 +5,11 @@ import * as THREE from "three";
 import {
   buildRB22Car,
   createRB22LiveryMaps,
-  loadRB22Template,
   RB22_URL,
   STEERING_RATIO,
   type RB22Visual,
 } from "@/f1/rb22.mjs";
+import { loadCachedRB22 } from "@/lib/rb22-car-rig";
 import { withBasePath } from "@/lib/base-path";
 import { LOW_TRACK_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
@@ -38,17 +38,6 @@ const TEAM_SKINS: ReadonlyArray<readonly [RegExp, string]> = [
   [/audi|sauber|stake/, "audi"],
   [/cadillac/, "cadillac"],
 ];
-let templateLoad: Promise<THREE.Group> | null = null;
-
-function loadTemplate(): Promise<THREE.Group> {
-  if (!templateLoad) {
-    templateLoad = loadRB22Template(withBasePath(RB22_URL)).catch((error: unknown) => {
-      templateLoad = null;
-      throw error;
-    });
-  }
-  return templateLoad;
-}
 
 function teamColour(value: string): THREE.Color {
   return /^#[\da-f]{6}$/i.test(value) ? new THREE.Color(value) : new THREE.Color("#e10600");
@@ -470,7 +459,7 @@ export function WatchRaceScene({
 
       void (async () => {
         try {
-          const [circuit, template] = await Promise.all([loadReplayCircuit(trackId), loadTemplate()]);
+          const [circuit, template] = await Promise.all([loadReplayCircuit(trackId), loadCachedRB22(RB22_URL)]);
           if (disposed) return;
           replayCircuit = circuit;
           projector = createF1WatchTrackProjector(drivers, circuit);

@@ -185,7 +185,10 @@ export function extractDriverRig(scene) {
 // Load once (a URL in the browser, an ArrayBuffer in node, where textures are skipped);
 // bake every mesh into model space and split the merged wheel meshes per corner.
 export async function loadRB22Template(source = RB22_URL, manager) {
-  const gltf = await loadGLTFAsset(source, manager);
+  return prepareRB22Template(await loadGLTFAsset(source, manager));
+}
+
+export function prepareRB22Template(gltf) {
   gltf.scene.updateMatrixWorld(true);
   const meshes = []; gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
   const template = new THREE.Group(), wheels = CORNERS.map(name => Object.assign(new THREE.Group(), { name }));

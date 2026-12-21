@@ -13,8 +13,7 @@
 import { steerNormOf } from './car-pose';
 import * as THREE from 'three';
 import { createF1Car2026, type PortedSkin, type SimCarRig } from '@/lib/car-builder-2026';
-import { createRB22CarRig, rb22ModelUrlForQuality, type RB22ModelQuality } from '@/lib/rb22-car-rig';
-import { loadRB22Template } from '@/f1/rb22.mjs';
+import { loadCachedRB22, createRB22CarRig, rb22ModelUrlForQuality, type RB22ModelQuality } from '@/lib/rb22-car-rig';
 import { anyCarForVehicle, carById, carForVehicle, carSkin, portedSkinFor, type CarSkin } from '@/lib/cars/car-registry';
 import { vehicleModelSpec } from '@/lib/cars/vehicle-models';
 import { lightCarMemory } from '@/lib/render/car-memory';
@@ -42,7 +41,6 @@ import { BMW_M6_GT3_CONFIG } from './gt3/BmwM6Gt3Config';
 import { LC25_MODEL_URL, LC26_MODEL_URL, loadLc26Template } from '@/lib/lc26-car-model';
 import { LC25_CAR_CONFIG } from '@/lib/sim/f12025-car/Lc25Config';
 import { assetProgress } from '@/lib/loading/asset-progress';
-import { withBasePath } from '@/lib/base-path';
 import { addContactShadow, seatContactShadow } from '@/lib/render/contact-shadow';
 import { addCarShadowProxy } from '@/lib/render/car-shadow-proxy';
 import { CarFxPool } from '@/lib/render/car-fx-pool';
@@ -1397,7 +1395,7 @@ export class SimVisualFxManager {
     const template: Promise<unknown> =
       kind === 'f1'
         ? rb22
-          ? loadRB22Template(withBasePath(rb22ModelUrlForQuality(rb22ModelQuality)))
+          ? loadCachedRB22(rb22ModelUrlForQuality(rb22ModelQuality))
           : loadLc26Template(LC26_MODEL_URL, 'opponents')
         : kind === 'lc25'
           ? loadLc26Template(LC25_MODEL_URL, 'opponents')
@@ -1450,8 +1448,11 @@ export class SimVisualFxManager {
   public preloadOpponents(cars: readonly { vehicle?: VehicleModelId; code: string }[]): void {
     for (const car of cars) {
       const kind = rigKind(car.vehicle);
-      if (kind === 'f1') void loadRB22Template(withBasePath(rb22ModelUrlForQuality(this.rb22ModelQuality)));
-      else if (kind === 'lc25') void loadLc26Template(LC25_MODEL_URL, 'opponents');
+      if (kind === 'f1') {
+        void loadCachedRB22(rb22ModelUrlForQuality(this.rb22ModelQuality)).catch(() => {
+          // The rig retries a failed speculative load.
+        });
+      } else if (kind === 'lc25') void loadLc26Template(LC25_MODEL_URL, 'opponents');
       else {
         // The car's own body, and the one its driver's livery brings (a team's body)
         void loadPortedTemplate(PORTED_ONLY[kind].url);

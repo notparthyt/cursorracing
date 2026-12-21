@@ -3019,7 +3019,7 @@ export class DriveSession {
       const model = rigModel(car);
       carRigBody = skinFor(car)?.modelUrl ?? null;
       const rig = def.id === "hyper-rb22"
-        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car))
+        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car), lightweightGraphics ? "low" : renderQuality(currentGraphicsQuality()))
         : def.modelUrl
           ? createPortedCarRig({
             url: def.modelUrl,

@@ -168,70 +168,9 @@ export function createGltfLoader(options: { embeddedTextureBudget?: number } = {
   const loader = new SealedGltfLoader(manager)
     .setMeshoptDecoder(MeshoptDecoder)
     .register(ktx2TextureCheck)
-    .register(ktx2ReleaseTexels)
-    .register((parser) => ({
-      name: "librecorsa_embedded_image",
-      async loadTexture(textureIndex: number): Promise<THREE.Texture> {
-        const textureDef = parser.json.textures?.[textureIndex];
-        const sourceIndex = textureDef?.source;
-        if (typeof sourceIndex !== "number") throw new Error(`Missing GLTF texture source ${textureIndex}`);
-        const sourceDef = parser.json.images?.[sourceIndex] as
-          | { bufferView?: number; mimeType?: string; extensions?: Record<string, unknown> }
-          | undefined;
-
-        if (typeof createImageBitmap !== "function") {
-          return parser.loadTextureImage(textureIndex, sourceIndex, parser.textureLoader);
-        }
-        if (sourceDef?.bufferView === undefined || sourceDef.extensions) {
-          return parser.loadTextureImage(textureIndex, sourceIndex, parser.textureLoader);
-        }
-
-        const bytes = await parser.getDependency("bufferView", sourceDef.bufferView);
-        const arrayBuffer = bytes instanceof ArrayBuffer
-          ? bytes
-          : (() => {
-              const view = bytes as ArrayBufferView;
-              const copy = new Uint8Array(view.byteLength);
-              copy.set(new Uint8Array(view.buffer as ArrayBuffer, view.byteOffset, view.byteLength));
-              return copy.buffer as ArrayBuffer;
-            })();
-        const blob = new Blob([arrayBuffer], { type: sourceDef.mimeType || "image/png" });
-
-        let bitmap: ImageBitmap;
-        try {
-          bitmap = await createImageBitmap(blob, {
-            premultiplyAlpha: "none",
-            colorSpaceConversion: "none",
-          });
-        } catch {
-          try {
-            bitmap = await createImageBitmap(blob);
-          } catch (error) {
-            throw error instanceof Error ? error : new Error("Could not decode embedded GLTF texture");
-          }
-        }
-
-        const texture = new THREE.Texture(bitmap);
-        texture.flipY = false;
-        texture.needsUpdate = true;
-        texture.name = textureDef.name || sourceDef.mimeType || "";
-
-        const sampler = parser.json.samplers?.[textureDef.sampler ?? 0];
-        texture.magFilter = sampler?.magFilter === 9728 ? THREE.NearestFilter : THREE.LinearFilter;
-        texture.minFilter = sampler?.minFilter === 9984
-          ? THREE.NearestFilter
-          : sampler?.minFilter === 9986
-            ? THREE.NearestMipmapNearestFilter
-            : sampler?.minFilter === 9987
-              ? THREE.LinearMipmapNearestFilter
-              : sampler?.minFilter === 9985
-                ? THREE.LinearFilter
-                : THREE.LinearMipmapLinearFilter;
-        texture.wrapS = sampler?.wrapS === 33071 ? THREE.ClampToEdgeWrapping : sampler?.wrapS === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
-        texture.wrapT = sampler?.wrapT === 33071 ? THREE.ClampToEdgeWrapping : sampler?.wrapT === 33648 ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping;
-        return texture;
-      },
-    }));
+    .register(ktx2ReleaseTexels);
+  // Keep embedded images on GLTFParser.loadTextureImage. It shares decoded sources,
+  // honors glTF samplers and lets the budget plugin resize before GPU upload.
   if (options.embeddedTextureBudget !== undefined) loader.register(gltfTextureBudget(options.embeddedTextureBudget));
   const ktx2 = activeKtx2Loader();
   if (ktx2) loader.setKTX2Loader(ktx2);
