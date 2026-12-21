@@ -52,7 +52,7 @@ type SteeringTelemetry = Pick<
 >;
 
 export function openSteeringHostSocket(): WebSocket | null {
-  if (typeof WebSocket === "undefined") return null;
+  if (process.env.NEXT_PUBLIC_CURSORRACING_LOCAL === "1" || typeof WebSocket === "undefined") return null;
   try {
     return new WebSocket(STEERING_WS_URL);
   } catch {

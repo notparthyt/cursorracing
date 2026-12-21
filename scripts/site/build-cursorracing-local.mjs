@@ -1,0 +1,65 @@
+// Produce one identical, network-independent racing export for the two local shells.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+const tracked = new Set(execFileSync("git", ["ls-files", "public"], {encoding:"utf8"})
+  .trim().split(/\r?\n/).map(name => name.slice("public/".length)));
+const circuits = JSON.parse(readFileSync("public/tracks/index.json", "utf8"))
+  .map(t => t.id).filter(id => tracked.has(`tracks/${id}/track_data.json`));
+const defaultTrack = "nurburgring_gp_2016";
+if (!circuits.includes(defaultTrack)) throw new Error("Missing default track");
+const api = process.env.CURSORRACING_ROOM_API?.replace(/\/+$/, "") || "";
+if (api && !/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*$/i.test(api)) throw new Error("Expected HTTPS room API");
+const stage = "artifacts/native-game";
+const env = {
+  ...process.env, NEXT_PUBLIC_TRACK_ALLOW: circuits.join(","), NEXT_PUBLIC_DEFAULT_TRACK_ID: defaultTrack,
+  NEXT_PUBLIC_CURSORRACING_LOCAL: "1", NEXT_PUBLIC_ONLINE_API: api, NEXT_PUBLIC_HOSTED_CONTENT: "0",
+  NEXT_PUBLIC_ONLINE_SOCKET_BASE: "", NEXT_PUBLIC_TURN_URLS: "", NEXT_PUBLIC_TURN_USERNAME: "", NEXT_PUBLIC_TURN_CREDENTIAL: "",
+  NEXT_PUBLIC_PACKED_BANKS: [...tracked].filter(n => n.endsWith("/audio/manifest.json"))
+    .map(n => "/" + n.slice(0, -"manifest.json".length)).join(","),
+  NEXT_PUBLIC_GITHUB_PAGES: "0", NEXT_PUBLIC_BASE_PATH: "", NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1",
+  NEXT_PUBLIC_SITE_URL: "https://notparthyt.github.io/cursorracing", NEXT_PUBLIC_HOSTED_ALLOW: "",
+  LIBRECORSA_CONTENT_KEY: "", NEXT_PUBLIC_STORE_BUILD: "",
+};
+// Next also reads .env automatically. Empty existing variables take priority over files.
+for (const key of ["BATON_PROJECT", "BATON_TURN_SECRET", "BATON_HOST"]) env[key] = "";
+execFileSync(process.execPath, ["node_modules/next/dist/bin/next", "build", "--webpack"], { env, stdio: "inherit" });
+
+const index = JSON.parse(readFileSync("out/tracks/index.json", "utf8")).filter(t => circuits.includes(t.id));
+if (index.length !== circuits.length) throw new Error("Incomplete circuit index");
+const files = new Set(["index.html", "play.html", "play.txt", "404.html", "manifest.webmanifest", "favicon.ico",
+  "privacy.html", "terms.html", "about.html", "download.html", "build.json"]);
+for (const dir of ["_next/static", "play"]) {
+  for (const entry of readdirSync(join("out", dir), { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const name = join(entry.parentPath, entry.name).replaceAll("\\", "/").slice(4);
+    if (!/\.(?:map|tsx?|pem|key|pfx|jks|keystore)$/i.test(name) && !name.includes("/.")) files.add(name);
+  }
+}
+for (const name of tracked) {
+  if (/^(ai|audio|basis|cars|home|sky|surface|vendor|tracks)\//.test(name) ||
+      /^branding\/(cursor-racing-|favicon-|icon-)/.test(name)) files.add(name);
+}
+for (const id of circuits) {
+  if (!tracked.has(`tracks/${id}/${id}.glb`)) throw new Error("Missing GLB for " + id);
+}
+for (const name of files) {
+  if (!existsSync(join("out", name))) throw new Error("Missing " + name);
+  if (/\.(js|html|json|txt)$/i.test(name) && /librecorsa\.org/i.test(readFileSync(join("out", name), "utf8"))) {
+    throw new Error("Unexpected upstream domain in " + name);
+  }
+}
+// Keep any previous build intact and never mix hashed chunks from different versions.
+if (existsSync(stage)) renameSync(stage, stage + "-" + Date.now());
+for (const name of files) {
+  const dest = join(stage, name);
+  mkdirSync(dirname(dest), { recursive: true });
+  copyFileSync(join("out", name), dest);
+}
+writeFileSync(join(stage, "tracks/index.json"), JSON.stringify(index));
+writeFileSync(join(stage, "network.json"), JSON.stringify({ api }));
+for (const notice of ["CREDITS.md", "LICENSE", "LICENSE-F1-MIT", "THIRD_PARTY_NOTICES.md"]) {
+  copyFileSync(notice, join(stage, notice));
+}
+console.log("Staged CursorRacing in", stage, circuits.length, "tracks", files.size, "files");

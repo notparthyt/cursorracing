@@ -161,6 +161,7 @@ export class LauncherError extends Error {
  * clone's dev server, there is nothing to ask
  */
 const onLoopback = (): boolean =>
+  process.env.NEXT_PUBLIC_CURSORRACING_LOCAL !== "1" &&
   typeof window !== "undefined" && process.env.NODE_ENV === "production" && /^(127\.0\.0\.1|localhost)$/.test(window.location.hostname);
 
 async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {

@@ -5828,7 +5828,21 @@ export class DriveSession {
         try {
           showroomGarage.place(carRig.root.position, carRig.root.quaternion);
           showroomGarage.begin(carRig.root);
-          compiled = compileForComposer();
+          // WebGLRenderer.compile traverses hidden children too. Avoid compiling
+          // the whole circuit, opponents and shadow passes under garage lighting.
+          // compileAsync collects materials synchronously before polling links.
+          if (hasParallelCompile(renderer)) {
+            const children = scene.children;
+            const target = renderer.getRenderTarget();
+            try {
+              scene.children = children.filter(child => child.visible);
+              renderer.setRenderTarget(postFx.composer.inputBuffer);
+              compiled = renderer.compileAsync(scene, camera);
+            } finally {
+              scene.children = children;
+              renderer.setRenderTarget(target);
+            }
+          } else compiled = compileForComposer();
         } catch (err) {
           compiled = Promise.reject(err);
         } finally {

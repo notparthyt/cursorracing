@@ -240,7 +240,8 @@ export class AudioBGMController {
    * and lets each deck play later on its own
    */
   unlock(): void {
-    if (typeof window === "undefined") return;
+    // The bundled edition has engine and spotter samples but no hosted soundtrack.
+    if (process.env.NEXT_PUBLIC_CURSORRACING_LOCAL === "1" || typeof window === "undefined") return;
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

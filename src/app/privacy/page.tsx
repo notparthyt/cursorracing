@@ -78,8 +78,8 @@ export default function PrivacyPage() {
             <span className={B}>Rooms with friends.</span> The site pairs the players of a room code. After that the
             cars’ data goes straight between your browsers, so, as in any game that connects players directly,
             the other players’ devices can see your IP address. To find that direct route your browser asks
-            public connection servers run by Google, which see your IP address and nothing else. Where no direct
-            route exists, the data passes through a relay run by Cloudflare. If the site’s own pairing is switched off,
+            connection servers run by Google and, when configured, Baton. They see your IP address. Where no direct
+            route exists, a configured relay such as Baton or Cloudflare can carry the encrypted data. If the site’s own pairing is switched off,
             a public pairing service (PeerJS) pairs the room instead and sees your IP address too. Nothing from a room
             is stored.
           </li>

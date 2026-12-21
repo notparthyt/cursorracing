@@ -35,12 +35,13 @@ export function cleanIceServers(raw: unknown): IceServer[] {
   return out;
 }
 
-/** True when a TURN key is configured */
+const batonHost = (env: Env) => env.BATON_HOST ?? "global.turn.getbaton.io";
 function batonConfigured(env: Env): boolean {
+  const host = batonHost(env);
   return Boolean(env.BATON_TURN_SECRET?.trim() &&
     /^[a-zA-Z0-9_.-]{1,128}$/.test(env.BATON_PROJECT ?? "") &&
-    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(env.BATON_HOST ?? "") &&
-    env.BATON_HOST!.length <= 220);
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(host) &&
+    host.length <= 220);
 }
 
 export const turnConfigured = (env: Env): boolean =>
@@ -49,7 +50,7 @@ export const turnConfigured = (env: Env): boolean =>
 // TURN REST as specified by Baton. Sign the timestamp and project locally with
 // the literal UTF-8 secret, not its hex decoding. Only the expiring MAC leaves the worker.
 async function batonIce(env: Env): Promise<IceServer[]> {
-  const host = env.BATON_HOST;
+  const host = batonHost(env);
   const username = `${Math.floor(Date.now() / 1000) + 3600}:${env.BATON_PROJECT}`;
   const utf8 = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", utf8.encode(env.BATON_TURN_SECRET),

@@ -144,7 +144,7 @@ const gpuOverFrame = (r: PerfRow) => r.gpu50 !== null && r.p50 > 0 && r.gpu50 > 
 /** The report as plain text: a header, one line per 10 s, the step-down's notes, and the startup report */
 export function formatPerfReport(d: PerfReportData): string {
   const lines = [
-    `LibreCorsa performance report · ${d.started} · build ${d.build || "local"} · ${clock(d.durationS)} recorded`,
+    `CursorRacing performance report · ${d.started} · build ${d.build || "local"} · ${clock(d.durationS)} recorded`,
     `device: ${d.device}`,
     `now: ${d.settings}`,
     "",

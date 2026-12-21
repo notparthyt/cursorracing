@@ -840,6 +840,7 @@ export class Lc26SoundBank {
   private disposed = false;
 
   public async load(initialView: Lc26View = 'ext'): Promise<boolean> {
+    if (!bankAvailable(this.assetDir)) return false;
     let manifest: Lc26AudioManifest;
     try {
       const res = await fetchBankFile(withBasePath(`${this.assetDir}manifest.json`));
@@ -1621,12 +1622,17 @@ function rememberPrefetch(url: string, response: Promise<Response>): void {
   }
 }
 
-/**
- * Starts downloading a car's sound bank (manifest and every file) at low priority while the loading screen is up, so
- * the sound is there as soon as the audio unlocks on the first key press. Decoding still waits for the AudioContext.
- */
+function bankAvailable(assetDir: string): boolean {
+  // Keep installed mod audio available. Built-in cars use their local fallback
+  // samples when a manifest is not part of the asset pack.
+  return process.env.NEXT_PUBLIC_CURSORRACING_LOCAL !== '1' ||
+    !/^\/(cars|lc26)\//.test(assetDir) ||
+    (process.env.NEXT_PUBLIC_PACKED_BANKS ?? '').split(',').includes(assetDir);
+}
+
+/** Fetch available banks during loading. Decode only once the audio context unlocks. */
 export function prefetchSoundBank(assetDir: string): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !bankAvailable(assetDir)) return;
   const manifestUrl = withBasePath(`${assetDir}manifest.json`);
   if (prefetchedBanks.has(manifestUrl)) return;
   prefetchedBanks.add(manifestUrl);

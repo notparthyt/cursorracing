@@ -64,7 +64,7 @@ export const modsSwitchedOff = (): boolean => {
 const DEV_FOLDER_INDEX_PATH = "/mods/_dev.json";
 
 async function readFolderIndex(indexPath = FOLDER_INDEX_PATH): Promise<FolderEntry[]> {
-  if (!modsAvailable()) return [];
+  if (process.env.NEXT_PUBLIC_CURSORRACING_LOCAL === "1" || !modsAvailable()) return [];
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), FOLDER_INDEX_TIMEOUT_MS);
   try {
