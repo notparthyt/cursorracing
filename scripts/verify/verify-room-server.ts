@@ -287,6 +287,9 @@ async function main() {
   check('config: rooms on with the switch and the binding', onlineConfig(live).rooms && !onlineConfig(live).relay && !onlineConfig(live).board && !onlineConfig(live).races);
   check('config: the switch off turns rooms off', !onlineConfig({ ...live, ONLINE_ROOMS: 'off' }).rooms);
   check('config: relay needs the TURN key', onlineConfig({ ...live, ...keyed }).relay);
+  check('config: Baton global works with the two dashboard variables',
+    onlineConfig({ ...live, ...baton, BATON_HOST: undefined }).relay &&
+    (await generateIceServers({ ...baton, BATON_HOST: undefined } as Env))[0]?.urls.includes('turns:global.turn.getbaton.io:443?transport=tcp'));
   const api = (path: string, e: Env, headers: Record<string, string> = {}) => {
     const url = new URL(`https://librecorsa.org${path}`);
     return handleApi(new Request(url, { headers }), e, url);

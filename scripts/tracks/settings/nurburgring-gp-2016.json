@@ -11,7 +11,9 @@
   "referenceTrackData": "scripts/tracks/settings/nurburgring-gp-2016-guide.json",
   "cutMaterials": ["Meshespinewallfbxpinewall0971Mtl.001"],
   "surfaces": {
-    "road": ["Object6521Mtl.002"]
+    "road": ["Object6521Mtl.002"],
+    "grass": ["Object6921Mtl.002"],
+    "gravel": ["Object821Mtl.002"]
   },
   "credit": {
     "title": "N\u00fcrburgring GP 2016 layout",
