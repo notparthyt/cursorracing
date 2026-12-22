@@ -51,7 +51,32 @@ interface PitLaneData {
 interface TrackDocument {
   metadata: { mesh?: { url?: string; barrierMeshes?: string[] }; pitboxes?: number; [key: string]: unknown };
   pitLane?: PitLaneData;
+  samples?: RacingLineSample[];
   [key: string]: unknown;
+}
+
+interface RacingLineSample {
+  s: number;
+  p: WorldPoint;
+  r?: WorldPoint;
+  w: number;
+  b?: number;
+  ro: number;
+  roGt3?: number;
+  roRoad?: number;
+  [key: string]: unknown;
+}
+
+type RacingLineKind = "f1" | "gt3" | "road";
+
+interface RacingLineExport {
+  format: "cursorracing-racing-line";
+  version: 1;
+  trackId: string;
+  trackName: string;
+  line: RacingLineKind;
+  lengthM: number | null;
+  points: { index: number; s: number; offsetM: number; widthM: number; center: WorldPoint; line: WorldPoint }[];
 }
 
 interface PitLaneDraft {
@@ -60,7 +85,7 @@ interface PitLaneDraft {
   data: TrackDocument;
 }
 
-type EditMode = "path" | "box" | "cut" | "barrier" | "floor";
+type EditMode = "path" | "box" | "cut" | "barrier" | "floor" | "racing-line";
 type WorldPoint = [number, number, number];
 
 const PIT_LANE_DRAFT_DB = "librecorsa-pit-lane-editor";
@@ -78,10 +103,81 @@ function isWorldPoint(value: unknown): value is WorldPoint {
   return Array.isArray(value) && value.length === 3 && value.every(isFiniteNumber);
 }
 
+function isRacingLineSample(value: unknown): value is RacingLineSample {
+  return isRecord(value) && isFiniteNumber(value.s) && isWorldPoint(value.p) &&
+    isFiniteNumber(value.w) && value.w > 0 && isFiniteNumber(value.ro) &&
+    (value.r === undefined || isWorldPoint(value.r)) &&
+    (value.b === undefined || isFiniteNumber(value.b)) &&
+    (value.roGt3 === undefined || isFiniteNumber(value.roGt3)) &&
+    (value.roRoad === undefined || isFiniteNumber(value.roRoad));
+}
+
+function isRacingLineExport(value: unknown): value is RacingLineExport {
+  return isRecord(value) && value.format === "cursorracing-racing-line" && value.version === 1 &&
+    typeof value.trackId === "string" && typeof value.trackName === "string" &&
+    (value.line === "f1" || value.line === "gt3" || value.line === "road") &&
+    (value.lengthM === null || isFiniteNumber(value.lengthM)) && Array.isArray(value.points) &&
+    value.points.every((point) => isRecord(point) && Number.isInteger(point.index) &&
+      isFiniteNumber(point.s) && isFiniteNumber(point.offsetM) && isFiniteNumber(point.widthM) &&
+      isWorldPoint(point.center) && isWorldPoint(point.line));
+}
+
+function offsetForLine(sample: RacingLineSample, line: RacingLineKind): number {
+  if (line === "gt3") return sample.roGt3 ?? sample.ro;
+  if (line === "road") return sample.roRoad ?? sample.roGt3 ?? sample.ro;
+  return sample.ro;
+}
+
+function linePointAt(samples: readonly RacingLineSample[], index: number, line: RacingLineKind, liftM = 0.5): THREE.Vector3 {
+  const sample = samples[index];
+  const previous = samples[(index - 1 + samples.length) % samples.length];
+  const next = samples[(index + 1) % samples.length];
+  const dx = next.p[0] - previous.p[0];
+  const dz = next.p[2] - previous.p[2];
+  const length = Math.hypot(dx, dz) || 1;
+  const offset = offsetForLine(sample, line);
+  return new THREE.Vector3(
+    sample.p[0] - (dz / length) * offset,
+    sample.p[1] - Math.tan(sample.b ?? 0) * offset + liftM,
+    sample.p[2] + (dx / length) * offset
+  );
+}
+
+function offsetAtWorldPoint(samples: readonly RacingLineSample[], index: number, point: THREE.Vector3): number {
+  const sample = samples[index];
+  const previous = samples[(index - 1 + samples.length) % samples.length];
+  const next = samples[(index + 1) % samples.length];
+  const dx = next.p[0] - previous.p[0];
+  const dz = next.p[2] - previous.p[2];
+  const length = Math.hypot(dx, dz) || 1;
+  const rightX = -dz / length;
+  const rightZ = dx / length;
+  return (point.x - sample.p[0]) * rightX + (point.z - sample.p[2]) * rightZ;
+}
+
+function nearestRacingLineSample(samples: readonly RacingLineSample[], point: THREE.Vector3): number {
+  let nearest = 0;
+  let nearestDistanceSq = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < samples.length; index++) {
+    const candidate = samples[index].p;
+    const dx = candidate[0] - point.x;
+    const dy = candidate[1] - point.y;
+    const dz = candidate[2] - point.z;
+    const distanceSq = dx * dx + dy * dy + dz * dz;
+    if (distanceSq < nearestDistanceSq) {
+      nearestDistanceSq = distanceSq;
+      nearest = index;
+    }
+  }
+  return nearest;
+}
+
 function isTrackDocument(value: unknown): value is TrackDocument {
   if (!isRecord(value) || !isRecord(value.metadata) || !isRecord(value.metadata.mesh)) return false;
   const mesh = value.metadata.mesh;
   if (typeof mesh.url !== "string" || !mesh.url.trim()) return false;
+  if (value.samples !== undefined &&
+    (!Array.isArray(value.samples) || !value.samples.every(isRacingLineSample))) return false;
   if (mesh.barrierMeshes !== undefined &&
     (!Array.isArray(mesh.barrierMeshes) || !mesh.barrierMeshes.every((name) => typeof name === "string"))) return false;
   if (value.pitLane === undefined) return true;
@@ -327,6 +423,7 @@ function makeFloorBarrierMesh(barrier: FloorBarrierData, index: number, selected
 export default function PitLaneEditor() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
+  const racingLineFileInputRef = useRef<HTMLInputElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
@@ -344,6 +441,10 @@ export default function PitLaneEditor() {
   const [draftSaving, setDraftSaving] = useState(false);
   const [mode, setMode] = useState<EditMode>("path");
   const [selectedPathIndex, setSelectedPathIndex] = useState<number | null>(null);
+  const [racingLineKind, setRacingLineKind] = useState<RacingLineKind>("f1");
+  const [selectedRacingLineIndex, setSelectedRacingLineIndex] = useState<number | null>(null);
+  const [placingRacingLinePoint, setPlacingRacingLinePoint] = useState(false);
+  const racingLineUndoRef = useRef<{ sampleIndex: number; line: RacingLineKind; offsetM: number } | null>(null);
   const [selectedBarrierIndex, setSelectedBarrierIndex] = useState<number | null>(null);
   const [selectedFloorBarrierIndex, setSelectedFloorBarrierIndex] = useState<number | null>(null);
   const [selectedModelBarrierName, setSelectedModelBarrierName] = useState<string | null>(null);
@@ -363,6 +464,55 @@ export default function PitLaneEditor() {
   const [loadedFileName, setLoadedFileName] = useState<string | null>(null);
 
   latestDraftRef.current = trackData && trackId ? { trackId, data: trackData } : null;
+
+  const racingLineSamples = trackData?.samples ?? [];
+  const selectedRacingLineSample = selectedRacingLineIndex === null
+    ? null
+    : racingLineSamples[selectedRacingLineIndex] ?? null;
+  const selectedRacingLineOffset = selectedRacingLineSample
+    ? offsetForLine(selectedRacingLineSample, racingLineKind)
+    : 0;
+  const selectedRacingLineLimit = selectedRacingLineSample
+    ? Math.max(0, selectedRacingLineSample.w / 2 - 0.75)
+    : 0;
+
+  const updateRacingLineOffset = useCallback((sampleIndex: number, requestedOffsetM: number, line = racingLineKind, recordUndo = true) => {
+    const samples = trackData?.samples;
+    const target = samples?.[sampleIndex];
+    if (!samples || !target || !Number.isFinite(requestedOffsetM)) return;
+    const limit = Math.max(0, target.w / 2 - 0.75);
+    const offsetM = Math.max(-limit, Math.min(limit, requestedOffsetM));
+    const previousOffsetM = offsetForLine(target, line);
+    if (Math.abs(previousOffsetM - offsetM) < 0.0001) return;
+    if (recordUndo) racingLineUndoRef.current = { sampleIndex, line, offsetM: previousOffsetM };
+
+    const nextSamples = samples.map((sample) => ({ ...sample }));
+    if (line === "gt3") {
+      for (let index = 0; index < nextSamples.length; index++) {
+        nextSamples[index].roGt3 ??= nextSamples[index].ro;
+      }
+      nextSamples[sampleIndex].roGt3 = offsetM;
+    } else if (line === "road") {
+      for (let index = 0; index < nextSamples.length; index++) {
+        nextSamples[index].roRoad ??= nextSamples[index].roGt3 ?? nextSamples[index].ro;
+      }
+      nextSamples[sampleIndex].roRoad = offsetM;
+    } else {
+      nextSamples[sampleIndex].ro = offsetM;
+      const previous = samples[(sampleIndex - 1 + samples.length) % samples.length].p;
+      const next = samples[(sampleIndex + 1) % samples.length].p;
+      const dx = next[0] - previous[0];
+      const dz = next[2] - previous[2];
+      const length = Math.hypot(dx, dz) || 1;
+      const bank = nextSamples[sampleIndex].b ?? 0;
+      nextSamples[sampleIndex].r = [
+        target.p[0] - (dz / length) * offsetM,
+        target.p[1] - Math.tan(bank) * offsetM,
+        target.p[2] + (dx / length) * offsetM,
+      ];
+    }
+    setTrackData({ ...trackData, samples: nextSamples });
+  }, [trackData, racingLineKind]);
 
   useEffect(() => {
     const container = viewportRef.current;
@@ -451,6 +601,10 @@ export default function PitLaneEditor() {
     setPendingBarrierStart(null);
     setAddingBarrier(false);
     setSelectedPathIndex(null);
+    setRacingLineKind("f1");
+    setSelectedRacingLineIndex(null);
+    setPlacingRacingLinePoint(false);
+    racingLineUndoRef.current = null;
     setSelectedBarrierIndex(null);
     setSelectedFloorBarrierIndex(null);
     setSelectedModelBarrierName(null);
@@ -645,6 +799,33 @@ export default function PitLaneEditor() {
       const geometry = new THREE.TubeGeometry(curve, Math.max(32, route.length * 3), 0.4, 8, false);
       overlay.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: "#31e6ff" })));
     }
+    if (mode === "racing-line" && racingLineSamples.length >= 2) {
+      const linePoints = racingLineSamples.map((_, index) => linePointAt(racingLineSamples, index, racingLineKind));
+      const curve = new THREE.CatmullRomCurve3(linePoints, true, "centripetal", 0.5);
+      const line = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, Math.max(128, racingLineSamples.length * 2), 0.28, 6, true),
+        new THREE.MeshBasicMaterial({ color: "#ffb347", depthTest: false })
+      );
+      line.userData.racingLineOverlay = true;
+      line.renderOrder = 20;
+      overlay.add(line);
+
+      const handleStep = Math.max(1, Math.ceil(racingLineSamples.length / 32));
+      const handleIndices = new Set<number>();
+      for (let index = 0; index < racingLineSamples.length; index += handleStep) handleIndices.add(index);
+      if (selectedRacingLineIndex !== null) handleIndices.add(selectedRacingLineIndex);
+      for (const index of handleIndices) {
+        const selected = index === selectedRacingLineIndex;
+        const marker = new THREE.Mesh(
+          new THREE.SphereGeometry(selected ? 1.15 : 0.58, 10, 8),
+          new THREE.MeshBasicMaterial({ color: selected ? "#ffffff" : "#ffdf86", depthTest: false })
+        );
+        marker.position.copy(linePointAt(racingLineSamples, index, racingLineKind, 0.95));
+        marker.userData.racingLineSampleIndex = index;
+        marker.renderOrder = 21;
+        overlay.add(marker);
+      }
+    }
     route.forEach(([x, y, z], index) => {
       const selected = index === selectedPathIndex;
       const marker = new THREE.Mesh(
@@ -692,7 +873,7 @@ export default function PitLaneEditor() {
       marker.position.set(...pendingBarrierStart);
       overlay.add(marker);
     }
-  }, [trackData, pendingCutStart, pendingBarrierStart, selectedPathIndex, selectedBarrierIndex, selectedFloorBarrierIndex]);
+  }, [trackData, pendingCutStart, pendingBarrierStart, selectedPathIndex, selectedBarrierIndex, selectedFloorBarrierIndex, mode, racingLineKind, selectedRacingLineIndex, racingLineSamples]);
 
   const addWorldPoint = useCallback((point: WorldPoint) => {
     if (!trackData) return;
@@ -816,6 +997,21 @@ export default function PitLaneEditor() {
       const overlay = overlayRef.current;
       if (overlay) {
         const overlayHits = raycaster.intersectObject(overlay, true);
+        if (mode === "racing-line" && !placingRacingLinePoint) {
+          const lineMarker = overlayHits.find((candidate) => Number.isInteger(candidate.object.userData.racingLineSampleIndex));
+          const lineIndex = lineMarker?.object.userData.racingLineSampleIndex;
+          if (typeof lineIndex === "number" && Number.isInteger(lineIndex)) {
+            setSelectedRacingLineIndex(lineIndex);
+            setError("");
+            return;
+          }
+          const lineHit = overlayHits.find((candidate) => candidate.object.userData.racingLineOverlay === true);
+          if (lineHit && racingLineSamples.length) {
+            setSelectedRacingLineIndex(nearestRacingLineSample(racingLineSamples, lineHit.point));
+            setError("");
+          }
+          return;
+        }
         const barrierHit = mode === "barrier" && !addingBarrier
           ? overlayHits.find((candidate) => Number.isInteger(candidate.object.userData.barrierIndex))
           : undefined;
@@ -848,16 +1044,34 @@ export default function PitLaneEditor() {
           }
           return;
         }
-        const pathMarker = overlayHits
-          .find((candidate) => Number.isInteger(candidate.object.userData.pathIndex));
-        const pathIndex = pathMarker?.object.userData.pathIndex;
-        if (typeof pathIndex === "number" && Number.isInteger(pathIndex)) {
-          pathContinuationIndexRef.current = pathIndex;
-          setSelectedPathIndex(pathIndex);
-          return;
+        if (mode !== "racing-line") {
+          const pathMarker = overlayHits
+            .find((candidate) => Number.isInteger(candidate.object.userData.pathIndex));
+          const pathIndex = pathMarker?.object.userData.pathIndex;
+          if (typeof pathIndex === "number" && Number.isInteger(pathIndex)) {
+            pathContinuationIndexRef.current = pathIndex;
+            setSelectedPathIndex(pathIndex);
+            return;
+          }
         }
       }
+      if (mode === "racing-line" && !placingRacingLinePoint) return;
       const hits = raycaster.intersectObject(root, true);
+      if (mode === "racing-line") {
+        const roadHit = hits.find((candidate) =>
+          candidate.object.userData.surface || /road|pit|track_collider/i.test(candidate.object.name)
+        );
+        if (!roadHit || racingLineSamples.length < 2) {
+          setError("Click the track surface to place the selected racing-line point.");
+          return;
+        }
+        const index = selectedRacingLineIndex ?? nearestRacingLineSample(racingLineSamples, roadHit.point);
+        setSelectedRacingLineIndex(index);
+        updateRacingLineOffset(index, offsetAtWorldPoint(racingLineSamples, index, roadHit.point));
+        setPlacingRacingLinePoint(false);
+        setError("");
+        return;
+      }
       const canSelectModelBarrier =
         (mode === "barrier" && !addingBarrier) || (mode === "floor" && !addingFloorBarrier);
       const modelBarrierHit = canSelectModelBarrier
@@ -885,7 +1099,7 @@ export default function PitLaneEditor() {
       renderer.removeEventListener("pointerdown", onDown);
       renderer.removeEventListener("pointerup", onUp);
     };
-  }, [addWorldPoint, trackData, mode, addingBarrier, addingFloorBarrier, trackId, busy]);
+  }, [addWorldPoint, trackData, mode, addingBarrier, addingFloorBarrier, trackId, busy, placingRacingLinePoint, racingLineSamples, selectedRacingLineIndex, updateRacingLineOffset]);
 
   const updatePitLane = (field: "entryS" | "exitS" | "widthM", value: number) => {
     if (!trackData) return;
@@ -1032,7 +1246,15 @@ export default function PitLaneEditor() {
   };
 
   const undo = () => {
-    if (!trackData?.pitLane) return;
+    if (!trackData) return;
+    if (mode === "racing-line") {
+      const previous = racingLineUndoRef.current;
+      if (!previous) return;
+      racingLineUndoRef.current = null;
+      updateRacingLineOffset(previous.sampleIndex, previous.offsetM, previous.line, false);
+      return;
+    }
+    if (!trackData.pitLane) return;
     if (mode === "cut" && pendingCutStart) {
       setPendingCutStart(null);
       return;
@@ -1110,6 +1332,87 @@ export default function PitLaneEditor() {
     URL.revokeObjectURL(url);
   };
 
+  const exportRacingLine = () => {
+    if (!trackData || !trackId || racingLineSamples.length < 2) return;
+    const track = tracks.find((item) => item.id === trackId);
+    const lengthValue = trackData.metadata.lengthMeters;
+    const exported: RacingLineExport = {
+      format: "cursorracing-racing-line",
+      version: 1,
+      trackId,
+      trackName: track?.name ?? (typeof trackData.metadata.name === "string" ? trackData.metadata.name : trackId),
+      line: racingLineKind,
+      lengthM: isFiniteNumber(lengthValue) ? lengthValue : null,
+      points: racingLineSamples.map((sample, index) => ({
+        index,
+        s: sample.s,
+        offsetM: offsetForLine(sample, racingLineKind),
+        widthM: sample.w,
+        center: [...sample.p] as WorldPoint,
+        line: linePointAt(racingLineSamples, index, racingLineKind, 0).toArray() as WorldPoint,
+      })),
+    };
+    const blob = new Blob([`${JSON.stringify(exported, null, 2)}\n`], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${trackId}-${racingLineKind}-racing-line.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const loadRacingLineFile = async (file: File, input: HTMLInputElement) => {
+    setError("");
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      if (!isRacingLineExport(parsed)) throw new Error("This is not a supported CursorRacing racing-line JSON file.");
+      if (parsed.trackId !== trackId) throw new Error(`This line is for ${parsed.trackId}, but the selected circuit is ${trackId}.`);
+      if (!trackData || racingLineSamples.length !== parsed.points.length) {
+        throw new Error("The racing-line sample count does not match the selected circuit.");
+      }
+      for (let index = 0; index < parsed.points.length; index++) {
+        const point = parsed.points[index];
+        if (point.index !== index || Math.abs(point.s - racingLineSamples[index].s) > 0.02) {
+          throw new Error(`Racing-line point ${index + 1} does not match this circuit's sample layout.`);
+        }
+      }
+
+      const nextSamples = racingLineSamples.map((sample, index) => {
+        const point = parsed.points[index];
+        const limit = Math.max(0, sample.w / 2 - 0.75);
+        const offsetM = Math.max(-limit, Math.min(limit, point.offsetM));
+        const next = { ...sample };
+        if (parsed.line === "f1") {
+          next.ro = offsetM;
+          const previous = racingLineSamples[(index - 1 + racingLineSamples.length) % racingLineSamples.length].p;
+          const following = racingLineSamples[(index + 1) % racingLineSamples.length].p;
+          const dx = following[0] - previous[0];
+          const dz = following[2] - previous[2];
+          const length = Math.hypot(dx, dz) || 1;
+          next.r = [
+            sample.p[0] - (dz / length) * offsetM,
+            sample.p[1] - Math.tan(sample.b ?? 0) * offsetM,
+            sample.p[2] + (dx / length) * offsetM,
+          ];
+        } else if (parsed.line === "gt3") {
+          next.roGt3 = offsetM;
+        } else {
+          next.roRoad = offsetM;
+        }
+        return next;
+      });
+      racingLineUndoRef.current = null;
+      setTrackData({ ...trackData, samples: nextSamples });
+      setRacingLineKind(parsed.line);
+      setSelectedRacingLineIndex(null);
+      setPlacingRacingLinePoint(false);
+    } catch (cause: unknown) {
+      setError(cause instanceof Error ? `Could not load racing line: ${cause.message}` : "Could not load racing line.");
+    } finally {
+      input.value = "";
+    }
+  };
+
   const loadJsonFile = async (file: File, input: HTMLInputElement) => {
     setError("");
     try {
@@ -1178,19 +1481,87 @@ export default function PitLaneEditor() {
             if (file) void loadJsonFile(file, input);
           }}
         />
+        <input
+          ref={racingLineFileInputRef}
+          type="file"
+          accept=".json,application/json"
+          style={{ display: "none" }}
+          onChange={(event) => {
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            if (file) void loadRacingLineFile(file, input);
+          }}
+        />
         <button style={styles.button} onClick={() => jsonFileInputRef.current?.click()} disabled={busy}>
           Load JSON
         </button>
         <label style={styles.field}>
           Edit
-          <select style={styles.input} value={mode} onChange={(event) => { setMode(event.target.value as EditMode); setPendingCutStart(null); setPendingBarrierStart(null); setAddingBarrier(false); setAddingFloorBarrier(false); setSelectedBarrierIndex(null); setSelectedFloorBarrierIndex(null); setSelectedModelBarrierName(null); }}>
+          <select style={styles.input} value={mode} onChange={(event) => { const nextMode = event.target.value as EditMode; setMode(nextMode); setPendingCutStart(null); setPendingBarrierStart(null); setAddingBarrier(false); setAddingFloorBarrier(false); setSelectedBarrierIndex(null); setSelectedFloorBarrierIndex(null); setSelectedModelBarrierName(null); if (nextMode === "racing-line" && selectedRacingLineIndex === null && racingLineSamples.length) setSelectedRacingLineIndex(0); setPlacingRacingLinePoint(false); }}>
             <option value="path">Pit-lane path</option>
             <option value="box">Pit boxes</option>
             <option value="cut">Wall opening</option>
             <option value="barrier">Red barrier editor</option>
             <option value="floor">Red floor barrier editor</option>
+            <option value="racing-line">Racing line</option>
           </select>
         </label>
+        {mode === "racing-line" && <>
+          <label style={styles.field}>
+            Line
+            <select style={styles.input} value={racingLineKind} onChange={(event) => setRacingLineKind(event.target.value as RacingLineKind)} disabled={racingLineSamples.length < 2}>
+              <option value="f1">F1</option>
+              <option value="gt3">GT3</option>
+              <option value="road">Road</option>
+            </select>
+          </label>
+          {selectedRacingLineSample && <>
+            <label style={styles.field}>
+              Point #
+              <input
+                style={styles.input}
+                type="number"
+                min="1"
+                max={racingLineSamples.length}
+                step="1"
+                value={(selectedRacingLineIndex ?? 0) + 1}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  if (Number.isInteger(value) && value >= 1 && value <= racingLineSamples.length) {
+                    setSelectedRacingLineIndex(value - 1);
+                  }
+                }}
+              />
+            </label>
+            <span style={{ ...styles.field, color: "#d9e5ef" }}>S {selectedRacingLineSample.s.toFixed(1)} m</span>
+            <label style={styles.field}>
+              Offset (m)
+              <input
+                style={styles.input}
+                type="number"
+                min={-selectedRacingLineLimit}
+                max={selectedRacingLineLimit}
+                step="0.1"
+                value={selectedRacingLineOffset}
+                onChange={(event) => updateRacingLineOffset(selectedRacingLineIndex!, Number(event.target.value))}
+              />
+            </label>
+          </>}
+          <button
+            style={{ ...styles.button, background: placingRacingLinePoint ? "#654317" : "#1a2735" }}
+            onClick={() => { setPlacingRacingLinePoint((current) => !current); setError(""); }}
+            disabled={racingLineSamples.length < 2}
+          >
+            {placingRacingLinePoint ? "Cancel point placement" : "Place selected point"}
+          </button>
+          <button style={styles.button} onClick={() => racingLineFileInputRef.current?.click()} disabled={racingLineSamples.length < 2}>
+            Load line JSON
+          </button>
+          <button style={{ ...styles.button, background: "#17633d", borderColor: "#2ca763" }} onClick={exportRacingLine} disabled={racingLineSamples.length < 2}>
+            Export line JSON
+          </button>
+          {racingLineSamples.length < 2 && <span style={{ fontSize: 12, color: "#ffb347" }}>This track JSON has no editable racing-line samples.</span>}
+        </>}
         <label style={styles.field}>Entry S (m)<input style={styles.input} type="number" value={pitLane?.entryS ?? 0} onChange={(event) => updatePitLane("entryS", Number(event.target.value))} /></label>
         <label style={styles.field}>Exit S (m)<input style={styles.input} type="number" value={pitLane?.exitS ?? 0} onChange={(event) => updatePitLane("exitS", Number(event.target.value))} /></label>
         <label style={styles.field}>Lane width (m)<input style={styles.input} type="number" min="4" value={pitLane?.widthM ?? 10} onChange={(event) => updatePitLane("widthM", Number(event.target.value))} /></label>
@@ -1335,8 +1706,12 @@ export default function PitLaneEditor() {
       <div style={styles.viewport} ref={viewportRef}>
         {error && <div style={{ ...styles.help, color: "#ff8585" }}>{error}</div>}
         {!error && <div style={styles.help}>
-          <b style={{ color: "#31e6ff" }}>Cyan</b> pit path · <b style={{ color: "#ffb347" }}>orange</b> selected waypoint · <b style={{ color: "#ffe45c" }}>yellow</b> stalls · <b style={{ color: "#ff3b49" }}>red</b> barriers · <b style={{ color: "#4bff83" }}>green</b> collision openings.
-          Click a path dot to select it; each added point becomes the next continuation anchor, so successive points follow the newest dot. Edit the selected dot&apos;s X/Y/Z coordinates above, or choose <b>Append at end</b> to continue from the route end.                     In <b>Red barrier editor</b>, click a vertical segment or a red model barrier to select it. Edit authored endpoints/height/thickness, split or delete authored segments, or delete the selected model mesh. In <b>Red floor barrier editor</b>, select and resize a horizontal slab, split/delete it, or use <b>Add floor barrier</b> and two model clicks. Model barrier removals are saved in the track JSON and removed from the corresponding wall collision region. Drag with the left button to pan, hold the wheel button and drag to rotate, and scroll to zoom. Wall openings use two clicks. Enable <b>manual wall cuts only</b> before placing cuts to disable inferred wide openings. Export the JSON and replace that circuit&apos;s <code>track_data.json</code>.
+          {mode === "racing-line" ? <>
+            Gold is the selected line; white is the selected sample. Click the line or choose a point number, then edit its offset in metres (positive is right). Choose <b>Place selected point</b> to move it onto the road surface. <b>Export line JSON</b> makes a compact file you can send for review; <b>Download track JSON</b> applies the edit to the circuit data.
+          </> : <>
+            <b style={{ color: "#31e6ff" }}>Cyan</b> pit path · <b style={{ color: "#ffb347" }}>orange</b> selected waypoint · <b style={{ color: "#ffe45c" }}>yellow</b> stalls · <b style={{ color: "#ff3b49" }}>red</b> barriers · <b style={{ color: "#4bff83" }}>green</b> collision openings.
+            Click a path dot to select it; each added point becomes the next continuation anchor, so successive points follow the newest dot. Edit the selected dot&apos;s X/Y/Z coordinates above, or choose <b>Append at end</b> to continue from the route end. In <b>Red barrier editor</b>, click a vertical segment or a red model barrier to select it. Edit authored endpoints/height/thickness, split or delete authored segments, or delete the selected model mesh. In <b>Red floor barrier editor</b>, select and resize a horizontal slab, split/delete it, or use <b>Add floor barrier</b> and two model clicks. Model barrier removals are saved in the track JSON and removed from the corresponding wall collision region. Drag with the left button to pan, hold the wheel button and drag to rotate, and scroll to zoom. Wall openings use two clicks. Enable <b>manual wall cuts only</b> before placing cuts to disable inferred wide openings. Export the JSON and replace that circuit&apos;s <code>track_data.json</code>.
+          </>}
         </div>}
       </div>
     </main>
