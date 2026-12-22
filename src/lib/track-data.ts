@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { aiTeamCode } from "./sim/ai-drivers";
 import { PitLaneModel, type PitLaneData } from "@/lib/sim/pit/pit-lane";
 import { text as tx } from "@/lib/text";
 import {
@@ -1194,7 +1195,7 @@ const AI_DRIVER_LIVERY_ID: Readonly<Record<string, LiveryId>> = {
 
 /** Maps an AI driver code to its distinct colour-matched grid livery, with deterministic hash fallback for human peers */
 export function liveryForDriverCode(code: string): LiveryConfig {
-  const mappedId = AI_DRIVER_LIVERY_ID[code];
+  const mappedId = AI_DRIVER_LIVERY_ID[aiTeamCode(code)];
   if (mappedId) {
     const found = LIVERIES.find((l) => l.id === mappedId);
     if (found) return found;

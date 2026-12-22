@@ -34,14 +34,26 @@ export const AI_RESERVE_DRIVERS: AiDriverDef[] = [
   { code: 'KIB', teamColorHex: '#dc4468', pace: 0.947, aggression: 0.8, consistencyBias: -0.08 },
 ];
 
-/** A field of `n` AI drivers: the five regulars, then the reserves */
+// Fill the second seats only after all eleven teams are represented.
+const teamLeads = [...AI_DRIVERS, ...AI_RESERVE_DRIVERS];
+const teammates = ['RIN', 'KAV', 'TAM', 'SEN', 'NEL', 'DAR', 'FEN', 'LUM', 'VAN', 'BAK'].map((code, i) => {
+  const lead = teamLeads[i];
+  return { ...lead, code, pace: lead.pace - 0.009, aggression: -(lead.aggression ?? 0) };
+});
+const roster = [...teamLeads, ...teammates];
+const teamCodes = new Map(teammates.map((driver, i) => [driver.code, teamLeads[i].code]));
+
+export function aiTeamCode(code: string): string {
+  return teamCodes.get(code) ?? code;
+}
+
 export function aiDriversFor(n: number): AiDriverDef[] {
-  return [...AI_DRIVERS, ...AI_RESERVE_DRIVERS].slice(0, Math.max(1, Math.min(n, AI_DRIVERS.length + AI_RESERVE_DRIVERS.length)));
+  return roster.slice(0, Math.max(1, n));
 }
 
 /**
  * Codes a driver races under when the player's own code is theirs: made up, as the field's are (no real driver's), and
- * none of the eleven above
+ * none of the roster above
  */
 const AI_SPARE_CODES = ['ZOL', 'VEK', 'ORA', 'TIB', 'MAV', 'QEN'];
 

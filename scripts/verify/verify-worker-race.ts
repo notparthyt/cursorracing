@@ -3,7 +3,7 @@
  * worker's side in this process behind the same messages, every one cloned as `postMessage` clones it
  * (`loopbackTransport`), driven the way drive-session.ts drives it.
  *
- *   npx tsx scripts/verify/verify-worker-race.ts [trackId] [car] [weather]
+ *   npx tsx scripts/verify/verify-worker-race.ts [trackId] [car] [weather] [--full-grid]
  *
  * The race must be the race a field on the page runs, stepped the same way (the road, the player's car in two 4 ms
  * ticks, then the field over 8 ms): the same report to the last digit, the player's car where the page's would be.
@@ -33,13 +33,14 @@ const check = (name: string, ok: boolean, detail = '') => {
   if (!ok) failures.push(name);
 };
 
-const trackId = process.argv[2] ?? 'rwanda_official_short';
-const vehicle = (process.argv[3] ?? 'amg-gt3') as VehicleModelId;
-const weather = (process.argv[4] ?? 'clear') as WeatherPresetId;
+const args = process.argv.slice(2).filter(arg => arg !== '--full-grid');
+const trackId = args[0] ?? 'rwanda_official_short';
+const vehicle = (args[1] ?? 'amg-gt3') as VehicleModelId;
+const weather = (args[2] ?? 'clear') as WeatherPresetId;
 if (!WEATHER_PRESETS.includes(weather)) throw new Error(`unknown weather ${weather}`);
 /** Both sides' road: the page's environment, which the worker's race takes its weather from */
 const conditions = { ...DEFAULT_SESSION_CONDITIONS, weather };
-const OPPONENTS = 3;
+const OPPONENTS = process.argv.includes('--full-grid') ? 21 : 3;
 const SKILL = 80;
 const SEED = 4242;
 const RACE_S = 45;

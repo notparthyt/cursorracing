@@ -56,7 +56,7 @@ export const DEFAULT_RACE_SETUP: RaceSetup = {
 };
 
 export const RACE_LAP_OPTIONS = [3, 5, 10, 20] as const;
-export const RACE_OPPONENT_OPTIONS = [3, 5, 7, 9, 11, 15, 19, 22] as const;
+export const RACE_OPPONENT_OPTIONS = [3, 5, 7, 9, 11, 15, 19, 21] as const;
 export const MAX_RACE_OPPONENTS = 21;
 
 export const PLAYER_GRID_LABELS: Record<PlayerGridSlot, string> = {

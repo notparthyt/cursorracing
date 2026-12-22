@@ -47,6 +47,7 @@ import {
   createTrackSampleBuffer,
   evaluateSampleLateralHeightM,
   getActiveSurfaceTable,
+  getSpawnGridSlot,
   planCheckFor,
   racingLineFor,
   RWANDA_DRS_ZONES,
@@ -2712,8 +2713,7 @@ export class F12026CarSim implements SimulatorCar {
         this.resetVehicle(pose.x, pose.z, pose.yawRad, speed);
       }
     } else {
-      const grid = this.track.spawnGrid;
-      const slot = grid[Math.min(gridSlot, grid.length - 1)];
+      const slot = getSpawnGridSlot(this.track, gridSlot);
       if (slot) {
         this.progressHintS = this.poseHintS = slot.s;
         this.resetVehicle(slot.position[0], slot.position[2], slot.yawRad);
