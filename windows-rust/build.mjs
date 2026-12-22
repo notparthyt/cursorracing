@@ -1,0 +1,72 @@
+// Node streams the payload after linking. rustc only sees the small asset table.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { createReadStream, createWriteStream, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync, renameSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pipeline } from 'node:stream/promises';
+
+const root = resolve(process.argv[2] ?? 'artifacts/native-game');
+const dest = resolve(process.argv[3] ?? 'artifacts/CursorRacing-Rust.exe');
+if (!dest.endsWith('.exe')) throw Error('Expected .exe output');
+const work = mkdtempSync(join(tmpdir(), 'cr-rust-'));
+const read = path => readFileSync(join(root, path), 'utf8');
+const {api} = JSON.parse(read('network.json'));
+if (api && !/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*$/i.test(api)) throw Error('Invalid API');
+const connect = api ? new URL(api).origin + ' ' + new URL(api).origin.replace('https:', 'wss:') : '';
+const names = [];
+for (const entry of readdirSync(root, {recursive:true,withFileTypes:true})) {
+  if (entry.isSymbolicLink()) throw Error('Unexpected link');
+  if (entry.isDirectory()) continue;
+  const name = join(entry.parentPath,entry.name).slice(root.length+1).replaceAll('\\','/');
+  if (!entry.isFile() || !/^[A-Za-z0-9_/.-]+$/.test(name) || /(^|\/)\.|\.(map|tsx?|pem|key|pfx|jks|keystore)$/i.test(name))
+    throw Error('Unexpected asset ' + name);
+  names.push(name);
+}
+for (const file of ['play.html','CREDITS.md','LICENSE','LICENSE-F1-MIT','THIRD_PARTY_NOTICES.md',
+  ...JSON.parse(read('tracks/index.json')).flatMap(({id}) => [`tracks/${id}/track_data.json`,`tracks/${id}/${id}.glb`])]) {
+  if (!names.includes(file)) throw Error('Missing ' + file);
+}
+let size = 0;
+const table = [];
+const hashes = new Map();
+async function digest(name) {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(join(root,name))) hash.update(chunk);
+  return hash.digest('hex');
+}
+for (const name of names.sort()) {
+  const n = statSync(join(root,name)).size;
+  const hash = await digest(name);
+  hashes.set(name, hash);
+  table.push(`Asset { name:"${name}", start:${size}, size:${n}, etag:"${hash}" }`);
+  size += n;
+}
+const index = join(work, 'assets.rs');
+writeFileSync(index,`const PAYLOAD:u64=${size};
+const CONNECT:&str="${connect}";
+static FILES:&[Asset]=&[\n${table.join(',\n')}\n];\n`);
+const env = { ...process.env, CR_ASSET_INDEX: index };
+for (const key in env) if (/BATON/i.test(key)) delete env[key];
+function compile(file, flags) {
+  execFileSync(env.RUSTC || 'rustc', ['--edition=2021',join(import.meta.dirname,'main.rs'),...flags,'-o',file],
+    {stdio:'inherit',env,cwd:work});
+}
+const test = join(work,'checks.exe');
+compile(test,['--test']);
+execFileSync(test,[],{stdio:'inherit',env});
+const shell = join(work,'shell.exe');
+compile(shell,['-Copt-level=3','-Clto=fat','-Ccodegen-units=1','-Cpanic=abort','-Cstrip=symbols','-Ctarget-feature=+crt-static']);
+const pending = dest + '.partial-' + process.pid;
+await pipeline(createReadStream(shell), createWriteStream(pending, {flags:'wx'}));
+for (const name of names) {
+  const hash = createHash('sha256');
+  const input = createReadStream(join(root,name),{highWaterMark:512*1024});
+  input.on('data', chunk => hash.update(chunk));
+  await pipeline(input,createWriteStream(pending,{flags:'a'}));
+  if (hash.digest('hex') !== hashes.get(name)) throw Error('Changed during build: ' + name);
+}
+const total = statSync(pending).size;
+if (total !== statSync(shell).size + size) throw Error('Truncated package');
+renameSync(pending,dest);
+console.log({assets:names.length, shellBytes:total-size, payloadBytes:size, total, dest});
