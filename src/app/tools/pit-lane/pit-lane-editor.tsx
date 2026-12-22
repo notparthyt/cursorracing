@@ -79,6 +79,21 @@ interface RacingLineExport {
   points: { index: number; s: number; offsetM: number; widthM: number; center: WorldPoint; line: WorldPoint }[];
 }
 
+interface RacingLineUndo {
+  line: RacingLineKind;
+  offsetsM: number[];
+}
+
+interface RacingLineDrag {
+  pointerId: number;
+  sampleIndex: number;
+  line: RacingLineKind;
+  startOffsetsM: number[];
+  startPointerOffsetM: number;
+  previousUndo: RacingLineUndo | null;
+  moved: boolean;
+}
+
 interface PitLaneDraft {
   trackId: string;
   savedAt: number;
@@ -90,6 +105,7 @@ type WorldPoint = [number, number, number];
 
 const PIT_LANE_DRAFT_DB = "librecorsa-pit-lane-editor";
 const PIT_LANE_DRAFT_STORE = "drafts";
+const RACING_LINE_DRAG_RADIUS_M = 24;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -444,7 +460,8 @@ export default function PitLaneEditor() {
   const [racingLineKind, setRacingLineKind] = useState<RacingLineKind>("f1");
   const [selectedRacingLineIndex, setSelectedRacingLineIndex] = useState<number | null>(null);
   const [placingRacingLinePoint, setPlacingRacingLinePoint] = useState(false);
-  const racingLineUndoRef = useRef<{ sampleIndex: number; line: RacingLineKind; offsetM: number } | null>(null);
+  const racingLineUndoRef = useRef<RacingLineUndo | null>(null);
+  const racingLineDragRef = useRef<RacingLineDrag | null>(null);
   const [selectedBarrierIndex, setSelectedBarrierIndex] = useState<number | null>(null);
   const [selectedFloorBarrierIndex, setSelectedFloorBarrierIndex] = useState<number | null>(null);
   const [selectedModelBarrierName, setSelectedModelBarrierName] = useState<string | null>(null);
@@ -476,43 +493,57 @@ export default function PitLaneEditor() {
     ? Math.max(0, selectedRacingLineSample.w / 2 - 0.75)
     : 0;
 
-  const updateRacingLineOffset = useCallback((sampleIndex: number, requestedOffsetM: number, line = racingLineKind, recordUndo = true) => {
+  const applyRacingLineOffsets = useCallback((requestedOffsetsM: readonly number[], line = racingLineKind, recordUndo = true) => {
     const samples = trackData?.samples;
-    const target = samples?.[sampleIndex];
-    if (!samples || !target || !Number.isFinite(requestedOffsetM)) return;
-    const limit = Math.max(0, target.w / 2 - 0.75);
-    const offsetM = Math.max(-limit, Math.min(limit, requestedOffsetM));
-    const previousOffsetM = offsetForLine(target, line);
-    if (Math.abs(previousOffsetM - offsetM) < 0.0001) return;
-    if (recordUndo) racingLineUndoRef.current = { sampleIndex, line, offsetM: previousOffsetM };
+    if (!samples || requestedOffsetsM.length !== samples.length) return;
+    const previousOffsetsM = samples.map((sample) => offsetForLine(sample, line));
+    const nextOffsetsM = requestedOffsetsM.map((requestedOffsetM, index) => {
+      const sample = samples[index];
+      if (!Number.isFinite(requestedOffsetM)) return previousOffsetsM[index];
+      const limit = Math.max(0, sample.w / 2 - 0.75);
+      return Math.max(-limit, Math.min(limit, requestedOffsetM));
+    });
+    if (nextOffsetsM.every((offsetM, index) => Math.abs(offsetM - previousOffsetsM[index]) < 0.0001)) return;
+    if (recordUndo) racingLineUndoRef.current = { line, offsetsM: previousOffsetsM };
 
     const nextSamples = samples.map((sample) => ({ ...sample }));
     if (line === "gt3") {
       for (let index = 0; index < nextSamples.length; index++) {
         nextSamples[index].roGt3 ??= nextSamples[index].ro;
+        nextSamples[index].roGt3 = nextOffsetsM[index];
       }
-      nextSamples[sampleIndex].roGt3 = offsetM;
     } else if (line === "road") {
       for (let index = 0; index < nextSamples.length; index++) {
         nextSamples[index].roRoad ??= nextSamples[index].roGt3 ?? nextSamples[index].ro;
+        nextSamples[index].roRoad = nextOffsetsM[index];
       }
-      nextSamples[sampleIndex].roRoad = offsetM;
     } else {
-      nextSamples[sampleIndex].ro = offsetM;
-      const previous = samples[(sampleIndex - 1 + samples.length) % samples.length].p;
-      const next = samples[(sampleIndex + 1) % samples.length].p;
-      const dx = next[0] - previous[0];
-      const dz = next[2] - previous[2];
-      const length = Math.hypot(dx, dz) || 1;
-      const bank = nextSamples[sampleIndex].b ?? 0;
-      nextSamples[sampleIndex].r = [
-        target.p[0] - (dz / length) * offsetM,
-        target.p[1] - Math.tan(bank) * offsetM,
-        target.p[2] + (dx / length) * offsetM,
-      ];
+      for (let index = 0; index < nextSamples.length; index++) {
+        const sample = samples[index];
+        const previous = samples[(index - 1 + samples.length) % samples.length].p;
+        const next = samples[(index + 1) % samples.length].p;
+        const dx = next[0] - previous[0];
+        const dz = next[2] - previous[2];
+        const length = Math.hypot(dx, dz) || 1;
+        const offsetM = nextOffsetsM[index];
+        nextSamples[index].ro = offsetM;
+        if (Math.abs(offsetM - previousOffsetsM[index]) < 0.0001) continue;
+        nextSamples[index].r = [
+          sample.p[0] - (dz / length) * offsetM,
+          sample.p[1] - Math.tan(sample.b ?? 0) * offsetM,
+          sample.p[2] + (dx / length) * offsetM,
+        ];
+      }
     }
     setTrackData({ ...trackData, samples: nextSamples });
   }, [trackData, racingLineKind]);
+
+  const updateRacingLineOffset = useCallback((sampleIndex: number, requestedOffsetM: number, line = racingLineKind, recordUndo = true) => {
+    if (sampleIndex < 0 || sampleIndex >= racingLineSamples.length) return;
+    const offsetsM = racingLineSamples.map((sample) => offsetForLine(sample, line));
+    offsetsM[sampleIndex] = requestedOffsetM;
+    applyRacingLineOffsets(offsetsM, line, recordUndo);
+  }, [racingLineSamples, racingLineKind, applyRacingLineOffsets]);
 
   useEffect(() => {
     const container = viewportRef.current;
@@ -605,6 +636,7 @@ export default function PitLaneEditor() {
     setSelectedRacingLineIndex(null);
     setPlacingRacingLinePoint(false);
     racingLineUndoRef.current = null;
+    racingLineDragRef.current = null;
     setSelectedBarrierIndex(null);
     setSelectedFloorBarrierIndex(null);
     setSelectedModelBarrierName(null);
@@ -978,22 +1010,133 @@ export default function PitLaneEditor() {
     if (!renderer || !root) return;
     let downX = 0;
     let downY = 0;
-    const onDown = (event: PointerEvent) => {
-      downX = event.clientX;
-      downY = event.clientY;
-    };
-    const onUp = (event: PointerEvent) => {
-      if (event.button !== 0) return;
-      if (Math.hypot(event.clientX - downX, event.clientY - downY) > 4) return;
+    const originalCursor = renderer.style.cursor;
+    if (mode === "racing-line") renderer.style.cursor = racingLineDragRef.current ? "grabbing" : "grab";
+
+    const setPointerRay = (event: PointerEvent) => {
       const bounds = renderer.getBoundingClientRect();
       pointerRef.current.set(
         ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
         -((event.clientY - bounds.top) / bounds.height) * 2 + 1
       );
       const camera = cameraRef.current;
-      if (!camera) return;
+      if (!camera) return false;
+      raycasterRef.current.setFromCamera(pointerRef.current, camera);
+      return true;
+    };
+
+    const onDown = (event: PointerEvent) => {
+      downX = event.clientX;
+      downY = event.clientY;
+      if (event.button !== 0 || mode !== "racing-line" || placingRacingLinePoint || racingLineSamples.length < 2) return;
+      if (!setPointerRay(event)) return;
+      const overlayHits = overlayRef.current
+        ? raycasterRef.current.intersectObject(overlayRef.current, true)
+        : [];
+      const lineMarker = overlayHits.find((candidate) => Number.isInteger(candidate.object.userData.racingLineSampleIndex));
+      const markerIndex = lineMarker?.object.userData.racingLineSampleIndex;
+      const lineHit = overlayHits.find((candidate) => candidate.object.userData.racingLineOverlay === true);
+      if (!lineHit && typeof markerIndex !== "number") return;
+
+      const sampleIndex = typeof markerIndex === "number"
+        ? markerIndex
+        : nearestRacingLineSample(racingLineSamples, lineHit!.point);
+      const roadHit = raycasterRef.current.intersectObject(root, true).find((candidate) =>
+        candidate.object.userData.surface || /road|pit|track_collider/i.test(candidate.object.name)
+      );
+      const currentOffsetsM = racingLineSamples.map((sample) => offsetForLine(sample, racingLineKind));
+      const startPointerOffsetM = roadHit
+        ? offsetAtWorldPoint(racingLineSamples, sampleIndex, roadHit.point)
+        : currentOffsetsM[sampleIndex];
+      racingLineDragRef.current = {
+        pointerId: event.pointerId,
+        sampleIndex,
+        line: racingLineKind,
+        startOffsetsM: currentOffsetsM,
+        startPointerOffsetM,
+        previousUndo: racingLineUndoRef.current,
+        moved: false,
+      };
+      setSelectedRacingLineIndex(sampleIndex);
+      setError("");
+      renderer.style.cursor = "grabbing";
+      try {
+        renderer.setPointerCapture(event.pointerId);
+      } catch {
+        // The canvas can lose the pointer before capture on some browser/device combinations.
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+
+    const applyDragAtPointer = (event: PointerEvent) => {
+      const drag = racingLineDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId || !setPointerRay(event)) return false;
+      const roadHit = raycasterRef.current.intersectObject(root, true).find((candidate) =>
+        candidate.object.userData.surface || /road|pit|track_collider/i.test(candidate.object.name)
+      );
+      if (!roadHit) return true;
+
+      const pointerOffsetM = offsetAtWorldPoint(racingLineSamples, drag.sampleIndex, roadHit.point);
+      const deltaM = pointerOffsetM - drag.startPointerOffsetM;
+      if (Math.abs(deltaM) < 0.001) return true;
+
+      const finalSample = racingLineSamples[racingLineSamples.length - 1];
+      const firstSample = racingLineSamples[0];
+      const spacingM = racingLineSamples.length > 1
+        ? Math.abs(racingLineSamples[1].s - firstSample.s)
+        : 0;
+      const measuredLengthM = finalSample.s - firstSample.s + spacingM;
+      const trackLengthM = isFiniteNumber(trackData?.metadata.lengthMeters) && trackData.metadata.lengthMeters > 0
+        ? trackData.metadata.lengthMeters
+        : measuredLengthM;
+      const anchorS = racingLineSamples[drag.sampleIndex].s;
+      const nextOffsetsM = drag.startOffsetsM.map((offsetM, index) => {
+        const rawDistanceM = Math.abs(racingLineSamples[index].s - anchorS);
+        const distanceM = Math.min(rawDistanceM, Math.max(0, trackLengthM - rawDistanceM));
+        if (distanceM >= RACING_LINE_DRAG_RADIUS_M) return offsetM;
+        const influence = 0.5 + 0.5 * Math.cos(Math.PI * distanceM / RACING_LINE_DRAG_RADIUS_M);
+        return offsetM + deltaM * influence;
+      });
+      drag.moved = true;
+      racingLineUndoRef.current = { line: drag.line, offsetsM: drag.startOffsetsM };
+      applyRacingLineOffsets(nextOffsetsM, drag.line, false);
+      return true;
+    };
+
+    const finishDrag = (event: PointerEvent, cancelled = false) => {
+      const drag = racingLineDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return false;
+      if (!cancelled) applyDragAtPointer(event);
+      if (!drag.moved) racingLineUndoRef.current = drag.previousUndo;
+      racingLineDragRef.current = null;
+      renderer.style.cursor = mode === "racing-line" ? "grab" : originalCursor;
+      try {
+        if (renderer.hasPointerCapture(event.pointerId)) renderer.releasePointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture may already be released by the browser.
+      }
+      return true;
+    };
+
+    const onMove = (event: PointerEvent) => {
+      const drag = racingLineDragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      applyDragAtPointer(event);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+
+    const onUp = (event: PointerEvent) => {
+      if (finishDrag(event)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (event.button !== 0) return;
+      if (Math.hypot(event.clientX - downX, event.clientY - downY) > 4) return;
+      if (!setPointerRay(event)) return;
       const raycaster = raycasterRef.current;
-      raycaster.setFromCamera(pointerRef.current, camera);
       const overlay = overlayRef.current;
       if (overlay) {
         const overlayHits = raycaster.intersectObject(overlay, true);
@@ -1093,13 +1236,24 @@ export default function PitLaneEditor() {
       if (!hit) return;
       addWorldPoint([hit.point.x, hit.point.y, hit.point.z]);
     };
-    renderer.addEventListener("pointerdown", onDown);
-    renderer.addEventListener("pointerup", onUp);
-    return () => {
-      renderer.removeEventListener("pointerdown", onDown);
-      renderer.removeEventListener("pointerup", onUp);
+    const onCancel = (event: PointerEvent) => {
+      if (!finishDrag(event, true)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
     };
-  }, [addWorldPoint, trackData, mode, addingBarrier, addingFloorBarrier, trackId, busy, placingRacingLinePoint, racingLineSamples, selectedRacingLineIndex, updateRacingLineOffset]);
+
+    renderer.addEventListener("pointerdown", onDown, true);
+    renderer.addEventListener("pointermove", onMove, true);
+    renderer.addEventListener("pointerup", onUp, true);
+    renderer.addEventListener("pointercancel", onCancel, true);
+    return () => {
+      renderer.removeEventListener("pointerdown", onDown, true);
+      renderer.removeEventListener("pointermove", onMove, true);
+      renderer.removeEventListener("pointerup", onUp, true);
+      renderer.removeEventListener("pointercancel", onCancel, true);
+      renderer.style.cursor = originalCursor;
+    };
+  }, [addWorldPoint, applyRacingLineOffsets, trackData, mode, addingBarrier, addingFloorBarrier, trackId, busy, placingRacingLinePoint, racingLineSamples, selectedRacingLineIndex, racingLineKind, updateRacingLineOffset]);
 
   const updatePitLane = (field: "entryS" | "exitS" | "widthM", value: number) => {
     if (!trackData) return;
@@ -1251,7 +1405,7 @@ export default function PitLaneEditor() {
       const previous = racingLineUndoRef.current;
       if (!previous) return;
       racingLineUndoRef.current = null;
-      updateRacingLineOffset(previous.sampleIndex, previous.offsetM, previous.line, false);
+      applyRacingLineOffsets(previous.offsetsM, previous.line, false);
       return;
     }
     if (!trackData.pitLane) return;
@@ -1707,7 +1861,7 @@ export default function PitLaneEditor() {
         {error && <div style={{ ...styles.help, color: "#ff8585" }}>{error}</div>}
         {!error && <div style={styles.help}>
           {mode === "racing-line" ? <>
-            Gold is the selected line; white is the selected sample. Click the line or choose a point number, then edit its offset in metres (positive is right). Choose <b>Place selected point</b> to move it onto the road surface. <b>Export line JSON</b> makes a compact file you can send for review; <b>Download track JSON</b> applies the edit to the circuit data.
+            Gold is the selected line; white is the selected sample. Drag the line sideways to adjust it; nearby samples blend across about 24 m. Drag elsewhere to pan. You can also choose a point number and edit its offset in metres (positive is right), or use <b>Place selected point</b> to move it onto the road. <b>Export line JSON</b> makes a compact file you can send for review; <b>Download track JSON</b> applies the edit to the circuit data.
           </> : <>
             <b style={{ color: "#31e6ff" }}>Cyan</b> pit path · <b style={{ color: "#ffb347" }}>orange</b> selected waypoint · <b style={{ color: "#ffe45c" }}>yellow</b> stalls · <b style={{ color: "#ff3b49" }}>red</b> barriers · <b style={{ color: "#4bff83" }}>green</b> collision openings.
             Click a path dot to select it; each added point becomes the next continuation anchor, so successive points follow the newest dot. Edit the selected dot&apos;s X/Y/Z coordinates above, or choose <b>Append at end</b> to continue from the route end. In <b>Red barrier editor</b>, click a vertical segment or a red model barrier to select it. Edit authored endpoints/height/thickness, split or delete authored segments, or delete the selected model mesh. In <b>Red floor barrier editor</b>, select and resize a horizontal slab, split/delete it, or use <b>Add floor barrier</b> and two model clicks. Model barrier removals are saved in the track JSON and removed from the corresponding wall collision region. Drag with the left button to pan, hold the wheel button and drag to rotate, and scroll to zoom. Wall openings use two clicks. Enable <b>manual wall cuts only</b> before placing cuts to disable inferred wide openings. Export the JSON and replace that circuit&apos;s <code>track_data.json</code>.
