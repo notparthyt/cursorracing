@@ -2,7 +2,28 @@
 
 Audit date: 2026-12-20. This records local browser and physics checks in this checkout. The attached images were treated as evidence of the reported barriers and line placement, not as instructions.
 
-## Changes from this audit
+## Follow-up on 2026-12-22
+
+These findings supersede the initial results below. See [packaging and relay verification](CURSORRACING_NATIVE.md) for reproduction steps and deployment limitations.
+
+| Area | Reproduction and evidence | Result |
+| --- | --- | --- |
+| Nürburgring GP layout, P1 | Start a GP drive. The old 5,105 m route started away from the pits, entered a left bend first and took the short route. | Rebuilt the model and line from a guided route. All 20 grid slots now sit behind the line on the pit straight. Turn 1 is a right hairpin at about 466 m. The measured lap is 5,140.62 m. The old distance-based wall exceptions are removed. |
+| Nürburgring GP runoff, P1 | Accelerate without steering past the first braking zone. The old conversion extended the road slope beneath the grass. At x = 55 and 65, z = -10, the ground registered near 48 m. | Rebuilt the grass and gravel from the model. Added height and surface checks at 49.55 and 50.24 m respectively. This tests the runoff immediately beside the hairpin. The physics mesh has a finite outer boundary. |
+| Nürburgring runoff classification, P2 open | Run the packaged driving test with `--all --overshoot` on Medium and review the screenshot against the final telemetry samples. | After 10.5 seconds of throttle the cockpit stayed above ground at 211 km/h and track limits invalidated the lap as expected. The last sample at about s = 453 m, lateral = −30 m still reported grass over visible gravel. Grip on the complete runoff has not been validated. |
+| Nürburgring GP pit divider, P1 | Look to the right from the grid. The road polygons extend under the divider and the original guide overlapped the visible mesh by 0.11 m. The physics laps missed this. | The guide follows a measured line beside the divider and blends back into the bends. The regression casts rays at the model's concrete wall. Minimum clearance across 64 sections is now 3.06 m. |
+| Nürburgring GP racing line, P2 | Run the three-car command below at 0.95 grip. Original worst F1/LC26 errors were 3.87/3.33 m. | Final geometry returned F1 107.867 s / 0.69 m, LC26 108.442 s / 0.98 m, AMG GT3 130.267 s / 0.70 m, all with zero barrier hits and zero off-track frames. Rejected an alternative scanned kerb build with 3.13 m GT3 error. There is still no authored GP pit route or service boxes. |
+| Yas Marina pit exit, P1 | Re-run the pit-lane geometry verifier after the lower-deck fix. | The targeted Yas Marina verifier now passes. The remaining Spa pit-lane findings and other-track exceptions below have not been cleared by this result. |
+| Car texture memory | Run `node scripts/verify/browser-textures.mjs` with the local RB22 LOD1, five passes, Chrome WebGL 2 and RTX 3050. | Estimated uncompressed RGBA plus mip storage fell from 295.24 to 95.24 MiB at the 96 MiB budget. All 34 texture maps remained. Median preparation rose from 321 to 468 ms and upload wall time fell from 212 to 51 ms. These estimates are separate from total GPU memory usage. |
+| Two-player networking | Run the direct and live relay tests in the linked guide. | Two independent Chrome clients selected host/host directly and relay/relay with Baton forced. Both decoded binary vehicle telemetry in both directions. Local room-adapter test only. |
+
+```powershell
+node --import tsx scripts/verify/verify-nurburgring-gp-wall-clearance.ts
+node --import tsx scripts/ai/check-lines.ts --track nurburgring_gp_2016 --cars f12026-car,lc26,amg-gt3 --grip 0.95
+npm run verify -- pit-lanes yas_marina_2021
+```
+
+## Initial results on 2026-12-20
 
 | Finding | Severity | Evidence and reproduction | Result |
 | --- | --- | --- | --- |
@@ -49,4 +70,4 @@ $env:PIT_STOP_TRACK = 'yas_marina_2021'; npx tsx scripts/verify-pit-stops.ts
 npx tsx scripts/ai/check-lines.ts --track spa_fenryr_2025 --cars f12026-car,lc26,amg-gt3 --grip 0.95
 ```
 
-The full check-lines script still treats the Nürburgring >3 m tracking error as a failure even though the targeted wall regression is clean. `verify-pit-lanes.ts` remains red for Yas Marina and Spa for the listed asset findings. No mobile input, low-end device or package execution was covered.
+The initial pass left the Nürburgring line error and Yas Marina geometry failures open. The follow-up at the top records the reruns. The Spa pit lane, mobile input and low-end hardware still need separate coverage.
