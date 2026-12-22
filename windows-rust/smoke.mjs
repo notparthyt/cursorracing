@@ -32,6 +32,14 @@ try {
   assert.equal((await get("/play", { method: "POST" })).status, 405);
   assert.equal((await get("/play", { headers: { Origin: "https://other.invalid" } })).status, 403);
   assert.equal((await get("/api")).status, 404);
+  const stats = async () => (await get("/runtime/stats")).json();
+  const before = await stats();
+  const copies = await Promise.all(Array.from({length: 6}, async () => (await get("/tracks/index.json")).text()));
+  assert.ok(copies.every(copy => copy === readFileSync(join(stage, "tracks/index.json"), "utf8")));
+  const after = await stats();
+  assert.equal(after.hits - before.hits, 5);
+  assert.equal(after.misses - before.misses, 1);
+  assert.ok(after.reserved <= after.limit);
   const chunks = new Set(Array.from(play.matchAll(/src="(\/_next\/static\/[^"]+\.js)"/g), m => m[1]));
   assert.ok(chunks.size > 0, "no static scripts found");
   for (const path of chunks) {

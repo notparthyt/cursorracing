@@ -2145,6 +2145,20 @@ export class DriveSession {
     }
     /** WebGL: the shader programs the renderer has made so far (the loading's stages count them), null on WebGPU */
     const programCount = () => (renderer.info as unknown as { programs?: readonly unknown[] | null }).programs?.length ?? null;
+    const desktopStats = () => {
+      const { memory, render } = renderer.info;
+      window.dispatchEvent(new CustomEvent("cr:renderer", { detail: {
+        backend: onWebGPU ? "WebGPU" : "WebGL 2",
+        worker: Boolean(simWorker),
+        width: renderer.domElement.width,
+        height: renderer.domElement.height,
+        textures: memory.textures,
+        geometries: memory.geometries,
+        calls: render.calls,
+        ready: this.snapshot.assetsReady,
+      } }));
+    };
+    if (process.env.NEXT_PUBLIC_CURSORRACING_LOCAL === "1") window.addEventListener("cr:sample", desktopStats);
     // The GPU for the bug form, read now: after a context loss the browser may refuse to tell
     const gpuName = prepared ? prepared.gpuName : rendererName(renderer.getContext());
     noteRenderer(gpuName);
@@ -10123,6 +10137,7 @@ export class DriveSession {
     this.teardown = () => {
       endClipNow?.(false);
       disposed = true;
+      window.removeEventListener("cr:sample", desktopStats);
       // The sheet's uploader holds this session's renderer
       if (liveryTileUploader) releaseLiveryTileUploader(liveryTileUploader);
       // Its opponents' jobs waiting while the player drove go now (each skips: the session is gone); the renderer is

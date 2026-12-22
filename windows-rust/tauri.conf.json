@@ -1,0 +1,8 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CursorRacing",
+  "identifier": "com.notparthyt.cursorracing",
+  "app": { "windows": [] },
+  "plugins": { "updater": { "pubkey": "", "requireSignedVersion": true } },
+  "bundle": { "active": false, "icon": ["../public/favicon.ico"] }
+}

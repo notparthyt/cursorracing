@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-const root = resolve(process.argv[2] ?? 'artifacts/native-game');
-const dest = resolve(process.argv[3] ?? 'artifacts/CursorRacing-Rust.exe');
+const desktop = process.argv.includes('--desktop');
+const args = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+const root = resolve(args[0] ?? 'artifacts/native-game');
+const dest = resolve(args[1] ?? (desktop ? 'artifacts/CursorRacing.exe' : 'artifacts/CursorRacing-Rust.exe'));
 if (!dest.endsWith('.exe')) throw Error('Expected .exe output');
 const work = mkdtempSync(join(tmpdir(), 'cr-rust-'));
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -55,8 +57,18 @@ function compile(file, flags) {
 const test = join(work,'checks.exe');
 compile(test,['--test']);
 execFileSync(test,[],{stdio:'inherit',env});
-const shell = join(work,'shell.exe');
-compile(shell,['-Copt-level=3','-Clto=fat','-Ccodegen-units=1','-Cpanic=abort','-Cstrip=symbols','-Ctarget-feature=+crt-static']);
+let shell = join(work,'shell.exe');
+if (desktop) {
+  const cwd = import.meta.dirname;
+  const target = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
+  const profile = process.argv.includes('--dev') ? 'debug' : 'release';
+  const flags = ['--locked', '--target-dir', target];
+  if (profile === 'release') flags.push('--release');
+  execFileSync('cargo', ['build', ...flags], { cwd, env, stdio: 'inherit' });
+  shell = join(target, profile, 'CursorRacing.exe');
+} else {
+  compile(shell,['-Copt-level=3','-Clto=fat','-Ccodegen-units=1','-Cpanic=abort','-Cstrip=symbols','-Ctarget-feature=+crt-static']);
+}
 const pending = dest + '.partial-' + process.pid;
 await pipeline(createReadStream(shell), createWriteStream(pending, {flags:'wx'}));
 for (const name of names) {

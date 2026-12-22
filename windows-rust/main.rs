@@ -5,8 +5,13 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::net::{TcpListener, TcpStream};
 use std::os::windows::io::{AsRawHandle, AsRawSocket};
+#[cfg(not(feature = "desktop"))]
 use std::path::PathBuf;
+#[cfg(not(feature = "desktop"))]
 use std::process::Command;
+#[cfg(feature = "desktop")]
+mod desktop;
+mod cache;
 use std::thread;
 use std::time::Duration;
 
@@ -102,6 +107,12 @@ fn serve(mut stream: TcpStream, file: &mut File, base: u64) -> io::Result<()> {
         }
     }
     if !host { return empty(&mut stream, "403 Forbidden"); }
+    if path == "/runtime/stats" {
+        let body = cache::stats();
+        write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len())?;
+        if method == "GET" { stream.write_all(body.as_bytes())?; }
+        return Ok(());
+    }
     let Some(a) = asset(path) else { return empty(&mut stream, "404 Not Found"); };
     let etag = format!("\"{}\"",a.etag);
     if validator == Some(etag.as_str()) {
@@ -128,6 +139,10 @@ fn serve(mut stream: TcpStream, file: &mut File, base: u64) -> io::Result<()> {
         mime(a.name),end-start);
     stream.write_all(headers.as_bytes())?;
     if method == "HEAD" { return Ok(()); }
+    if range.is_none() && a.size < 65536 {
+        let bytes = cache::read(a, file, base)?;
+        return stream.write_all(&bytes);
+    }
     file.seek(SeekFrom::Start(base + a.start + start))?;
     let count = end-start;
     // Never pass zero (WinSock interprets that as the entire rest of the EXE).
@@ -145,6 +160,7 @@ fn serve(mut stream: TcpStream, file: &mut File, base: u64) -> io::Result<()> {
     Ok(())
 }
 
+#[cfg(not(feature = "desktop"))]
 fn launch() -> io::Result<()> {
     let data = PathBuf::from(env::var_os("LOCALAPPDATA").ok_or(io::ErrorKind::NotFound)?);
     for (vendor,browser) in [("Google\\Chrome","chrome"),("Microsoft\\Edge","msedge")] {
@@ -180,6 +196,9 @@ fn run() -> io::Result<()> {
         })?;
     }
     if env::args().any(|s| s == "--no-browser") { loop { thread::park(); } }
+    #[cfg(feature = "desktop")]
+    return desktop::launch();
+    #[cfg(not(feature = "desktop"))]
     launch()
 }
 
