@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl/react";
 import {
   SEASON_LENGTHS,
+  F1_2027_CALENDAR,
   lapsFor,
   roundsFor,
   seriesById,
@@ -403,7 +404,18 @@ const PreSeasonView: React.FC<{
                   </Badge>
                 ))}
               </div>
-              <div>
+              <div className="flex flex-wrap gap-2">
+                {series.id === "f1_championship" ? (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={<Icon name="race" />}
+                    disabled={F1_2027_CALENDAR.some((trackId) => !avail.calendar.includes(trackId) || trackLabel(trackId).lengthM < 3000)}
+                    onClick={() => onUpdateSeasonSettings({ length: "full", circuits: [...F1_2027_CALENDAR] })}
+                  >
+                    Apply F1 Season 2027
+                  </Button>
+                ) : null}
                 <Button variant="secondary" size="sm" icon={<Icon name="circuit" />} onClick={() => setPickerOpen(true)}>
                   {tx("pickCircuits")}
                 </Button>

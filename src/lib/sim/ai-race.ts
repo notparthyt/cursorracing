@@ -17,6 +17,7 @@ import type { TireCompound } from '@/types/f1';
 export interface RaceDriverLabel {
   code: string;
   color: string;
+  teamId?: string;
 }
 
 /** Recorded pose of one car in an AI race, for Flashback rewind */

@@ -7,6 +7,7 @@
  * back to its driver by code. A rival's code never equals the player's: each has a second one for that.
  */
 import type { AiDriverDef } from "@/lib/sim/ai-opponents";
+import { F1_TEAMS, f1TeamById, type F1TeamId } from "./f1-teams";
 
 export interface CareerRival {
   id: string;
@@ -18,6 +19,8 @@ export interface CareerRival {
   altCode: string;
   number: number;
   color: string;
+  /** The first 22 career rivals form eleven stable two-driver teams. */
+  teamId?: F1TeamId;
   /** 0..1: how quick they are against the rest of the field */
   rating: number;
   /** -1 waits for a clear gap ... +1 late lunges (ai-opponents.ts) */
@@ -99,7 +102,8 @@ export function makeRivals(seed: number): CareerRival[] {
       code,
       altCode: alt,
       number,
-      color: COLORS[Math.floor(rng() * COLORS.length)],
+      color: i < F1_TEAMS.length * 2 ? F1_TEAMS[Math.floor(i / 2)].teamColorHex : COLORS[Math.floor(rng() * COLORS.length)],
+      ...(i < F1_TEAMS.length * 2 ? { teamId: F1_TEAMS[Math.floor(i / 2)].id } : {}),
       rating: rng(),
       aggression: Math.round((rng() * 1.3 - 0.5) * 100) / 100,
       consistency: Math.round((rng() * 0.16 - 0.08) * 100) / 100,
@@ -116,13 +120,16 @@ export const rivalPace = (r: Pick<CareerRival, "rating">): number => Math.round(
 
 /** A rival as the AI field's driver: pace from the rating, in the band the field's own drivers run in */
 export function rivalAsDriver(r: CareerRival, playerCode: string): AiDriverDef {
+  const index = Number(r.id.slice(1));
+  const teamId = r.teamId ?? (Number.isInteger(index) && index >= 0 && index < F1_TEAMS.length * 2 ? F1_TEAMS[Math.floor(index / 2)].id : undefined);
   return {
     code: rivalCode(r, playerCode),
-    teamColorHex: r.color,
+    teamColorHex: f1TeamById(teamId)?.teamColorHex ?? r.color,
     pace: rivalPace(r),
     aggression: r.aggression,
     consistencyBias: r.consistency,
     name: `${r.first} ${r.last}`,
+    teamId,
   };
 }
 

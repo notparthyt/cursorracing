@@ -46,6 +46,7 @@ import {
 } from "@/lib/career/career-state";
 import { seriesById, type CareerContent } from "@/lib/career/ladder";
 import { rivalAsDriver, rivalCode } from "@/lib/career/rivals";
+import { f1TeamById } from "@/lib/career/f1-teams";
 import type { ShowContext, ShowDriver, ShowTestDay } from "@/lib/show/show-context";
 import { ReferenceLap } from "@/lib/sim/reference-lap";
 import { SHOW_CUE_MARKERS } from "@/lib/audio/music-catalog";
@@ -289,13 +290,16 @@ export function useCareerDrive(d: CareerDriveDeps) {
         aiGrid: "qualifying",
         damage: plan.damage,
         startMode: "standing",
-        aggression: "normal",
+        aggression: d.settingsRef.current.race.aggression,
         rulePreset: "auto",
         trackLimits: "auto",
         qualifying: plan.qualifying,
         pitStops: plan.pitStops,
       };
       const drivers = plan.drivers.map((x) => rivalAsDriver(run.rivals.find((r) => r.id === x.id)!, profile.code));
+      const careerDriver = run.f1TeamId
+        ? { ...profile, color: f1TeamById(run.f1TeamId)?.teamColorHex ?? profile.color, teamId: run.f1TeamId }
+        : profile;
       session.setRaceOverride({
         setup,
         skill: plan.aiSkill,
@@ -319,7 +323,7 @@ export function useCareerDrive(d: CareerDriveDeps) {
       if (plan.qualifying > 0) session.startQualifying(field, plan.qualifying);
       else {
         session.setRace({ kind: "ai", field });
-        startAiRace(field, setup, profile, undefined, d.settingsRef.current.autoGearbox);
+        startAiRace(field, setup, careerDriver, undefined, d.settingsRef.current.autoGearbox);
       }
       d.setLaunchHint(true);
     },

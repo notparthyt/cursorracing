@@ -38,16 +38,17 @@
     toggle();
     const times = [];
     let frame;
+    let peakSpeed = 0;
     function sample(time) {
       times.push(time);
+      // A launch can end in contact before the brake marker on a full grid.
+      peakSpeed = Math.max(peakSpeed, window.__lcSim.session.getTelemetry().speedKmh);
       frame = requestAnimationFrame(sample);
     }
     frame = requestAnimationFrame(sample);
-    let speed = 0;
     window.dispatchEvent(new KeyboardEvent("keydown", {code:"ArrowUp", key:"ArrowUp"}));
     setTimeout(() => {
       window.dispatchEvent(new KeyboardEvent("keyup", {code:"ArrowUp", key:"ArrowUp"}));
-      speed = Math.round(window.__lcSim.session.getTelemetry().speedKmh);
       window.dispatchEvent(new KeyboardEvent("keydown", {code:"ArrowDown", key:"ArrowDown"}));
     }, 5500);
     setTimeout(() => {
@@ -61,9 +62,10 @@
       const report = document.getElementById("cr-diagnostics")?.textContent || "";
       toggle();
       const cars = grid ? window.__lcSim.session.race.field.status().standings.length : 1;
-      const ok = cars === (grid ? 22 : 1) && speed > 25 && report.includes("Cache    ") && report.includes("textures") &&
+      const workerActive = !grid || report.includes("Simulation    worker");
+      const ok = workerActive && cars === (grid ? 22 : 1) && peakSpeed > 25 && report.includes("Cache    ") && report.includes("textures") &&
         report.includes("fps") && !document.getElementById("cr-diagnostics");
-      document.title = (ok && average > 0 ? "PASS " : "FAIL ") + cars + " cars " + ready + " ms " + speed +
+      document.title = (ok && average > 0 ? "PASS " : "FAIL ") + cars + " cars " + ready + " ms peak " + Math.round(peakSpeed) +
         " km/h | 12s avg " + average + " fps p95 " + p95?.toFixed(1) + " ms | latest " + report.replaceAll("\n", " | ");
     }, 12000);
   }, 150);

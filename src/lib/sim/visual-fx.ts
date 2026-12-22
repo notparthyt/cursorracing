@@ -1340,7 +1340,7 @@ export class SimVisualFxManager {
 
   /** The livery the peer picked, or the one its driver code gives (AI, older clients, a player on the default) */
   private liveryOf(peer: InterpolatedPeerState): LiveryConfig {
-    return chosenLiveryId(peer) !== null ? resolveLivery(peer.liveryId, peer.customLivery) : this.mapDriverToLivery(liveryCodeOf(peer));
+    return chosenLiveryId(peer) !== null ? resolveLivery(peer.liveryId, peer.customLivery) : liveryForDriverCode(liveryCodeOf(peer), peer.teamColorHex);
   }
 
   /** The car the peer reports (AI and older clients: the AMR, which is what F1Physics2026 models) */
@@ -2139,8 +2139,11 @@ function opponentSkin(vehicle: VehicleModelId | undefined, driverCode: string, a
 
 function rb22OpponentSkin(visualLiveryCode: string | undefined): PortedSkin | null {
   if (!visualLiveryCode?.startsWith('rb22:')) return null;
-  const id = visualLiveryCode.slice('rb22:'.length);
-  return portedSkinFor('hyper-rb22', carSkin('hyper-rb22', id));
+  const [id, rawNumber] = visualLiveryCode.slice('rb22:'.length).split(':');
+  if (id === 'cursor' || id === 'notparthyt') return { baseUrl: '', procedural: id };
+  const skin = portedSkinFor('hyper-rb22', carSkin('hyper-rb22', id));
+  const carNumber = Number(rawNumber);
+  return skin && Number.isInteger(carNumber) && carNumber >= 1 && carNumber <= 99 ? { ...skin, numberIndex: carNumber - 1 } : skin;
 }
 
 /** A room's AI driver's place in its roster (bot_1: 1), which picks its skin; null for any other car */

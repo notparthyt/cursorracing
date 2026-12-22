@@ -2147,9 +2147,10 @@ export class DriveSession {
     const programCount = () => (renderer.info as unknown as { programs?: readonly unknown[] | null }).programs?.length ?? null;
     const desktopStats = () => {
       const { memory, render } = renderer.info;
+      const field = aiFieldOf(raceNow());
       window.dispatchEvent(new CustomEvent("cr:renderer", { detail: {
         backend: onWebGPU ? "WebGPU" : "WebGL 2",
-        worker: Boolean(simWorker),
+        worker: field ? Boolean(field.worker && !field.worker.failed) : Boolean(simHost?.remote),
         width: renderer.domElement.width,
         height: renderer.domElement.height,
         textures: memory.textures,

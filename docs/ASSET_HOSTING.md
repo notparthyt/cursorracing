@@ -14,7 +14,17 @@ The hosted track models are Algarve/Portimao 2023, Buddh, COTA, Daytona's 24-hou
 Nürburgring GP 2016, Nürburgring Nordschleife, Shanghai, Qiddiya, Oschersleben, Red Bull Ring full, south and inner
 layouts, and Sachsenring full and short layouts. The asset site also serves the RB22 LOD models and AMG GT3 model.
 
+The additional 2027-season and user-requested circuits stay in this repository's Git LFS. The Pages build rewrites
+their generated track-data URLs to `media.githubusercontent.com` and removes those model copies from the game Pages
+artifact. The public media endpoint sends cross-origin resource headers for these LFS objects. This keeps the existing
+asset Pages site below its 1 GB artifact limit while the Windows package continues to bundle every local map. The
+served circuits are Abu Dhabi 2024, Bahrain, COTA Reboot, Hungaroring 2024, Interlagos VHE, Istanbul Park 2021,
+Jeddah Nukedrop 2024, Las Vegas F1 2024, Melbourne F1 2025, Melbourne GPK, Mexico City 2023, Miami 2023, Montreal
+GPK, Montreal F1 Alpha, Nürburgring 24h, Nürburgring Nordschleife FN, Silverstone 2024, Singapore GPK F1 2023,
+and Suzuka 2026.
+
 When a hosted model changes, copy the updated GLB into `site/` in the asset repository, commit and push it to `main`,
 and wait for the asset Pages workflow to deploy before publishing the game repository branch. Keep each filename stable.
-The asset site shares the `notparthyt.github.io` origin with the game, so the browser can fetch the models without a
-cross-origin request.
+The asset site shares the `notparthyt.github.io` origin with the game, so the browser can fetch its models without a
+cross-origin request. For models served from Git LFS, publish the source branch first, then the game branch so each
+referenced media URL resolves to its pushed LFS object.

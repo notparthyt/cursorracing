@@ -24,7 +24,7 @@ jobs:
       NEXT_PUBLIC_BUILD: ${{ github.sha }}
       NEXT_PUBLIC_ONLINE_API: ""
       NEXT_PUBLIC_HOSTED_CONTENT: "0"
-      NEXT_PUBLIC_TRACK_ALLOW: "algarve_portimao_2023,baku_f1_2022,buddh,cota,daytona,daytona_oval,interlagos_f1_2023,jeddah_f1_2024,las_vegas,lusail,madrid_2026,melbourne,mexico_city,monaco,monaco_asw_2022,monza_f1_2023,nurburgring_gp_2016,nurburgring_nordschleife,oschersleben,qiddiya,sachsenring,sachsenring_short,sepang_chq_2026,shanghai_blckbox_2021,silverstone_2024,singapore_2020,spa_fenryr_2025,spielberg,spielberg_inner,spielberg_south,yas_marina_2021,zandvoort_euroracers"
+      NEXT_PUBLIC_TRACK_ALLOW: "abu_dhabi_2024,algarve_portimao_2023,bahrain_2027,baku_f1_2022,buddh,cota,cota_reboot_gp,daytona,daytona_oval,hungaroring_2024,interlagos_f1_2023,interlagos_vhe,istanbul_park_2021,jeddah_f1_2024,jeddah_nukedrop_2024,las_vegas,las_vegas_f1_2024,lusail,madrid_2026,melbourne,melbourne_f1_2025,melbourne_gpk_2022,mexico_city,mexico_city_2023,miami_2023,monaco,monaco_asw_2022,monza_f1_2023,montreal_2022,montreal_f1_alpha_037,nurburgring_24h,nurburgring_gp_2016,nurburgring_nordschleife,nurburgring_nordschleife_fn,oschersleben,qiddiya,sachsenring,sachsenring_short,sepang_chq_2026,shanghai_blckbox_2021,silverstone_2024,silverstone_o21_2024,singapore_2020,singapore_f1_2023,spa_fenryr_2025,spielberg,spielberg_inner,spielberg_south,suzuka_2026,yas_marina_2021,zandvoort_euroracers"
       NEXT_PUBLIC_DEFAULT_TRACK_ID: "interlagos_f1_2023"
       NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1"
     permissions:
@@ -62,7 +62,7 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const ids = process.env.NEXT_PUBLIC_TRACK_ALLOW.split(",");
-            if (ids.length !== 32) throw new Error(`Expected 32 tracks, found ${ids.length}`);
+            if (ids.length !== 51) throw new Error(`Expected 51 tracks, found ${ids.length}`);
             for (const id of ids) {
               for (const file of [`public/tracks/${id}/${id}.glb`, `public/tracks/${id}/track_data.json`]) {
                 if (!fs.existsSync(file)) throw new Error(`Missing track asset: ${file}`);

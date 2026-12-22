@@ -103,6 +103,7 @@ export const RaceRules: React.FC<RaceRulesProps> = ({
     clean: tx("aggressionClean"),
     normal: tx("aggressionNormal"),
     hard: tx("aggressionHard"),
+    zero_fear: "More divebombs and switchbacks. AI follows flag and collision rules.",
   };
   const opponentOptions = OPPONENT_COUNTS.map((n) => ({ id: String(n), label: tx("opponents", { count: n }) }));
   // Pause with the switch at hand (not online, not on a hill climb): one row says whether there is a field and how big
@@ -297,7 +298,7 @@ export const RaceRules: React.FC<RaceRulesProps> = ({
           ) : null}
           <SettingRow label={tx("aiAggression")} hint={aggressionHint[setup.aggression]}>
             <Segmented<RaceAggression>
-              options={(["clean", "normal", "hard"] as const).map((id) => ({ id, label: RACE_AGGRESSION_LABELS[id] }))}
+              options={(["clean", "normal", "hard", "zero_fear"] as const).map((id) => ({ id, label: RACE_AGGRESSION_LABELS[id] }))}
               value={setup.aggression}
               onChange={(aggression) => onChange({ aggression })}
             />

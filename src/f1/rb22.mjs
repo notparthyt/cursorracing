@@ -509,7 +509,7 @@ function axleOf(corner) {
   return axis.normalize();
 }
 
-function createFrontSuspensionLinks(root, car, wheels) {
+function createFrontSuspensionLinks(root, car, wheels, matrixLinks) {
   const yAxis = new THREE.Vector3(0, 1, 0);
   const carToRoot = root.matrix.clone().invert();
   const configs = [
@@ -525,8 +525,7 @@ function createFrontSuspensionLinks(root, car, wheels) {
   const rods = configs.map(({ wheel, main, parts, side }) => {
     const mesh = root.getObjectByName(main);
     if (!mesh?.isMesh) throw new Error(`RB22 steering rod mesh ${main} was not found`);
-    const geometry = mesh.geometry.clone();
-    mesh.geometry = geometry;
+    const geometry = mesh.geometry;
     const position = geometry.attributes.position;
     geometry.computeBoundingBox();
     const innerX = side > 0 ? geometry.boundingBox.min.x : geometry.boundingBox.max.x;
@@ -553,12 +552,20 @@ function createFrontSuspensionLinks(root, car, wheels) {
     const components = [mesh, ...parts.map((name) => {
       const part = root.getObjectByName(name);
       if (!part?.isMesh) throw new Error(`RB22 steering rod part ${name} was not found`);
-      part.geometry = part.geometry.clone();
       return part;
     })].map((part) => {
+      if (matrixLinks) {
+        if (part.matrixAutoUpdate) part.updateMatrix();
+        part.matrixAutoUpdate = false;
+        return { part, rest: part.matrix.clone() };
+      }
+      part.geometry = part.geometry.clone();
       const attr = part.geometry.attributes.position;
       return { geometry: part.geometry, positions: new Float32Array(attr.array), attr };
     });
+    const restLength = outer.distanceTo(inner);
+    const transform = new THREE.Matrix4();
+    const translation = new THREE.Vector3();
     const targetHub = new THREE.Vector3();
     const targetOuter = new THREE.Vector3();
     const targetAxis = new THREE.Vector3();
@@ -573,7 +580,25 @@ function createFrontSuspensionLinks(root, car, wheels) {
       const length = delta.length();
       targetAxis.copy(delta).normalize();
       rotation.setFromUnitVectors(restAxis, targetAxis);
-      const stretch = length / outer.distanceTo(inner);
+      const stretch = length / restLength;
+      if (matrixLinks) {
+        // Rotate about the inner joint and stretch only along the rod. This is
+        // R + (stretch - 1) * targetAxis * restAxisᵀ, shared by all its pieces.
+        transform.makeRotationFromQuaternion(rotation);
+        for (let column = 0; column < 3; column++) {
+          const scale = (stretch - 1) * restAxis.getComponent(column);
+          transform.elements[column * 4] += targetAxis.x * scale;
+          transform.elements[column * 4 + 1] += targetAxis.y * scale;
+          transform.elements[column * 4 + 2] += targetAxis.z * scale;
+        }
+        translation.copy(inner).applyMatrix4(transform).negate().add(inner);
+        transform.setPosition(translation);
+        for (const { part, rest } of components) {
+          part.matrix.multiplyMatrices(rest, transform);
+          part.matrixWorldNeedsUpdate = true;
+        }
+        return;
+      }
       for (const { geometry: partGeometry, positions, attr } of components) {
         for (let i = 0; i < attr.count; i++) {
           point.fromArray(positions, i * 3).sub(inner);
@@ -837,6 +862,7 @@ function wheelDecals(map) {
 // livery: { paint, accent, helmet } hex colours and index (the car's place in the sponsor
 // rotation and its race number, index + 1). Without a DOM (node) the paint stays as modelled.
 export function buildRB22Car(template, config, {
+  matrixLinks = false,
   paint = 0x0e1626, accent = 0x39e0ae, helmet = 0x1e2a6e, index = 0, suitIndex = 0, originalLivery = false,
 } = {}) {
   const physical = o => new THREE.MeshPhysicalMaterial(o);
@@ -985,7 +1011,7 @@ export function buildRB22Car(template, config, {
     if (holder) { car.updateMatrixWorld(true); wheels[i].pivot.attach(holder); }
   }
   root.updateMatrix();
-  const updateSuspension = createFrontSuspensionLinks(root, car, wheels);
+  const updateSuspension = createFrontSuspensionLinks(root, car, wheels, matrixLinks);
   const drsFlap = root.getObjectByName('RearWing_flap') ?? new THREE.Group();
   const frontWingFlap = root.getObjectByName('FrontWings-Flap');
   const frontWingFlap2 = root.getObjectByName('FrontWings-Flap2');

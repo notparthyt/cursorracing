@@ -75,6 +75,33 @@ const AMERICAS_SHORT = ["vir_patriot", "watkins_glen_short", "riverside_short", 
 const EUROPE_SHORT = ["sachsenring_short", "spielberg_south", "oschersleben", "norisring", "grobnik", "sachsenring"];
 const ASIA_SHORT = ["rwanda_official_short", "okayama_piper", "barbagallo", "okayama", "chang"];
 const CURSORRACING_GT3_CALENDAR = ["cota", "silverstone_2024", "nurburgring_gp_2016"];
+/** The official 2027 calendar order; the F1 season selector can apply the complete list at once. */
+export const F1_2027_CALENDAR = [
+  "bahrain_2027",
+  "jeddah_nukedrop_2024",
+  "melbourne_f1_2025",
+  "suzuka_2026",
+  "shanghai_blckbox_2021",
+  "miami_2023",
+  "montreal_f1_alpha_037",
+  "monaco",
+  "algarve_portimao_2023",
+  "silverstone_o21_2024",
+  "spielberg",
+  "spa_fenryr_2025",
+  "hungaroring_2024",
+  "monza_f1_2023",
+  "madrid_2026",
+  "baku_f1_2022",
+  "istanbul_park_2021",
+  "singapore_2020",
+  "cota_reboot_gp",
+  "mexico_city_2023",
+  "interlagos_f1_2023",
+  "las_vegas_f1_2024",
+  "lusail",
+  "abu_dhabi_2024",
+] as const;
 /**
  * The Coupé Cup's calendars: the circuits where a whole grid of Sciroccos races without spins and wall hits piling up.
  * Headless races (`scripts/ai/race-ab.ts`: 7 AI cars and a stand-in, 3 laps, the drive plans the hosted circuits give
@@ -225,9 +252,9 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     discipline: "road",
     tier: 5,
     cars: ["lc26"],
-    calendar: ["rwanda_official", "spielberg", "istanbul_park", "monaco", "chang", "qiddiya", "watkins_glen", "sachsenring", "vir_grand_east", "okayama"],
+    calendar: F1_2027_CALENDAR,
     raceKm: 305,
-    grid: 12,
+    grid: 22,
     skill: 90,
     promoteTop: 3,
     stops: { medium: 1, long: 1, full: 1 },

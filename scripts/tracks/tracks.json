@@ -884,14 +884,27 @@
     "country": "Mexico",
     "city": "Mexico City",
     "baseAltitudeM": 2230,
-    "scale": 1.0,
-    "trace": [139],
+    "scale": 1,
+    "trace": [
+      139
+    ],
     "road": [],
-    "kerb": [7],
-    "notRoad": ["MI_Background_Asphalt", "MI_Background_AsphaltDark"],
-    "start": [-386.738, -329.644],
-    "ahead": [-398.592, -331.507],
-    "realLengthM": 4304.0,
+    "kerb": [
+      7
+    ],
+    "notRoad": [
+      "MI_Background_Asphalt",
+      "MI_Background_AsphaltDark"
+    ],
+    "start": [
+      -386.738,
+      -329.644
+    ],
+    "ahead": [
+      -398.592,
+      -331.507
+    ],
+    "realLengthM": 4304,
     "credit": {
       "title": "Mexico City Grand Prix Circuit",
       "author": "CursorRacing (AI-generated with code and Python GLB tools)",
@@ -909,15 +922,27 @@
     "country": "Qatar",
     "city": "Lusail",
     "baseAltitudeM": 10,
-    "scale": 1.0,
-    "trace": [63],
+    "scale": 1,
+    "trace": [
+      63
+    ],
     "road": [],
     "kerb": [],
-    "notRoad": ["runoff"],
-    "ignoreNodes": ["pitlane/asphalt"],
-    "start": [-406.492, 155.597],
-    "ahead": [-416.492, 155.597],
-    "realLengthM": 5419.0,
+    "notRoad": [
+      "runoff"
+    ],
+    "ignoreNodes": [
+      "pitlane/asphalt"
+    ],
+    "start": [
+      -406.492,
+      155.597
+    ],
+    "ahead": [
+      -416.492,
+      155.597
+    ],
+    "realLengthM": 5419,
     "defaultTimeOfDay": "night",
     "credit": {
       "title": "Lusail International Circuit",
@@ -936,15 +961,33 @@
     "country": "Australia",
     "city": "Melbourne",
     "baseAltitudeM": 0,
-    "scale": 1.0,
-    "trace": [311],
+    "scale": 1,
+    "trace": [
+      311
+    ],
     "road": [],
-    "kerb": [7, 8, 18],
-    "notRoad": ["GRASS", "RDRACEOFF_ROADA_WET"],
-    "ignoreNodes": ["scenery_000", "scenery_003"],
-    "start": [-120.913, 406.106],
-    "ahead": [-110.913, 406.106],
-    "realLengthM": 5278.0,
+    "kerb": [
+      7,
+      8,
+      18
+    ],
+    "notRoad": [
+      "GRASS",
+      "RDRACEOFF_ROADA_WET"
+    ],
+    "ignoreNodes": [
+      "scenery_000",
+      "scenery_003"
+    ],
+    "start": [
+      -120.913,
+      406.106
+    ],
+    "ahead": [
+      -110.913,
+      406.106
+    ],
+    "realLengthM": 5278,
     "credit": {
       "title": "Australian Grand Prix Circuit",
       "author": "CursorRacing (AI-generated with code and Python GLB tools)",
@@ -962,20 +1005,49 @@
     "country": "United States",
     "city": "Austin, Texas",
     "baseAltitudeM": 200,
-    "scale": 1.0,
-    "trace": [152],
-    "road": [],
-    "kerb": [64, 65],
-    "notRoad": ["Tarmac_Runoff", "Tarmac_Runoff_green", "Kerbs", "Kerb_sausage", "curb_orange"],
-    "start": [-611.439, 321.123],
-    "ahead": [-599.439, 321.123],
-    "waypoints": [
-      [-191.31, 593.44],
-      [-158.3, 276.0],
-      [943.2, -446.6],
-      [-648.3, 14.9]
+    "scale": 1,
+    "trace": [
+      152
     ],
-    "realLengthM": 5513.0,
+    "road": [],
+    "kerb": [
+      64,
+      65
+    ],
+    "notRoad": [
+      "Tarmac_Runoff",
+      "Tarmac_Runoff_green",
+      "Kerbs",
+      "Kerb_sausage",
+      "curb_orange"
+    ],
+    "start": [
+      -611.439,
+      321.123
+    ],
+    "ahead": [
+      -599.439,
+      321.123
+    ],
+    "waypoints": [
+      [
+        -191.31,
+        593.44
+      ],
+      [
+        -158.3,
+        276
+      ],
+      [
+        943.2,
+        -446.6
+      ],
+      [
+        -648.3,
+        14.9
+      ]
+    ],
+    "realLengthM": 5513,
     "credit": {
       "title": "Circuit of The Americas",
       "author": "CursorRacing (AI-generated with code and Python GLB tools)",
@@ -994,14 +1066,61 @@
     "city": "Silverstone, Northamptonshire",
     "baseAltitudeM": 150,
     "scale": 1.0071,
-    "trace": [55],
+    "trace": [
+      55
+    ],
     "road": [],
-    "kerb": [44, 56],
-    "notRoad": ["grass.001", "grass_NM.001", "sand_new.001", "sand-bordini.001", "top2.001", "top2_NM.001"],
-    "start": [0, -870],
-    "ahead": [10, -870],
-    "waypoints": [[300, 300], [0, 850], [-500, 450], [-300, 100], [0, 0], [360, -110], [-300, -650]],
-    "realLengthM": 5891.0,
+    "kerb": [
+      44,
+      56
+    ],
+    "notRoad": [
+      "grass.001",
+      "grass_NM.001",
+      "sand_new.001",
+      "sand-bordini.001",
+      "top2.001",
+      "top2_NM.001"
+    ],
+    "start": [
+      0,
+      -870
+    ],
+    "ahead": [
+      10,
+      -870
+    ],
+    "waypoints": [
+      [
+        300,
+        300
+      ],
+      [
+        0,
+        850
+      ],
+      [
+        -500,
+        450
+      ],
+      [
+        -300,
+        100
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        360,
+        -110
+      ],
+      [
+        -300,
+        -650
+      ]
+    ],
+    "realLengthM": 5891,
     "credit": {
       "title": "Silverstone Circuit 2024 layout",
       "author": "Dave Love SketchFab",
@@ -1021,12 +1140,20 @@
     "city": "Nürburg, Rhineland-Palatinate",
     "baseAltitudeM": 550,
     "scale": 1.0047,
-    "trace": [84],
+    "trace": [
+      84
+    ],
     "road": [],
     "kerb": [],
-    "start": [-502.35, 2371.1],
-    "ahead": [-512.4, 2371.1],
-    "realLengthM": 20832.0,
+    "start": [
+      -502.35,
+      2371.1
+    ],
+    "ahead": [
+      -512.4,
+      2371.1
+    ],
+    "realLengthM": 20832,
     "credit": {
       "title": "Nürburgring Nordschleife AI scan",
       "author": "Notparthyt (CursorRacing)",
@@ -1073,5 +1200,335 @@
       "licenseUrl": "https://www.overtake.gg/downloads/algarve_portimao_2023.64613/",
       "note": "Track by LuisB, with technical support credits to RMI, Mascot, leBluem, Fanapryde, Breathe and ChrisT86. Used with permission for non-commercial distribution."
     }
+  },
+  "melbourne_gpk_2022": {
+    "folder": "rmi_gpk_albertpark2022",
+    "name": "GPK Albert Park Kart Circuit",
+    "layout": "Kart Circuit",
+    "country": "Australia",
+    "city": "Albert Park Lake, Melbourne",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "GPK - Albert Park 2022",
+      "author": "converted by RMi for GPK",
+      "url": "https://www.assettoworld.com/track/gpk-albert-park-2022",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/gpk-albert-park-2022",
+      "note": "Used with permission."
+    }
+  },
+  "bahrain_2027": {
+    "folder": "fn_bahrain",
+    "name": "Bahrain International Circuit",
+    "layout": "F1 2026",
+    "country": "Bahrain",
+    "city": "Sakhir",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Bahrain International Circuit - F1 2026",
+      "author": "Fenryr",
+      "url": "https://www.assettoworld.com/track/bahrain",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/bahrain",
+      "note": "Used with permission."
+    }
+  },
+  "cota_reboot_gp": {
+    "folder": "acu_unitedstates",
+    "name": "Circuit of The Americas",
+    "layout": "Grand Prix",
+    "country": "United States",
+    "city": "Austin",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Circuit of The Americas - Grand Prix",
+      "author": "Reboot Team",
+      "url": "https://www.assettoworld.com/download",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/download",
+      "note": "Used with permission."
+    }
+  },
+  "montreal_2022": {
+    "folder": "rmi_gpk_montreal_2022",
+    "name": "GPK Montreal Kart Circuit",
+    "layout": "Short kart layout (scaled)",
+    "country": "Canada",
+    "city": "Montreal",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "GPK - Montreal 2022 : F1 2022",
+      "author": "Zuno Toto",
+      "url": "https://www.assettoworld.com/track/gpk-montreal-2022",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/gpk-montreal-2022",
+      "note": "Used with permission."
+    }
+  },
+  "hungaroring_2024": {
+    "folder": "rj_hungaroringacc",
+    "name": "Hungaroring ACC 2024",
+    "layout": "Full circuit",
+    "country": "Hungary",
+    "city": "Budapest",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Hungaroring ACC 2024",
+      "author": "racinjoe013",
+      "url": "http://assettoworld.com/track/hungaroring-acc-2024-1",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "http://assettoworld.com/track/hungaroring-acc-2024-1",
+      "note": "Used with permission."
+    }
+  },
+  "istanbul_park_2021": {
+    "folder": "rj_istanbul_park",
+    "name": "Istanbul Park 2021",
+    "layout": "GP Circuit",
+    "country": "Turkey",
+    "city": "Istanbul",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Istanbul Park 2021 - GP Circuit",
+      "author": "Enver Bozkaya (SRTR), ACU, OSRW & AC Reboot Team",
+      "url": "http://assettoworld.com/track/istanbul-park-2021-gp-circuit",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "http://assettoworld.com/track/istanbul-park-2021-gp-circuit",
+      "note": "Used with permission."
+    }
+  },
+  "nurburgring_24h": {
+    "folder": "fn_nurburgring",
+    "name": "Nürburgring",
+    "layout": "24H",
+    "country": "Germany",
+    "city": "Nurburg",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Nürburgring 24H",
+      "author": "Fenryr",
+      "url": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "note": "Used with permission."
+    }
+  },
+  "nurburgring_nordschleife_fn": {
+    "folder": "fn_nurburgring",
+    "name": "Nürburgring",
+    "layout": "Nordschleife",
+    "country": "Germany",
+    "city": "Nurburg",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Nordschleife",
+      "author": "Fenryr",
+      "url": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "note": "Used with permission."
+    }
+  },
+  "miami_2023": {
+    "folder": "miami_f1",
+    "name": "Miami International Autodrome",
+    "layout": "F1 2023",
+    "country": "United States",
+    "city": "Miami",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Miami International Autodrome",
+      "author": "Pyyer",
+      "url": "https://www.assettoworld.com/track/Miami",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/Miami",
+      "note": "Used with permission."
+    }
+  },
+  "suzuka_2026": {
+    "folder": "gt4_rt_suzuka",
+    "name": "Suzuka International Circuit GP - GT4",
+    "layout": "Full circuit",
+    "country": "Japan",
+    "city": "Suzuka, Mie Prefecture",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Suzuka International Circuit GP - GT4",
+      "author": "Reboot Team/GTSupreme",
+      "url": "https://www.patreon.com/gtsupreme",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.patreon.com/gtsupreme",
+      "note": "Used with permission."
+    }
+  },
+  "abu_dhabi_2024": {
+    "folder": "chq_abu_dhabi_2024",
+    "name": "Abu Dhabi 2024 CHQ",
+    "layout": "Full circuit",
+    "country": "United Arab Emirates",
+    "city": "Abu Dhabi",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Abu Dhabi 2024 CHQ",
+      "author": "CHiQuiFReaKy",
+      "url": "https://www.assettoworld.com/track/abu-dhabi-2024-chq",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/abu-dhabi-2024-chq",
+      "note": "Used with permission."
+    }
+  },
+  "interlagos_vhe": {
+    "folder": "vhe_interlagos",
+    "name": "Interlagos",
+    "layout": "GP",
+    "country": "Brazil",
+    "city": "São Paulo",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Interlagos - GP",
+      "author": "VheEth",
+      "url": "https://www.assettoworld.com/track/Interlagos",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/Interlagos",
+      "note": "Used with permission."
+    }
+  },
+  "silverstone_o21_2024": {
+    "folder": "ks_silverstone",
+    "name": "Silverstone",
+    "layout": "GP 2024",
+    "country": "United Kingdom",
+    "city": "Silverstone",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Silverstone GP 2024",
+      "author": "O21 Modelling",
+      "url": "https://www.overtake.gg/downloads/silverstone-circuit-2024.74333/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/silverstone-circuit-2024.74333/",
+      "note": "Used with permission."
+    }
+  },
+  "mexico_city_2023": {
+    "folder": "acu_mexico_2021",
+    "name": "MÉXICO",
+    "layout": "Mexico F1 2023",
+    "country": "Mexico",
+    "city": "Mexico City",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Mexico F1 2023",
+      "author": "Pyyer",
+      "url": "https://www.assettoworld.com/track/autodromo-hermanos-rodriguez-1",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/autodromo-hermanos-rodriguez-1",
+      "note": "Used with permission."
+    }
+  },
+  "melbourne_f1_2025": {
+    "folder": "rj_melbourne_2019",
+    "name": "Albert Park Grand Prix Circuit",
+    "layout": "F1 2025",
+    "country": "Australia",
+    "city": "Melbourne",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Albert Park - Melbourne F1 2025",
+      "author": "Pyyer",
+      "url": "https://www.patreon.com/pyyer/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/albert-park-melbourne-f1-2025",
+      "note": "Used with permission."
+    }
+  },
+  "montreal_f1_alpha_037": {
+    "folder": "montreal",
+    "name": "Circuit Gilles-Villeneuve",
+    "layout": "Grand Prix",
+    "country": "Canada",
+    "city": "Montreal",
+    "baseAltitudeM": 0,
+    "credit": {
+      "title": "Circuit Gilles-Villeneuve",
+      "author": "Unknown",
+      "url": null,
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/circuit-gilles-villeneuve-montr%C3%A9al-qu%C3%A9bec-canada.4439/",
+      "note": "Conversion and publication used with permission."
+    }
+  },
+  "singapore_f1_2023": {
+    "folder": "singapore_f1_2023",
+    "name": "Singapore GPK Circuit",
+    "layout": "F1 2023 skin — short layout",
+    "country": "Singapore",
+    "city": "Singapore",
+    "baseAltitudeM": 10,
+    "credit": {
+      "title": "AC GPK Singapore F1 2023",
+      "author": "Ofitus21, Nitro McClean, RMi; F1 2023 update by zuno toto",
+      "url": "https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/"
+    },
+    "type": "street",
+    "pitStopsAvailable": true,
+    "defaultTimeOfDay": "night",
+    "description": "A 1.57 km scaled GPK Singapore circuit carrying the F1 2023 update. This is not the full Marina Bay Grand Prix layout; the existing Singapore circuit remains available."
+  },
+  "jeddah_nukedrop_2024": {
+    "folder": "jeddah21",
+    "name": "Jeddah Corniche Circuit",
+    "layout": "Nukedrop F1 2024 archive",
+    "country": "Saudi Arabia",
+    "city": "Jeddah",
+    "baseAltitudeM": 5,
+    "credit": {
+      "title": "Jeddah Street Circuit — F1 2024 Night Race",
+      "author": "Nukedrop",
+      "url": "https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/",
+      "note": "Logo, UI and sections by Fanapryde."
+    },
+    "type": "street",
+    "defaultTimeOfDay": "night"
+  },
+  "las_vegas_f1_2024": {
+    "folder": "lasvegas23",
+    "name": "Las Vegas Strip Circuit",
+    "layout": "Grand Prix 2023/2024 update",
+    "country": "United States",
+    "city": "Las Vegas, Nevada",
+    "baseAltitudeM": 610,
+    "credit": {
+      "title": "F1 Las Vegas 2023 Grand Prix Layout",
+      "author": "Tyrone (Nukedrop)",
+      "url": "https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/",
+      "note": "UI by Fanapryde; helicopters by Mascot."
+    },
+    "type": "street",
+    "defaultTimeOfDay": "night"
   }
 }

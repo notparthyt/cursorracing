@@ -1,5 +1,6 @@
 // Produce one identical, network-independent racing export for the two local shells.
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -12,8 +13,20 @@ if (!circuits.includes(defaultTrack)) throw new Error("Missing default track");
 const api = process.env.CURSORRACING_ROOM_API?.replace(/\/+$/, "") || "";
 if (api && !/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*$/i.test(api)) throw new Error("Expected HTTPS room API");
 const stage = "artifacts/native-game";
+// Resolve identical skin maps before decoding. A changed atlas automatically
+// gets its own URL on the next export, even when its filename stays the same.
+const skinSources = new Map();
+const skinAliases = {};
+for (const name of tracked) {
+  if (!/^cars\/hyper-rb22\/skins\/[^/]+\/(paint|decals)\.png$/.test(name)) continue;
+  const digest = createHash("sha256").update(readFileSync(join("public", name))).digest("hex");
+  const source = skinSources.get(digest);
+  if (source) skinAliases["/" + name] = source;
+  else skinSources.set(digest, "/" + name);
+}
 const env = {
   ...process.env, NEXT_PUBLIC_TRACK_ALLOW: circuits.join(","), NEXT_PUBLIC_DEFAULT_TRACK_ID: defaultTrack,
+  NEXT_PUBLIC_RB22_SKIN_ALIASES: JSON.stringify(skinAliases),
   NEXT_PUBLIC_CURSORRACING_LOCAL: "1", NEXT_PUBLIC_ONLINE_API: api, NEXT_PUBLIC_HOSTED_CONTENT: "0",
   NEXT_PUBLIC_ONLINE_SOCKET_BASE: "", NEXT_PUBLIC_TURN_URLS: "", NEXT_PUBLIC_TURN_USERNAME: "", NEXT_PUBLIC_TURN_CREDENTIAL: "",
   NEXT_PUBLIC_PACKED_BANKS: [...tracked].filter(n => n.endsWith("/audio/manifest.json"))

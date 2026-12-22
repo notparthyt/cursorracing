@@ -14,7 +14,7 @@ export type PlayerGridSlot = 'back' | 'middle' | 'front' | 'random';
 export type AiGridOrder = 'pace' | 'qualifying' | 'reversed';
 export type RaceStartKind = 'standing' | 'rolling';
 /** How hard the field races: added to each driver's own temperament */
-export type RaceAggression = 'clean' | 'normal' | 'hard';
+export type RaceAggression = 'clean' | 'normal' | 'hard' | 'zero_fear';
 
 export interface RaceSetup {
   laps: number;
@@ -82,12 +82,13 @@ export const RACE_AGGRESSION_LABELS: Record<RaceAggression, string> = {
   get clean() { return t('game.raceSetup.aggressionClean'); },
   get normal() { return t('game.raceSetup.aggressionNormal'); },
   get hard() { return t('game.raceSetup.aggressionHard'); },
+  zero_fear: 'Zero Fear',
 };
 /**
  * Added to each driver's temperament (−1 waits for a clear gap and rarely defends … +1 late lunges, covers every
  * inside): clean racing gives more room and passes less, hard racing dives later and defends more
  */
-export const RACE_AGGRESSION_OFFSET: Record<RaceAggression, number> = { clean: -0.5, normal: 0, hard: 0.4 };
+export const RACE_AGGRESSION_OFFSET: Record<RaceAggression, number> = { clean: -0.5, normal: 0, hard: 0.4, zero_fear: 1 };
 
 const pick = <T extends string>(v: unknown, options: readonly T[], fallback: T): T =>
   typeof v === 'string' && (options as readonly string[]).includes(v) ? (v as T) : fallback;
@@ -107,7 +108,7 @@ export function parseRaceSetup(raw: unknown): RaceSetup {
     // Saved before the rules presets: a rolling start was a choice, a standing one the old default
     startMode: pick(r.startMode, ['auto', 'standing', 'rolling'] as const, r.start === 'rolling' ? 'rolling' : d.startMode),
     launch: pick(r.launch, RACE_START_MODES, d.launch),
-    aggression: pick(r.aggression, ['clean', 'normal', 'hard'] as const, d.aggression),
+    aggression: pick(r.aggression, ['clean', 'normal', 'hard', 'zero_fear'] as const, d.aggression),
     rulePreset: pick(r.rulePreset, ['auto', 'open_wheel', 'endurance_sprint'] as const, d.rulePreset),
     trackLimits: pick(r.trackLimits, ['auto', 'off'] as const, d.trackLimits),
     qualifying: (QUALIFYING_MINUTES as readonly unknown[]).includes(r.qualifying) ? (r.qualifying as QualifyingMinutes) : d.qualifying,
@@ -162,7 +163,7 @@ export function startAiRace(
 ): void {
   // Automatic gearbox forces auto-clutch on, so manual clutch starts are disabled when auto gearbox is active
   field.manualStart = standing && setup.launch === 'manual' && !autoGearbox;
-  field.playerDriver = driver ? { code: driver.code, color: driver.color } : null;
+  field.playerDriver = driver ? { code: driver.code, color: driver.color, ...(driver.teamId ? { teamId: driver.teamId } : {}) } : null;
   field.raceLaps = setup.laps;
   field.pitStopsRequired = Math.min(setup.pitStops ?? 0, Math.max(0, setup.laps - 2));
   field.gridOrder = setup.aiGrid;

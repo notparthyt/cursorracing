@@ -238,6 +238,10 @@ const RB22_SKINS: readonly CarSkin[] = [
   { id: "ferrari", name: "Ferrari", swatch: ["#e10600", "#f2f2f2", "#171717"], files: ["paint.png", "decals.png"] },
   { id: "haas", name: "Haas", swatch: ["#e7e8e8", "#d71920", "#202326"], files: ["paint.png", "decals.png"] },
   { id: "williams", name: "Williams", swatch: ["#005aff", "#f1f3f5", "#111820"], files: ["paint.png", "decals.png"] },
+  { id: "alpine", name: "BWT Alpine", swatch: ["#0755a5", "#ed65a5", "#f2f4f7"], procedural: "rb22-alpine" },
+  { id: "alphatauri", name: "AlphaTauri", swatch: ["#15243a", "#f1f2f3", "#c62335"], procedural: "rb22-alphatauri" },
+  { id: "alfa-romeo", name: "Alfa Romeo", swatch: ["#9f1d35", "#eeeeec", "#17191b"], procedural: "rb22-alfa-romeo" },
+  { id: "racing-bulls", name: "Racing Bulls", swatch: ["#17233f", "#87baff", "#e32962"], procedural: "rb22-racing-bulls" },
 ];
 
 /** The F1 2026 Prototype's own body (`public/cars/f12026/model/f12026.glb`), with the AM26's steering wheel */

@@ -25,6 +25,18 @@ test("RB22 AI liveries vary by race and count the player's team toward the two-c
   assert.equal(mclarenCounts.get("mclaren"), 2);
 });
 
+test("full RB22 grids seat 21 opponents without exceeding two cars per team", () => {
+  const drivers = aiDriversFor(21);
+  for (const player of ["red-bull", "audi", "williams"]) {
+    const skins = aiLiveryCodesFor(drivers, 42, player);
+    const grid = [player, ...skins];
+    assert.equal(grid.length, 22);
+    assert.equal(new Set(grid).size, 11);
+    for (const team of new Set(grid)) assert.equal(grid.filter(id => id === team).length, 2);
+    assert.deepEqual(skins, aiLiveryCodesFor(drivers, 42, player));
+  }
+});
+
 test("RB22 skin picker resolves factory paint and the installed team texture maps", () => {
   assert.equal(portedSkinFor("hyper-rb22", carSkin("hyper-rb22", "red-bull")), null);
   assert.deepEqual(portedSkinFor("hyper-rb22", carSkin("hyper-rb22", "mclaren")), {

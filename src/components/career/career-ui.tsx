@@ -209,7 +209,7 @@ export const RaceSettingsFields: React.FC<{
   onChange: (patch: Partial<RaceSettings>) => void;
 }> = ({ series, race, started, warnQualifyingOff, onChange }) => {
   const tx = useTranslations("menu.career");
-  const maxGrid = Math.min(12, series.grid);
+  const maxGrid = Math.min(series.id === "f1_championship" ? 22 : 12, series.grid);
   const stops = series.stops?.[race.raceLength] ?? 0;
 
   return (

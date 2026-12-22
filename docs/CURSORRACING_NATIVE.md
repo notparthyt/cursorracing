@@ -47,7 +47,7 @@ Local builds omit the feed. A release build needs a bumped Cargo package version
 
 ## What runs where
 
-Both builds include the static game, all 32 complete tracked circuit models with matching physics data, cars, liveries, local audio, shaders, fonts, artwork, and notices. The full catalog also references 35 circuits without local track data and models. Neither package downloads them. Hosted music and sound banks are absent. The packaged game skips unavailable bank probes and can use the local engine samples.
+Both builds include the static game, all 51 complete tracked circuit models with matching physics data, cars, liveries, local audio, shaders, fonts, artwork, and notices. The full catalog also references 35 circuits without local track data and models. Neither package downloads those hosted-only circuits. Hosted music and sound banks are absent. The packaged game skips unavailable bank probes and can use the local engine samples.
 
 **Windows browser host** (`CursorRacing-Rust.exe`) starts a dedicated Chrome or Edge app window with a separate local profile. Both Windows hosts bind `http://127.0.0.1:48731/play` before opening the window. Close the window to exit. Each worker reads from its own file cursor. Large responses use Windows TransmitFile. No unpacking or startup scan of 1.58 GB is needed. Large GLBs skip HTTP disk caching. Hashed scripts use immutable caching and other resources get content-based validators. The packaged game skips service worker precaching.
 
@@ -83,6 +83,7 @@ $env:RUSTC = 'E:/CursorRacing/tools/rust/bin/rustc.exe'
 $env:NODE_OPTIONS = '--max-old-space-size=8192'
 node scripts/site/build-cursorracing-local.mjs
 node windows-rust/build.mjs artifacts/native-game E:/CursorRacing/packages/CursorRacing-Rust.exe
+node windows-rust/build.mjs artifacts/native-game E:/CursorRacing/packages/CursorRacing-Desktop.exe --desktop
 node windows-rust/smoke.mjs artifacts/native-game E:/CursorRacing/packages/CursorRacing-Rust.exe
 node windows-rust/verify.mjs E:/CursorRacing/packages/CursorRacing-Rust.exe --all
 ./android-local/build.ps1 -Destination E:/CursorRacing/packages/CursorRacing-unsigned.apk
@@ -107,11 +108,12 @@ For asset delivery the earlier three-circuit Go test host served its first page 
 
 ## Release boundary
 
-Both packages matched the staged SHA-256 digests of all 349 game files. The Windows smoke test compared HTTP responses, including range checks on all 39 GLBs. Android verification read the APK entries directly. The stage contained neither the configured Baton project value nor the shared secret. These checks apply to the local builds below.
+The latest local desktop build staged 51 complete track/model pairs into a 382-file static game and embedded 387 payload assets. Its build step ran three Rust unit tests, all passing. No separate runtime smoke or performance run was made for this package. The executable is unsigned; the build cleared Baton, TURN and hosted-content credentials before bundling.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
+| CursorRacing-Desktop.exe | 2,387,509,196 | `8898F78CF0776F2F416833FBE7AD601B2BCA5B624DD4F2FCD068F499DE6E3DA6` |
 | CursorRacing-Rust.exe | 1,582,065,552 | `D405298FEC5FEF540110AE4D6C59D29E9BA83C7C92BE4529CD53F55E3E8CF765` |
 | CursorRacing-unsigned.apk | 1,559,412,574 | `C3430CF6C79B48F7A73F96191F3BBDDC91CF29C9AD7CF45CDD70D8393FF3CBA7` |
 
-Windows only serves indexed files over loopback. It rejects foreign hosts and origins, enforces cross-origin isolation and a restrictive content policy, limits requests and workers, and offers no general filesystem, shell command or update API. Embedded assets, JavaScript and shaders remain inspectable. Stripped symbols and missing source maps reduce incidental disclosure. Asset digest comparisons check packaging correctness, not publisher identity. Both local packages are unsigned. Windows locates the payload relative to EOF, so adding an Authenticode signature or any other trailer requires adjusting the offset scheme and retesting before signing. Do not append a signature to this build as-is. No credentials were created, no machine security settings changed, and no packages or commits were published.
+Windows only serves indexed files over loopback. It rejects foreign hosts and origins, enforces cross-origin isolation and a restrictive content policy, limits requests and workers, and offers no general filesystem, shell command or update API. Embedded assets, JavaScript and shaders remain inspectable. Stripped symbols and missing source maps reduce incidental disclosure. Asset digest comparisons check packaging correctness, not publisher identity. Both local packages are unsigned. Windows locates the payload relative to EOF, so adding an Authenticode signature or any other trailer requires adjusting the offset scheme and retesting before signing. Do not append a signature to this build as-is. The 1.58 GB Rust-host and Android rows are the previous recorded packages; the new 2.39 GB desktop package is the current output.

@@ -2,9 +2,13 @@
  * The AI drivers: codes, colours, pace and temperament. A table of its own so the lobby (room-ai-roster.ts) reads it
  * without the AI field and its physics.
  */
+import { F1_TEAMS } from "@/lib/career/f1-teams";
+
 export interface AiDriverDef {
   code: string;
   teamColorHex: string;
+  /** Career team identity; used for teammate tactics in F1. */
+  teamId?: string;
   /** Fraction of the car's limit the driver runs at (at the default skill level) */
   pace: number;
   /** Racecraft temperament: -1 waits for a clear gap and rarely defends ... +1 late lunges and covers every inside */
@@ -35,7 +39,7 @@ export const AI_RESERVE_DRIVERS: AiDriverDef[] = [
 ];
 
 // Fill the second seats only after all eleven teams are represented.
-const teamLeads = [...AI_DRIVERS, ...AI_RESERVE_DRIVERS];
+const teamLeads = [...AI_DRIVERS, ...AI_RESERVE_DRIVERS].map((driver, i) => ({ ...driver, teamId: F1_TEAMS[i].id }));
 const teammates = ['RIN', 'KAV', 'TAM', 'SEN', 'NEL', 'DAR', 'FEN', 'LUM', 'VAN', 'BAK'].map((code, i) => {
   const lead = teamLeads[i];
   return { ...lead, code, pace: lead.pace - 0.009, aggression: -(lead.aggression ?? 0) };

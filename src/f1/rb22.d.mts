@@ -56,6 +56,6 @@ export declare function loadRB22Template(source?: string): Promise<THREE.Group>;
 export declare function buildRB22Car(
   template: THREE.Group,
   config: { wheelbase: number; frontWeight: number; [key: string]: unknown },
-  options?: { paint?: number; accent?: number; helmet?: number; index?: number; suitIndex?: number; originalLivery?: boolean },
+  options?: { paint?: number; accent?: number; helmet?: number; index?: number; suitIndex?: number; originalLivery?: boolean; matrixLinks?: boolean },
 ): RB22Visual;
 export declare function prepareRB22Template(gltf: { scene: THREE.Group }): THREE.Group;

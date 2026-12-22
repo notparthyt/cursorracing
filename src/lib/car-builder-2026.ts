@@ -37,6 +37,8 @@ export interface PortedSkin {
   variant?: string;
   /** Procedural livery id painted onto the car's body paint material */
   procedural?: string;
+  /** Stable car number used by the RB22 procedural skin painter. */
+  numberIndex?: number;
   /** Painted 2048x2048 5-panel atlas image URL projected onto the car's body paint material (`ported-procedural-livery.ts`) */
   atlas?: string;
   /** Paint finish profile for an atlas livery (absent: "gloss") */

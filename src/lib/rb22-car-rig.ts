@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import {
   buildRB22Car,
+  createRB22LiveryMaps,
   prepareRB22Template,
   RB22_LOD1_OPTIMIZED_URL,
   RB22_LOD1_URL,
@@ -76,8 +77,17 @@ export function rb22ModelUrlForQuality(quality: RB22ModelQuality): string {
 
 const templateLoads = new Map<string, Promise<THREE.Group>>();
 const skinTextureCache = new Map<string, Promise<THREE.Texture>>();
+const skinAliases: Record<string, string> = JSON.parse(process.env.NEXT_PUBLIC_RB22_SKIN_ALIASES || "{}");
 
-function loadSkinTexture(url: string): Promise<THREE.Texture> {
+const RB22_PROCEDURAL_LIVERIES: Record<string, { teamLabel: string; paint: number; accent: number; secondary: number; index: number }> = {
+  "rb22-alpine": { teamLabel: "BWT ALPINE", paint: 0x0755a5, accent: 0xf2f4f7, secondary: 0xed65a5, index: 10 },
+  "rb22-alphatauri": { teamLabel: "ALPHATAURI", paint: 0x15243a, accent: 0xf1f2f3, secondary: 0xc62335, index: 11 },
+  "rb22-alfa-romeo": { teamLabel: "ALFA ROMEO", paint: 0x9f1d35, accent: 0xeeeeec, secondary: 0x17191b, index: 12 },
+  "rb22-racing-bulls": { teamLabel: "RACING BULLS", paint: 0x17233f, accent: 0x87baff, secondary: 0xe32962, index: 13 },
+};
+
+function loadSkinTexture(path: string): Promise<THREE.Texture> {
+  const url = skinAliases[path] ?? path;
   let texture = skinTextureCache.get(url);
   if (!texture) {
     texture = new THREE.TextureLoader().loadAsync(withBasePath(url)).then((loaded) => {
@@ -138,6 +148,7 @@ export function createRB22CarRig(
   let skin = initialSkin;
   let skinManaged = initialSkin != null;
   let skinRequest = 0;
+  let modelTemplate: THREE.Group | undefined;
   let compound: TireCompound = "medium";
   let visual: RB22GestureVisual | null = null;
   let wheelDisplay: SteeringWheelDisplay | null = null;
@@ -167,6 +178,17 @@ export function createRB22CarRig(
   const applySkin = async (next: PortedSkin | null): Promise<void> => {
     const request = ++skinRequest;
     if (!visual) return;
+    const generatedStyle = next?.procedural === "cursor"
+      ? { teamLabel: "Cursor", paint: 0x122236, accent: 0x39e0ae, secondary: 0xffce43, index: 8 }
+      : next?.procedural === "notparthyt"
+        ? { teamLabel: "notparthyt", paint: 0x682299, accent: 0xffce43, secondary: 0x39e0ae, index: 9 }
+        : next?.procedural ? RB22_PROCEDURAL_LIVERIES[next.procedural] : undefined;
+    if (modelTemplate && generatedStyle) {
+      const style = { ...generatedStyle, index: next?.numberIndex ?? generatedStyle.index };
+      visual.setCustomLivery(createRB22LiveryMaps(modelTemplate, style));
+      visual.setOriginalLivery(false);
+      return;
+    }
     if (next?.baseUrl && next.files?.includes("paint.png") && next.files.includes("decals.png")) {
       try {
         const [paint, decals] = await Promise.all([
@@ -192,10 +214,11 @@ export function createRB22CarRig(
   };
 
   const installVisual = (template: THREE.Group) => {
+    modelTemplate = template;
     const built = buildRB22Car(
       template,
       { wheelbase: chassis.wheelbase, frontWeight: chassis.frontWeightFraction },
-      { originalLivery: true }
+      { originalLivery: true, matrixLinks: assetTask === "opponents" }
     );
     built.group.name = "RB22_MODEL";
     modelOrientation.add(built.group);

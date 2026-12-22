@@ -24,28 +24,6 @@
     "quality": "original"
   },
   {
-    "id": "qiddiya",
-    "name": "Qiddiya Speed Park",
-    "layout": "Grand Prix layout",
-    "country": "Saudi Arabia",
-    "city": "Qiddiya, Riyadh",
-    "lengthM": 8179.47,
-    "turns": 19,
-    "direction": "anticlockwise",
-    "dataUrl": "/tracks/qiddiya/track_data.json",
-    "credit": {
-      "title": "Qiddiya Speed Park Track 2028 F1",
-      "author": "Maxim555 (circuit) & Zhenix (scenery)",
-      "url": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
-      "short": null,
-      "license": "Used with permission; non-commercial",
-      "licenseUrl": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
-      "note": "Circuit by Maxim555; scenery by Zhenix. Used with permission for non-commercial distribution."
-    },
-    "quality": "sim",
-    "defaultTimeOfDay": "night"
-  },
-  {
     "id": "valencia",
     "name": "Valencia Street Circuit",
     "layout": "Grand Prix layout",
@@ -64,6 +42,90 @@
       "licenseUrl": "https://www.overtake.gg/downloads/valencia-street-circuit-revival.60374/"
     },
     "type": "street",
+    "quality": "sim"
+  },
+  {
+    "id": "nurburgring_gp_2016",
+    "name": "Nürburgring Grand Prix",
+    "layout": "2016 Grand Prix",
+    "country": "Germany",
+    "city": "Nürburg, Rhineland-Palatinate",
+    "lengthM": 5140.62,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/nurburgring_gp_2016/track_data.json",
+    "credit": {
+      "title": "Nürburgring GP 2016 layout",
+      "author": "Dave Love (Tyler_Dave)",
+      "url": "https://sketchfab.com/3d-models/nurburgring-gp-2016-layout-5993aa0140764b4ea23bb285d23aa57e",
+      "short": null,
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "daytona",
+    "name": "Daytona International Speedway",
+    "layout": "24-hour road course",
+    "country": "United States",
+    "city": "Daytona Beach, Florida",
+    "lengthM": 5746.32,
+    "turns": 12,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/daytona/track_data.json",
+    "credit": {
+      "title": "Daytona Final Version",
+      "author": "JoaozinFilipin373",
+      "url": "https://www.overtake.gg/downloads/daytona.81385/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/daytona.81385/",
+      "note": "Used with permission for non-commercial distribution."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "daytona_oval",
+    "name": "Daytona International Speedway",
+    "layout": "Oval course",
+    "country": "United States",
+    "city": "Daytona Beach, Florida",
+    "lengthM": 3987.15,
+    "turns": 3,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/daytona_oval/track_data.json",
+    "credit": {
+      "title": "Daytona Final Version",
+      "author": "JoaozinFilipin373",
+      "url": "https://www.overtake.gg/downloads/daytona.81385/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/daytona.81385/",
+      "note": "Used with permission for non-commercial distribution."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "buddh",
+    "name": "Buddh International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "India",
+    "city": "Greater Noida, Uttar Pradesh",
+    "lengthM": 5163.92,
+    "turns": 17,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/buddh/track_data.json",
+    "credit": {
+      "title": "Buddh International Circuit",
+      "author": "AlfredoR",
+      "url": "https://www.overtake.gg/downloads/buddh-international-circuit.2806/",
+      "short": null,
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/downloads/buddh-international-circuit.2806/",
+      "note": "Used with permission for non-commercial distribution."
+    },
     "quality": "sim"
   },
   {
@@ -1284,27 +1346,28 @@
     "defaultTimeOfDay": "night"
   },
   {
-    "id": "nurburgring_gp_2016",
-    "name": "Nürburgring Grand Prix",
-    "layout": "2016 Grand Prix",
-    "country": "Germany",
-    "city": "Nürburg, Rhineland-Palatinate",
-    "lengthM": 5140.62,
-    "turns": 15,
-    "direction": "clockwise",
-    "dataUrl": "/tracks/nurburgring_gp_2016/track_data.json",
+    "id": "qiddiya",
+    "name": "Qiddiya Speed Park",
+    "layout": "Grand Prix layout",
+    "country": "Saudi Arabia",
+    "city": "Qiddiya, Riyadh",
+    "lengthM": 8179.47,
+    "turns": 19,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/qiddiya/track_data.json",
     "credit": {
-      "title": "Nürburgring GP 2016 layout",
-      "author": "Dave Love (Tyler_Dave)",
-      "url": "https://sketchfab.com/3d-models/nurburgring-gp-2016-layout-5993aa0140764b4ea23bb285d23aa57e",
+      "title": "Qiddiya Speed Park Track 2028 F1",
+      "author": "Maxim555 (circuit) & Zhenix (scenery)",
+      "url": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
       "short": null,
-      "license": "CC BY 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "note": "Converted from the model-only GLB; track physics, centerline and racing lines generated for CursorRacing."
+      "license": "Used with permission; non-commercial",
+      "licenseUrl": "https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/",
+      "note": "Circuit by Maxim555; scenery by Zhenix. Used with permission for non-commercial distribution."
     },
-    "quality": "sim"
+    "quality": "sim",
+    "defaultTimeOfDay": "night"
   },
-{
+  {
     "id": "algarve_portimao_2023",
     "name": "Autodromo Internacional do Algarve",
     "layout": "Grand Prix layout",
@@ -1324,71 +1387,410 @@
       "note": "Track by LuisB, with technical support credits to RMI, Mascot, leBluem, Fanapryde, Breathe and ChrisT86. Used with permission for non-commercial distribution."
     },
     "quality": "sim"
-  }
-,
-{
-    "id": "daytona",
-    "name": "Daytona International Speedway",
-    "layout": "24-hour road course",
-    "country": "United States",
-    "city": "Daytona Beach, Florida",
-    "lengthM": 5746.32,
+  },
+  {
+    "id": "melbourne_gpk_2022",
+    "name": "GPK Albert Park Kart Circuit",
+    "layout": "Kart Circuit",
+    "country": "Australia",
+    "city": "Albert Park Lake, Melbourne",
+    "lengthM": 1453.1,
     "turns": 12,
-    "direction": "anticlockwise",
-    "dataUrl": "/tracks/daytona/track_data.json",
+    "direction": "clockwise",
+    "dataUrl": "/tracks/melbourne_gpk_2022/track_data.json",
     "credit": {
-      "title": "Daytona Final Version",
-      "author": "JoaozinFilipin373",
-      "url": "https://www.overtake.gg/downloads/daytona.81385/",
+      "title": "GPK - Albert Park 2022",
+      "author": "converted by RMi for GPK",
+      "url": "https://www.assettoworld.com/track/gpk-albert-park-2022",
       "short": null,
-      "license": "Used with permission; non-commercial",
-      "licenseUrl": "https://www.overtake.gg/downloads/daytona.81385/",
-      "note": "Used with permission for non-commercial distribution."
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/gpk-albert-park-2022",
+      "note": "Used with permission."
     },
     "quality": "sim"
-  }
-,
-{
-    "id": "daytona_oval",
-    "name": "Daytona International Speedway",
-    "layout": "Oval course",
+  },
+  {
+    "id": "bahrain_2027",
+    "name": "Bahrain International Circuit",
+    "layout": "F1 2026",
+    "country": "Bahrain",
+    "city": "Sakhir",
+    "lengthM": 5380.01,
+    "turns": 13,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/bahrain_2027/track_data.json",
+    "credit": {
+      "title": "Bahrain International Circuit - F1 2026",
+      "author": "Fenryr",
+      "url": "https://www.assettoworld.com/track/bahrain",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/bahrain",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "cota_reboot_gp",
+    "name": "Circuit of The Americas",
+    "layout": "Grand Prix",
     "country": "United States",
-    "city": "Daytona Beach, Florida",
-    "lengthM": 3987.15,
-    "turns": 3,
+    "city": "Austin",
+    "lengthM": 5479.51,
+    "turns": 18,
     "direction": "anticlockwise",
-    "dataUrl": "/tracks/daytona_oval/track_data.json",
+    "dataUrl": "/tracks/cota_reboot_gp/track_data.json",
     "credit": {
-      "title": "Daytona Final Version",
-      "author": "JoaozinFilipin373",
-      "url": "https://www.overtake.gg/downloads/daytona.81385/",
+      "title": "Circuit of The Americas - Grand Prix",
+      "author": "Reboot Team",
+      "url": "https://www.assettoworld.com/download",
       "short": null,
-      "license": "Used with permission; non-commercial",
-      "licenseUrl": "https://www.overtake.gg/downloads/daytona.81385/",
-      "note": "Used with permission for non-commercial distribution."
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/download",
+      "note": "Used with permission."
     },
     "quality": "sim"
-  }
-,
-{
-    "id": "buddh",
-    "name": "Buddh International Circuit",
-    "layout": "Grand Prix layout",
-    "country": "India",
-    "city": "Greater Noida, Uttar Pradesh",
-    "lengthM": 5163.92,
+  },
+  {
+    "id": "montreal_2022",
+    "name": "GPK Montreal Kart Circuit",
+    "layout": "Short kart layout (scaled)",
+    "country": "Canada",
+    "city": "Montreal",
+    "lengthM": 1313.71,
+    "turns": 11,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/montreal_2022/track_data.json",
+    "credit": {
+      "title": "GPK - Montreal 2022 : F1 2022",
+      "author": "Zuno Toto",
+      "url": "https://www.assettoworld.com/track/gpk-montreal-2022",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/gpk-montreal-2022",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "hungaroring_2024",
+    "name": "Hungaroring ACC 2024",
+    "layout": "Full circuit",
+    "country": "Hungary",
+    "city": "Budapest",
+    "lengthM": 4378.38,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/hungaroring_2024/track_data.json",
+    "credit": {
+      "title": "Hungaroring ACC 2024",
+      "author": "racinjoe013",
+      "url": "http://assettoworld.com/track/hungaroring-acc-2024-1",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "http://assettoworld.com/track/hungaroring-acc-2024-1",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "istanbul_park_2021",
+    "name": "Istanbul Park 2021",
+    "layout": "GP Circuit",
+    "country": "Turkey",
+    "city": "Istanbul",
+    "lengthM": 5301.39,
+    "turns": 15,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/istanbul_park_2021/track_data.json",
+    "credit": {
+      "title": "Istanbul Park 2021 - GP Circuit",
+      "author": "Enver Bozkaya (SRTR), ACU, OSRW & AC Reboot Team",
+      "url": "http://assettoworld.com/track/istanbul-park-2021-gp-circuit",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "http://assettoworld.com/track/istanbul-park-2021-gp-circuit",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "nurburgring_24h",
+    "name": "Nürburgring",
+    "layout": "24H",
+    "country": "Germany",
+    "city": "Nurburg",
+    "lengthM": 25324.24,
+    "turns": 78,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/nurburgring_24h/track_data.json",
+    "credit": {
+      "title": "Nürburgring 24H",
+      "author": "Fenryr",
+      "url": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "nurburgring_nordschleife_fn",
+    "name": "Nürburgring",
+    "layout": "Nordschleife",
+    "country": "Germany",
+    "city": "Nurburg",
+    "lengthM": 20777.26,
+    "turns": 67,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/nurburgring_nordschleife_fn/track_data.json",
+    "credit": {
+      "title": "Nordschleife",
+      "author": "Fenryr",
+      "url": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/nuerburgring-24h",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "miami_2023",
+    "name": "Miami International Autodrome",
+    "layout": "F1 2023",
+    "country": "United States",
+    "city": "Miami",
+    "lengthM": 5402.98,
+    "turns": 15,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/miami_2023/track_data.json",
+    "credit": {
+      "title": "Miami International Autodrome",
+      "author": "Pyyer",
+      "url": "https://www.assettoworld.com/track/Miami",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/Miami",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "suzuka_2026",
+    "name": "Suzuka International Circuit GP - GT4",
+    "layout": "Full circuit",
+    "country": "Japan",
+    "city": "Suzuka, Mie Prefecture",
+    "lengthM": 5804.61,
     "turns": 17,
     "direction": "clockwise",
-    "dataUrl": "/tracks/buddh/track_data.json",
+    "dataUrl": "/tracks/suzuka_2026/track_data.json",
     "credit": {
-      "title": "Buddh International Circuit",
-      "author": "AlfredoR",
-      "url": "https://www.overtake.gg/downloads/buddh-international-circuit.2806/",
+      "title": "Suzuka International Circuit GP - GT4",
+      "author": "Reboot Team/GTSupreme",
+      "url": "https://www.patreon.com/gtsupreme",
       "short": null,
-      "license": "Used with permission; non-commercial",
-      "licenseUrl": "https://www.overtake.gg/downloads/buddh-international-circuit.2806/",
-      "note": "Used with permission for non-commercial distribution."
+      "license": "Used with permission",
+      "licenseUrl": "https://www.patreon.com/gtsupreme",
+      "note": "Used with permission."
     },
     "quality": "sim"
+  },
+  {
+    "id": "abu_dhabi_2024",
+    "name": "Abu Dhabi 2024 CHQ",
+    "layout": "Full circuit",
+    "country": "United Arab Emirates",
+    "city": "Abu Dhabi",
+    "lengthM": 5274.93,
+    "turns": 14,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/abu_dhabi_2024/track_data.json",
+    "credit": {
+      "title": "Abu Dhabi 2024 CHQ",
+      "author": "CHiQuiFReaKy",
+      "url": "https://www.assettoworld.com/track/abu-dhabi-2024-chq",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/abu-dhabi-2024-chq",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "interlagos_vhe",
+    "name": "Interlagos",
+    "layout": "GP",
+    "country": "Brazil",
+    "city": "São Paulo",
+    "lengthM": 4314.06,
+    "turns": 13,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/interlagos_vhe/track_data.json",
+    "credit": {
+      "title": "Interlagos - GP",
+      "author": "VheEth",
+      "url": "https://www.assettoworld.com/track/Interlagos",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/Interlagos",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "silverstone_o21_2024",
+    "name": "Silverstone",
+    "layout": "GP 2024",
+    "country": "United Kingdom",
+    "city": "Silverstone",
+    "lengthM": 5857.43,
+    "turns": 17,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/silverstone_o21_2024/track_data.json",
+    "credit": {
+      "title": "Silverstone GP 2024",
+      "author": "O21 Modelling",
+      "url": "https://www.overtake.gg/downloads/silverstone-circuit-2024.74333/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/silverstone-circuit-2024.74333/",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "mexico_city_2023",
+    "name": "MÉXICO",
+    "layout": "Mexico F1 2023",
+    "country": "Mexico",
+    "city": "Mexico City",
+    "lengthM": 4503.47,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/mexico_city_2023/track_data.json",
+    "credit": {
+      "title": "Mexico F1 2023",
+      "author": "Pyyer",
+      "url": "https://www.assettoworld.com/track/autodromo-hermanos-rodriguez-1",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/autodromo-hermanos-rodriguez-1",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "melbourne_f1_2025",
+    "name": "Albert Park Grand Prix Circuit",
+    "layout": "F1 2025",
+    "country": "Australia",
+    "city": "Melbourne",
+    "lengthM": 5265.58,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/melbourne_f1_2025/track_data.json",
+    "credit": {
+      "title": "Albert Park - Melbourne F1 2025",
+      "author": "Pyyer",
+      "url": "https://www.patreon.com/pyyer/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.assettoworld.com/track/albert-park-melbourne-f1-2025",
+      "note": "Used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "montreal_f1_alpha_037",
+    "name": "Circuit Gilles-Villeneuve",
+    "layout": "Grand Prix",
+    "country": "Canada",
+    "city": "Montreal",
+    "lengthM": 4364.37,
+    "turns": 13,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/montreal_f1_alpha_037/track_data.json",
+    "credit": {
+      "title": "Circuit Gilles-Villeneuve",
+      "author": "Unknown",
+      "url": null,
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/circuit-gilles-villeneuve-montr%C3%A9al-qu%C3%A9bec-canada.4439/",
+      "note": "Conversion and publication used with permission."
+    },
+    "quality": "sim"
+  },
+  {
+    "id": "singapore_f1_2023",
+    "name": "Singapore GPK Circuit",
+    "layout": "F1 2023 skin — short layout",
+    "country": "Singapore",
+    "city": "Singapore",
+    "lengthM": 1573.13,
+    "turns": 13,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/singapore_f1_2023/track_data.json",
+    "credit": {
+      "title": "AC GPK Singapore F1 2023",
+      "author": "Ofitus21, Nitro McClean, RMi; F1 2023 update by zuno toto",
+      "url": "https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/"
+    },
+    "type": "street",
+    "pitStopsAvailable": true,
+    "quality": "sim",
+    "defaultTimeOfDay": "night"
+  },
+  {
+    "id": "jeddah_nukedrop_2024",
+    "name": "Jeddah Corniche Circuit",
+    "layout": "Nukedrop F1 2024 archive",
+    "country": "Saudi Arabia",
+    "city": "Jeddah",
+    "lengthM": 6208.51,
+    "turns": 19,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/jeddah_nukedrop_2024/track_data.json",
+    "credit": {
+      "title": "Jeddah Street Circuit — F1 2024 Night Race",
+      "author": "Nukedrop",
+      "url": "https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/",
+      "note": "Logo, UI and sections by Fanapryde."
+    },
+    "type": "street",
+    "quality": "sim",
+    "defaultTimeOfDay": "night"
+  },
+  {
+    "id": "las_vegas_f1_2024",
+    "name": "Las Vegas Strip Circuit",
+    "layout": "Grand Prix 2023/2024 update",
+    "country": "United States",
+    "city": "Las Vegas, Nevada",
+    "lengthM": 6176.22,
+    "turns": 13,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/las_vegas_f1_2024/track_data.json",
+    "credit": {
+      "title": "F1 Las Vegas 2023 Grand Prix Layout",
+      "author": "Tyrone (Nukedrop)",
+      "url": "https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/",
+      "short": null,
+      "license": "Used with permission",
+      "licenseUrl": "https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/",
+      "note": "UI by Fanapryde; helicopters by Mascot."
+    },
+    "type": "street",
+    "quality": "sim",
+    "defaultTimeOfDay": "night"
   }
 ]

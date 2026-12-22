@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const OUT = path.join(ROOT, "out");
 const ASSET_BASE = "https://notparthyt.github.io/cursorracing-assets";
+const LFS_ASSET_BASE = "https://media.githubusercontent.com/media/notparthyt/cursorracing/performance/cursorracing-publication/public/tracks";
 const EXTERNAL_MODELS = [
   "algarve_portimao_2023",
   "buddh",
@@ -22,6 +23,27 @@ const EXTERNAL_MODELS = [
   "spielberg",
   "spielberg_inner",
   "spielberg_south",
+];
+const EXTERNAL_LFS_MODELS = [
+  "abu_dhabi_2024",
+  "bahrain_2027",
+  "cota_reboot_gp",
+  "hungaroring_2024",
+  "interlagos_vhe",
+  "istanbul_park_2021",
+  "jeddah_nukedrop_2024",
+  "las_vegas_f1_2024",
+  "melbourne_f1_2025",
+  "melbourne_gpk_2022",
+  "mexico_city_2023",
+  "miami_2023",
+  "montreal_2022",
+  "montreal_f1_alpha_037",
+  "nurburgring_24h",
+  "nurburgring_nordschleife_fn",
+  "silverstone_o21_2024",
+  "singapore_f1_2023",
+  "suzuka_2026",
 ];
 const EXTERNAL_CAR_MODELS = [
   "cars/hyper-rb22/model/redbull22.glb",
@@ -45,6 +67,23 @@ for (const id of EXTERNAL_MODELS) {
   writeFileSync(dataFile, `${JSON.stringify(data)}\n`);
   unlinkSync(modelFile);
   console.log(`${id}: model URL moved to ${ASSET_BASE}/${id}.glb`);
+}
+
+for (const id of EXTERNAL_LFS_MODELS) {
+  const trackDir = path.resolve(OUT, "tracks", id);
+  const dataFile = path.join(trackDir, "track_data.json");
+  const modelFile = path.join(trackDir, `${id}.glb`);
+  if (!trackDir.startsWith(`${path.resolve(OUT)}${path.sep}`)) throw new Error(`Refusing to edit outside the Pages output: ${trackDir}`);
+  if (!existsSync(dataFile) || !existsSync(modelFile)) throw new Error(`Missing Pages model or track data for ${id}`);
+
+  const data = JSON.parse(readFileSync(dataFile, "utf8"));
+  if (!data.metadata?.mesh || typeof data.metadata.mesh.url !== "string") {
+    throw new Error(`Track data has no metadata.mesh.url for ${id}`);
+  }
+  data.metadata.mesh.url = `${LFS_ASSET_BASE}/${id}/${id}.glb`;
+  writeFileSync(dataFile, `${JSON.stringify(data)}\n`);
+  unlinkSync(modelFile);
+  console.log(`${id}: model URL moved to GitHub LFS media`);
 }
 
 for (const relativePath of EXTERNAL_CAR_MODELS) {

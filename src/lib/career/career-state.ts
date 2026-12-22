@@ -44,6 +44,9 @@ import {
   seriesContent,
 } from "./ladder";
 import { careerRng, drawGrid, makeRivals, rivalCode, rivalPace, type CareerRival } from "./rivals";
+import { F1_TEAMS, type F1TeamId } from "./f1-teams";
+
+export { F1_TEAMS, type F1TeamId } from "./f1-teams";
 
 export const CAREER_STORAGE_KEY = "librecorsa.career";
 export const MAX_ATTEMPTS = 3;
@@ -196,15 +199,6 @@ export interface CareerRun {
   f1TeamOffers?: F1TeamId[];
 }
 
-export const F1_TEAMS = [
-  { id: "aurora", name: "Aurora GP" },
-  { id: "apex", name: "Apex Motorsport" },
-  { id: "northstar", name: "Northstar Racing" },
-  { id: "vertex", name: "Vertex GP" },
-  { id: "vanguard", name: "Vanguard Racing" },
-  { id: "solstice", name: "Solstice Motorsport" },
-] as const;
-export type F1TeamId = (typeof F1_TEAMS)[number]["id"];
 export const f1TeamName = (id: F1TeamId | undefined): string | null => F1_TEAMS.find((team) => team.id === id)?.name ?? null;
 
 export interface CareerSave {
@@ -476,28 +470,43 @@ function raceSettingsFor(series: CareerSeries, prev?: RaceSettings, prevSeries?:
   // its own (for the frame rate) runs this one as many short
   const short = prev && prevSeries ? Math.max(0, prevSeries.grid - prev.gridSize) : 0;
   const grid = prev && prevSeries?.id === series.id ? prev.gridSize : series.grid - short;
-  return { ...DEFAULT_RACE_SETTINGS, ...(prev ?? {}), gridSize: Math.max(4, Math.min(series.grid, grid, 12)) };
+  const cap = series.id === "f1_championship" ? 22 : 12;
+  return { ...DEFAULT_RACE_SETTINGS, ...(prev ?? {}), gridSize: Math.max(4, Math.min(series.grid, grid, cap)) };
 }
 
-/** A saved F1 year uses a seeded permutation, so a calendar cannot change between renders or loads. */
-function seededCalendar(calendar: readonly string[], seed: number): string[] {
-  const out = [...calendar];
+/** One rival from the player's own two-car team and two rivals from each other team. */
+function drawF1Grid(pool: readonly CareerRival[], playerTeam: F1TeamId | undefined, seed: number): string[] {
   const rng = careerRng(seed);
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
+  const selected: string[] = [];
+  for (const team of F1_TEAMS) {
+    const pair = pool.filter((r, i) => (r.teamId ?? (i < F1_TEAMS.length * 2 ? F1_TEAMS[Math.floor(i / 2)].id : undefined)) === team.id);
+    for (let i = pair.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [pair[i], pair[j]] = [pair[j], pair[i]];
+    }
+    selected.push(...pair.slice(0, team.id === playerTeam ? 1 : 2).map((r) => r.id));
   }
-  return out;
+  for (let i = selected.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [selected[i], selected[j]] = [selected[j], selected[i]];
+  }
+  return selected;
 }
 
 /** The first F1 team seat is determined by the driver's clean test lap against the field's promotion pace. */
 function f1TeamFromTest(bestMs: number, targetMs: number): F1TeamId {
   const ratio = bestMs / targetMs;
-  if (ratio <= 0.985) return "aurora";
-  if (ratio <= 1.0) return "apex";
-  if (ratio <= 1.025) return "northstar";
-  if (ratio <= 1.055) return "vertex";
-  return "vanguard";
+  if (ratio <= 0.96) return "aurora";
+  if (ratio <= 0.98) return "apex";
+  if (ratio <= 1.0) return "northstar";
+  if (ratio <= 1.015) return "vertex";
+  if (ratio <= 1.03) return "vanguard";
+  if (ratio <= 1.045) return "solstice";
+  if (ratio <= 1.06) return "meridian";
+  if (ratio <= 1.075) return "phoenix";
+  if (ratio <= 1.09) return "asterion";
+  if (ratio <= 1.11) return "carbon";
+  return "titan";
 }
 
 function f1OffersFor(run: CareerRun, place: number, year: number | undefined): F1TeamId[] {
@@ -524,14 +533,14 @@ export function newSeason(run: CareerRun, seriesId: string, content: CareerConte
   const used = new Set(run.raced ?? []);
   const carried = attempt > 1 && prev ? prev.grid : (prev?.carried ?? []);
   const gridSeed = run.seed ^ (run.history.length * 7919) ^ (attempt * 104729);
-  const grid = drawGrid(run.rivals, race.gridSize - 1, carried, used, gridSeed);
   const f1 = seriesId === "f1_championship";
+  const grid = f1
+    ? drawF1Grid(run.rivals, run.f1TeamId ?? F1_TEAMS[0].id, gridSeed)
+    : drawGrid(run.rivals, race.gridSize - 1, carried, used, gridSeed);
   const year = f1 ? 2027 + run.history.filter((r) => r.seriesId === seriesId && r.promoted).length : undefined;
   const seasonCalendar = f1 && attempt > 1 && prev?.calendar?.length
     ? [...prev.calendar]
-    : f1
-      ? seededCalendar(calendar, run.seed ^ (year! * 0x45d9f3b),)
-      : [...calendar];
+    : [...calendar];
   const circuits = prev && prev.seriesId === seriesId && (!f1 || attempt > 1)
     ? prev.settings.circuits.filter((c) => seasonCalendar.includes(c))
     : seasonCalendar.slice(0, n);
@@ -608,10 +617,14 @@ export function updateRaceSettings(run: CareerRun, patch: Partial<RaceSettings>)
   const series = seriesById(season.seriesId)!;
   const race = { ...season.race, ...patch };
   // The grid's size is part of the season once it is under way (its drivers are drawn)
-  race.gridSize = season.started ? season.race.gridSize : Math.max(4, Math.min(12, series.grid, Math.round(race.gridSize)));
+  const gridCap = series.id === "f1_championship" ? 22 : 12;
+  race.gridSize = season.started ? season.race.gridSize : Math.max(4, Math.min(gridCap, series.grid, Math.round(race.gridSize)));
   let grid = season.grid;
   if (!season.started && race.gridSize !== season.race.gridSize) {
-    grid = drawGrid(run.rivals, race.gridSize - 1, season.carried, new Set(run.raced ?? []), run.seed ^ (run.history.length * 7919) ^ (season.attempt * 104729));
+    const seed = run.seed ^ (run.history.length * 7919) ^ (season.attempt * 104729);
+    grid = season.seriesId === "f1_championship"
+      ? drawF1Grid(run.rivals, run.f1TeamId ?? F1_TEAMS[0].id, seed)
+      : drawGrid(run.rivals, race.gridSize - 1, season.carried, new Set(run.raced ?? []), seed);
   }
   return touch({ ...run, season: { ...season, race, grid } });
 }
@@ -718,10 +731,13 @@ export function recordTestDay(run: CareerRun, add: TestDayResult): CareerRun {
     merged.targetMs !== null
       ? f1TeamFromTest(merged.bestMs, merged.targetMs)
       : run.f1TeamId;
+  const grid = f1TeamId && season.seriesId === "f1_championship"
+    ? drawF1Grid(run.rivals, f1TeamId, run.seed ^ (run.history.length * 7919) ^ (season.attempt * 104729))
+    : season.grid;
   return touch({
     ...run,
     ...(f1TeamId ? { f1TeamId } : {}),
-    season: { ...season, tests: had ? tests.map((t) => (t === had ? merged : t)) : [...tests, merged] },
+    season: { ...season, grid, tests: had ? tests.map((t) => (t === had ? merged : t)) : [...tests, merged] },
   });
 }
 

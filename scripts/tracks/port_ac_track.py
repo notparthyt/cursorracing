@@ -2034,6 +2034,60 @@ AC_TRACKS = {
     },
 }
 
+# Keep these newly supplied layouts separate from the older variants in the registry. The Las Vegas and Jeddah
+# conversions reuse their track-specific geometry/material setup; Singapore uses the F1_2023 layout folder from the
+# combined GPK base and update archives.
+AC_TRACKS['las_vegas_f1_2024'] = {
+    **AC_TRACKS['las_vegas'],
+    'models_ini': 'models.ini',
+    'kn5_files': [],
+    'layout': 'Grand Prix 2023/2024 update',
+    'description': 'Las Vegas Strip Grand Prix layout from the supplied Nukedrop 2024 archive, with the revised 17-turn route and night lighting.',
+    'credit': {
+        **AC_TRACKS['las_vegas']['credit'],
+        'title': 'F1 Las Vegas 2023 Grand Prix Layout',
+        'author': 'Tyrone (Nukedrop)',
+        'url': 'https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/',
+        'license': 'Used with permission',
+        'licenseUrl': 'https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/',
+    },
+}
+AC_TRACKS['jeddah_nukedrop_2024'] = {
+    **AC_TRACKS['jeddah'],
+    'layout': 'Nukedrop F1 2024 archive',
+    'description': 'Jeddah Corniche night circuit from the supplied Nukedrop archive, retained as a separate version alongside the existing Jeddah event layout.',
+    'credit': {
+        **AC_TRACKS['jeddah']['credit'],
+        'title': 'Jeddah Street Circuit — F1 2024 Night Race',
+        'url': 'https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/',
+        'license': 'Used with permission',
+        'licenseUrl': 'https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/',
+    },
+}
+AC_TRACKS['singapore_f1_2023'] = {
+    'folder': 'singapore_f1_2023',
+    'layout_dir': 'F1_2023',
+    'models_ini': 'models_F1_2023.ini',
+    'name': 'Singapore GPK Circuit',
+    'layout': 'F1 2023 skin — short layout',
+    'country': 'Singapore',
+    'city': 'Singapore',
+    'type': 'street',
+    'defaultTimeOfDay': 'night',
+    'baseAltitudeM': 10,
+    'pitboxes': 30,
+    'pitStopsAvailable': True,
+    'description': 'A 1.57 km scaled GPK Singapore circuit carrying the F1 2023 update, built from the supplied AC GPK base and F1 2023 archives. This is not the full Marina Bay Grand Prix layout; the existing Singapore circuit remains available.',
+    'credit': {
+        'title': 'AC GPK Singapore F1 2023',
+        'author': 'Ofitus21, Nitro McClean, RMi; F1 2023 update by zuno toto',
+        'url': 'https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/',
+        'short': None,
+        'license': 'Used with permission',
+        'licenseUrl': 'https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/',
+    },
+}
+
 
 def log(*a):
     print(*a, flush=True)

@@ -8,6 +8,7 @@
  */
 import { steerAngleOf, wheelRpmOf } from './car-pose';
 import { AI_DRIVERS, aiRaceCodes, type AiDriverDef } from './ai-drivers';
+import { F1_TEAMS } from '@/lib/career/f1-teams';
 import { asFieldCar, RoomRemoteSim } from './room-remote-car';
 import * as THREE from 'three';
 import { F1Physics2026 } from '@/lib/f1-physics-2026';
@@ -697,26 +698,42 @@ const RB22_AI_SKINS = [
   'cadillac',
   'haas',
   'williams',
+  'alpine',
+  'alphatauri',
+  'alfa-romeo',
+  'racing-bulls',
 ] as const;
 const RB22_CORE_SKINS = ['red-bull', 'mclaren', 'mercedes', 'ferrari'] as const;
 
 /** Per-race RB22 team skins, capped at two cars per team including the player. */
 export function aiLiveryCodesFor(
-  drivers: readonly AiDriverDef[],
+  drivers: readonly Pick<AiDriverDef, 'teamId'>[],
   seed: number,
   playerSkinId?: string | null,
+  playerTeamId?: string,
 ): string[] {
   const random = seededRng((seed ^ 0x6d2b79f5) >>> 0);
   const counts = new Map<string, number>();
-  if (playerSkinId && RB22_AI_SKINS.includes(playerSkinId as (typeof RB22_AI_SKINS)[number])) {
-    counts.set(playerSkinId, 1);
-  }
-  const assignments: string[] = [];
-  for (const skin of RB22_CORE_SKINS) {
-    const needed = Math.max(0, 2 - (counts.get(skin) ?? 0));
-    for (let i = 0; i < needed && assignments.length < drivers.length; i++) {
-      assignments.push(skin);
+  const teamSkin = F1_TEAMS.find((team) => team.id === playerTeamId)?.rb22SkinId;
+  const reservedPlayerSkin = teamSkin ?? (playerSkinId && RB22_AI_SKINS.includes(playerSkinId as (typeof RB22_AI_SKINS)[number]) ? playerSkinId : undefined);
+  if (reservedPlayerSkin) counts.set(reservedPlayerSkin, 1);
+  const assignments: (string | null)[] = drivers.map(() => null);
+  for (const [i, driver] of drivers.entries()) {
+    const skin = F1_TEAMS.find((team) => team.id === driver.teamId)?.rb22SkinId;
+    if (skin && (counts.get(skin) ?? 0) < 2) {
+      assignments[i] = skin;
       counts.set(skin, (counts.get(skin) ?? 0) + 1);
+    }
+  }
+  if (!drivers.some((driver) => driver.teamId) && !playerTeamId) {
+    for (const skin of RB22_CORE_SKINS) {
+      const needed = Math.max(0, 2 - (counts.get(skin) ?? 0));
+      for (let i = 0; i < needed; i++) {
+        const open = assignments.indexOf(null);
+        if (open < 0) break;
+        assignments[open] = skin;
+        counts.set(skin, (counts.get(skin) ?? 0) + 1);
+      }
     }
   }
 
@@ -725,20 +742,26 @@ export function aiLiveryCodesFor(
     const j = Math.floor(random() * (i + 1));
     [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
   }
-  while (assignments.length < drivers.length) {
+  for (let i = 0; i < assignments.length; i++) {
+    if (assignments[i] !== null) continue;
     const available = remaining.filter((skin) => (counts.get(skin) ?? 0) < 2);
-    if (available.length === 0) {
-      throw new RangeError('RB22 team skins cannot cover this grid while keeping the two-car team limit');
+    if (!available.length) {
+      const extra = ['cursor', 'cursor', 'notparthyt', 'notparthyt'];
+      const extraIndex = i - assignments.findIndex((id) => id === null);
+      if (extraIndex >= extra.length) throw new RangeError('Grid exceeds RB22 team capacity');
+      assignments[i] = extra[extraIndex];
+      continue;
     }
     const skin = available[Math.floor(random() * available.length)];
-    assignments.push(skin);
+    assignments[i] = skin;
     counts.set(skin, (counts.get(skin) ?? 0) + 1);
   }
-  for (let i = assignments.length - 1; i > 0; i--) {
+  const resolved = assignments as string[];
+  for (let i = resolved.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
-    [assignments[i], assignments[j]] = [assignments[j], assignments[i]];
+    [resolved[i], resolved[j]] = [resolved[j], resolved[i]];
   }
-  return assignments;
+  return resolved;
 }
 
 export type { AiGridOrder, PlayerGridSlot } from '@/lib/sim/race-setup';
@@ -751,6 +774,7 @@ interface FieldCar {
   label: string;
   /** The colour the race shows (the player's own) */
   teamColorHex: string;
+  teamId?: string;
   isPlayer: boolean;
   sim: SimulatorCar;
   /** The AI car's physics (null for the player) */
@@ -1420,6 +1444,7 @@ export class AiOpponentField implements AiRace {
       sim.aiPaceScale = d.pace;
       tuning ??= new AiTrackTuning(track, resolveAiTuning({ classId: this.classId, vehicleId: sim.vehicleId, trackId: this.trackId }, library));
       const car = this.makeCar(`ai_${d.code}`, d.code, d.teamColorHex, sim, sim, d.pace);
+      car.teamId = d.teamId;
       car.aggression = clamp(d.aggression ?? 0, -1, 1);
       car.consistencyBias = clamp(d.consistencyBias ?? 0, -0.2, 0.2);
       car.displayName = d.name;
@@ -1553,6 +1578,11 @@ export class AiOpponentField implements AiRace {
   /** A driver's temperament in this race: its own, moved by the race setup's aggression */
   private aggressionOf(car: FieldCar): number {
     return clamp(car.aggression + this.aggressionAdd, -1, 1);
+  }
+
+  /** F1 teammates hold position against one another but still race the rest of the grid. */
+  private sameF1Team(a: FieldCar, b: FieldCar): boolean {
+    return this.classId === 'f1-2026' && Boolean(a.teamId && b.teamId && a.teamId === b.teamId);
   }
 
   /**
@@ -2081,13 +2111,14 @@ export class AiOpponentField implements AiRace {
     if (player) {
       player.label = player.peer.driverCode = this.playerDriver?.code || PLAYER_CODE;
       player.teamColorHex = player.peer.teamColorHex = this.playerDriver?.color || PLAYER_COLOR;
+      player.teamId = this.playerDriver?.teamId;
     }
     const ai = this.cars.filter((c) => !c.isPlayer);
     const codes = aiRaceCodes(ai.map((c) => c.code), player?.label ?? '');
     ai.forEach((c, i) => (c.label = c.peer.driverCode = codes[i]));
-    if (this.playerSkinId !== undefined) {
-      const skins = aiLiveryCodesFor(ai, this.seed + this.raceCount * 0x9e37, this.playerSkinId);
-      ai.forEach((c, i) => (c.peer.visualLiveryCode = `rb22:${skins[i]}`));
+    if (this.playerSkinId !== undefined || this.playerDriver?.teamId || this.classId === 'f1-2026') {
+      const skins = aiLiveryCodesFor(ai, this.seed + this.raceCount * 0x9e37, this.playerSkinId, this.playerDriver?.teamId);
+      ai.forEach((c, i) => (c.peer.visualLiveryCode = `rb22:${skins[i]}:${i + 2}`));
     } else {
       ai.forEach((c) => (c.peer.visualLiveryCode = undefined));
     }
@@ -2885,7 +2916,7 @@ export class AiOpponentField implements AiRace {
         // Closing in from behind, not yet alongside. Only a car that is closing: one sitting behind at our speed or
         // dropping back can't strike, and covering it spent the one move on nothing
         const closingOnMe = other.sim.vxMs - me.vxMs;
-        if (ds < -CAR_LEN_M && ds > -this.rc.defendLookM && closingOnMe > this.rc.defendClosingMs && -ds < attackerGap) {
+        if (!this.sameF1Team(car, other) && ds < -CAR_LEN_M && ds > -this.rc.defendLookM && closingOnMe > this.rc.defendClosingMs && -ds < attackerGap) {
           attacker = other;
           attackerGap = -ds;
         }
@@ -3000,6 +3031,7 @@ export class AiOpponentField implements AiRace {
         }
         if (aheadGap < reactGap) {
           const aLat = ahead.sim.lateralOffsetM;
+          const teammateAhead = !pilot && this.sameF1Team(car, ahead);
           // Its wake runs down its line: where it is off its own line, carried onto ours here. The line swings across the
           // road between two cars 15 m apart, and the raw offset pulled the follower off its line through a kink and
           // read as "out of the wake" when it wasn't, so it pulled out far too early and lost the tow
@@ -3017,6 +3049,7 @@ export class AiOpponentField implements AiRace {
           const outsideRoom = insideSign > 0 ? roomLeft : insideSign < 0 ? roomRight : Math.min(roomLeft, roomRight);
           if (
             !pilot &&
+            !teammateAhead &&
             !yellow &&
             !corridorNoPass &&
             !anyAlongside &&
@@ -3037,7 +3070,7 @@ export class AiOpponentField implements AiRace {
               aheadGapM: aheadGap,
               carLenM: CAR_LEN_M,
               skill: this.skillLevel,
-              switchbackBias: classStyle.switchbackBias,
+              switchbackBias: classStyle.switchbackBias * (this.aggressionAdd >= 0.9 ? 1.65 : 1),
             })
           ) {
             craft.switchbackTargetId = ahead.id;
@@ -3045,7 +3078,14 @@ export class AiOpponentField implements AiRace {
             craft.switchbackInsideSign = insideSign;
             craft.switchbackUntilS = (me.sMeters + distToCorner + 110) % L;
           }
-          if (craft.switchbackTargetId === ahead.id && craft.switchbackPhase !== null) {
+          if (teammateAhead) {
+            craft.switchbackTargetId = null;
+            craft.switchbackPhase = null;
+            craft.passTargetId = null;
+            craft.passSide = 0;
+            craft.commitSide = 0;
+            speedCap = Math.min(speedCap, followCapMs(ahead.sim, aheadGap - CAR_LEN_M, this.rc, this.followStopDecelMs2, this.dryFollowStopDecelMs2, this.followTowLossMs2));
+          } else if (craft.switchbackTargetId === ahead.id && craft.switchbackPhase !== null) {
             const sb = switchbackTarget({
               phase: craft.switchbackPhase,
               insideSign: craft.switchbackInsideSign,
