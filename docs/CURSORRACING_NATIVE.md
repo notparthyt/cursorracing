@@ -1,10 +1,55 @@
 # CursorRacing local packages and multiplayer
 
+## Embedded Windows desktop
+
+Open `CursorRacing-Desktop.exe` on Windows x64 with WebView2 installed. Close any other CursorRacing host using port 48731 first. The WebView2 profile is separate from the Chrome and Edge app profiles. Press F9 to toggle frame intervals, drawing size, renderer resource counts, simulation placement and Rust cache counters. The frame rate measures animation callbacks. Renderer counters describe the most recent render and the cache reports reserved bytes. Neither measures total GPU memory.
+
+The Tauri 2 window loads the existing Next.js static export through the Rust server below. Only the game origin can navigate the main window. No frontend shell or filesystem permissions are required. The server serves a read-only `/runtime/stats` endpoint and shares full reads below 64 KiB through a 4 MiB LRU. Eviction releases the cache reference while active responses retain their bytes. Range requests and large assets bypass it. Three.js retains ownership of scene resources. The game uses its existing simulation worker, WebGL 2 and Ultra WebGPU path with renderer recovery. Launch with `--webgl` to force WebGL.
+
+Use the rebuild environment below plus Cargo on PATH. These commands use the project-local toolchain on E. The final packaging step appends the assets, so run the packaged executable for development too. Add `--dev` to the desktop build for a debug shell.
+
+```powershell
+. E:/CursorRacing/env.ps1
+$env:Path = "E:/CursorRacing/tools/rust/bin;$env:Path"
+$env:CARGO_HOME = 'E:/CursorRacing/cache/cargo'
+$env:CARGO_TARGET_DIR = 'E:/CursorRacing/cache/desktop'
+$env:NODE_OPTIONS = '--max-old-space-size=8192'
+node scripts/site/build-cursorracing-local.mjs
+node windows-rust/build.mjs artifacts/native-game E:/CursorRacing/packages/CursorRacing-Desktop.exe --desktop
+node windows-rust/smoke.mjs artifacts/native-game E:/CursorRacing/packages/CursorRacing-Desktop.exe
+./windows-rust/verify-desktop.ps1 E:/CursorRacing/packages/CursorRacing-Desktop.exe
+./windows-rust/verify-desktop.ps1 E:/CursorRacing/packages/CursorRacing-Desktop.exe -FullGrid
+./windows-rust/verify-desktop.ps1 E:/CursorRacing/packages/CursorRacing-Desktop.exe -Ultra
+node_modules/.bin/tsx.cmd scripts/verify/verify-worker-race.ts silverstone_2024 amg-gt3 clear --full-grid
+```
+
+The desktop tests use temporary WebView2 profiles. The full grid test enters Race AI on Silverstone with 21 opponents. The worker test separately compares a 45-second simulated race against the main-thread implementation.
+
+### Desktop verification on 2026-12-22
+
+The unsigned local desktop build was 1,593,845,586 bytes, SHA-256 `93834A9615CFA0418F06953A1F33BA422987B27CC23113F7A8B7BC52DDBC60FB`. The running server matched all 349 staged file digests and served ranges for 39 models. The concurrency check saw one miss and five hits for six requests to the circuit index. The desktop driving runs recorded zero small-file cache hits during initial loading.
+
+The same Chrome harness (`verify.mjs --all`) ran Medium Nürburgring GP practice at 1280×720 against both packages. The original Rust host reached Drive in 21.0 seconds and the desktop package in server-only mode took 22.9 seconds. Both averaged 73 FPS with 13.4 ms p95 frame intervals. Each reported zero page errors.
+
+Each embedded sample covered 12 seconds of acceleration, braking and coasting on the RTX 3050. Times start at page navigation. The race time includes the grid sequence through lights out. These are short samples with a fresh profile and automatic quality disabled.
+
+| Session | Drawing size | Backend | Start | Average FPS | p95 interval |
+| --- | --- | --- | ---: | ---: | ---: |
+| Nürburgring GP solo Medium | 1280×720 | WebGL 2 | 24.1 s | 70 | 13.4 ms |
+| Nürburgring GP solo Ultra | 1280×720 | WebGPU | 57.2 s | 61 | 26.7 ms |
+| Silverstone Medium, 22 cars | 1920×1080 | WebGL 2 | 27.9 s | 20 | 93.3 ms |
+
+The 1080p grid fell short of 120 FPS. A separate Silverstone GT3 worker test matched the main-thread race report over 45 simulated seconds with 21 opponents. The Nürburgring GP GT3 check failed its validated-plan prerequisite. Its local metadata lacks that approval. This build uses the existing renderer and session resource lifecycles. Long-session memory growth and GPU recovery still need dedicated runs.
+
+### Update configuration
+
+Local builds omit the feed. A release build needs a bumped Cargo package version, a build-time `CR_UPDATE_URL` pointing to a Tauri HTTPS update manifest and `CR_UPDATE_PUBLIC_KEY` containing the corresponding public verification key. Supply a Tauri updater-compatible Windows installer containing the packed game, with a version-bound signature and HTTPS download URL. Keep signing material on the release service. Rust checks in the background, asks before installation and uses the updater plugin to verify the download. The external feed, installer, signature verification against a real release and upgrade path still need release testing. The EOF restriction below applies to the inner executable.
+
 ## What runs where
 
 Both builds include the static game, all 32 complete tracked circuit models with matching physics data, cars, liveries, local audio, shaders, fonts, artwork, and notices. The full catalog also references 35 circuits without local track data and models. Neither package downloads them. Hosted music and sound banks are absent. The packaged game skips unavailable bank probes and can use the local engine samples.
 
-**Windows x64** uses a Rust executable with no third-party Rust dependencies. It starts a dedicated Chrome or Edge app window, keeps saves in a separate local browser profile, and serves its own compiled file index at `http://127.0.0.1:48731/play`. Close the app window to exit. The server binds before opening the window. If that port is occupied, startup fails. Each worker reads from its own file cursor. Large responses use Windows TransmitFile, while small requests and ranges read only the requested bytes. No unpacking or startup scan of 1.58 GB is needed. The large GLBs skip HTTP disk caching. Hashed scripts use immutable caching and other resources get content-based validators. The packaged game skips service worker precaching.
+**Windows browser host** (`CursorRacing-Rust.exe`) starts a dedicated Chrome or Edge app window with a separate local profile. Both Windows hosts bind `http://127.0.0.1:48731/play` before opening the window. Close the window to exit. Each worker reads from its own file cursor. Large responses use Windows TransmitFile. No unpacking or startup scan of 1.58 GB is needed. Large GLBs skip HTTP disk caching. Hashed scripts use immutable caching and other resources get content-based validators. The packaged game skips service worker precaching.
 
 **Android** uses an offline Java WebView and APK assets, with a private HTTPS origin, no network permission, no file or content URL access and no JavaScript bridge. The unsigned build cannot be installed until signed with an authorized key. It requires Android 8 or newer, OpenGL ES 3 and a WebView with working WebGL 2. Test GPU compatibility, audio unlock, touch, pause/resume, memory pressure and sustained frame time on real devices before distribution. No emulator or device result is claimed.
 
