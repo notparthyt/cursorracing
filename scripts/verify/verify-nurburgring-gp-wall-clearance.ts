@@ -3,6 +3,7 @@
  * Run: npx tsx scripts/verify/verify-nurburgring-gp-wall-clearance.ts
  */
 import assert from 'node:assert/strict';
+import { DoubleSide, Mesh, Raycaster, Vector3 } from 'three';
 import { readFileSync } from 'node:fs';
 import { getActiveTrackData, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
 import { aiLineOffsetM } from '../../src/lib/sim/speed-profile';
@@ -24,6 +25,27 @@ assert.ok(data.turns[0].direction === 'right' && Math.abs(data.turns[0].sApprox 
 setActiveTrack(id, data as RawTrackJson);
 const track = getActiveTrackData(1200);
 const root = loadTrackGeometry({ id, meshUrl: track.meshUrl });
+// The asphalt polygons extend under the pit divider. Measure the *visible*
+// wall separately from the generated barriers used by the physics laps.
+root.updateMatrixWorld(true);
+const dividers: Mesh[] = [];
+root.traverse(obj => {
+  if (obj instanceof Mesh && obj.userData.materialName === 'Object6121Mtl.002') {
+    for (const material of [obj.material].flat()) material.side = DoubleSide;
+    dividers.push(obj);
+  }
+});
+const ray = new Raycaster(new Vector3(), new Vector3(-1, 0, 0), 0, 20);
+const gaps: number[] = [];
+for (const {s, p, r} of data.samples) {
+  if (s > 135 && s < data.metadata.lengthMeters - 190) continue;
+  ray.ray.origin.set(p[0], p[1] + 0.5, r[2]);
+  const wall = ray.intersectObjects(dividers, false)[0];
+  if (wall) gaps.push(r[0] - wall.point.x);
+}
+assert.ok(gaps.length >= 60, `Only ${gaps.length} pit wall samples found`);
+assert.ok(Math.min(...gaps) >= 2, `Guide clips pit wall. Minimum clearance ${Math.min(...gaps).toFixed(2)} m`);
+console.log(`PASS  ${gaps.length} pit wall samples, minimum line clearance ${Math.min(...gaps).toFixed(2)} m`);
 const ground = trackColliders(root).ground;
 const hit = createGroundHit();
 // The old road-only conversion continued the road slope under the visible

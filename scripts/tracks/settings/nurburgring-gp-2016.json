@@ -10,6 +10,11 @@
   "realLengthM": 5148,
   "referenceTrackData": "scripts/tracks/settings/nurburgring-gp-2016-guide.json",
   "cutMaterials": ["Meshespinewallfbxpinewall0971Mtl.001"],
+  "pitStraightLine": {
+    "fromXZ": [47.9, -681],
+    "toXZ": [50.64, -341],
+    "blendM": 155
+  },
   "surfaces": {
     "road": ["Object6521Mtl.002"],
     "grass": ["Object6921Mtl.002"],

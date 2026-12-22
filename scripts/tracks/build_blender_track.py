@@ -311,8 +311,38 @@ def main():
     if not args.no_glb and not args.no_line_opt:
         log(f'  optimising F1 and GT3 racing lines for {args.id}...')
         bt.optimise_lines(args.id, cfg.get('lineMarginM'), light=args.light_lines)
-    if cfg.get('gridBoxes') or cfg.get('pitBoxes') or cfg.get('cutMaterials') or cfg.get('nightLighting') is not None:
+    if cfg.get('gridBoxes') or cfg.get('pitBoxes') or cfg.get('cutMaterials') or cfg.get('pitStraightLine') or cfg.get('nightLighting') is not None:
         finish_track_data(args.id, cfg, args.glb)
+
+
+def fit_pit_straight(data, guide):
+    """Intersect each cross-section with a surveyed line beside the pit divider.
+    Distances span the timing seam. Fade back to the generated line before the bends."""
+    a = np.asarray(guide['fromXZ'], dtype=float)
+    d = np.asarray(guide['toXZ'], dtype=float) - a
+    length = np.linalg.norm(d)
+    d /= length
+    normal = np.array([-d[1], d[0]])
+    for sample in data['samples']:
+        if min(sample['s'], data['metadata']['lengthMeters'] - sample['s']) > length + guide['blendM']:
+            continue
+        x, y, z = sample['p']
+        delta = np.array([x, z]) - a
+        along = delta @ d
+        fade = max(-along, along - length, 0) / guide['blendM']
+        if fade >= 1:
+            continue
+        tx, _, tz = sample['t']
+        right = np.array([-tz, tx]) / np.hypot(tx, tz)
+        if right @ normal < 0.9:
+            continue
+        offset = -(delta @ normal) / (right @ normal)
+        weight = 1 - fade**2 * (3 - 2 * fade)
+        for key in ('ro', 'roGt3', 'roRoad'):
+            if key in sample:
+                sample[key] = round(float(sample[key] + weight * (offset - sample[key])), 3)
+        dx, dz = right * sample['ro']
+        sample['r'] = [round(float(v), 3) for v in (x + dx, y - np.tan(sample['b']) * sample['ro'], z + dz)]
 
 
 def finish_track_data(tid, cfg, glb_path):
@@ -322,6 +352,8 @@ def finish_track_data(tid, cfg, glb_path):
     with open(path, encoding='utf-8') as f:
         text = f.read()
     data = json.loads(text)
+    if cfg.get('pitStraightLine'):
+        fit_pit_straight(data, cfg['pitStraightLine'])
     if cfg.get('cutMaterials'):
         data['metadata']['mesh']['cutMaterials'] = cfg['cutMaterials']
     if cfg.get('gridBoxes'):
