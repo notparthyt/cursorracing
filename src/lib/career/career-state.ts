@@ -28,6 +28,8 @@ import { aiSkillModifiers } from "@/lib/sim/ai-tuning";
 import { aiQualifyingMs } from "@/lib/sim/qualifying";
 import {
   CAREER_SERIES,
+  F1_2027_CALENDAR,
+  F1_SEASON_CALENDARS,
   aiSkillFor,
   lapsFor,
   pointsFor,
@@ -540,9 +542,18 @@ export function newSeason(run: CareerRun, seriesId: string, content: CareerConte
     ? drawF1Grid(run.rivals, run.f1TeamId ?? F1_TEAMS[0].id, gridSeed)
     : drawGrid(run.rivals, race.gridSize - 1, carried, used, gridSeed);
   const year = f1 ? 2027 + run.history.filter((r) => r.seriesId === seriesId && r.promoted).length : undefined;
+  const officialCalendar = f1
+    ? F1_SEASON_CALENDARS.find((entry) => entry.year === year)?.calendar ?? F1_2027_CALENDAR
+    : calendar;
+  const availableOfficialCalendar = officialCalendar.filter((trackId) => content.tracks.has(trackId));
+  const availableFallbackCalendar = f1 ? F1_2027_CALENDAR.filter((trackId) => content.tracks.has(trackId)) : calendar;
   const seasonCalendar = f1 && attempt > 1 && prev?.calendar?.length
     ? [...prev.calendar]
-    : [...calendar];
+    : availableOfficialCalendar.length >= 3
+      ? availableOfficialCalendar
+      : availableFallbackCalendar.length >= 3
+        ? availableFallbackCalendar
+        : calendar;
   const circuits = prev && prev.seriesId === seriesId && (!f1 || attempt > 1)
     ? prev.settings.circuits.filter((c) => seasonCalendar.includes(c))
     : seasonCalendar.slice(0, n);

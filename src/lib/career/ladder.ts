@@ -311,10 +311,12 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     family: "formula",
     discipline: "f1",
     tier: 0,
-    cars: ["lc26"],
-    calendar: ["rwanda_official", "spielberg", "istanbul_park", "monaco", "chang", "qiddiya", "watkins_glen", "sachsenring", "vir_grand_east", "okayama"],
+    // The packaged RB22 is the F1 car present in every local build; the LC26 data entry has no bundled body here.
+    cars: ["hyper-rb22"],
+    // Keep F1 available when a build ships any of its official season circuits.
+    calendar: [...new Set(F1_SEASON_CALENDARS.flatMap(({ calendar }) => [...calendar]))],
     raceKm: 305,
-    grid: 12,
+    grid: 22,
     skill: 90,
     promoteTop: 3,
     stops: { medium: 1, long: 1, full: 1 },
