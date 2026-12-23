@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
 const desktop = process.argv.includes('--desktop');
+const skipChecks = process.argv.includes('--skip-checks');
 const args = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
 const root = resolve(args[0] ?? 'artifacts/native-game');
 const dest = resolve(args[1] ?? (desktop ? 'artifacts/CursorRacing.exe' : 'artifacts/CursorRacing-Rust.exe'));
@@ -54,9 +55,11 @@ function compile(file, flags) {
   execFileSync(env.RUSTC || 'rustc', ['--edition=2021',join(import.meta.dirname,'main.rs'),...flags,'-o',file],
     {stdio:'inherit',env,cwd:work});
 }
-const test = join(work,'checks.exe');
-compile(test,['--test']);
-execFileSync(test,[],{stdio:'inherit',env});
+if (!skipChecks) {
+  const test = join(work,'checks.exe');
+  compile(test,['--test']);
+  execFileSync(test,[],{stdio:'inherit',env});
+}
 let shell = join(work,'shell.exe');
 if (desktop) {
   const cwd = import.meta.dirname;

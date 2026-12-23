@@ -15,7 +15,7 @@
  *   closing in.
  */
 import * as THREE from "three";
-import type { BuiltTrackData } from "@/lib/track-data";
+import { getSpawnGridSlot, type BuiltTrackData } from "@/lib/track-data";
 import { OVERLAY_LAYER } from "@/lib/render/layers";
 import { AERIAL_SHOT_S, MenuAerial, type AerialPose } from "@/lib/render/menu-aerial";
 import {
@@ -534,7 +534,9 @@ export class PreRaceShowDirector {
     const row = this.grid[index];
     const car = row ? cars.carOf(row.code) : null;
     if (car) return car;
-    const slot = this.track.spawnGrid[index];
+    // F1 fields can contain 22 cars while converted track files carry 20 authored slots.
+    // Use the same deterministic extension as physics so the overview and tail pairs still have a valid pose.
+    const slot = getSpawnGridSlot(this.track, index);
     return slot ? new THREE.Vector3(slot.position[0], slot.position[1], slot.position[2]) : null;
   }
 

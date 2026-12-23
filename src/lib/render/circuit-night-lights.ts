@@ -168,13 +168,24 @@ const BAHRAIN: CircuitNightSpec = {
   nightLook: FLOODLIT_NIGHT_LOOK,
   lamps: [
     {
-      // The track model contains the floodlight towers and their separate lamp-head meshes.
-      materials: ["tracklights", "small_lights", "tower_lights", "tower_lights_lights"],
+      // These materials are also assigned to the long pole and tower meshes. Let the pools light the road;
+      // applying emissive to the shared materials makes the whole support structure bloom.
+      materials: ["tracklights", "small_lights", "tower_lights"],
       color: COOL_WHITE,
-      glowMaterial: true,
+      glowMaterial: false,
       glow: 10,
       pool: 1.25,
       glowSizeM: 5.5,
+      beam: { intensity: 260, distanceM: 130, angleRad: 0.68, penumbra: 0.5 },
+    },
+    {
+      // This is the separate lamp-head mesh, so only the actual fixtures receive emissive glow.
+      materials: ["tower_lights_lights"],
+      color: COOL_WHITE,
+      glowMaterial: true,
+      glow: 4,
+      pool: 1.0,
+      glowSizeM: 1.8,
       beam: { intensity: 260, distanceM: 130, angleRad: 0.68, penumbra: 0.5 },
     },
     {
@@ -192,7 +203,8 @@ const BAHRAIN: CircuitNightSpec = {
         "lights_track",
       ],
       color: WARM_WHITE,
-      glowMaterial: true,
+      // Several of these materials are shared by the complete pole/fixture assembly or track surface.
+      glowMaterial: false,
       glow: 7,
       pool: 0.8,
       glowSizeM: 3.2,

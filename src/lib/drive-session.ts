@@ -9129,7 +9129,12 @@ export class DriveSession {
           return preRaceShow.placeCamera(camera, {
             player: { position: carRig.root.position, quaternion: carRig.root.quaternion },
             frontWheel: showFrontWheel(carRig),
-            carOf: (code) => (code === playerCode ? carRig.root.position : (drawnPeers.find((p) => !p.ghost && p.driverCode === code)?.position ?? null)),
+            carOf: (code) =>
+              code === playerCode
+                ? carRig.root.position
+                : (drawnPeers.find((p) => !p.ghost && p.driverCode === code)?.position ??
+                  renderPeers.find((p) => !p.ghost && p.driverCode === code)?.position ??
+                  null),
             fogDensity: scene.fog instanceof THREE.FogExp2 ? scene.fog.density : 0.00035,
             still: reducedMotion?.matches ?? false,
           });
