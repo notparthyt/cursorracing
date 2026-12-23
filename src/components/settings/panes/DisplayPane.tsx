@@ -6,7 +6,6 @@ import { Button, ConfirmDialog, SettingRow } from "@/components/ui";
 import { Badge } from "@/components/ui/Badge";
 import { KeyCap } from "@/components/ui/prompts";
 import { isTouchDevice } from "@/lib/input/touch-input";
-import { mobileGraphicsModeEnabled } from "@/lib/vr/headset";
 import { keyLabel, padButtonLabel } from "@/lib/input/bindings";
 import { DEFAULT_HUD_PRESET, type HudPreset } from "@/lib/settings/hud-layouts";
 import { GtSimCard } from "../gt-sim-rows";
@@ -50,7 +49,6 @@ import {
   sharpLow,
   sharpen,
   speedUnit,
-  upscale,
   temperatureUnit,
   uiScale,
   screensMode,
@@ -102,11 +100,6 @@ export function GraphicsTab() {
   // VR runs on WebGL only: on Ultra (the WebGPU renderer) it is not offered, rather than rebuilding the session on
   // WebGL first (the headset's request needs the click itself, which a rebuild of a few seconds would outlast)
   const vrOff = !env.vrSupported ? tx("vrOff") : env.vrNeedsWebGL ? tx("vrUltra") : null;
-  // Ultra's upscaling is Ultra's own (WebGPU's temporal resolve): the row shows only while Ultra is chosen
-  const ultraChosen =
-    env.settings.graphics.quality === "ultra" &&
-    env.ultraAvailable &&
-    !mobileGraphicsModeEnabled(env.settings.graphics.mobileMode);
   return (
     <SettingsCard
       title={tx("title")}
@@ -114,7 +107,6 @@ export function GraphicsTab() {
       rows={[
         mobileMode,
         quality,
-        ...(ultraChosen ? [upscale] : []),
         sharpLow,
         renderScale,
         sharpen,

@@ -77,6 +77,8 @@ export interface SeasonSettings {
   car: CarId;
 }
 
+export type SeasonSettingsPatch = Partial<SeasonSettings> & { calendar?: readonly string[] };
+
 /** A finisher's line in a round: a rival (by id) or the player ("me") */
 export interface RoundLine {
   who: string;
@@ -590,24 +592,28 @@ export function newCareer(discipline: CareerDisciplineId, seriesId: string, cont
 }
 
 /** Pre-season changes: the series (among the choices), the car, the season's length and circuits, the mulligans */
-export function updateSeasonSettings(run: CareerRun, patch: Partial<SeasonSettings>, content: CareerContent): CareerRun {
+export function updateSeasonSettings(run: CareerRun, patch: SeasonSettingsPatch, content: CareerContent): CareerRun {
   const season = run.season;
   if (!season || season.started) return run;
   const series = seriesById(season.seriesId)!;
   const { calendar, cars } = seriesContent(series, content);
-  const fixedCalendar = season.calendar?.length ? season.calendar : calendar;
-  const next = { ...season.settings, ...patch };
+  const previousCalendar = season.calendar?.length ? season.calendar : calendar;
+  const requestedCalendar = patch.calendar?.filter((id) => content.tracks.has(id)) ?? previousCalendar;
+  const fixedCalendar = requestedCalendar.length >= 3 ? [...requestedCalendar] : previousCalendar;
+  const settingsPatch: SeasonSettingsPatch = { ...patch };
+  delete settingsPatch.calendar;
+  const next = { ...season.settings, ...settingsPatch };
   if (!cars.includes(next.car)) next.car = cars[0];
   next.mulligans = Math.max(0, Math.min(MAX_MULLIGANS, Math.round(next.mulligans)));
-  const n = roundsFor(next.length, calendar.length);
-  if (patch.length && !patch.circuits) next.circuits = fixedCalendar.slice(0, n);
+  const n = roundsFor(next.length, fixedCalendar.length);
+  if ((patch.length || patch.calendar) && !patch.circuits) next.circuits = fixedCalendar.slice(0, n);
   next.circuits = [...new Set(next.circuits.filter((c) => fixedCalendar.includes(c)))];
   if (next.circuits.length !== n) {
     // Keep the player's picks and fill (or trim) to the season's stable calendar order
     const fill = fixedCalendar.filter((c) => !next.circuits.includes(c));
     next.circuits = [...next.circuits, ...fill].slice(0, n);
   }
-  return touch({ ...run, season: { ...season, settings: next } });
+  return touch({ ...run, season: { ...season, calendar: fixedCalendar, settings: next } });
 }
 
 /** Race settings: any time between rounds */

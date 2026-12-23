@@ -16,7 +16,7 @@ import {
   type CareerRun,
   type F1TeamId,
   type RaceSettings,
-  type SeasonSettings,
+  type SeasonSettingsPatch,
 } from "@/lib/career/career-state";
 import type { CareerDisciplineId } from "@/lib/career/ladder";
 import type { CareerScreenProps } from "./career-screen-types";
@@ -219,7 +219,7 @@ export const CareerScreen: React.FC<CareerScreenProps> = ({
   );
 
   const handleUpdateSeasonSettings = useCallback(
-    (patch: Partial<SeasonSettings>) => {
+    (patch: SeasonSettingsPatch) => {
       if (!activeRun) return;
       onSave(withRun(save, updateSeasonSettings(activeRun, patch, content)));
     },

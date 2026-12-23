@@ -4,7 +4,7 @@
 
 Open `CursorRacing-Desktop.exe` on Windows x64 with WebView2 installed. Close any other CursorRacing host using port 48731 first. The WebView2 profile is separate from the Chrome and Edge app profiles. Press F9 to toggle frame intervals, drawing size, renderer resource counts, simulation placement and Rust cache counters. The frame rate measures animation callbacks. Renderer counters describe the most recent render and the cache reports reserved bytes. Neither measures total GPU memory.
 
-The Tauri 2 window loads the existing Next.js static export through the Rust server below. Only the game origin can navigate the main window. No frontend shell or filesystem permissions are required. The server serves a read-only `/runtime/stats` endpoint and shares full reads below 64 KiB through a 4 MiB LRU. Eviction releases the cache reference while active responses retain their bytes. Range requests and large assets bypass it. Three.js retains ownership of scene resources. The game uses its existing simulation worker, WebGL 2 and Ultra WebGPU path with renderer recovery. Launch with `--webgl` to force WebGL.
+The Tauri 2 window loads the existing Next.js static export through the Rust server below. Only the game origin can navigate the main window. No frontend shell or filesystem permissions are required. The server serves a read-only `/runtime/stats` endpoint and shares full reads below 64 KiB through a 4 MiB LRU. Eviction releases the cache reference while active responses retain their bytes. Range requests and large assets bypass it. Three.js retains ownership of scene resources. The game uses its existing simulation worker, WebGL 2 and Ultra WebGPU path with renderer recovery. Ultra renders at the selected resolution with MSAA; it does not use temporal AA, temporal upscaling or adaptive resolution drops. Launch with `--webgl` to force WebGL.
 
 Use the rebuild environment below plus Cargo on PATH. These commands use the project-local toolchain on E. The final packaging step appends the assets, so run the packaged executable for development too. Add `--dev` to the desktop build for a debug shell.
 
@@ -108,11 +108,11 @@ For asset delivery the earlier three-circuit Go test host served its first page 
 
 ## Release boundary
 
-The latest local desktop build staged 51 complete track/model pairs into a 382-file static game and embedded 387 payload assets. Its build step ran three Rust unit tests, all passing. No separate runtime smoke or performance run was made for this package. The executable is unsigned; the build cleared Baton, TURN and hosted-content credentials before bundling.
+The 2026-12-23 local desktop build staged 51 complete track/model pairs into a 382-file static game and embedded 387 payload assets. The static production build and TypeScript check succeeded. Packaging ran three Rust unit tests, all passing. No separate runtime smoke or performance run was made for this package. The executable is unsigned; the build cleared Baton, TURN and hosted-content credentials before bundling. The F1 pre-season selector now offers 2023–2027 calendars; unavailable track layouts are omitted and each button shows the available-round count.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| CursorRacing-Desktop.exe | 2,387,509,195 | `AF7A4F2B122FEA56BBB2C52ACA9DF2CF0C5F82AC5A204A7F934D2205215686BA` |
+| CursorRacing-Desktop.exe | 2,387,510,842 | `ACA955586F1EBA915F465A3900832494F34D9F2163DC4742BC78F6E0DBFD9A8E` |
 | CursorRacing-Rust.exe | 1,582,065,552 | `D405298FEC5FEF540110AE4D6C59D29E9BA83C7C92BE4529CD53F55E3E8CF765` |
 | CursorRacing-unsigned.apk | 1,559,412,574 | `C3430CF6C79B48F7A73F96191F3BBDDC91CF29C9AD7CF45CDD70D8393FF3CBA7` |
 

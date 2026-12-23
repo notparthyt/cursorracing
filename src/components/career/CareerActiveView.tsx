@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl/react";
 import {
   SEASON_LENGTHS,
-  F1_2027_CALENDAR,
+  F1_SEASON_CALENDARS,
   lapsFor,
   roundsFor,
   seriesById,
@@ -29,7 +29,7 @@ import {
   type F1TeamId,
   type RaceSettings,
   type SeasonRecord,
-  type SeasonSettings,
+  type SeasonSettingsPatch,
   type SeasonState,
 } from "@/lib/career/career-state";
 import type { CareerSummary } from "./career-screen-types";
@@ -88,7 +88,7 @@ export const CareerActiveView: React.FC<{
   playerCode: string;
   objectivesReveal?: boolean;
   onDismissObjectivesReveal?: () => void;
-  onUpdateSeasonSettings: (patch: Partial<SeasonSettings>) => void;
+  onUpdateSeasonSettings: (patch: SeasonSettingsPatch) => void;
   onUpdateRaceSettings: (patch: Partial<RaceSettings>) => void;
   onStartSeason: () => void;
   onChooseSeries: (seriesId: string) => void;
@@ -162,7 +162,7 @@ const CareerSeasonTab: React.FC<{
   playerCode: string;
   objectivesReveal?: boolean;
   onDismissObjectivesReveal?: () => void;
-  onUpdateSeasonSettings: (patch: Partial<SeasonSettings>) => void;
+  onUpdateSeasonSettings: (patch: SeasonSettingsPatch) => void;
   onUpdateRaceSettings: (patch: Partial<RaceSettings>) => void;
   onStartSeason: () => void;
   onChooseSeries: (seriesId: string) => void;
@@ -244,7 +244,7 @@ const PreSeasonView: React.FC<{
   season: SeasonState;
   series: CareerSeries;
   content: CareerContent;
-  onUpdateSeasonSettings: (patch: Partial<SeasonSettings>) => void;
+  onUpdateSeasonSettings: (patch: SeasonSettingsPatch) => void;
   onUpdateRaceSettings: (patch: Partial<RaceSettings>) => void;
   onStartSeason: () => void;
   onChooseSeries: (seriesId: string) => void;
@@ -269,12 +269,14 @@ const PreSeasonView: React.FC<{
   const [switchOpen, setSwitchOpen] = useState(false);
 
   const avail = useMemo(() => seriesContent(series, content), [series, content]);
+  const availableSeasonCalendar = season.calendar?.filter((id) => content.tracks.has(id)) ?? [];
+  const seasonCalendar = availableSeasonCalendar.length >= 3 ? availableSeasonCalendar : avail.calendar;
   const promo = promotionPlaces(series, season.race.gridSize);
   const requiredStops = series.stops?.[season.race.raceLength] ?? 0;
   const seasonNum = run.history.length + 1;
   const isFirstF1Season = series.id === "f1_championship" && run.history.every((record) => record.seriesId !== series.id);
   const f1Team = f1TeamName(run.f1TeamId);
-  const neededRounds = roundsFor(season.settings.length, avail.calendar.length);
+  const neededRounds = roundsFor(season.settings.length, seasonCalendar.length);
   const liveMulliganBonus = mulliganBonus(season.settings.mulligans);
   const canSwitchSeries = run.choices.filter((id) => id !== season.seriesId).length > 0;
 
@@ -287,7 +289,7 @@ const PreSeasonView: React.FC<{
           : len === "long"
             ? tx("lengthLong")
             : tx("lengthFull");
-    return tx("lengthWithRounds", { label, rounds: roundsFor(len, avail.calendar.length) });
+    return tx("lengthWithRounds", { label, rounds: roundsFor(len, seasonCalendar.length) });
   };
 
   return (
@@ -405,17 +407,25 @@ const PreSeasonView: React.FC<{
                 ))}
               </div>
               <div className="flex flex-wrap gap-2">
-                {series.id === "f1_championship" ? (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    icon={<Icon name="race" />}
-                    disabled={F1_2027_CALENDAR.some((trackId) => !avail.calendar.includes(trackId) || trackLabel(trackId).lengthM < 3000)}
-                    onClick={() => onUpdateSeasonSettings({ length: "full", circuits: [...F1_2027_CALENDAR] })}
-                  >
-                    Apply F1 Season 2027
-                  </Button>
-                ) : null}
+                {series.id === "f1_championship"
+                  ? F1_SEASON_CALENDARS.map(({ year, calendar }) => {
+                      const installed = calendar.filter((trackId) => content.tracks.has(trackId));
+                      return (
+                        <Button
+                          key={year}
+                          variant={year === 2027 ? "primary" : "secondary"}
+                          size="sm"
+                          disabled={installed.length < 3}
+                          title={`${installed.length} available track layouts out of ${calendar.length} season rounds`}
+                          onClick={() =>
+                            onUpdateSeasonSettings({ length: "full", calendar: installed, circuits: [...installed] })
+                          }
+                        >
+                          Apply F1 {year} · {installed.length}/{calendar.length}
+                        </Button>
+                      );
+                    })
+                  : null}
                 <Button variant="secondary" size="sm" icon={<Icon name="circuit" />} onClick={() => setPickerOpen(true)}>
                   {tx("pickCircuits")}
                 </Button>
@@ -448,7 +458,7 @@ const PreSeasonView: React.FC<{
 
       <CircuitPickerModal
         open={pickerOpen}
-        available={avail.calendar}
+        available={seasonCalendar}
         initial={season.settings.circuits}
         needed={neededRounds}
         onApply={(circuits) => onUpdateSeasonSettings({ circuits })}

@@ -55,22 +55,15 @@
  * last one ended when that was less than 10 minutes ago (a phone is likely still warm). Changing the graphics by hand
  * starts over too.
  *
- * Resolution steps (and Ultra's upscaling steps) wait STEP_DOWN.resolutionGraceMs after driving starts in a session (a
+ * Resolution steps wait STEP_DOWN.resolutionGraceMs after driving starts in a session (a
  * renderer swap builds a new session) or after the player changes the graphics: a stall's frames there read as
  * GPU-bound (the owner's "upscaling from 77 %" then "from 100 %" at an Ultra start). Without a GPU timer (desktop
  * WebGL) the page's own work per frame stands in for the CPU's side (workBound): over CPU_WORK_BOUND_SHARE of the
  * budget is a CPU-bound reading, and a resolution step is refused on it as on the timer's.
  *
- * Ultra (beta, desktops with WebGPU): High's plan drawn on the WebGPU renderer, plus Ultra's own extras. Its ladder
- * takes the extras away first (ULTRA_EXTRAS, ahead of every other rung whatever the GPU timer says), then goes on
- * down exactly as High's does. Ultra's TRAA (in place of MSAA) is no extra: it costs about what MSAA does, and the
- * anti-aliasing rung takes it away with MSAA.
- *
- * Ultra's upscaling (WebGPU, PlanOptions.upscale): the scene draws at a share of the canvas (UPSCALE_SCALE) and the
- * TRAA resolve upscales it (three's TAAU). The ladder steps the upscaling down among the extras (ULTRA_LADDER): Native
- * to Quality first, then the lens (it costs more than the next step saves), then Quality to Balanced (UPSCALE_RUNGS),
- * then the other extras. While the resolve upscales, the anti-aliasing rung keeps it (dropping it would draw every
- * canvas pixel again) and takes bloom alone.
+ * Ultra (beta, desktops with WebGPU): High's native-resolution plan drawn on the WebGPU renderer, plus Ultra's own
+ * extras. It keeps MSAA and does not use temporal AA or temporal upscaling, so moving cockpit geometry is never
+ * reconstructed from previous frames. Its adaptive ladder reduces effects and draw distance, not image resolution.
  *
  * Compute Pressure (cpu-pressure.ts, Chromium on desktop and Android): the CPU's own word, serious or critical, is an
  * early sign of heat or throttling. It never steps down on its own: a slow second is still a slow second by the same
@@ -80,9 +73,8 @@
  * fair for a while); while it is hot, at the level the last one ended on. Without an observer (Safari, Firefox, iOS)
  * nothing changes.
  *
- * Two steps do compile, once (measured 29 Nov 2026, M4 Max): Native to Quality builds the TAAU chain (about 1.7 s the
- * first time; Quality to Balanced resizes in place, no hitch), and on desktop WebGL the first resolution step from
- * 100 % builds the EASU pass and the terminal pass's off-screen variant (one frame of about 165 ms; later steps none).
+ * On desktop WebGL the first resolution step from 100 % builds the EASU pass and the terminal pass's off-screen
+ * variant (one frame of about 165 ms; later steps none).
  */
 
 import type { CpuPressureState } from "./cpu-pressure";
@@ -98,27 +90,14 @@ export function renderQuality(quality: GraphicsQuality): RenderQuality {
   return quality === "ultra" ? "high" : quality;
 }
 
-/**
- * Ultra's upscaling (WebGPU): the share of the canvas the scene, its occlusion, reflections, clouds and air draw at
- * (per axis) before the temporal resolve upscales it to the canvas; the bloom, lens, grade and HUD stay at the canvas's.
- * Native is TRAA at full size. Quality, Balanced and Performance are the usual 1.3x, 1.5x and 2x upscales
- */
+/** Legacy persisted upscale preference. Ultra now ignores it and draws at the selected render resolution. */
 export type UpscaleMode = "native" | "quality" | "balanced" | "performance";
 export const UPSCALE_MODES: readonly UpscaleMode[] = ["native", "quality", "balanced", "performance"];
 export const UPSCALE_SCALE: Record<UpscaleMode, number> = { native: 1, quality: 0.77, balanced: 0.67, performance: 0.5 };
 /**
- * The upscaling Ultra starts on: Native. Ultra's frames are mostly held by the CPU (draw calls), where drawing fewer
- * pixels buys nothing and the upscale only softens the image; the ladder steps to Quality and Balanced on frames the
- * GPU holds (orderForBound)
+ * Legacy stored default for the hidden upscale preference. Ultra no longer reads this value.
  */
 export const UPSCALE_DEFAULT: UpscaleMode = "native";
-
-/** `?upscale=<mode>` overrides the player's (for A/B measuring) */
-function upscaleOverride(): UpscaleMode | null {
-  if (typeof window === "undefined") return null;
-  const v = new URLSearchParams(window.location.search).get("upscale");
-  return (UPSCALE_MODES as readonly string[]).includes(v ?? "") ? (v as UpscaleMode) : null;
-}
 
 /** How the renderer is set up: the preset, and the knobs the step-down turns down on top of it */
 export interface RenderPlan {
@@ -135,8 +114,7 @@ export interface RenderPlan {
    */
   traa?: boolean;
   /**
-   * Ultra on WebGPU: the upscaling while the TRAA resolve runs (UpscaleMode). Absent where the renderer can't upscale
-   * (no upscale rungs then)
+   * Legacy upscale input from older settings. The Ultra preset no longer consumes it.
    */
   upscale?: UpscaleMode;
   /**
@@ -294,8 +272,7 @@ export interface PlanOptions {
    */
   order?: readonly RungId[];
   /**
-   * The player's Ultra upscaling, where the renderer can upscale (WebGPU's TAAU). Not given: no upscaling, and no
-   * upscale rungs on the ladder
+   * Optional temporal upscale for non-Ultra callers. The Ultra preset does not set this field.
    */
   upscale?: UpscaleMode;
   /**
@@ -318,9 +295,8 @@ export const WEBGPU_UNBUILT_RUNGS: readonly RungId[] = ["msaa", "moonlight", "li
 /** The base plan of a preset at the player's render scale */
 export function presetPlan(quality: GraphicsQuality, renderScale: number, opts?: PlanOptions): RenderPlan {
   if (quality === "ultra") {
-    const plan: RenderPlan = { ...presetPlan("high", renderScale, opts), ultra: true, traa: ultraExtraOn("traa") };
+    const plan: RenderPlan = { ...presetPlan("high", renderScale, opts), ultra: true, traa: false };
     for (const id of ULTRA_EXTRAS) plan[ULTRA_EXTRA_FIELD[id]] = ultraExtraOn(ULTRA_EXTRA_NAMES[id]);
-    if (opts?.upscale) plan.upscale = upscaleOverride() ?? opts.upscale;
     return plan;
   }
   const touch = opts?.touch ?? false;
@@ -494,9 +470,10 @@ export type RungId =
   | "sharp"
   | UpscaleRungId
   | UltraExtraId;
-/** Ultra's upscaling steps: to Quality, then to Balanced (a choice already at or past one skips it) */
+/** Legacy temporal-upscale steps, filtered out of Ultra's adaptive ladder. */
 export type UpscaleRungId = "upQuality" | "upBalanced";
 export const UPSCALE_RUNGS: readonly UpscaleRungId[] = ["upQuality", "upBalanced"];
+const ULTRA_RESOLUTION_RUNGS: ReadonlySet<RungId> = new Set(["upQuality", "upBalanced", "res85", "res70"]);
 
 /** Each Ultra extra's plan field */
 const ULTRA_EXTRA_FIELD: Record<UltraExtraId, UltraExtraId> = {
@@ -633,7 +610,7 @@ const scaled = (ctx: LadderContext, f: number) => Math.max(ctx.chosenScale * f, 
 
 const resolutionLabel = (_before: RenderPlan, after: RenderPlan) => `resolution ${Math.round(after.renderScale * 100)}%`;
 
-/** Whether the TRAA resolve upscales in this plan: the scene drawn below the canvas (UpscaleMode under Native) */
+/** Whether a temporal resolve is configured to upscale the scene. */
 export const upscaling = (p: RenderPlan) => Boolean(p.traa && p.upscale && UPSCALE_SCALE[p.upscale] < 1);
 
 const upscaleRung = (id: UpscaleRungId, to: UpscaleMode): Rung => ({
@@ -662,7 +639,7 @@ const RUNG_BY_ID: Record<RungId, Rung> = {
     id: "msaa",
     label: "anti-aliasing off",
     labelFor: (p, after) => (p.msaa && !after.traa ? "anti-aliasing off" : "bloom off"),
-    // Ultra's TRAA goes with MSAA (it stands in for it), unless it upscales: without it every canvas pixel is drawn
+    // Anti-aliasing goes with MSAA (it stands in for it); drawing every canvas pixel again is more expensive
     apply: (p) => (p.msaa || p.bloom || p.traa ? { ...p, msaa: false, bloom: false, ...(p.traa ? { traa: upscaling(p) } : {}) } : p),
   },
   // The ambient occlusion and the soft shadow edge go with the shadow map's resolution
@@ -799,30 +776,22 @@ export const ULTRA_EXTRAS: readonly UltraExtraId[] = [
   "grade",
 ];
 
-/** Extras taken before the step from Quality to Balanced upscaling: each costs more than that step saves (4-5 ms) */
-const ULTRA_BEFORE_BALANCED = 1;
-
-/**
- * Ultra's own rungs in the order the ladder takes them: Native to Quality first (12-13 ms, the biggest saving for the
- * least change), then the extras that cost more than the next upscaling step, then that step, then the other extras
- */
-export const ULTRA_LADDER: readonly RungId[] = [
-  "upQuality",
-  ...ULTRA_EXTRAS.slice(0, ULTRA_BEFORE_BALANCED),
-  "upBalanced",
-  ...ULTRA_EXTRAS.slice(ULTRA_BEFORE_BALANCED),
-];
+/** Ultra's adaptive quality ladder changes effects only and preserves the player's render resolution. */
+export const ULTRA_LADDER: readonly RungId[] = [...ULTRA_EXTRAS];
 
 /**
  * The order with no GPU timer reading yet (and the one a level carried from an earlier session is read against):
- * Ultra's upscaling steps after its extras, as on any frame the GPU doesn't hold (orderForBound), and before High's own
- * rungs (the anti-aliasing rung takes the TRAA from Native, and with it any upscaling); a GPU-bound step brings them to
- * the front in ULTRA_LADDER's order
+ * Ultra's extras before High's own rungs. Ultra never adapts image resolution.
  */
 const defaultOrder = (opts?: PlanOptions, quality?: GraphicsQuality): readonly RungId[] => {
   const base = opts?.touch ? TOUCH_ORDER : opts?.weakGpu ? WEAK_GPU_ORDER : DESKTOP_ORDER;
-  return quality === "ultra" ? [...ULTRA_EXTRAS, ...UPSCALE_RUNGS, ...base] : base;
+  return quality === "ultra" ? [...ULTRA_LADDER, ...base.filter((id) => !ULTRA_RESOLUTION_RUNGS.has(id))] : base;
 };
+
+function orderForQuality(quality: GraphicsQuality, opts?: PlanOptions): readonly RungId[] {
+  const order = opts?.order ?? defaultOrder(opts, quality);
+  return quality === "ultra" ? order.filter((id) => !ULTRA_RESOLUTION_RUNGS.has(id)) : order;
+}
 
 /** What made the slow seconds slow, from the GPU timer: the GPU, the CPU, or not clear (null: no timer either) */
 export type FrameBound = "gpu" | "cpu" | null;
@@ -882,9 +851,8 @@ const HELPS: Record<"gpu" | "cpu", readonly RungId[]> = {
 
 /**
  * The rung order for the next step: the `taken` rungs already on stay first and in place, then the rungs that help
- * `bound`'s side, then the rest in their order. Unchanged (opts.order, or the default) on touch, and with no bound
- * outside Ultra. Ultra's upscaling steps lead only on frames the GPU holds: on any other slow frame (the CPU's, or
- * unclear) they come after Ultra's extras and the CPU's rungs, as drawing fewer pixels would only soften the image.
+ * `bound`'s side, then the rest in their order. Ultra filters out every image-resolution rung and keeps its effects
+ * ahead of High's quality rungs.
  */
 export function orderForBound(
   quality: GraphicsQuality,
@@ -895,7 +863,7 @@ export function orderForBound(
   /** The GPU timer gave a reading (desktop): the resolution rungs then go last unless the GPU is the bottleneck */
   gpuTimed = false
 ): readonly RungId[] {
-  const current = opts?.order ?? defaultOrder(opts, quality);
+  const current = orderForQuality(quality, opts);
   if (opts?.touch) return current;
   if (gpuTimed && bound === "cpu") {
     // Fewer pixels give a CPU-bound frame nothing back and only blur the picture ("Ultra is too blurry"): last, and
@@ -910,20 +878,15 @@ export function orderForBound(
   const done = ladderFor(quality, renderScale, opts)
     .slice(0, Math.max(0, taken))
     .map((r) => r.id);
-  // Ultra's upscaling steps, off a GPU-bound frame: after Ultra's extras and the rungs that help the CPU, before the
-  // rest of High's (the anti-aliasing rung would take the TRAA from Native, and the upscaling with it)
-  const upscales = quality === "ultra" && bound !== "gpu" ? current.filter((id) => (UPSCALE_RUNGS as readonly RungId[]).includes(id) && !done.includes(id)) : [];
-  // Ultra's upscaling steps and extras not yet taken stay ahead of everything: Ultra steps down to High's look before
-  // High's own rungs
+  // Ultra's extras not yet taken stay ahead of everything: it steps down to High's look before High's own rungs.
   const lead: readonly RungId[] = ULTRA_LADDER;
-  // (in ULTRA_LADDER's order: a GPU-bound step brings the upscaling steps forward from the end of the default order)
-  const extras = quality === "ultra" ? lead.filter((id) => current.includes(id) && !done.includes(id) && !upscales.includes(id)) : [];
-  const rest = current.filter((id) => !done.includes(id) && !extras.includes(id) && !upscales.includes(id));
+  const extras = quality === "ultra" ? lead.filter((id) => current.includes(id) && !done.includes(id)) : [];
+  const rest = current.filter((id) => !done.includes(id) && !extras.includes(id));
   const helps = bound ? rest.filter((id) => HELPS[bound].includes(id)) : [];
-  return [...done, ...extras, ...helps, ...upscales, ...rest.filter((id) => !helps.includes(id))];
+  return [...done, ...extras, ...helps, ...rest.filter((id) => !helps.includes(id))];
 }
 
-/** The rungs that draw fewer pixels: Ultra's upscaling steps and the resolution steps */
+/** Rungs that reduce image resolution (excluded from Ultra) */
 export const RESOLUTION_RUNGS: readonly RungId[] = ["upQuality", "upBalanced", "res85", "res70"];
 export const isResolutionRung = (id: RungId) => RESOLUTION_RUNGS.includes(id);
 
@@ -988,7 +951,7 @@ const samePlan = (a: RenderPlan, b: RenderPlan) =>
 
 /** The rungs that change something for this preset and render scale, in order: level n has the first n on */
 export function ladderFor(quality: GraphicsQuality, renderScale: number, opts?: PlanOptions): readonly Rung[] {
-  const order = opts?.order ?? defaultOrder(opts, quality);
+  const order = orderForQuality(quality, opts);
   const ctx: LadderContext = { chosenScale: renderScale, minScale: minScaleOf(opts) };
   const out: Rung[] = [];
   let plan = presetPlan(quality, renderScale, opts);

@@ -57,7 +57,7 @@ The project already uses Three.js WebGL/WebGPU paths, worker-based simulation an
 - Windows has an existing Go offline launcher that hosts the web app in a Chromium app window. It is a wrapper with OS/force-feedback integration, not a native rendering engine.
 - Android has an existing Trusted Web Activity wrapper that opens the hosted web app. It is not a local native Three.js engine.
 - Rust/Tauri or C#/WebView2 would still wrap the Three.js renderer. Rust is a practical option for a small typed privileged bridge; a rendering rewrite to Rust/wgpu, Unity or Godot would duplicate rendering, assets and simulation and needs a measured A/B case first.
-- Package builds were not run. Go, Java/Gradle and an Android SDK were not available in this checkout. The existing Windows build path can fetch a Go resource tool, and the Gradle wrapper can fetch Gradle; both were left untouched because software installation/download was not authorized. No `.exe` or `.apk` was produced, and no release was published.
+- At the time of this audit, package builds were not run. Go, Java/Gradle and an Android SDK were not available in that checkout. A later local Rust desktop build is documented in `docs/CURSORRACING_NATIVE.md`; it is unsigned and was not released.
 - Existing bridge code includes loopback host/origin checks, a run-scoped HTTP-only session cookie, CSRF/fetch-site checks, capped JSON bodies, fixed operation allowlists and signed update verification. A production native bridge still needs scoped capabilities, strict schemas and argument validation, a minimal OS permission surface, CSP/origin review and a threat model. Compilation alone does not establish security.
 
 ## Regression commands
