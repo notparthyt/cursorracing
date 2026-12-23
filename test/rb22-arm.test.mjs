@@ -365,6 +365,31 @@ test("RB22 front steering links and wishbones follow wheel steering and bumps, t
   });
 });
 
+test("RB22 instanced suspension matches the deformed vertices without rewriting geometry", () => {
+  const config = { wheelbase: 3.6, frontWeight: 0.45 };
+  const reference = buildRB22Car(template, config);
+  const opponent = buildRB22Car(template, config, { matrixLinks: true });
+  const actual = new THREE.Vector3(), expected = new THREE.Vector3();
+  for (const turn of [0.3, -0.21, 0]) {
+    for (const rig of [reference, opponent]) {
+      rig.wheels[0].pivot.rotation.y = turn;
+      rig.wheels[1].pivot.position.y += turn * 0.1;
+      rig.updateSuspension();
+      rig.group.updateMatrixWorld(true);
+    }
+    for (const name of ["Object_42045", "Object_41985_1", "Suspension_Lower_Right", "Object_42540_1"]) {
+      const source = reference.group.getObjectByName(name);
+      const link = opponent.group.getObjectByName(name);
+      assert.equal(link.geometry, template.getObjectByName(name).geometry);
+      for (let i = 0; i < link.geometry.attributes.position.count; i++) {
+        actual.fromBufferAttribute(link.geometry.attributes.position, i).applyMatrix4(link.matrixWorld);
+        expected.fromBufferAttribute(source.geometry.attributes.position, i).applyMatrix4(source.matrixWorld);
+        assert.ok(actual.distanceTo(expected) < 1e-5, name);
+      }
+    }
+  }
+});
+
 test("RB22 intermediate and wet tires show shallow tread grooves on every wheel", () => {
   const car = buildRB22Car(template, { wheelbase: 3.6, frontWeight: 0.45 });
   const treads = car.wheels.map((_, index) => car.group.getObjectByName(`tire-tread-${index}`));
