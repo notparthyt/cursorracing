@@ -1428,7 +1428,8 @@
       "licenseUrl": "https://www.assettoworld.com/track/bahrain",
       "note": "Used with permission."
     },
-    "quality": "sim"
+    "quality": "sim",
+    "defaultTimeOfDay": "night"
   },
   {
     "id": "cota_reboot_gp",
@@ -1617,7 +1618,8 @@
       "licenseUrl": "https://www.assettoworld.com/track/abu-dhabi-2024-chq",
       "note": "Used with permission."
     },
-    "quality": "sim"
+    "quality": "sim",
+    "defaultTimeOfDay": "night"
   },
   {
     "id": "interlagos_vhe",

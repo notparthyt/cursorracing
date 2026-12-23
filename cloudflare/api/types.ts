@@ -93,6 +93,8 @@ export interface Env {
   ONLINE_ROOMS?: string;
   ONLINE_RACES?: string;
   ONLINE_BOARD?: string;
+  /** Server-side Discord webhook used for verified fastest-lap posts. */
+  DISCORD_LEADERBOARD_WEBHOOK?: string;
   /** Seconds between scheduled races (default 1200) */
   RACE_SLOT_S?: string;
   /** Baton dashboard settings. The shared secret belongs in the worker secret store only. */
@@ -129,6 +131,8 @@ export interface Env {
   ADMIN_LIMIT?: RateLimit;
   /** How often one address may upload a lap or change a driver name, before either touches the database */
   BOARD_LIMIT?: RateLimit;
+  /** Dedicated rate limit for Discord leaderboard posts. */
+  LEADERBOARD_LIMIT?: RateLimit;
   /** Dedicated read rate limit for /api/badges (separate from BOARD_LIMIT so badge reads never block lap uploads) */
   BADGES_LIMIT?: RateLimit;
   /** SHA-256 (hex) of the game maker's driver key, comma separated for more than one: the names it holds wear the

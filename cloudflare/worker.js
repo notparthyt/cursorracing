@@ -34,10 +34,12 @@ const MAX_PAYLOAD_CHARS = 60 * 1024 * 1024;
 const MAX_LAPS = 2000;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, context) {
     const url = new URL(request.url);
     if (url.pathname === "/__migrate") return migrate(request);
-    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return handleApi(request, env, url);
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return handleApi(request, env, url, { waitUntil: (task) => context.waitUntil(task) });
+    }
     if (request.method === "GET" || request.method === "HEAD") {
       const large = await fromBucket(request, env, url);
       if (large) return large;

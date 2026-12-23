@@ -97,7 +97,15 @@ assert.equal(
 );
 boundedVenue.dispose();
 
-for (const id of ["las_vegas", "jeddah_f1_2024"]) {
+for (const id of [
+  "abu_dhabi_2024",
+  "bahrain_2027",
+  "jeddah_f1_2024",
+  "jeddah_nukedrop_2024",
+  "las_vegas",
+  "las_vegas_f1_2024",
+  "singapore_f1_2023",
+]) {
   const spec = circuitNightSpec(id);
   assert.ok(spec, `${id} has a circuit-specific night-lighting spec`);
   assert.equal(spec.mode, "floodlit", `${id} is lit as a night-race circuit`);
@@ -139,13 +147,14 @@ for (const id of ["las_vegas", "jeddah_f1_2024"]) {
       return { sample: trackSample, s: nearest.s, lateralOffset: 0, distSq };
     },
   };
-  applyCircuitNightLights(root, track, spec);
+  const result = applyCircuitNightLights(root, track, spec);
   assert.ok(materials.size > 0, `${id} has configured lamp materials in its actual GLB`);
   assert.ok(
     [...materials.values()].some((material) => material.userData.nightEmissive),
     `${id} marks its actual lamp materials to glow at night`
   );
-  console.log(`PASS ${id} applies night emissive lighting to its actual GLB fixtures`);
+  assert.ok(result.lamps.length > 0, `${id} resolves real fixture positions for the night-light pool`);
+  console.log(`PASS ${id} resolves ${result.lamps.length} real fixture lights from its GLB`);
 }
 
 console.log("PASS Yas Marina keeps dimmed stars and fixture-directed light without per-frame shadow costs");

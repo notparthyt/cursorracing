@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "scope": "Free, non-commercial CursorRacing game builds only. Every cleared track permits modification/conversion and redistribution as part of the game package.",
+  "publicAssetRule": {
+    "modification": true,
+    "redistribution": true,
+    "scope": "Bundled inside the full non-commercial game package",
+    "evidence": "CREDITS.md §1 records the project owner's written permission to redistribute the third-party assets included here, subject to the specific exclusions below."
+  },
+  "tracks": {
+    "nurburgring_gp_2016": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "daytona": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission; non-commercial — https://www.overtake.gg/downloads/daytona.81385/"
+    },
+    "daytona_oval": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission; non-commercial — https://www.overtake.gg/downloads/daytona.81385/"
+    },
+    "buddh": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission; non-commercial — https://www.overtake.gg/downloads/buddh-international-circuit.2806/"
+    },
+    "spielberg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/spielberg.6437/"
+    },
+    "spielberg_south": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/spielberg.6437/"
+    },
+    "spielberg_inner": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/spielberg.6437/"
+    },
+    "monaco": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/monaco.3340/"
+    },
+    "oschersleben": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/oschersleben.4549/"
+    },
+    "sachsenring": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/sachsenring-2022.41511/"
+    },
+    "sachsenring_short": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/sachsenring-2022.41511/"
+    },
+    "las_vegas": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.patreon.com/cw/nukedrop/"
+    },
+    "interlagos_f1_2023": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CREDITS.md records the project owner’s written permission for these private local conversions."
+    },
+    "yas_marina_2021": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CREDITS.md records the project owner’s written permission for these private local conversions."
+    },
+    "sepang_chq_2026": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with creator permission; credit required — https://www.patreon.com/CHiQuiFReaKy"
+    },
+    "spa_fenryr_2025": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Non-commercial use with creator permission; credit @fenryr — https://www.assetto-fr.com/asphalt/belgium/"
+    },
+    "shanghai_blckbox_2021": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Non-commercial conversion and play permitted by AssettoCorsaOfficial; source URLs required — http://www.trmod.top/426.html"
+    },
+    "monaco_asw_2022": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Non-commercial conversion and play permitted by AssettoCorsaOfficial; source URLs required — https://www.patreon.com/pyyer"
+    },
+    "jeddah_f1_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.patreon.com/cw/nukedrop/"
+    },
+    "mexico_city": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Created for CursorRacing"
+    },
+    "lusail": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission; non-commercial — https://www.overtake.gg/downloads/lusail-international-circuit-2025.81364/"
+    },
+    "melbourne": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Created for CursorRacing"
+    },
+    "cota": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "silverstone_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "nurburgring_nordschleife": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Original CursorRacing asset — https://github.com/notparthyt"
+    },
+    "qiddiya": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission; non-commercial — https://www.overtake.gg/threads/qiddiya-speed-park-track-2028-f1.277989/"
+    },
+    "algarve_portimao_2023": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission; non-commercial — https://www.overtake.gg/downloads/algarve_portimao_2023.64613/"
+    },
+    "melbourne_gpk_2022": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/gpk-albert-park-2022"
+    },
+    "bahrain_2027": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/bahrain"
+    },
+    "cota_reboot_gp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/download"
+    },
+    "montreal_2022": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/gpk-montreal-2022"
+    },
+    "hungaroring_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — http://assettoworld.com/track/hungaroring-acc-2024-1"
+    },
+    "istanbul_park_2021": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — http://assettoworld.com/track/istanbul-park-2021-gp-circuit"
+    },
+    "nurburgring_24h": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/nuerburgring-24h"
+    },
+    "nurburgring_nordschleife_fn": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/nuerburgring-24h"
+    },
+    "miami_2023": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/Miami"
+    },
+    "suzuka_2026": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.patreon.com/gtsupreme"
+    },
+    "abu_dhabi_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/abu-dhabi-2024-chq"
+    },
+    "interlagos_vhe": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/Interlagos"
+    },
+    "silverstone_o21_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/silverstone-circuit-2024.74333/"
+    },
+    "mexico_city_2023": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/autodromo-hermanos-rodriguez-1"
+    },
+    "melbourne_f1_2025": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.assettoworld.com/track/albert-park-melbourne-f1-2025"
+    },
+    "montreal_f1_alpha_037": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/circuit-gilles-villeneuve-montr%C3%A9al-qu%C3%A9bec-canada.4439/"
+    },
+    "singapore_f1_2023": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/gpk-f1-layout-f1-2023-ac-gpk-singapore-2025-update.63790/"
+    },
+    "jeddah_nukedrop_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/jeddah-street-circuit-f1-2024-night-race.40825/"
+    },
+    "las_vegas_f1_2024": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Used with permission — https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/"
+    }
+  },
+  "blockedTracks": {
+    "singapore_2020": "Not specified in archive; local conversion only",
+    "zandvoort_euroracers": "Not specified in archive; local conversion only",
+    "baku_f1_2022": "Source licence unverified; local conversion only",
+    "madrid_2026": "Source licence unverified; local conversion only",
+    "monza_f1_2023": "Source licence unverified; local conversion only"
+  },
+  "blockedAssetPrefixes": {
+    "cars/liana/": "CREDITS.md states the model and sounds are not licensed for redistribution.",
+    "cars/ka100/": "The model is CC BY-NC-ND 4.0; no derivative model distribution clearance is recorded.",
+    "cars/lc-lmdh/audio/": "CREDITS.md says the engine sound is not licensed for redistribution."
+  }
+}

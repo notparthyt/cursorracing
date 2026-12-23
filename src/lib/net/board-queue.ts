@@ -72,7 +72,7 @@ export async function postLap(
   rec: LapRecording,
   driver: { name: string; code: string },
   by: PostedBy,
-  opts: { event?: string } = {},
+  opts: { event?: string; leaderboard?: { sessionType: "Practice" | "RaceAI" | "Multiplayer"; laps: number } } = {},
 ): Promise<SubmitResult> {
   // A lap with mod content never goes up, and isn't kept as a miss either: a mod car's would sit on its model's board
   if (!lapGoesOnBoards(rec)) return { ok: false, error: MOD_LAP };

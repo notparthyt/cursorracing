@@ -51,8 +51,10 @@ const EXTERNAL_CAR_MODELS = [
   "cars/hyper-rb22/model/redbull22-LOD1-textured-optimized.glb",
   "cars/amg-gt3-evo/model/amg-gt3-evo.glb",
 ];
+const publishedTracks = new Set(JSON.parse(readFileSync(path.join(OUT, "tracks/index.json"), "utf8")).map((track) => track.id));
 
 for (const id of EXTERNAL_MODELS) {
+  if (!publishedTracks.has(id)) continue;
   const trackDir = path.resolve(OUT, "tracks", id);
   const dataFile = path.join(trackDir, "track_data.json");
   const modelFile = path.join(trackDir, `${id}.glb`);
@@ -70,6 +72,7 @@ for (const id of EXTERNAL_MODELS) {
 }
 
 for (const id of EXTERNAL_LFS_MODELS) {
+  if (!publishedTracks.has(id)) continue;
   const trackDir = path.resolve(OUT, "tracks", id);
   const dataFile = path.join(trackDir, "track_data.json");
   const modelFile = path.join(trackDir, `${id}.glb`);

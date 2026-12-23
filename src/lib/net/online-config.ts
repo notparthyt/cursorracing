@@ -26,6 +26,8 @@ export interface OnlineConfig {
   races: boolean;
   /** The online lap boards */
   board: boolean;
+  /** The Worker can forward accepted laps to its configured Discord webhook. */
+  leaderboardWebhook: boolean;
   /** Seconds between scheduled races */
   raceSlotS: number;
   /** The anonymous usage counter takes reports (src/lib/net/usage.ts) */
@@ -43,6 +45,7 @@ const OFF: OnlineConfig = {
   relay: false,
   races: false,
   board: false,
+  leaderboardWebhook: false,
   raceSlotS: DEFAULT_RACE_SLOT_S,
   usage: false,
   live: false,
@@ -122,6 +125,7 @@ export function parseOnlineConfig(raw: unknown): OnlineConfig {
     relay: r.relay === true,
     races: r.races === true,
     board: r.board === true,
+    leaderboardWebhook: r.leaderboardWebhook === true,
     raceSlotS: typeof slot === "number" && Number.isInteger(slot) && slot >= 30 && slot <= 86_400 ? slot : DEFAULT_RACE_SLOT_S,
     usage: r.usage === true,
     live: r.live === true,

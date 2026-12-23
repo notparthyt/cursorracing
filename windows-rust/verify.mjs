@@ -9,7 +9,9 @@ const exe = process.argv[2];
 const quality = process.env.CR_QUALITY ?? 'medium';
 assert.ok(['low','medium','high','ultra'].includes(quality));
 const url = 'http://127.0.0.1:48731';
-const track = 'nurburgring_gp_2016';
+const track = process.env.CR_TRACK ?? 'nurburgring_gp_2016';
+const car = process.env.CR_CAR;
+if (!/^[a-z0-9_-]+$/.test(track) || (car && !/^[a-z0-9_-]+$/.test(car))) throw Error('Invalid CR_TRACK or CR_CAR');
 const model = '/tracks/'+track+'/'+track+'.glb';
 if (await fetch(url).catch(()=>null)) throw Error('Close running game first');
 const start = performance.now();
@@ -58,7 +60,7 @@ try {
   browser=await chromium.launch({channel:'chrome'});
   const p=await browser.newPage({viewport:{width:1280,height:720}});
   const errors=new Set();
-  p.on('pageerror',e=>errors.add(e.message.slice(0,120)));
+  p.on('pageerror',e=>errors.add((e.stack ?? e.message).slice(0,900)));
   p.on('response',r=>{if(r.status()>=400) errors.add(r.status()+' '+new URL(r.url()).pathname)});
   p.on('console',m=>{if(m.type()==='error') errors.add(m.text().slice(0,110))});
   await p.route('**/*',route=>route.request().url().startsWith(url+'/') ? route.continue() : route.abort());
@@ -68,7 +70,9 @@ try {
     localStorage.setItem('bugesera.settings.v1',JSON.stringify({graphics:{quality,autoQuality:false}}));
   }, quality);
   const now=performance.now();
-  await p.goto(url+'/play?profile&perf=1&track='+track,{waitUntil:'domcontentloaded'});
+  const query = new URLSearchParams({profile:'',perf:'1',track});
+  if (car) query.set('car', car);
+  await p.goto(url+'/play?'+query,{waitUntil:'domcontentloaded'});
   const drive=p.getByRole('button',{name:/^drive\b/i}).first();
   // The garage can finish first. The circuit deliberately defers its warm-up
   // until Drive in that case, so waiting for assetsReady in the menu can hang.

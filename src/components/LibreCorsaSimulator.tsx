@@ -734,7 +734,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
     return next;
   };
   /** postLap, and once more under a new made-up name when the board says another driver holds this one */
-  const postLapAs = useCallback(async (rec: LapRecording, as: { name: string; code: string }, by: PostedBy, opts: { event?: string } = {}) => {
+  const postLapAs = useCallback(async (rec: LapRecording, as: { name: string; code: string }, by: PostedBy, opts: { event?: string; leaderboard?: { sessionType: "Practice" | "RaceAI" | "Multiplayer"; laps: number } } = {}) => {
     const res = await postLap(rec, as, by, opts);
     if (!res.taken) return res;
     const next = await takeNewNameRef.current({ name: as.name, code: as.code });
@@ -1734,7 +1734,13 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
           }
           if (shown()) setSubmitState("sending");
           tell?.({ state: "sending" });
-          const upload = postLapAs(recording, profile, "auto", { event: preferredEvent });
+          const upload = postLapAs(recording, profile, "auto", {
+            event: preferredEvent,
+            leaderboard: {
+              sessionType: raceKind === "ai" ? "RaceAI" : raceKind === "mp" ? "Multiplayer" : "Practice",
+              laps: Math.max(1, raceKind === "practice" ? summary.lapNumber : telemetry.race?.totalLaps ?? summary.lapNumber),
+            },
+          });
           trackUpload(upload);
           return upload.then((res) => {
             if (forTrial && !trialMiss) noteTrialAnswer(forTrial, recording, res);
@@ -1753,7 +1759,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
           if (lapTrial && !skipped) showTrialUpload(lapTrial.id, recording, { state: "failed", reason: null, waiting: false });
         });
     },
-    [session, refreshLeaderboard, postLapAs, showTrialUpload, noteTrialAnswer]
+    [session, raceKind, telemetry.race?.totalLaps, refreshLeaderboard, postLapAs, showTrialUpload, noteTrialAnswer]
   );
   useEffect(() => session?.onLapCompleted(onLapCompleted), [session, onLapCompleted]);
 
@@ -1773,7 +1779,17 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
       return;
     }
     setSubmitState("sending");
-    const upload = postLapAs(rec, as, "hand", { event: session?.getSnapshot().timeTrial?.eventId });
+    const upload = postLapAs(rec, as, "hand", {
+      event: session?.getSnapshot().timeTrial?.eventId,
+      ...(lapSummary
+        ? {
+            leaderboard: {
+              sessionType: raceKind === "ai" ? "RaceAI" : raceKind === "mp" ? "Multiplayer" : "Practice",
+              laps: Math.max(1, raceKind === "practice" ? lapSummary.summary.lapNumber : telemetry.race?.totalLaps ?? lapSummary.summary.lapNumber),
+            },
+          }
+        : {}),
+    });
     trackUpload(upload);
     const res = await upload;
     noteTrialAnswerRef.current(null, rec, res);
@@ -1786,7 +1802,7 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
     setSubmitRank(placeOf(res));
     setSubmitError(res.ok ? null : (res.error ?? null));
     waitingCardRef.current = res.unreachable ? { req, recordedAt: rec.recordedAt } : null;
-  }, [lapSummary, postLapAs]);
+  }, [lapSummary, raceKind, telemetry.race?.totalLaps, postLapAs]);
   /**
    * Posts a saved best that isn't on its online board (Your best laps): one whose upload failed, set while posting was
    * off, or set before the board began. Resolves with the board's answer; a refusal is remembered with its reason
@@ -2774,14 +2790,20 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
     const refused = nameProblem(as.name) ?? (refusedNameRef.current?.name === as.name ? refusedNameRef.current.error : null);
     if (refused) return showTrialUpload(trial.id, shown.rec, { state: "failed", reason: refused, waiting: false });
     showTrialUpload(trial.id, shown.rec, { state: "sending" });
-    const upload = postLapAs(shown.rec, as, "hand", { event: trial.id });
+    const upload = postLapAs(shown.rec, as, "hand", {
+      event: trial.id,
+      leaderboard: {
+        sessionType: raceKind === "ai" ? "RaceAI" : raceKind === "mp" ? "Multiplayer" : "Practice",
+        laps: Math.max(1, telemetry.race?.totalLaps ?? 1),
+      },
+    });
     trackUpload(upload);
     const res = await upload;
     noteTrialAnswer(trial, shown.rec, res);
     if (res.ok) setBoardVersion((v) => v + 1);
     if (res.ok && res.rank !== undefined) signalBoardLap({ kind: "result", rank: res.rank, total: res.total ?? null });
     if (res.taken) refusedNameRef.current = { name: as.name, error: res.error ?? "This name is taken" };
-  }, [postLapAs, showTrialUpload, noteTrialAnswer]);
+  }, [postLapAs, raceKind, telemetry.race?.totalLaps, showTrialUpload, noteTrialAnswer]);
   /**
    * Out on track to a time trial's rules: its car, assists and realism, a dry track. `race`: against the AI in a
    * scheduled race's car and over its distance (a weekly challenge's rules only; else time trial practice).

@@ -28,9 +28,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const RAW_POSITION = "_PHYSICS_POSITION";
 
 function trackFiles(args) {
+  if (args.includes("--all") && args.includes("--cleared")) throw new Error("Choose --all or --cleared");
   if (!args.includes("--all")) return args;
   const index = JSON.parse(readFileSync(path.join(ROOT, "public/tracks/index.json"), "utf8"));
   return index.map((t) => path.join(ROOT, "public/tracks", t.id, `${t.id}.glb`)).filter((f) => existsSync(f));
+}
+
+function clearedTrackFiles() {
+  const index = JSON.parse(readFileSync(path.join(ROOT, "public/tracks/index.json"), "utf8"));
+  const clearance = JSON.parse(readFileSync(path.join(ROOT, "scripts/site/asset-clearance.json"), "utf8"));
+  const ids = new Set(Object.entries(clearance.tracks ?? {})
+    .filter(([, rights]) => rights?.modification === true && rights?.redistribution === true && typeof rights?.evidence === "string" && rights.evidence.trim())
+    .map(([id]) => id));
+  return index.filter((track) => ids.has(track.id)).map((track) => path.join(ROOT, "public/tracks", track.id, `${track.id}.glb`)).filter((file) => existsSync(file));
 }
 
 function isMeshoptCompressed(file) {
@@ -99,14 +109,16 @@ function maxPhysicsError(before, after) {
   return worst;
 }
 
-const files = trackFiles(process.argv.slice(2));
+const args = process.argv.slice(2);
+const files = args.includes("--cleared") ? clearedTrackFiles() : trackFiles(args);
 if (files.length === 0) {
-  console.error("usage: node scripts/tracks/compress-track-glb.mjs <file.glb ...> | --all");
+  console.error("usage: node scripts/tracks/compress-track-glb.mjs <file.glb ...> | --all | --cleared");
   process.exit(1);
 }
 
 await MeshoptDecoder.ready;
 await MeshoptEncoder.ready;
+if (args.includes("--cleared")) console.log(`Compressing only ${files.length} circuits with explicit modification and redistribution clearance`);
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });

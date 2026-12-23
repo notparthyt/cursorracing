@@ -409,7 +409,10 @@ function toWirePayload(rec: LapRecording & { conditions: LapConditions }): LapRe
  * Uploads a valid lap with its ghost (POST /api/laps), claiming the driver's name with this browser's key. A board out
  * of reach (no answer to the switches, tried again now, or none to the upload) is `unreachable`, never "off"
  */
-export async function submitLap(rec: LapRecording, opts: { event?: string } = {}): Promise<SubmitResult> {
+export async function submitLap(
+  rec: LapRecording,
+  opts: { event?: string; leaderboard?: { sessionType: "Practice" | "RaceAI" | "Multiplayer"; laps: number } } = {},
+): Promise<SubmitResult> {
   const url = onlineUrl("/laps");
   if (!url) return { ok: false, error: "The online board is not available right now" };
   const online = await readOnlineConfig({ fresh: true });
@@ -428,6 +431,7 @@ export async function submitLap(rec: LapRecording, opts: { event?: string } = {}
   if (problem) return { ok: false, error: problem };
   const body: Record<string, unknown> = { rec: toWirePayload({ ...valid, conditions: valid.conditions }), driverKey: getOrCreateDriverKey() };
   if (opts.event) body.event = opts.event;
+  if (opts.leaderboard && online.config.leaderboardWebhook) body.leaderboard = opts.leaderboard;
   const res = await requestJson(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!res || res.status >= 500 || !isRecord(res.body)) {
     // No answer at all, an error of the server's own (a 5xx: on 30 Nov an overloaded database answered laps with 500s)

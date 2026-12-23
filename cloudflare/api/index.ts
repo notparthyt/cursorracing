@@ -58,6 +58,7 @@ import { adminListReports, adminReport, adminResolveReport, submitReport } from 
 import { analyticsConfigured, cloudflareStats } from "./analytics";
 import { turnConfigured } from "./turn";
 import { recordUsage, rollUpUsage } from "./usage";
+import { postLeaderboardRecord } from "./leaderboard-webhook";
 import { adminLinkSupporter, adminSupportReach, handleWebhook, recordSupportPress, setSupporterCredit, supporterCode, supporterCredits, supportProgress } from "./support";
 import { circuitStats, driversToDate, popularRanks, publicStats, siteTotals } from "./stats";
 import { accountProviders, accountsOn, handleAccounts, isAccountsPath, type AccountsDeps } from "./accounts";
@@ -82,6 +83,7 @@ export function onlineConfig(env: Env): {
   relay: boolean;
   races: boolean;
   board: boolean;
+  leaderboardWebhook: boolean;
   raceSlotS: number;
   usage: boolean;
   live: boolean;
@@ -94,6 +96,7 @@ export function onlineConfig(env: Env): {
     relay: on(env.ONLINE_ROOMS) && Boolean(env.ROOMS) && turnConfigured(env),
     races: on(env.ONLINE_RACES) && Boolean(env.RACES),
     board: on(env.ONLINE_BOARD) && Boolean(env.BOARD_DB) && Boolean(env.GHOSTS),
+    leaderboardWebhook: Boolean(env.DISCORD_LEADERBOARD_WEBHOOK),
     raceSlotS: raceSlotSeconds(env),
     usage: on(env.ONLINE_USAGE) && Boolean(env.BOARD_DB),
     live: on(env.ONLINE_LIVE) && Boolean(env.PRESENCE),
@@ -130,7 +133,7 @@ const APP_ORIGINS: readonly string[] = ["librecorsa://app"];
 function allowedOrigin(request: Request, url: URL, env: Env): string | null {
   const origin = request.headers.get("Origin");
   if (!origin) return null;
-  if (origin === url.origin || APP_ORIGINS.includes(origin)) return origin;
+  if (origin === url.origin || origin === "https://notparthyt.github.io" || APP_ORIGINS.includes(origin)) return origin;
   const extra = (env.DEV_ORIGINS ?? "").split(",").map((o) => o.trim());
   return extra.includes(origin) ? origin : null;
 }
@@ -364,6 +367,7 @@ export async function handleScheduled(env: Env): Promise<void> {
 export interface ApiInjections {
   accounts?: Partial<AccountsDeps>;
   statsCache?: SharedEdgeCache;
+  waitUntil?: (task: Promise<unknown>) => void;
 }
 
 export async function handleApi(request: Request, env: Env, url: URL, inject: ApiInjections = {}): Promise<Response> {
@@ -700,7 +704,33 @@ export async function handleApi(request: Request, env: Env, url: URL, inject: Ap
           console.warn(JSON.stringify({ event: "lap_refused", status: 429, error: "Too many uploads, try again later" }));
           return json({ ok: false, error: "Too many uploads, try again later" }, 429, origin);
         }
+        const postedBytes = Number(request.headers.get("Content-Length"));
+        const inspectForDiscord = config.leaderboardWebhook && Number.isInteger(postedBytes) && postedBytes > 0 && postedBytes <= 2 * 1024 * 1024 + 4096;
+        const recordForDiscord = inspectForDiscord ? await request.clone().json().catch(() => null) : null;
         const answer = await submitLap(deps, request);
+        const body = recordForDiscord as { rec?: Record<string, unknown>; leaderboard?: Record<string, unknown> } | null;
+        const lap = body?.rec;
+        const details = body?.leaderboard;
+        if (
+          answer.status < 300 &&
+          (answer.body as { ok?: unknown }).ok === true &&
+          env.DISCORD_LEADERBOARD_WEBHOOK &&
+          lap &&
+          details &&
+          !(await overLimit(env.LEADERBOARD_LIMIT, request))
+        ) {
+          const delivery = postLeaderboardRecord(env.DISCORD_LEADERBOARD_WEBHOOK, {
+            driverName: lap.driverName,
+            sessionType: details.sessionType,
+            lapTimeMs: lap.lapTimeMs,
+            laps: details.laps,
+            vehicle: lap.vehicle,
+          }).catch(() => {
+            console.error("leaderboard webhook delivery failed");
+          });
+          if (inject.waitUntil) inject.waitUntil(delivery);
+          else await delivery;
+        }
         return json(answer.body, answer.status, origin);
       }
       if (path === "/api/laps" && request.method === "GET") {

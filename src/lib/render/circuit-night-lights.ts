@@ -90,7 +90,13 @@ const RISE: CircuitNightSpec = {
 };
 const YAS_MARINA: CircuitNightSpec = {
   mode: "floodlit",
-  nightLook: FLOODLIT_NIGHT_LOOK,
+  nightLook: {
+    ...FLOODLIT_NIGHT_LOOK,
+    fillColor: 0x929292,
+    fillIntensity: 0.46,
+    environmentIntensity: 0.48,
+    exposure: 1.14,
+  },
   lamps: [
     {
       materials: ["focos_altos_luces"],
@@ -155,6 +161,45 @@ const YAS_MARINA: CircuitNightSpec = {
       color: COOL_WHITE,
       glow: 1.1,
     },
+  ],
+};
+const BAHRAIN: CircuitNightSpec = {
+  mode: "floodlit",
+  nightLook: FLOODLIT_NIGHT_LOOK,
+  lamps: [
+    {
+      // The track model contains the floodlight towers and their separate lamp-head meshes.
+      materials: ["tracklights", "small_lights", "tower_lights", "tower_lights_lights"],
+      color: COOL_WHITE,
+      glowMaterial: true,
+      glow: 10,
+      pool: 1.25,
+      glowSizeM: 5.5,
+      beam: { intensity: 260, distanceM: 130, angleRad: 0.68, penumbra: 0.5 },
+    },
+    {
+      // Separate trackside, grandstand and paddock fixture meshes from the same scan.
+      materials: [
+        "lights_track_T7",
+        "lights_tribune",
+        "lights_gs_2",
+        "lights_warm_2",
+        "lights_tribune_warm",
+        "lights_gs",
+        "lights_paddock",
+        "lights_small",
+        "lights_ext",
+        "lights_track",
+      ],
+      color: WARM_WHITE,
+      glowMaterial: true,
+      glow: 7,
+      pool: 0.8,
+      glowSizeM: 3.2,
+    },
+  ],
+  emissiveSurfaces: [
+    { materials: ["tag_heuer_light", "buildings_5_lights", "ferris_light"], color: WARM_WHITE, glow: 0.6 },
   ],
 };
 const QATAR_LUSAIL: CircuitNightSpec = {
@@ -316,12 +361,22 @@ const SACHSENRING: CircuitNightSpec = {
 const CIRCUIT_NIGHT_SPECS: Readonly<Record<string, CircuitNightSpec>> = {
   rwanda_official: RISE,
   rwanda_official_short: RISE,
+  abu_dhabi_2024: YAS_MARINA,
+  bahrain_2027: BAHRAIN,
   yas_marina_2021: YAS_MARINA,
   lusail: QATAR_LUSAIL,
   qiddiya: QIDDIYA,
   singapore_2020: SINGAPORE,
   jeddah_f1_2024: JEDDAH,
+  jeddah_nukedrop_2024: JEDDAH,
   las_vegas: LAS_VEGAS,
+  las_vegas_f1_2024: LAS_VEGAS,
+  singapore_f1_2023: {
+    mode: "floodlit",
+    nightLook: FLOODLIT_NIGHT_LOOK,
+    // LIGHTA is the circuit's lamp mesh; marshal signals are intentionally not made emissive.
+    lamps: [{ materials: ["LIGHTA"], color: COOL_WHITE, glowMaterial: true, glow: 9, pool: 1, glowSizeM: 4.2 }],
+  },
   daytona: DAYTONA,
   daytona_oval: DAYTONA,
   interlagos_f1_2023: INTERLAGOS,

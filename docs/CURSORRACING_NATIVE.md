@@ -47,7 +47,19 @@ Local builds omit the feed. A release build needs a bumped Cargo package version
 
 ## What runs where
 
-Both builds include the static game, all 51 complete tracked circuit models with matching physics data, cars, liveries, local audio, shaders, fonts, artwork, and notices. The full catalog also references 35 circuits without local track data and models. Neither package downloads those hosted-only circuits. Hosted music and sound banks are absent. The packaged game skips unavailable bank probes and can use the local engine samples.
+Both Windows packages and the unsigned APK include the same 46 local circuits whose manifest records explicit modification/conversion and redistribution clearance. The package build fails if a cleared circuit is missing its model or physics data. It excludes five uncleared circuits and the blocked asset prefixes recorded in `scripts/site/asset-clearance.json`. The source checkout keeps those assets; they are not staged into CursorRacing packages. The full catalog may reference circuits that are not in the local package. Hosted music and sound banks are absent. The packaged game skips unavailable bank probes and can use the local engine samples.
+
+## CursorRacing 2026-12-23 build
+
+- Fixed F1 career startup: the yearly F1 series points to itself, so the path display now stops when it reaches a previously visited series. The existing preseason seat test remains the first step. The season settings expose the 2023–2027 calendars.
+- Added circuit-specific night fixture setups for Bahrain, Abu Dhabi, Jeddah, Las Vegas, Singapore 2023 and Yas Marina. The night-light verifier resolved fixture meshes from each actual GLB: Abu Dhabi 441, Bahrain 1515, Jeddah 1200 in each checked layout, Las Vegas 882/878, Singapore 2023 one group. The venue still caps local spotlights at 12 per scene.
+- Ultra keeps the selected render resolution and MSAA. It does not use temporal AA, temporal upscaling or frame-to-frame detail reconstruction. The Ultra graphics report now says temporal reconstruction is off.
+- The Pages build uses the existing online API at `https://librecorsa.org/api`. Accepted lap-board records can be forwarded to Discord by the Worker when `DISCORD_LEADERBOARD_WEBHOOK` is configured as a Worker secret. Only verified fastest laps are currently sent; overtakes and P11-to-P1 race results still need their own event sources. Rotate the webhook that was posted in chat before configuring this secret. Do not put it in `.env`, a build variable, a client bundle, or Git.
+- Uncleared tracks and the blocked car asset prefixes remain in the source checkout but are absent from packages. The Android package remains unsigned.
+
+The files under `E:\CursorRacing\packages` are the locally built release packages. GitHub limits each release asset to under 2 GiB, so larger binaries are published as numbered parts with a PowerShell join script and checksum file. [GitHub's release asset limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) are the reason for the split.
+
+To enable Discord posts, after rotating the exposed webhook, run `npx wrangler secret put DISCORD_LEADERBOARD_WEBHOOK` in the normal Cloudflare deployment environment. The Worker code is in this branch, but the CursorRacing Pages workflow does not deploy the production `librecorsa.org` Worker; deploying the production Worker from this branch would also replace its static asset set. Apply the Worker change through its normal deployment workflow after that deployment is updated to include this code. The webhook stays disabled until then.
 
 **Windows browser host** (`CursorRacing-Rust.exe`) starts a dedicated Chrome or Edge app window with a separate local profile. Both Windows hosts bind `http://127.0.0.1:48731/play` before opening the window. Close the window to exit. Each worker reads from its own file cursor. Large responses use Windows TransmitFile. No unpacking or startup scan of 1.58 GB is needed. Large GLBs skip HTTP disk caching. Hashed scripts use immutable caching and other resources get content-based validators. The packaged game skips service worker precaching.
 
@@ -108,12 +120,12 @@ For asset delivery the earlier three-circuit Go test host served its first page 
 
 ## Release boundary
 
-The 2026-12-23 local desktop build staged 51 complete track/model pairs into a 382-file static game and embedded 387 payload assets. The static production build and TypeScript check succeeded. Packaging ran three Rust unit tests, all passing. No separate runtime smoke or performance run was made for this package. The executable is unsigned; the build cleared Baton, TURN and hosted-content credentials before bundling. The F1 pre-season selector now offers 2023–2027 calendars; unavailable track layouts are omitted and each button shows the available-round count.
+The 2026-12-23 build staged 46 explicitly cleared track/model pairs into a 371-file static game and embedded 378 payload assets. TypeScript and the GitHub Pages export passed. The Rust packaging step ran three unit checks, all passing. The packaged F1 preseason flow reached its seat test and showed the 2023–2027 season buttons with no browser errors. The Tauri desktop drive check passed at 1280×720, averaging 70 FPS with 13.4 ms p95. The Rust Ultra check reached Drive on WebGPU with no browser errors; the short 1280×720 sample measured 32 FPS with 40 ms p95 and 54.7 s drive readiness. The Ultra HUD reported temporal reconstruction off. The unsigned APK passed zip alignment and its offline permission check.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| CursorRacing-Desktop.exe | 2,387,510,842 | `ACA955586F1EBA915F465A3900832494F34D9F2163DC4742BC78F6E0DBFD9A8E` |
-| CursorRacing-Rust.exe | 1,582,065,552 | `D405298FEC5FEF540110AE4D6C59D29E9BA83C7C92BE4529CD53F55E3E8CF765` |
-| CursorRacing-unsigned.apk | 1,559,412,574 | `C3430CF6C79B48F7A73F96191F3BBDDC91CF29C9AD7CF45CDD70D8393FF3CBA7` |
+| CursorRacing-Desktop.exe | 2,183,495,824 | `C51C4704900C9BF6F0F753B980E1CCFE86380CCB4B7E1E77E823D738EE24DAAD` |
+| CursorRacing-Rust.exe | 2,171,724,432 | `9015156773F3D151890C33BE30B587C2E0CAB7697687EF537AFBF27FE5F61C5C` |
+| CursorRacing-unsigned.apk | 2,145,038,190 | `C459288473D012EED54B62BFCE87C11F98CB405E10C3D173BCA50BEF38AAD16B` |
 
-Windows only serves indexed files over loopback. It rejects foreign hosts and origins, enforces cross-origin isolation and a restrictive content policy, limits requests and workers, and offers no general filesystem, shell command or update API. Embedded assets, JavaScript and shaders remain inspectable. Stripped symbols and missing source maps reduce incidental disclosure. Asset digest comparisons check packaging correctness, not publisher identity. Both local packages are unsigned. Windows locates the payload relative to EOF, so adding an Authenticode signature or any other trailer requires adjusting the offset scheme and retesting before signing. Do not append a signature to this build as-is. The 1.58 GB Rust-host and Android rows are the previous recorded packages; the new 2.39 GB desktop package is the current output.
+The desktop and Rust executables exceed GitHub's per-file release limit and are published as numbered parts with a PowerShell join script. The APK is under the limit by about 2.4 MB and is unsigned. Windows locates the Rust payload relative to EOF, so adding an Authenticode signature or any other trailer requires adjusting the offset scheme and retesting before signing.

@@ -6,8 +6,18 @@ import { dirname, join } from "node:path";
 
 const tracked = new Set(execFileSync("git", ["ls-files", "public"], {encoding:"utf8"})
   .trim().split(/\r?\n/).map(name => name.slice("public/".length)));
+const clearance = JSON.parse(readFileSync("scripts/site/asset-clearance.json", "utf8"));
+if (clearance.publicAssetRule?.modification !== true || clearance.publicAssetRule?.redistribution !== true || !clearance.publicAssetRule?.evidence?.trim()) {
+  throw new Error("Non-track public assets lack an explicit packaging clearance record");
+}
+const clearedTracks = new Set(Object.entries(clearance.tracks ?? {})
+  .filter(([, rights]) => rights?.modification === true && rights?.redistribution === true && typeof rights?.evidence === "string" && rights.evidence.trim())
+  .map(([id]) => id));
+const blockedAssetPrefixes = Object.keys(clearance.blockedAssetPrefixes ?? {});
+const packagedTracked = [...tracked].filter(name => !blockedAssetPrefixes.some(prefix => name.startsWith(prefix)));
 const circuits = JSON.parse(readFileSync("public/tracks/index.json", "utf8"))
-  .map(t => t.id).filter(id => tracked.has(`tracks/${id}/track_data.json`));
+  .map(t => t.id)
+  .filter(id => clearedTracks.has(id) && tracked.has(`tracks/${id}/${id}.glb`) && tracked.has(`tracks/${id}/track_data.json`));
 const defaultTrack = "nurburgring_gp_2016";
 if (!circuits.includes(defaultTrack)) throw new Error("Missing default track");
 const api = process.env.CURSORRACING_ROOM_API?.replace(/\/+$/, "") || "";
@@ -17,7 +27,7 @@ const stage = "artifacts/native-game";
 // gets its own URL on the next export, even when its filename stays the same.
 const skinSources = new Map();
 const skinAliases = {};
-for (const name of tracked) {
+for (const name of packagedTracked) {
   if (!/^cars\/hyper-rb22\/skins\/[^/]+\/(paint|decals)\.png$/.test(name)) continue;
   const digest = createHash("sha256").update(readFileSync(join("public", name))).digest("hex");
   const source = skinSources.get(digest);
@@ -29,7 +39,7 @@ const env = {
   NEXT_PUBLIC_RB22_SKIN_ALIASES: JSON.stringify(skinAliases),
   NEXT_PUBLIC_CURSORRACING_LOCAL: "1", NEXT_PUBLIC_ONLINE_API: api, NEXT_PUBLIC_HOSTED_CONTENT: "0",
   NEXT_PUBLIC_ONLINE_SOCKET_BASE: "", NEXT_PUBLIC_TURN_URLS: "", NEXT_PUBLIC_TURN_USERNAME: "", NEXT_PUBLIC_TURN_CREDENTIAL: "",
-  NEXT_PUBLIC_PACKED_BANKS: [...tracked].filter(n => n.endsWith("/audio/manifest.json"))
+  NEXT_PUBLIC_PACKED_BANKS: packagedTracked.filter(n => n.endsWith("/audio/manifest.json"))
     .map(n => "/" + n.slice(0, -"manifest.json".length)).join(","),
   NEXT_PUBLIC_GITHUB_PAGES: "0", NEXT_PUBLIC_BASE_PATH: "", NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1",
   NEXT_PUBLIC_SITE_URL: "https://notparthyt.github.io/cursorracing", NEXT_PUBLIC_HOSTED_ALLOW: "",
@@ -50,7 +60,8 @@ for (const dir of ["_next/static", "play"]) {
     if (!/\.(?:map|tsx?|pem|key|pfx|jks|keystore)$/i.test(name) && !name.includes("/.")) files.add(name);
   }
 }
-for (const name of tracked) {
+for (const name of packagedTracked) {
+  if (name.startsWith("tracks/") && !circuits.some(id => name.startsWith(`tracks/${id}/`))) continue;
   if (/^(ai|audio|basis|cars|home|sky|surface|vendor|tracks)\//.test(name) ||
       /^branding\/(cursor-racing-|favicon-|icon-)/.test(name)) files.add(name);
 }
@@ -75,4 +86,5 @@ writeFileSync(join(stage, "network.json"), JSON.stringify({ api }));
 for (const notice of ["CREDITS.md", "LICENSE", "LICENSE-F1-MIT", "THIRD_PARTY_NOTICES.md"]) {
   copyFileSync(notice, join(stage, notice));
 }
+copyFileSync("scripts/site/asset-clearance.json", join(stage, "ASSET_CLEARANCE.json"));
 console.log("Staged CursorRacing in", stage, circuits.length, "tracks", files.size, "files");

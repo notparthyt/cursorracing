@@ -614,9 +614,13 @@ export const CareerPathStrip: React.FC<{
   const linearNext = React.useMemo(() => {
     const tail: CareerSeries[] = [];
     let cur: CareerSeries | undefined = currentSeries;
+    const visited = new Set([currentSeries.id]);
     while (cur && cur.next.length === 1) {
-      const next = seriesById(cur.next[0]);
+      const nextId = cur.next[0];
+      if (visited.has(nextId)) break;
+      const next = seriesById(nextId);
       if (!next) break;
+      visited.add(next.id);
       tail.push(next);
       cur = next;
     }
