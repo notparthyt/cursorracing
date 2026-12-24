@@ -78,7 +78,7 @@ const CURSORRACING_GT3_CALENDAR = ["cota", "silverstone_2024", "nurburgring_gp_2
 /** The official 2027 calendar order; the F1 season selector can apply the complete list at once. */
 export const F1_2027_CALENDAR = [
   "bahrain_2027",
-  "jeddah_nukedrop_2024",
+  "jeddah_f1_2024",
   "melbourne_f1_2025",
   "suzuka_2026",
   "shanghai_blckbox_2021",
@@ -100,7 +100,7 @@ export const F1_2027_CALENDAR = [
   "interlagos_f1_2023",
   "las_vegas_f1_2024",
   "lusail",
-  "abu_dhabi_2024",
+  "yas_marina_2021",
 ] as const;
 
 /** Official F1 calendars. Missing local layouts are filtered when a preset is applied. */
@@ -122,17 +122,17 @@ export const F1_SEASON_CALENDARS: readonly { year: number; calendar: readonly st
       "imola", "monaco", "montreal_f1_alpha_037", "catalunya", "spielberg", "silverstone_2024",
       "hungaroring_2024", "spa_fenryr_2025", "zandvoort_euroracers", "monza_f1_2023", "baku_f1_2022",
       "singapore_2020", "cota_reboot_gp", "mexico_city_2023", "interlagos_f1_2023", "las_vegas_f1_2024",
-      "lusail", "abu_dhabi_2024",
+      "lusail", "yas_marina_2021",
     ],
   },
   {
     year: 2025,
     calendar: [
-      "melbourne_f1_2025", "shanghai_blckbox_2021", "suzuka_2026", "bahrain_2027", "jeddah_nukedrop_2024",
+      "melbourne_f1_2025", "shanghai_blckbox_2021", "suzuka_2026", "bahrain_2027", "jeddah_f1_2024",
       "miami_2023", "imola", "monaco", "catalunya", "montreal_f1_alpha_037", "spielberg", "silverstone_2024",
       "spa_fenryr_2025", "hungaroring_2024", "zandvoort_euroracers", "monza_f1_2023", "baku_f1_2022",
       "singapore_2020", "cota_reboot_gp", "mexico_city_2023", "interlagos_f1_2023", "las_vegas_f1_2024",
-      "lusail", "abu_dhabi_2024",
+      "lusail", "yas_marina_2021",
     ],
   },
   {
@@ -142,7 +142,7 @@ export const F1_SEASON_CALENDARS: readonly { year: number; calendar: readonly st
       "melbourne_f1_2025", "shanghai_blckbox_2021", "suzuka_2026", "miami_2023", "montreal_f1_alpha_037", "monaco",
       "catalunya", "spielberg", "silverstone_2024", "spa_fenryr_2025", "hungaroring_2024", "zandvoort_euroracers",
       "monza_f1_2023", "madrid_2026", "baku_f1_2022", "sepang_chq_2026", "singapore_2020", "cota_reboot_gp",
-      "mexico_city_2023", "interlagos_f1_2023", "las_vegas_f1_2024", "lusail", "abu_dhabi_2024",
+      "mexico_city_2023", "interlagos_f1_2023", "las_vegas_f1_2024", "lusail", "yas_marina_2021",
     ],
   },
   { year: 2027, calendar: F1_2027_CALENDAR },
