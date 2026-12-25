@@ -34,6 +34,11 @@ interface Entry {
   geometry: THREE.BufferGeometry;
   /** The positions' version and the world matrix the boxes were built from */
   version: number;
+  position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+  index: THREE.BufferAttribute | null;
+  indexVersion: number;
+  rangeStart: number;
+  rangeCount: number;
   matrix: Float32Array;
   /** Per tile: min x, y, z, max x, y, z (world), the union of its cells' boxes */
   tiles: Float32Array;
@@ -57,13 +62,12 @@ function eligible(o: THREE.Object3D): o is THREE.Mesh {
 }
 
 /** One box per occupied ground cell (by triangle centre), each holding its triangles whole; grouped in tiles */
-function boxesOf(mesh: THREE.Mesh): Pick<Entry, "tiles" | "cellStart" | "cells"> {
-  const g = mesh.geometry;
+function* boxesOf(g: THREE.BufferGeometry, e: readonly number[]): Generator<void, Pick<Entry, "tiles" | "cellStart" | "cells">> {
   const pos = g.attributes.position as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
   const n = pos.count;
   const world = new Float32Array(n * 3);
-  const e = mesh.matrixWorld.elements;
   for (let i = 0; i < n; i++) {
+    if (i && i % 4096 === 0) yield;
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
@@ -78,6 +82,7 @@ function boxesOf(mesh: THREE.Mesh): Pick<Entry, "tiles" | "cellStart" | "cells">
   const total = index ? index.count : n;
   const end = Math.min(total, start + (Number.isFinite(g.drawRange.count) ? g.drawRange.count : total));
   for (let t = start; t + 2 < end; t += 3) {
+    if (t !== start && (t - start) % (4096 * 3) === 0) yield;
     const a = (index ? index.getX(t) : t) * 3;
     const b = (index ? index.getX(t + 1) : t + 1) * 3;
     const c = (index ? index.getX(t + 2) : t + 2) * 3;
@@ -132,6 +137,19 @@ function boxesOf(mesh: THREE.Mesh): Pick<Entry, "tiles" | "cellStart" | "cells">
   return { tiles, cellStart, cells: out };
 }
 
+function indexVersion(g: THREE.BufferGeometry): number {
+  return g.index?.version ?? -1;
+}
+
+type Source = Pick<Entry, "mesh" | "geometry" | "position" | "index" | "version" | "indexVersion" | "rangeStart" | "rangeCount" | "matrix">;
+
+function matches(entry: Source): boolean {
+  const g = entry.mesh.geometry;
+  return g === entry.geometry && g.attributes.position === entry.position && g.index === entry.index && positionVersion(g) === entry.version &&
+    indexVersion(g) === entry.indexVersion && g.drawRange.start === entry.rangeStart &&
+    g.drawRange.count === entry.rangeCount && sameMatrix(entry.matrix, entry.mesh.matrixWorld.elements);
+}
+
 function positionVersion(g: THREE.BufferGeometry): number {
   const p = g.attributes.position as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
   return (p as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute ? (p as THREE.InterleavedBufferAttribute).data.version : (p as THREE.BufferAttribute).version;
@@ -148,6 +166,24 @@ function meets(boxes: Float32Array, i: number): boolean {
   return _frustum.intersectsBox(_box);
 }
 
+/** Walk one object at a time so a large circuit cannot monopolize a frame on discovery. */
+function* walkRoots(roots: readonly THREE.Object3D[]): Generator<THREE.Object3D> {
+  for (const root of roots) {
+    yield root;
+    const stack = [{ children: root.children, next: 0 }];
+    while (stack.length) {
+      const top = stack[stack.length - 1];
+      if (top.next >= top.children.length) {
+        stack.pop();
+        continue;
+      }
+      const child = top.children[top.next++];
+      yield child;
+      if (child.children.length) stack.push({ children: child.children, next: 0 });
+    }
+  }
+}
+
 export class ProbeReach {
   /** Off: every face draws what its frustum test passes, as three does (`?profile` A/B: window.__lcProbeReach) */
   enabled = true;
@@ -158,7 +194,10 @@ export class ProbeReach {
   worstMs = 0;
   private signature = "";
   private readonly entries = new Map<THREE.Mesh, Entry>();
-  private queue: THREE.Mesh[] = [];
+  private readonly queue: THREE.Mesh[] = [];
+  private readonly queued = new Set<THREE.Mesh>();
+  private discovery: Generator<THREE.Object3D> | null = null;
+  private building: { source: Source; work: ReturnType<typeof boxesOf> } | null = null;
   private readonly hidden: THREE.Object3D[] = [];
 
   /** Builds boxes for a few more meshes (call once a frame) */
@@ -167,28 +206,61 @@ export class ProbeReach {
     const signature = staticRootsSignature();
     if (signature !== this.signature) {
       this.signature = signature;
-      const seen = new Set<THREE.Mesh>();
-      for (const root of staticShadowRoots) {
-        root.traverse((o) => {
-          if (!eligible(o)) return;
-          seen.add(o);
-          if (!this.entries.has(o) && !this.queue.includes(o)) this.queue.push(o);
-        });
-      }
-      for (const mesh of this.entries.keys()) if (!seen.has(mesh)) this.entries.delete(mesh);
-      this.queue = this.queue.filter((m) => seen.has(m));
+      // Old entries may no longer belong to a static root. Until rediscovered, draw them normally.
+      this.entries.clear();
+      this.queue.length = 0;
+      this.queued.clear();
+      this.building = null;
+      this.discovery = walkRoots([...staticShadowRoots]);
     }
-    if (!this.queue.length) return;
+    if (!this.discovery && !this.queue.length && !this.building) return;
     const t0 = performance.now();
-    while (this.queue.length && performance.now() - t0 < STEP_BUDGET_MS) {
-      const mesh = this.queue.shift()!;
-      const t = performance.now();
+    do {
+      if (this.building) {
+        const t = performance.now();
+        const { source, work } = this.building;
+        if (!matches(source) || !eligible(source.mesh)) {
+          this.building = null;
+          if (eligible(source.mesh)) this.enqueue(source.mesh);
+          continue;
+        }
+        const result = work.next();
+        if (result.done) {
+          if (matches(source)) this.entries.set(source.mesh, { ...source, ...result.value });
+          else if (eligible(source.mesh)) this.enqueue(source.mesh);
+          this.building = null;
+        }
+        const ms = performance.now() - t;
+        this.buildMs += ms;
+        if (ms > this.worstMs) this.worstMs = ms;
+        continue;
+      }
+      let mesh = this.queue.pop();
+      if (mesh) {
+        this.queued.delete(mesh);
+      } else if (this.discovery) {
+        const next = this.discovery.next();
+        if (next.done) {
+          this.discovery = null;
+          continue;
+        }
+        if (!eligible(next.value) || this.entries.has(next.value)) continue;
+        mesh = next.value;
+      } else break;
+      if (!eligible(mesh)) continue;
       mesh.updateWorldMatrix(true, false);
-      this.entries.set(mesh, { mesh, geometry: mesh.geometry, version: positionVersion(mesh.geometry), matrix: Float32Array.from(mesh.matrixWorld.elements), ...boxesOf(mesh) });
-      const ms = performance.now() - t;
-      this.buildMs += ms;
-      if (ms > this.worstMs) this.worstMs = ms;
-    }
+      const geometry = mesh.geometry;
+      const source: Source = { mesh, geometry, position: geometry.attributes.position, index: geometry.index,
+        version: positionVersion(geometry), indexVersion: indexVersion(geometry),
+        rangeStart: geometry.drawRange.start, rangeCount: geometry.drawRange.count, matrix: Float32Array.from(mesh.matrixWorld.elements) };
+      this.building = { source, work: boxesOf(geometry, [...mesh.matrixWorld.elements]) };
+    } while (performance.now() - t0 < STEP_BUDGET_MS);
+  }
+
+  private enqueue(mesh: THREE.Mesh): void {
+    if (this.queued.has(mesh)) return;
+    this.queued.add(mesh);
+    this.queue.push(mesh);
   }
 
   /** Hides, for one render with `camera`, the built meshes with nothing in its view volume (`restore` after it) */
@@ -201,10 +273,10 @@ export class ProbeReach {
     for (const entry of this.entries.values()) {
       const mesh = entry.mesh;
       if (!mesh.visible) continue;
-      if (mesh.geometry !== entry.geometry || positionVersion(mesh.geometry) !== entry.version || !sameMatrix(entry.matrix, mesh.matrixWorld.elements)) {
+      if (!matches(entry)) {
         // Changed or moved: drawn as it is until its boxes are rebuilt
         this.entries.delete(mesh);
-        this.queue.push(mesh);
+        this.enqueue(mesh);
         continue;
       }
       const { tiles, cellStart, cells } = entry;

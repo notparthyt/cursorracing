@@ -36,3 +36,24 @@ responsible pass has not been identified.
 
 A phase is complete only when the exact change has a repeatable improvement in its target metric, the 22-car simulation
 and visual quality remain intact, and no meaningful regression appears in the frame p95 or input/HUD responsiveness.
+
+## Three.js reflection probe work
+
+Circuit mesh discovery and reflection bounds generation now advance in time slices. Meshes without completed bounds
+continue through the normal renderer path. Bounds are discarded when geometry, index versions, draw ranges or world
+transforms change. The budget is cooperative, so individual chunks and allocations can exceed one millisecond.
+
+Run `node --import tsx scripts/verify/verify-probe-reach.ts` to check culling and invalidation. For live attribution,
+use `?perf=1&profile` and inspect the reflection probe counters and frame-time distribution. This change targets
+discovery stalls. Sustained FPS depends on the main scene and shadow passes as well.
+
+### Local validation
+
+The rebuilt Desktop ran a 45-second Silverstone Ultra test with 22 cars at 1920×1080 on WebGPU. The latest run
+averaged 13 FPS with a 146.7 ms frame p95. Another run of the preceding slice implementation averaged 16 FPS with a
+106.7 ms p95. These runs varied and do not establish a sustained performance gain. Shadow and mirror submission remain
+priority targets for a controlled comparison. The Rust package also passed the packaged Ultra drive and circuit checks.
+
+For a synthetic discovery comparison, run `node --import tsx scripts/verify/bench-probe-discovery.ts`.
+It reports the old synchronous discovery time and the largest cooperative step for 5,000 static meshes. It excludes
+GPU work and does not represent a full circuit benchmark. Allocation and garbage collection can exceed the slice budget.
