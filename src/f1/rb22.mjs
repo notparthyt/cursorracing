@@ -228,7 +228,13 @@ export function prepareRB22Template(gltf) {
     template.add(driver);
   }
   for (const m of meshes) {
-    if (m.isSkinnedMesh) continue;
+    // The driver subtree was already cloned above. Some LODs use ordinary meshes for
+    // the helmet and visor, so baking those again leaves an unhideable factory copy.
+    let inDriver = false;
+    for (let node = m; node; node = node.parent) {
+      if (node === driverSource) { inDriver = true; break; }
+    }
+    if (m.isSkinnedMesh || inDriver) continue;
     const geometry = toFloat(m.geometry).applyMatrix4(m.matrixWorld);
     if (m.material.name.startsWith('redbull_detail')) dropTriangles(geometry, NOSE_PLATE);
     geometry.computeBoundingBox();
