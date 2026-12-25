@@ -89,11 +89,14 @@ const REAR_FLAP_PIVOT_OFFSET = [0, 0.095, -0.145];
 // Visual wheel travel: the default 0.38 rad front-wheel lock maps to 180°.
 // The physics steering angle remains independently limited by maxSteer.
 export const STEERING_RATIO = Math.PI / 0.38;
+export const HAND_TRANSFER_ANGLE = 150 * Math.PI / 180;
 const ARM_STRETCH_THRESHOLD = 0.015;
 const MAX_ARM_STRETCH = 0.12;
-export function handTransferForAngle(angle, gripZ, lockAngle = Math.PI) {
+export function handTransferForAngle(angle, gripZ, lockAngle = HAND_TRANSFER_ANGLE) {
   const side = Math.sign(angle);
-  return side && gripZ * side < 0 && Math.abs(angle) >= lockAngle ? 1 : 0;
+  if (!side || gripZ * side >= 0) return 0;
+  const t = THREE.MathUtils.clamp((Math.abs(angle) - lockAngle) / (8 * Math.PI / 180), 0, 1);
+  return t * t * (3 - 2 * t);
 }
 
 function aimBoneAt(bone, endpoint, target, origin, from, to, rotation, worldRotation, parentRotation) {
@@ -1178,8 +1181,8 @@ export function buildRB22Car(template, config, {
   const origin = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3();
   const rotation = new THREE.Quaternion(), wheelWorldRotation = new THREE.Quaternion();
   const boneWorldRotation = new THREE.Quaternion(), parentRotation = new THREE.Quaternion();
-  const transferGrip = new THREE.Vector3();
-  const updateArms = (lockAngle = Math.PI) => {
+  const wheelAxis = new THREE.Vector3(1, 0, 0), transferRotation = new THREE.Quaternion();
+  const updateArms = (lockAngle = HAND_TRANSFER_ANGLE) => {
     const wheelAngle = steeringWheel.rotation.x;
     const side = Math.sign(wheelAngle);
     for (const arm of arms) {
@@ -1188,19 +1191,27 @@ export function buildRB22Car(template, config, {
       arm.hand.quaternion.copy(arm.rest.hand);
       arm.hand.position.copy(arm.rest.handPosition);
     }
-    car.updateMatrixWorld(true);
-    steeringWheel.updateWorldMatrix(true, false);
-    for (const arm of arms) arm.upper.updateWorldMatrix(true, true);
+    // The driver is reparented to the sprung chassis after the model is built. Refresh its entire skeleton
+    // before solving, including the shoulder ancestors that moved with the chassis this frame.
+    rig?.updateWorldMatrix(true, true, true);
+    steeringWheel.updateWorldMatrix(true, false, true);
+    for (const arm of arms) arm.upper.updateWorldMatrix(true, true, true);
     steeringWheel.getWorldQuaternion(wheelWorldRotation);
     for (const arm of arms) {
       arm.upper.getWorldPosition(shoulder);
       // At extreme lock, only the hand opposite the steering direction crosses to the loaded side.
       const transfer = handTransferForAngle(wheelAngle, arm.grip.z, lockAngle);
+      let gripTurn = 0;
       if (transfer > 0) {
         const radius = Math.hypot(arm.grip.y, arm.grip.z);
         const vertical = (arm.handIndex === 0 ? 1 : -1) * radius * 0.28;
-        transferGrip.set(arm.grip.x, vertical, side * Math.sqrt(Math.max(0, radius * radius - vertical * vertical)));
-        target.copy(arm.grip).lerp(transferGrip, transfer);
+        const endZ = side * Math.sqrt(Math.max(0, radius * radius - vertical * vertical));
+        const startAngle = Math.atan2(arm.grip.y, arm.grip.z);
+        const endAngle = Math.atan2(vertical, endZ);
+        const delta = Math.atan2(Math.sin(endAngle - startAngle), Math.cos(endAngle - startAngle));
+        gripTurn = delta * transfer;
+        const gripAngle = startAngle + gripTurn;
+        target.set(arm.grip.x, radius * Math.sin(gripAngle), radius * Math.cos(gripAngle));
       } else target.copy(arm.grip);
       steeringWheel.localToWorld(target);
       direction.subVectors(target, shoulder);
@@ -1234,7 +1245,8 @@ export function buildRB22Car(template, config, {
       arm.fore.worldToLocal(wristTarget);
       arm.hand.position.copy(wristTarget);
       arm.hand.updateMatrixWorld(true);
-      rotation.copy(wheelWorldRotation).multiply(arm.handRotation);
+      transferRotation.setFromAxisAngle(wheelAxis, -gripTurn);
+      rotation.copy(wheelWorldRotation).multiply(transferRotation).multiply(arm.handRotation);
       setBoneWorldQuaternion(arm.hand, rotation, parentRotation);
     }
   };

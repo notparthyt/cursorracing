@@ -419,8 +419,7 @@ export function createRB22CarRig(
     }
     visual.steeringWheel.rotation.x = -roadWheelRad * STEERING_RATIO;
     if (Math.abs(visual.steeringWheel.rotation.x - armSteeringAngle) > 1e-4) {
-      root.updateMatrixWorld(true);
-      visual.updateArms(Math.PI);
+      visual.updateArms();
       armSteeringAngle = visual.steeringWheel.rotation.x;
     }
 
