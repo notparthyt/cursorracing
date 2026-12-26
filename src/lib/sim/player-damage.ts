@@ -26,6 +26,7 @@ export function damageStatusOf(d: CarDamage | null): PlayerDamageStatus | undefi
     rear: d.rear,
     left: d.left,
     right: d.right,
+    crush: [...d.crush],
     suspension: [...d.suspension],
     punctured: [...d.punctured],
     overall: d.overall,

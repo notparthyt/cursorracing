@@ -125,6 +125,7 @@ import {
   type RelativeAirspeed,
 } from './sim/aero-wake';
 import { type CarDamageEffects, withDamage } from './sim/car-damage';
+import { impactZoneFromDirection, solveCrushImpact } from './sim/crush-structure';
 import type { AiDrivePlan } from './sim/ai/drive-plan';
 import { sampleGrid } from './sim/ai/ai-track';
 import type { TrackEvolutionSample } from './sim/track-evolution';
@@ -3278,7 +3279,11 @@ export class F1Physics2026 {
     const invM = 1 / this.totalMassKg;
     const invI = 1 / this.yawInertiaKgM2;
     const rn = rz * nx - rx * nz;
-    const jn = (Math.min(WALL_RESTITUTION * -vn, WALL_MAX_REBOUND_MS) - vn) / (invM + rn * rn * invI);
+    const effectiveMass = 1 / (invM + rn * rn * invI);
+    const sy = Math.sin(this.worldYawRad), cy = Math.cos(this.worldYawRad);
+    const zone = impactZoneFromDirection(rx * sy + rz * cy, rx * cy - rz * sy);
+    const rebound = solveCrushImpact(-vn, effectiveMass, zone, 0, 1, WALL_RESTITUTION).restitution;
+    const jn = (Math.min(rebound * -vn, WALL_MAX_REBOUND_MS) - vn) * effectiveMass;
     vwx += jn * nx * invM;
     vwz += jn * nz * invM;
     w += jn * rn * invI;

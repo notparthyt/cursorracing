@@ -43,6 +43,7 @@
  */
 
 import * as THREE from 'three';
+import { impactZoneFromDirection, solveCrushImpact } from '../crush-structure';
 import { Lut, type LutPoints } from '../lut';
 import {
   CLUTCH_BITE_LOCK,
@@ -4666,7 +4667,13 @@ export class VehiclePhysics {
     _v.crossVectors(this.angularVelocity, r).add(this.velocity);
     const vn = _v.dot(_n);
     if (vn >= 0) return 0;
-    const jn = (Math.min(WALL_RESTITUTION * -vn, WALL_MAX_REBOUND_MS) - vn) / this.inverseMassAlong(r, _n);
+    const effectiveMass = 1 / this.inverseMassAlong(r, _n);
+    // Project the contact lever arm into the car's forward/left frame.
+    _qd.copy(this.quaternion).invert();
+    _p.copy(r).applyQuaternion(_qd);
+    const zone = impactZoneFromDirection(_p.z, _p.x);
+    const rebound = solveCrushImpact(-vn, effectiveMass, zone, 0, 1, WALL_RESTITUTION).restitution;
+    const jn = (Math.min(rebound * -vn, WALL_MAX_REBOUND_MS) - vn) * effectiveMass;
     this.applyImpulseAt(_f.copy(_n).multiplyScalar(jn), r);
     _v.crossVectors(this.angularVelocity, r).add(this.velocity);
     _v.addScaledVector(_n, -_v.dot(_n));

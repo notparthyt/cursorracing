@@ -487,6 +487,7 @@ export interface LeaderboardEntry {
 
 /** One car's pose in a replay frame */
 export interface ReplayCarState {
+  crashDamage?: import('@/types/f1').PlayerDamageStatus;
   id: string;
   x: number;
   y: number;

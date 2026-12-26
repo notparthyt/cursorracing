@@ -59,6 +59,8 @@ import { isRearFlapAllowedInWet } from '@/lib/sim/wet-tyres';
 import type { DnfReason, RaceStatus, RacingLineId, TireCompound, TrackSamplePoint, VehicleModelId } from '@/types/f1';
 import { AiCarControl, aiControlTraits, KNOCK_LATERAL_MS, KNOCK_WALL_MS, KNOCK_YAW_RADS, type AiControlCarState } from '@/lib/sim/ai-car-control';
 import { CarDamage, worldToCarLocal, type CarDamageSnapshot, type DamageLevel, type DamageReport } from '@/lib/sim/car-damage';
+import { damageStatusOf } from './player-damage';
+import { crushedEnvelope } from './crush-structure';
 import {
   brakingDistanceM,
   canStartDefenseMove,
@@ -1053,7 +1055,7 @@ const _obbB: RigidBodyCollisionCar = { ..._obbA };
 const _sep: [number, number] = [0, 0];
 
 /** The car's contact box in the Three.js world (X, Z), heading from its quaternion's forward axis */
-function fillObb(sim: SimulatorCar, out: RigidBodyCollisionCar): void {
+function fillObb(sim: SimulatorCar, out: RigidBodyCollisionCar, damage?: CarDamage): void {
   const q = sim.worldQuaternion;
   // Model +Z (forward) rotated by q, projected on the ground; left is (fz, −fx) (model +X)
   let fx = 2 * (q.x * q.z + q.w * q.y);
@@ -1075,6 +1077,9 @@ function fillObb(sim: SimulatorCar, out: RigidBodyCollisionCar): void {
   out.halfLengthM = box.halfLengthM;
   out.halfWidthM = box.halfWidthM;
   out.centreAheadM = box.centreAheadM;
+  if (damage && damage.crush.some(v => v > 0)) {
+    Object.assign(out, crushedEnvelope(box.halfLengthM, box.halfWidthM, box.centreAheadM ?? 0, damage.crush));
+  }
   out.massKg = sim.contactMassKg ?? CONTACT_MASS_KG;
   out.yawInertiaKgM2 = sim.contactYawInertiaKgM2 ?? CONTACT_YAW_INERTIA_KGM2;
 }
@@ -4522,8 +4527,8 @@ export class AiOpponentField implements AiRace {
           const reach = contactBoxOf(A).reachM + contactBoxOf(B).reachM;
           if (dx * dx + dz * dz > reach * reach || Math.abs(B.worldPosition.y - A.worldPosition.y) > 2) continue;
           // 3D OBB SAT contact with the off-centre yaw moment and energy loss
-          fillObb(A, _obbA);
-          fillObb(B, _obbB);
+          fillObb(A, _obbA, this.cars[a].damage);
+          fillObb(B, _obbB, this.cars[b].damage);
           const hit = resolveCarToCarObbCollision(_obbA, _obbB);
           if (!hit.collided) continue;
           // Before the deltas below: the boxes still carry the cars' own velocities
@@ -4534,9 +4539,9 @@ export class AiOpponentField implements AiRace {
           const stateA = this.cars[a].control ? this.controlState(this.cars[a]) : null;
           const stateB = this.cars[b].control ? this.controlState(this.cars[b]) : null;
           applyObbDeltas(A, hit.posDeltaA, hit.velDeltaA, hit.yawDeltaA, dvCap, yawCap);
-          this.afterContact(this.cars[a], _obbA, stateA, hit.impactSpeedMs, hit.contactX, hit.contactZ);
+          this.afterContact(this.cars[a], _obbA, stateA, hit.impactSpeedMs, hit.contactX, hit.contactZ, hit.normalEffectiveMassKg);
           applyObbDeltas(B, hit.posDeltaB, hit.velDeltaB, hit.yawDeltaB, dvCap, yawCap);
-          this.afterContact(this.cars[b], _obbB, stateB, hit.impactSpeedMs, hit.contactX, hit.contactZ);
+          this.afterContact(this.cars[b], _obbB, stateB, hit.impactSpeedMs, hit.contactX, hit.contactZ, hit.normalEffectiveMassKg);
           if (hit.impactSpeedMs > 0.5) this.reportContact(this.cars[a], this.cars[b], touch, hit.impactSpeedMs);
           continue;
         }
@@ -4571,7 +4576,7 @@ export class AiOpponentField implements AiRace {
    * One car's side of a contact, after its deltas were applied (`_applied`): a knock big enough startles the driver,
    * and the impact damages the car where it landed
    */
-  private afterContact(car: FieldCar, box: RigidBodyCollisionCar, before: AiControlCarState | null, impactMs: number, cx: number, cz: number): void {
+  private afterContact(car: FieldCar, box: RigidBodyCollisionCar, before: AiControlCarState | null, impactMs: number, cx: number, cz: number, effectiveMassKg?: number): void {
     if (car.control && before) {
       // The lateral part of the speed change, in the car's own frame (left = (fwdZ, −fwdX))
       const dvLat = Math.abs(_applied.dvx * box.fwdZ - _applied.dvz * box.fwdX);
@@ -4591,7 +4596,7 @@ export class AiOpponentField implements AiRace {
         this.room.onHostContact?.(impactMs, local.x, local.z);
         return;
       }
-      const report = car.damage.registerImpact({ localX: local.x, localZ: local.z, speedMs: impactMs, source: 'car' });
+      const report = car.damage.registerImpact({ localX: local.x, localZ: local.z, speedMs: impactMs, source: 'car', effectiveMassKg });
       if (report) this.incidents.push({ kind: 'damage', code: car.code, isPlayer: car.isPlayer, report, source: 'car' });
     }
   }
@@ -5102,6 +5107,7 @@ export class AiOpponentField implements AiRace {
     p.rpm = sim.telemetry.rpm;
     p.gear = sim.telemetry.gear;
     p.contact = car.contact;
+    p.crashDamage = damageStatusOf(car.damage);
   }
 
   /** Physics of every car in the field, AI cars in grid order then the player (for the shared track environment) */
@@ -5378,6 +5384,7 @@ export class AiOpponentField implements AiRace {
       rear: d.rear,
       left: d.left,
       right: d.right,
+      crush: [...d.crush],
       suspension: [...d.suspension],
       punctured: [...d.punctured],
       overall: d.overall,

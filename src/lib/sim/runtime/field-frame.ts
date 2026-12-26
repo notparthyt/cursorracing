@@ -10,6 +10,7 @@ import type { InterpolatedPeerState } from "../multiplayer-sync";
 import type { SimulatorCar, TyreVisualState } from "../simulator-car";
 import type { RaceRosterEntry } from "./sim-protocol";
 import type { TireCompound } from "@/types/f1";
+import { CRASH_WORDS, packCrashDamage, unpackCrashDamage } from '../crash-record';
 
 /**
  * Numbers per car: pose (10), yaw rate, steer, wheel rpm (4), pedals, lap position, speed, rpm, gear, flags, tyres,
@@ -21,7 +22,8 @@ const WHEEL_FX_AT = TYRES_AT + 4 * TYRE;
 const COMPOUND_AT = WHEEL_FX_AT + 8;
 const PIT_LANE_AT = COMPOUND_AT + 1;
 const TIRE_COMPOUNDS: readonly TireCompound[] = ["soft", "medium", "hard", "intermediate", "wet"];
-export const FIELD_POSE_STRIDE = PIT_LANE_AT + 6;
+const CRASH_AT = PIT_LANE_AT + 6;
+export const FIELD_POSE_STRIDE = CRASH_AT + CRASH_WORDS;
 
 const pitPhaseCode = (phase: "in" | "service" | "out" | undefined): number =>
   phase === "in" ? 1 : phase === "service" ? 2 : phase === "out" ? 3 : 4;
@@ -76,6 +78,7 @@ export function packFieldPoses(slots: readonly FieldSlot[], out: Float64Array | 
     a[o + PIT_LANE_AT + 3] = pitLane ? pitPhaseCode(pitLane.phase) : 0;
     a[o + PIT_LANE_AT + 4] = pitLane?.atBox ? 1 : 0;
     a[o + PIT_LANE_AT + 5] = pitLane?.serviceProgress ?? NaN;
+    packCrashDamage(a, o + CRASH_AT, p.crashDamage);
     if (!tyres) continue;
     for (let i = 0; i < 4; i++) {
       const t = tyres[i];
@@ -203,6 +206,7 @@ export class FieldPeers {
       p.rpm = Number.isNaN(a[o + 20]) ? undefined : a[o + 20];
       p.gear = Number.isNaN(a[o + 21]) ? undefined : a[o + 21];
       p.contact = a[o + 22] === 1;
+      p.crashDamage = unpackCrashDamage(a, o + CRASH_AT);
       s.removed = a[o + 23] === 1;
       p.tireCompound = TIRE_COMPOUNDS[Math.round(a[o + COMPOUND_AT])] ?? "medium";
       const pitLaneM = a[o + PIT_LANE_AT];

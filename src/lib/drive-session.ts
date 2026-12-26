@@ -4987,6 +4987,7 @@ export class DriveSession {
         brake: car.brake,
         ersDeploying: car.ersDeploying,
         yellowWarning: car.yellowLights,
+        crashDamage: car.crashDamage,
         contact: car.yellowLights,
         trackS: car.s ?? 0,
         speedKmh: car.speedKmh,
@@ -8679,6 +8680,7 @@ export class DriveSession {
               yellowLights:
                 physics.telemetry.f12026?.wallContact === true ||
                 physics.telemetry.race?.results?.find((result) => result.isPlayer)?.dnf === true,
+              crashDamage: physics.telemetry.race?.damage ?? physics.telemetry.practiceDamage,
               ...(physics.telemetry.outLap ? { outLap: true } : {}),
               ...(playerDistM !== undefined ? { distM: playerDistM } : {}),
               ...(physics.telemetry.pitLane ? { pit: true } : {}),
@@ -8737,6 +8739,7 @@ export class DriveSession {
               s: p.trackS,
               ersDeploying: p.ersDeploying === true,
               yellowLights: p.yellowWarning === true || p.hazard === true || p.contact === true,
+              crashDamage: p.crashDamage,
               ...(peerDistM !== undefined ? { distM: peerDistM } : {}),
               ...(peerRow?.inPit ? { pit: true } : {}),
               ...(p.pitLane ? { pitLane: p.pitLane } : {}),
@@ -8905,7 +8908,8 @@ export class DriveSession {
           replaying ? 0 : physics.rollRad,
           replaying ? rp.wheelRotRad : physics.wheelRotationRad,
           drawDtS,
-          physics.tyreVisuals ? playerWheels : undefined
+          physics.tyreVisuals ? playerWheels : undefined,
+          { timeS: replaying ? rp.timeS : replayClockS, events: rp.buffer.crashEventsFor('player') }
         );
         seatContactShadow(carRig.root, physics.tyreVisuals ? playerWheels : undefined);
         // Dirt from the simulated tyre dirt (held, not gathered, while a replay plays)
@@ -9011,7 +9015,8 @@ export class DriveSession {
           physics.vxMs,
           fxCar.wheels,
           visualPeers,
-          driving
+          driving,
+          { timeS: replaying ? rp.timeS : replayClockS, eventsFor: (id) => rp.buffer.crashEventsFor(id) }
         );
         // The same wheels' marks on the road itself, and every other car's (not while replaying: they were laid live)
         trackState.update(drawDtS, driving ? fxCar : null, drawnPeers, !replaying && !frozen && !podium.playing);

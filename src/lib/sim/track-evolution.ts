@@ -14,6 +14,7 @@
 
 import { text as t } from '@/lib/text';
 import { wetGrooveGripEffect } from './wet-tyres';
+import { impactZoneFromDirection, solveCrushImpact } from './crush-structure';
 
 export const TRACK_EVOLUTION_SECTORS = 256;
 /** Sector-area scale relative to the original 64-sector grid so per-lap rubber/marble rates stay resolution-invariant */
@@ -559,6 +560,7 @@ export interface ObbCollisionResolution {
   nz: number;
   /** Normal closing speed at the contact point (m/s) */
   impactSpeedMs: number;
+  normalEffectiveMassKg?: number;
   /** World (X, Z) of the contact point */
   contactX: number;
   contactZ: number;
@@ -735,7 +737,8 @@ export function resolveCarToCarObbCollision(
   const invEffMassN = invMassA + invMassB + rnA * rnA * invIa + rnB * rnB * invIb;
   // High-speed impacts dissipate more energy as structures deform.
   // Preserve the caller's low-speed restitution and bound it to a physical range.
-  const effectiveRestitution = Math.max(0, Math.min(1, restitution)) / (1 + Math.max(0, -vn - 3) / 12);
+  const zone = impactZoneFromDirection(bestNx * aFx + bestNz * aFz, bestNx * aLx + bestNz * aLz);
+  const effectiveRestitution = solveCrushImpact(-vn, 1 / invEffMassN, zone, 0, 2, restitution).restitution;
   const jn = (-(1 + effectiveRestitution) * vn) / invEffMassN;
 
   // Tangential friction impulse
@@ -765,6 +768,7 @@ export function resolveCarToCarObbCollision(
     nx: bestNx,
     nz: bestNz,
     impactSpeedMs: -vn,
+    normalEffectiveMassKg: 1 / invEffMassN,
     contactX: cx,
     contactZ: cz,
     posDeltaA,

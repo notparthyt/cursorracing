@@ -110,6 +110,8 @@ export type {
 };
 
 export interface InterpolatedPeerState {
+  /** Local AI structural damage, also supplied by replay playback. */
+  crashDamage?: import('@/types/f1').PlayerDamageStatus;
   peerId: string;
   driverCode: string;
   teamColorHex: string;

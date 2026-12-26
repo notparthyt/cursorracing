@@ -16,6 +16,7 @@
  */
 import { text as t } from '@/lib/text';
 import { CLEAN_AIR_WAKE_STATE, type AeroWakeState } from './aero-wake';
+import { CRUSH_ZONES, solveCrushImpact, type CrushDepths } from './crush-structure';
 
 export type DamageLevel = 'off' | 'reduced' | 'full';
 
@@ -56,6 +57,8 @@ export interface DamageImpact {
   /** Closing speed along the contact normal (m/s) */
   speedMs: number;
   source: 'car' | 'wall';
+  /** Normal effective mass from the contact solver, when available. */
+  effectiveMassKg?: number;
 }
 
 /** One impact's outcome, for race control's messages and the HUD */
@@ -138,6 +141,7 @@ export interface CarDamageSnapshot {
   punctured: [boolean, boolean, boolean, boolean];
   terminal: boolean;
   terminalReason?: TerminalDamageReason | null;
+  crush?: CrushDepths;
 }
 
 /** What a level does: damage scale, the terminal impact speed (m/s), whether punctures happen */
@@ -170,6 +174,8 @@ export class CarDamage {
   public rear = 0;
   public left = 0;
   public right = 0;
+  /** Permanent plastic compression in metres, front/rear/left/right. */
+  public readonly crush: CrushDepths = [0, 0, 0, 0];
   /** Suspension per corner 0..1 (FR, FL, RR, RL); 1 = the wheel is gone */
   public readonly suspension: [number, number, number, number] = [0, 0, 0, 0];
   /** Toe direction of each bent corner (+1 in, −1 out), chosen on the first hit to it */
@@ -198,6 +204,7 @@ export class CarDamage {
 
   public reset(): void {
     this.front = this.rear = this.left = this.right = 0;
+    this.crush.fill(0);
     this.suspension.fill(0);
     this.toeSign.fill(0);
     this.punctured.fill(false);
@@ -214,6 +221,7 @@ export class CarDamage {
       rear: this.rear,
       left: this.left,
       right: this.right,
+      crush: [...this.crush],
       suspension: [this.suspension[0], this.suspension[1], this.suspension[2], this.suspension[3]],
       toeSign: [this.toeSign[0], this.toeSign[1], this.toeSign[2], this.toeSign[3]],
       punctured: [this.punctured[0], this.punctured[1], this.punctured[2], this.punctured[3]],
@@ -228,6 +236,7 @@ export class CarDamage {
     this.rear = s.rear;
     this.left = s.left;
     this.right = s.right;
+    for (let i = 0; i < 4; i++) this.crush[i] = s.crush?.[i] ?? 0;
     for (let i = 0; i < 4; i++) {
       this.suspension[i] = s.suspension[i];
       this.toeSign[i] = s.toeSign[i];
@@ -281,6 +290,10 @@ export class CarDamage {
     const puncFrom = isWall ? WALL_PUNCTURE_FROM_MS : CAR_PUNCTURE_FROM_MS;
     const boxZ = hit.localZ - this.centreAheadM;
     const zone = zoneOf(hit.localX, boxZ, this.halfLengthM, this.halfWidthM);
+    const zi = CRUSH_ZONES.indexOf(zone);
+    const mass = hit.effectiveMassKg ?? (isWall ? 700 : 350);
+    const crush = solveCrushImpact(hit.speedMs, mass, zone, this.crush[zi], isWall ? 1 : 2);
+    this.crush[zi] += crush.plasticM * L.scale;
     const aero = L.scale * Math.pow(Math.min(1, Math.max(0, (v - aeroFrom) / (aeroFull - aeroFrom))), aeroExp);
     let severity = aero;
     if (aero >= 0.02) this[zone] = Math.min(1, this[zone] + aero);
@@ -311,7 +324,7 @@ export class CarDamage {
             ? 'wall_impact'
             : 'collision';
     }
-    if (severity < 0.02 && !puncture && !terminal) return null;
+    if (severity < 0.02 && !puncture && !terminal && crush.plasticM === 0) return null;
     this.dirty = true;
     this.version++;
     return { severity, zone, puncture, terminal };
@@ -327,10 +340,13 @@ export class CarDamage {
     e.frontDownforceMult = Math.max(0.45, 1 - 0.4 * this.front - 0.12 * side);
     e.rearDownforceMult = Math.max(0.45, 1 - 0.3 * this.rear - 0.15 * side);
     e.dragMult = 1 + 0.06 * this.front + 0.08 * this.rear + 0.05 * side;
+    // A separated flap no longer contributes its drag or aerodynamic load.
+    if (this.front >= 0.85) e.dragMult -= 0.09;
+    if (this.rear >= 0.85) e.dragMult -= 0.12;
     for (let i = 0; i < 4; i++) {
       const s = this.suspension[i];
       e.wheelToeRad[i] = this.toeSign[i] * BENT_TOE_RAD * s;
-      e.wheelGripMult[i] = (1 - 0.3 * s) * (this.punctured[i] ? 0.45 : 1);
+      e.wheelGripMult[i] = s >= 1 ? 0 : (1 - 0.3 * s) * (this.punctured[i] ? 0.45 : 1);
     }
     e.powerMult = this.terminal ? 0 : 1;
     return e;

@@ -509,6 +509,8 @@ export interface PlayerDamageStatus {
   punctured: [boolean, boolean, boolean, boolean];
   overall: number;
   terminal: boolean;
+  /** Permanent structural compression (m), front/rear/left/right. */
+  crush?: [number, number, number, number];
   /** Which way bent front suspension pulls the car; null when it does not */
   steerPull?: "left" | "right" | null;
 }

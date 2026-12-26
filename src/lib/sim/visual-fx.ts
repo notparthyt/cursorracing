@@ -789,7 +789,8 @@ export class SimVisualFxManager {
     carSpeedMs: number,
     wheels: readonly [SimWheelState, SimWheelState, SimWheelState, SimWheelState],
     peers: InterpolatedPeerState[],
-    emit = true
+    emit = true,
+    crashTimeline?: import('./crash-record').CrashVisualTimeline
   ): void {
     if (emit) this.emitFromCar(dt, carWorldQuat, carSpeedMs, wheels);
     else {
@@ -810,7 +811,7 @@ export class SimVisualFxManager {
       this.playerPos.multiplyScalar(0.25);
     }
     this.stepFieldPrewarm();
-    this.updateOpponentCars(dt, peers);
+    this.updateOpponentCars(dt, peers, crashTimeline);
     this.emitFieldDebris(dt, peers);
     this.spray.step(dt);
   }
@@ -1606,7 +1607,7 @@ export class SimVisualFxManager {
     for (const rigs of this.pool.values()) for (const rig of rigs) parkRig(rig);
   }
 
-  private updateOpponentCars(dt: number, peers: InterpolatedPeerState[]): void {
+  private updateOpponentCars(dt: number, peers: InterpolatedPeerState[], crashTimeline?: import('./crash-record').CrashVisualTimeline): void {
     const activeIds = new Set<string>();
 
     for (const peer of peers) {
@@ -1753,6 +1754,7 @@ export class SimVisualFxManager {
       for (let i = 0; i < 4; i++) bt[i] = heat.tempsC[i];
       syntheticTelemetry.trackDistanceM = peer.trackS;
       syntheticTelemetry.pitLane = null;
+      syntheticTelemetry.practiceDamage = peer.crashDamage;
       syntheticTelemetry.replayPlayback = peer.replayPlayback === true;
       entry.pitLaneLastFrame = Boolean(peer.pitLane);
 
@@ -1798,7 +1800,8 @@ export class SimVisualFxManager {
       if (entry.pooled && !pooled) this.carPool.release(carRig.root);
       entry.pooled = pooled;
       if (!skipFarAnimation || (wasInPitLane && !peer.pitLane)) {
-        carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels);
+        carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels,
+          crashTimeline ? { timeS: crashTimeline.timeS, events: crashTimeline.eventsFor(peer.peerId) } : undefined);
       }
       // Dirt from the surfaces under its wheels (a ghost stays clean)
       if (!skipFarAnimation) {

@@ -81,7 +81,8 @@ export interface SimCarRig {
     wheelRotationRad: number,
     dtSeconds?: number,
     /** The physics' tyres, ground and drawn pose, when it gives them: they deform the tyres and seat the wheels */
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    crashFrame?: import('./sim/crash-record').CrashVisualFrame
   ) => void;
   /** Additional RB22 rear/yellow LEDs driven by weather, race incidents and replay state */
   updateSignalLights?: (

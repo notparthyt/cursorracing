@@ -7,6 +7,7 @@ import * as THREE from "three";
 import type { CarTelemetry } from "@/types/f1";
 import type { ReplayCarState, ReplayFrame } from "./lap-types";
 import { nlerpQuat } from "./lap-recorder";
+import { CRASH_WORDS, detachedParts, packCrashDamage, unpackCrashDamage, type CrashDebrisEvent, type CrashPart } from './crash-record';
 
 export interface ReplayBufferOptions {
   /** Seconds of history kept (default 1800 = 30 minutes) */
@@ -163,7 +164,8 @@ const CHUNK_SHIFT = 9;
 const CHUNK_SIZE = 1 << CHUNK_SHIFT;
 const CHUNK_MASK = CHUNK_SIZE - 1;
 /** The flag word packs pit, driving aids, warnings and pit-lane state */
-const CAR_STRIDE = 21;
+const CRASH_AT = 21;
+const CAR_STRIDE = CRASH_AT + CRASH_WORDS;
 const FLAG_PIT = 1;
 const FLAG_DRS_OPEN = 2;
 const FLAG_ERS_DEPLOYING = 4;
@@ -223,6 +225,7 @@ function blendCar(a: ReplayCarState, b: ReplayCarState, f: number): ReplayCarSta
     brake: lerp(a.brake, b.brake, f),
     gear: a.gear,
     rpm: lerp(a.rpm, b.rpm, f),
+    crashDamage: f < 0.5 ? a.crashDamage : b.crashDamage,
     // `s` interpolates cleanly within a lap, and snaps to the nearer frame when wrapping across the start/finish line
     ...(a.s !== undefined && b.s !== undefined
       ? { s: Math.abs(b.s - a.s) < 500 ? lerp(a.s, b.s, f) : f < 0.5 ? a.s : b.s }
@@ -259,6 +262,8 @@ export class ReplayBuffer {
   private readonly carFirstSeq: number[] = [];
   private readonly carLastSeq: number[] = [];
   private readonly recordedWingEvents: ReplayWingEvent[] = [];
+  private readonly crashEvents = new Map<string, CrashDebrisEvent[]>();
+  private readonly lastDetached = new Map<string, Set<CrashPart>>();
   private wingBaseState = { frontOpen: false, rearOpen: false };
   private wingCurrentState = { frontOpen: false, rearOpen: false };
   /** Monotonic sequence index of the oldest stored frame */
@@ -274,6 +279,28 @@ export class ReplayBuffer {
     this.maxCars = opts.maxCars !== undefined && opts.maxCars >= 1 ? Math.floor(opts.maxCars) : DEFAULT_MAX_CARS;
   }
 
+  crashEventsFor(id: string): readonly CrashDebrisEvent[] { return this.crashEvents.get(id) ?? []; }
+
+  private recordCrashEvents(tS: number, cars: readonly ReplayCarState[]): void {
+    for (const car of cars) {
+      const parts = detachedParts(car.crashDamage);
+      const previous = this.lastDetached.get(car.id);
+      if (parts.length) {
+        for (const part of parts) {
+          if (previous?.has(part)) continue;
+          const velocity = this.count ? this.velocityAt(this.endS, car.id) : new THREE.Vector3();
+          if (velocity.lengthSq() < 0.01) {
+            velocity.set(0, 0, car.speedKmh / 3.6).applyQuaternion(new THREE.Quaternion(car.qx, car.qy, car.qz, car.qw));
+          }
+          const events = this.crashEvents.get(car.id) ?? [];
+          events.push({ timeS: tS, part, position: [car.x, car.y, car.z], rotation: [car.qx, car.qy, car.qz, car.qw], velocity: [velocity.x, velocity.y, velocity.z] });
+          this.crashEvents.set(car.id, events);
+        }
+        this.lastDetached.set(car.id, new Set(parts));
+      } else this.lastDetached.delete(car.id);
+    }
+  }
+
   /** Records a frame (ignored if less than 1/hz after the previous one, or if tS goes backwards — then clear() first) */
   push(tS: number, cars: readonly ReplayCarState[]): void {
     if (!Number.isFinite(tS)) return;
@@ -282,6 +309,7 @@ export class ReplayBuffer {
       if (tS < last) return;
       if (tS - last < this.minIntervalS - TIME_EPS_S) return;
     }
+    this.recordCrashEvents(tS, cars);
 
     const seq = this.tailSeq;
     // The cars already recorded hold their columns for this frame first, so a newcomer never takes one of theirs
@@ -371,6 +399,7 @@ export class ReplayBuffer {
         (pitLane?.inLimitZone ? FLAG_PIT_LIMIT_ZONE : 0) |
         (pitLane?.atBox ? FLAG_PIT_AT_BOX : 0) |
         (pitLane?.trafficAhead ? FLAG_PIT_TRAFFIC_AHEAD : 0);
+      packCrashDamage(data, o + CRASH_AT, c.crashDamage);
     }
 
     this.tailSeq++;
@@ -421,6 +450,8 @@ export class ReplayBuffer {
   }
 
   clear(): void {
+    this.crashEvents.clear();
+    this.lastDetached.clear();
     this.chunks.clear();
     this.carIdsList.length = 0;
     this.carIdToCol.clear();
@@ -439,6 +470,14 @@ export class ReplayBuffer {
     if (Number.isNaN(tS)) return;
     while (this.count > 0 && this.timeAtIndex(this.count - 1) > tS + TIME_EPS_S) {
       this.tailSeq--;
+    }
+    this.lastDetached.clear();
+    for (const [id, events] of this.crashEvents) {
+      const kept = events.filter(e => e.timeS <= tS + TIME_EPS_S);
+      if (kept.length) this.crashEvents.set(id, kept); else this.crashEvents.delete(id);
+    }
+    if (this.count) for (const car of this.frameAt(this.endS)?.cars ?? []) {
+      this.lastDetached.set(car.id, new Set(detachedParts(car.crashDamage)));
     }
     if (this.count === 0) {
       this.chunks.clear();
@@ -914,6 +953,7 @@ export class ReplayBuffer {
       brake: d[o + 10],
       gear: Math.round(d[o + 11]),
       rpm: d[o + 12],
+      crashDamage: unpackCrashDamage(d, o + CRASH_AT),
       ...(Number.isNaN(s) ? {} : { s }),
       ...(Number.isNaN(lap) ? {} : lap < 0 ? { lap: 0, outLap: true } : { lap: Math.round(lap) }),
       ...(Number.isNaN(distM) ? {} : { distM }),
@@ -1135,6 +1175,8 @@ export function applyReplayCarTelemetry(target: CarTelemetry, car: ReplayCarStat
   target.pit = undefined;
   target.pitLane = car.pitLane ?? null;
   target.replayPlayback = true;
+  target.practiceDamage = car.crashDamage;
+  if (target.race) target.race = { ...target.race, damage: car.crashDamage };
   target.onKerbLeft = false;
   target.onKerbRight = false;
   target.engineStalled = false;

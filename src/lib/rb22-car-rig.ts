@@ -30,6 +30,8 @@ import type { CarTelemetry, LiveryConfig, TireCompound } from "@/types/f1";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { PHONE_CAR_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { createRB22ImpactDeformation } from "@/lib/render/rb22-impact-deformation";
+import { createCrashDebris } from "@/lib/render/crash-debris";
+import type { CrashVisualFrame } from './sim/crash-record';
 
 const DRIVER_HEAD_MESH_NAMES = new Set([
   "F1_1_M_Eyes_0",
@@ -219,6 +221,7 @@ export function createRB22CarRig(
   let compound: TireCompound = "medium";
   let visual: RB22GestureVisual | null = null;
   let impactDeformation: ReturnType<typeof createRB22ImpactDeformation> | null = null;
+  let crashDebris: ReturnType<typeof createCrashDebris> | null = null;
   let wheelDisplay: SteeringWheelDisplay | null = null;
   let armSteeringAngle = Number.NaN;
   let elapsedSeconds = 0;
@@ -386,6 +389,13 @@ export function createRB22CarRig(
     chassisGroup.attach(built.body);
     impactDeformation?.dispose();
     impactDeformation = createRB22ImpactDeformation(built.body);
+    crashDebris?.dispose();
+    crashDebris = createCrashDebris(root, [
+      { part: 'front', objects: [built.frontWingFlap, built.frontWingFlap2] },
+      { part: 'rear', objects: [built.drsFlap] },
+      { part: 'fr', objects: [built.wheels[1].pivot] }, { part: 'fl', objects: [built.wheels[0].pivot] },
+      { part: 'rr', objects: [built.wheels[3].pivot] }, { part: 'rl', objects: [built.wheels[2].pivot] },
+    ]);
     for (const driver of built.driver) {
       helmetGroup.attach(driver);
       driver.traverse((object) => {
@@ -501,13 +511,16 @@ export function createRB22CarRig(
     rollRad: number,
     wheelRotationRad: number,
     dtSeconds?: number,
-    wheels?: WheelSeating
+    wheels?: WheelSeating,
+    crashFrame?: CrashVisualFrame
   ) => {
     chassisGroup.rotation.x = pitchRad;
     chassisGroup.rotation.z = rollRad;
     if (!visual) return;
 
-    impactDeformation?.update(telemetry.race?.damage ?? telemetry.practiceDamage);
+    const damage = telemetry.race?.damage ?? telemetry.practiceDamage;
+    impactDeformation?.update(damage);
+    crashDebris?.update(damage, crashFrame);
     const playerStanding = telemetry.race?.standings.find((standing) => standing.isPlayer);
     const opponent = assetTask === "opponents";
     if (!opponent && playerStanding?.retired) {
@@ -684,6 +697,8 @@ export function createRB22CarRig(
       disposed = true;
       impactDeformation?.dispose();
       impactDeformation = null;
+      crashDebris?.dispose();
+      crashDebris = null;
       driverHelmetRequest++;
       if (driverHelmetCustom) {
         driverHelmetCustom.removeFromParent();
