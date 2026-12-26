@@ -28,6 +28,7 @@ import { withBasePath } from "@/lib/base-path";
 import type { CarTelemetry, LiveryConfig, TireCompound } from "@/types/f1";
 
 import { createGltfLoader } from "@/lib/render/gltf-loader";
+import { repairRB22TextureBindings } from "@/lib/render/rb22-texture-bindings";
 import { PHONE_CAR_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { createRB22ImpactDeformation } from "@/lib/render/rb22-impact-deformation";
 import { createCrashDebris } from "@/lib/render/crash-debris";
@@ -168,7 +169,14 @@ export function loadCachedRB22(url: string): Promise<THREE.Group> {
   let load = templateLoads.get(source);
   if (!load) {
     const embeddedTextureBudget = url === RB22_URL ? undefined : PHONE_CAR_TEXTURE_BUDGET;
-    load = createGltfLoader({ embeddedTextureBudget }).loadAsync(source).then(prepareRB22Template).catch((error: unknown) => {
+    const loader = createGltfLoader({ embeddedTextureBudget });
+    if (url === RB22_URL || url === RB22_LOD1_URL) {
+      loader.register(parser => ({
+        name: "CURSORRACING_rb22_texture_bindings",
+        beforeRoot: () => { repairRB22TextureBindings(parser.json); return null; },
+      }));
+    }
+    load = loader.loadAsync(source).then(prepareRB22Template).catch((error: unknown) => {
       templateLoads.delete(source);
       throw error;
     });
