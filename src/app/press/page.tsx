@@ -15,11 +15,8 @@ import {
   LAUNCHER_ART_DIR,
   PRESS_KIT_ZIP,
   PRESS_SCREENSHOTS,
-  RISE_OFFICIAL_RENDER,
-  RISE_PRESS_KIT_ZIP,
-  RISE_RENDERS,
 } from "@/lib/press";
-import { DOCS_URL, PRESS_URL, REPO_SOURCE_URL, SITE_NAME, SUBREDDIT_NAME, SUBREDDIT_URL } from "@/lib/site";
+import { DOCS_URL, PRESS_URL, REPO_FILE_URL, REPO_SOURCE_URL, SITE_NAME, SUBREDDIT_NAME, SUBREDDIT_URL } from "@/lib/site";
 import { CoverageList } from "./CoverageList";
 import { CreatorList } from "./CreatorList";
 import { PlayerNumbers } from "./PlayerNumbers";
@@ -32,7 +29,7 @@ const SHARE_IMAGE = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "A CursorRacing open-wheeler on the start-finish straight of RISE Motordrome",
+  alt: "Open-wheel racing at Interlagos in CursorRacing",
 };
 
 export const metadata: Metadata = {
@@ -51,7 +48,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `Press & media | ${SITE_NAME}`, description: DESCRIPTION, images: [SHARE_IMAGE] },
 };
 
-const TRAILER_URL = "/media/librecorsa-trailer.mp4";
+const TRAILER_URL = "/media/cursorracing-trailer.mp4";
 
 const FACTS: [string, React.ReactNode][] = [
   ["Developer", "NotParthYT"],
@@ -90,15 +87,12 @@ const FACTS: [string, React.ReactNode][] = [
 /** A ZIP's size in MB, read when the page is built */
 const zipMb = (path: string) => (statSync(join(process.cwd(), "public", path)).size / 1e6).toFixed(1);
 const KIT_MB = zipMb(PRESS_KIT_ZIP);
-const RISE_KIT_MB = zipMb(RISE_PRESS_KIT_ZIP);
-const RISE_AERIAL = RISE_RENDERS.find((r) => r.file === "rise-aerial.jpg")!;
 
 const BRAND_FILES = [
-  { label: "Logo", detail: "SVG", href: "/branding/librecorsa-logo.svg" },
-  { label: "Logo on light", detail: "SVG", href: "/branding/librecorsa-logo-on-light.svg" },
-  { label: "Logo in one colour", detail: "SVG", href: "/branding/librecorsa-logo-mono.svg" },
+  { label: "Logo", detail: "PNG", href: "/press/launcher/cursorracing-logo-1280.png" },
+  { label: "Wordmark", detail: "SVG", href: "/press/launcher/cursorracing-logo.svg" },
   { label: "Emblem", detail: "PNG", href: "/branding/cursor-racing-mark.png" },
-  { label: "App icon", detail: "PNG, 512 × 512", href: "/branding/icon-512.png" },
+  { label: "App icon", detail: "PNG, 512 × 512", href: "/branding/cursor-racing-icon-512.png" },
   { label: "Banner", detail: "PNG, 2560 × 720", href: "/press/banner.png" },
 ];
 
@@ -174,7 +168,7 @@ const thumbOf = (dir: string, file: string) => `${dir}/thumbs/${file.replace(/\.
 
 const art = (prefix: string) => LAUNCHER_ART.find((a) => a.file.startsWith(prefix))!;
 /** The launcher art's three pictures, shown with their thumbnails */
-const ART_PICTURES = [art("librecorsa-cover"), art("librecorsa-header"), art("librecorsa-hero")];
+const ART_PICTURES = [art("cursorracing-cover"), art("cursorracing-header"), art("cursorracing-hero")];
 /** The logo and icon files, shown as file cards */
 const ART_FILES = LAUNCHER_ART.filter((a) => !ART_PICTURES.includes(a));
 const formatOf = (file: string) => (file.endsWith(".jpg") ? "JPEG" : file.split(".").pop()!.toUpperCase());
@@ -290,7 +284,7 @@ export default function PressPage() {
           <a
             href={withBasePath(TRAILER_URL)}
             className={`${CARD_LINK} relative block self-start overflow-hidden`}
-            aria-label="Watch the trailer (40 seconds, MP4)"
+            aria-label="Watch the trailer (22 seconds, MP4)"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -304,7 +298,7 @@ export default function PressPage() {
             />
             <span className="absolute bottom-4 start-4">
               <Badge variant="solid" size="lg" icon="play">
-                {"Trailer, 40 s, MP4"}
+                {"Trailer, 22 s, MP4"}
               </Badge>
             </span>
           </a>
@@ -312,7 +306,7 @@ export default function PressPage() {
           <div className="flex flex-col gap-3">
             <KitDownload
               title="Download the press kit"
-              detail={`${PRESS_SCREENSHOTS.length} screenshots at 2560 × 1440, the logos, the banner and the launcher art, in one ZIP`}
+              detail={`${PRESS_SCREENSHOTS.length} screenshots, the logos, the banner and the launcher art, in one ZIP`}
               href={PRESS_KIT_ZIP}
               mb={KIT_MB}
             />
@@ -362,7 +356,7 @@ export default function PressPage() {
             <h3 id="screenshots" className="lc-h3">
               Screenshots
             </h3>
-            <p className="lc-hint m-0">{"2560 × 1440, JPEG"}</p>
+            <p className="lc-hint m-0">{"Full-size JPEGs"}</p>
           </div>
           <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-5">
             {PRESS_SCREENSHOTS.map((s) => (
@@ -378,13 +372,9 @@ export default function PressPage() {
         <p className={READ}>
           Adding CursorRacing to Playnite, Steam, Heroic or Lutris? Here are a cover, a wide cover, a background, a logo and an
           icon in the sizes those launchers ask for. They’re in the press kit too, and in the desktop app’s art folder,
-          and its Add to Steam button (Settings, Profile and data) puts them in Steam for you. The pictures are rendered in
-          the game: the LC26 prototype in its CursorRacing livery at RISE Motordrome. The car’s body is the F1 2026
-          concept by{" "}
-          <a href="https://qvistdesigns.framer.website/" target="_blank" rel="noopener" className={TEXT_LINK}>
-            Qvist Designs
-          </a>
-          , shared under CC BY 4.0, so if you upload these pictures somewhere else, please credit Qvist Designs too.
+          and its Add to Steam button (Settings, Profile and data) puts them in Steam for you. The artwork uses a
+          CursorRacing gameplay capture from Interlagos. See <a href={REPO_FILE_URL("CREDITS.md")} className={TEXT_LINK}>asset credits</a>
+          {" "}for the models shown.
         </p>
         <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
           {/* its own box, so the card keeps the cover's height instead of the column beside it */}
@@ -414,59 +404,6 @@ export default function PressPage() {
           {ART_FILES.map((a) => (
             <li key={a.file}>
               <FileDownload href={`${LAUNCHER_ART_DIR}/${a.file}`} label={a.label} detail={`${artDetail(a)} · ${a.use}`} />
-            </li>
-          ))}
-        </ul>
-      </SiteSection>
-
-      <SiteSection id="rise" title="RISE Motordrome" gap="gap-6">
-        <div className="grid items-center gap-x-6 gap-y-4 lg:grid-cols-2">
-          <p className={READ}>
-            I built the circuit planned for Bugesera, Rwanda from scratch, from its published design and the real ground it
-            sits on: 5.9 km, 17 corners and a 190 m climb beside Lake Kidogo. These are Cycles renders of the same model the
-            game drives on.
-          </p>
-          <KitDownload
-            title="Download the RISE Motordrome press kit"
-            detail={`${RISE_RENDERS.length} renders of the circuit with open-wheel and GT3 cars, in one ZIP`}
-            href={RISE_PRESS_KIT_ZIP}
-            mb={RISE_KIT_MB}
-          />
-        </div>
-
-        <div className="grid gap-3 md:grid-cols-2">
-          <figure className={`${CARD} m-0 flex flex-col overflow-hidden`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={withBasePath(RISE_OFFICIAL_RENDER)}
-              alt="The official design render of the circuit from above the lake"
-              width={1024}
-              height={683}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[3/2] w-full object-cover"
-            />
-            <figcaption className="lc-hint px-4.5 py-3 text-[14px]">The official design render, by Tilke</figcaption>
-          </figure>
-          <figure className={`${CARD} m-0 flex flex-col overflow-hidden`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={withBasePath(`/press/rise/${RISE_AERIAL.file}`)}
-              alt={`${RISE_AERIAL.alt}, from the same angle in CursorRacing’s model`}
-              width={3072}
-              height={2048}
-              loading="lazy"
-              decoding="async"
-              className="aspect-[3/2] w-full object-cover"
-            />
-            <figcaption className="lc-hint px-4.5 py-3 text-[14px]">The same view of my model, rendered in Blender Cycles</figcaption>
-          </figure>
-        </div>
-
-        <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-3">
-          {RISE_RENDERS.map((r) => (
-            <li key={r.file}>
-              <ImageDownload href={`/press/rise/${r.file}`} thumb={thumbOf("/press/rise", r.file)} caption={r.alt} size={r.size} />
             </li>
           ))}
         </ul>

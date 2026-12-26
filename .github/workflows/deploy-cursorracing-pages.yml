@@ -26,6 +26,7 @@ jobs:
       NEXT_PUBLIC_HOSTED_CONTENT: "0"
       NEXT_PUBLIC_DEFAULT_TRACK_ID: "interlagos_f1_2023"
       NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1"
+      NEXT_PUBLIC_CURSORRACING_ASSET_ORIGIN: ${{ vars.CURSORRACING_ASSET_ORIGIN }}
     permissions:
       contents: read
       pages: write
@@ -62,6 +63,11 @@ jobs:
       - name: Verify RB22 wheel and tire visuals
         run: node --test test/rb22-arm.test.mjs
 
+      - name: Verify model delivery and Rust aero kernel
+        run: |
+          node --test test/model-stream-worker.test.mjs
+          npm run test:aero-wasm
+
       - name: Verify all published track assets are present
         run: |
           node -e '
@@ -79,14 +85,17 @@ jobs:
       - name: Compress available track models
         run: node scripts/tracks/compress-track-glb.mjs --cleared
 
+      - name: Prepare model streaming manifest
+        run: node scripts/assets/build-model-streams.mjs
+
       - name: Build static site
         run: npm run build
 
       - name: Remove uncleared assets from static export
         run: node scripts/site/asset-clearance.mjs --prune out
 
-      - name: Move large track models to the free Pages asset site
-        run: node scripts/site/prepare-pages-assets.mjs
+      - name: Remove streamed models from the Pages artifact
+        run: node scripts/assets/prune-streamed-models.mjs out
 
       - name: Prepare and check Pages artifact
         run: |

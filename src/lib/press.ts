@@ -597,25 +597,21 @@ export const DISCUSSIONS: DiscussionItem[] = [
 ];
 
 /**
- * The press kit's screenshots, in the order the press page shows them: full size (2560 × 1440) in
+ * CursorRacing screenshots, in the order the press page shows them, in
  * public/press/screenshots/. After changing this list or a picture, `npm run press-kit` remakes the page's thumbnails
  * and the press kit ZIP.
  */
 export const PRESS_SCREENSHOTS: { file: string; alt: string }[] = [
-  { file: "monaco-hairpin.jpg", alt: "The field through the hairpin at Monaco" },
-  { file: "rise-side-by-side.jpg", alt: "Side by side through a corner at RISE Motordrome, Rwanda" },
-  { file: "rise-aerial.jpg", alt: "The field through the esses at RISE Motordrome, from above" },
-  { file: "suzuka-ferris-wheel.jpg", alt: "Suzuka, with the Ferris wheel behind" },
-  { file: "rise-onboard.jpg", alt: "Onboard in a race at RISE Motordrome, with the race HUD" },
-  { file: "title-menu.jpg", alt: "The title menu" },
-  { file: "silverstone-rain.jpg", alt: "Three cars through a wet corner at Silverstone" },
-  { file: "suzuka-kerb.jpg", alt: "Riding the kerb at Suzuka" },
-  { file: "monaco-harbour.jpg", alt: "The field along the harbour at Monaco, from above" },
-  { file: "rise-grandstand.jpg", alt: "Three cars below the grandstand at RISE Motordrome" },
+  { file: "interlagos-grid.jpg", alt: "The field at Interlagos" },
+  { file: "yas-marina-grid.jpg", alt: "Open-wheel racing at Yas Marina" },
+  { file: "spa-trackside.jpg", alt: "Trackside at Spa-Francorchamps" },
+  { file: "sunset-circuit.jpg", alt: "Sunset over the circuit" },
+  { file: "wet-circuit.jpg", alt: "Rain on the circuit" },
+  { file: "night-cockpit.jpg", alt: "Night racing from the cockpit" },
 ];
 
 /** The press kit download: every screenshot plus the logos (made by `npm run press-kit`) */
-export const PRESS_KIT_ZIP = "/press/librecorsa-press-kit.zip";
+export const PRESS_KIT_ZIP = "/press/cursorracing-press-kit.zip";
 
 /**
  * RISE Motordrome's own kit: Cycles renders of the Blender model the game's circuit is built from, in public/press/rise/.
@@ -654,14 +650,14 @@ export interface LauncherArtFile {
  */
 export const LAUNCHER_ART_DIR = "/press/launcher";
 export const LAUNCHER_ART: LauncherArtFile[] = [
-  { file: "librecorsa-cover-600x900.jpg", label: "Cover", width: 600, height: 900, use: "Playnite, Steam, Heroic, Lutris" },
-  { file: "librecorsa-header-920x430.jpg", label: "Wide cover", width: 920, height: 430, use: "Steam header, SteamGridDB" },
-  { file: "librecorsa-hero-3840x1240.jpg", label: "Background", width: 3840, height: 1240, use: "Steam hero, Playnite background" },
-  { file: "librecorsa-logo-1280.png", label: "Logo", width: 1280, height: 190, use: "Steam logo, transparent" },
-  { file: "librecorsa-logo.svg", label: "Logo", width: 1280, height: 190, use: "Any size" },
-  { file: "librecorsa-icon-512.png", label: "Icon", width: 512, height: 512, use: "Playnite, Steam shortcut" },
-  { file: "librecorsa-icon-256.png", label: "Icon", width: 256, height: 256, use: "Lutris, Steam shortcut" },
-  { file: "librecorsa-icon.ico", label: "Icon", width: 256, height: 256, use: "Windows shortcuts" },
+  { file: "cursorracing-cover-600x900.jpg", label: "Cover", width: 600, height: 900, use: "Playnite, Steam, Heroic, Lutris" },
+  { file: "cursorracing-header-920x430.jpg", label: "Wide cover", width: 920, height: 430, use: "Steam header, SteamGridDB" },
+  { file: "cursorracing-hero-3840x1240.jpg", label: "Background", width: 3840, height: 1240, use: "Steam hero, Playnite background" },
+  { file: "cursorracing-logo-1280.png", label: "Logo", width: 1280, height: 190, use: "Steam logo, transparent" },
+  { file: "cursorracing-logo.svg", label: "Logo", width: 1280, height: 190, use: "Launcher logo" },
+  { file: "cursorracing-icon-512.png", label: "Icon", width: 512, height: 512, use: "Playnite, Steam shortcut" },
+  { file: "cursorracing-icon-256.png", label: "Icon", width: 256, height: 256, use: "Lutris, Steam shortcut" },
+  { file: "cursorracing-icon.ico", label: "Icon", width: 256, height: 256, use: "Windows shortcuts" },
 ];
 
 const newestFirst =<T extends { date: string }>(items: T[]) => [...items].sort((a, b) => b.date.localeCompare(a.date));

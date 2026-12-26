@@ -39,26 +39,30 @@
 
 </div>
 
-**CursorRacing** is a non-commercial, F1-inspired racing game featuring the CursorRacing RB22 and 18 local circuits. It builds on an existing open-source racing simulator template, with a new car, livery, physics and game improvements. Race against AI or chase lap records. The browser game is hosted as a static GitHub Pages site; online services that require a Cloudflare Worker are unavailable in this build.
+**CursorRacing** is a non-commercial, F1-inspired racing game featuring the CursorRacing RB22 and a catalogue of circuits. It builds on an existing open-source racing simulator template, with a new car, livery, physics and game improvements. Race against AI or chase lap records.
 
-**CursorRacing** is an independent, non-commercial fan project built on an open-source racing simulator, retaining its physics while adding a selectable RB22, local circuits and presentation changes. The broader game catalogue includes 2026-, 2025- and 2007-regulation open-wheelers, GT3 cars, prototypes, classic racing cars and road cars. This GitHub Pages build bundles the 18 track models available in this repository; the RISE Motordrome and SpeedVegas assets are not included. See CREDITS.md for asset permissions and attribution.
+**CursorRacing** is an independent, non-commercial fan project built on an open-source racing simulator. The game includes 2026-, 2025- and 2007-regulation open-wheelers, GT3 cars, prototypes, classic racing cars and road cars. Web builds stream cleared track and car models on demand. See CREDITS.md for asset permissions and attribution.
 
 <p align="center">
-  <img src="docs/media/race-grid-rise.jpg" alt="Lined up on the grid at RISE Motordrome against five AI cars" width="100%" />
+  <img src="docs/media/interlagos-grid.jpg" alt="Open-wheel racing at Interlagos" width="100%" />
 </p>
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/media/title-menu.jpg" alt="Title menu" /></td>
-    <td width="33%"><img src="docs/media/on-track.jpg" alt="On track at RISE Motordrome" /></td>
-    <td width="33%"><img src="docs/media/loading-rise.jpg" alt="Loading RISE Motordrome" /></td>
+    <td width="33%"><img src="docs/media/sunset-circuit.jpg" alt="Sunset over the circuit" /></td>
+    <td width="33%"><img src="docs/media/wet-circuit.jpg" alt="Rain on the circuit" /></td>
+    <td width="33%"><img src="docs/media/night-cockpit.jpg" alt="Night cockpit view" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Title menu</sub></td>
-    <td align="center"><sub>RISE Motordrome</sub></td>
-    <td align="center"><sub>Every circuit draws itself while it loads</sub></td>
+    <td align="center"><sub>Sunset</sub></td>
+    <td align="center"><sub>Wet track</sub></td>
+    <td align="center"><sub>Night cockpit</sub></td>
   </tr>
 </table>
+
+Watch the [CursorRacing gameplay trailer](public/media/cursorracing-trailer.mp4) or browse the [press gallery](https://cursorracing.vercel.app/press).
+
+Web builds stream cleared models on demand. See [asset streaming and simulation](docs/CURSORRACING_STREAMING.md) for the R2 configuration, offline behavior and Rust/WASM scope.
 
 > CursorRacing is an independent fan project. It is not affiliated with Formula 1, the FIA, any team or any circuit.
 >

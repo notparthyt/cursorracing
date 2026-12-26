@@ -1,0 +1,222 @@
+{
+  "/cars/amg-gt3-evo/model/amg-gt3-evo.glb": {
+    "oid": "d9ebd1a88ac872d23c6f65410f85a56c31ad448ae4d0e06dcf3cacf8881e47ac",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/cars/amg-gt3-evo/model/amg-gt3-evo.glb"
+  },
+  "/cars/bmw-m4-gt3/model/bmw-m4-gt3.glb": {
+    "oid": "ff8eff4eb3650d4c6876557b9e66a7e347941db21da46a94a82eb34ceb847788",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/cars/bmw-m4-gt3/model/bmw-m4-gt3.glb"
+  },
+  "/cars/hyper-rb22/helmets/max-verstappen-helmet.glb": {
+    "oid": "9252b51093393240ee14e1a06d0101d67367ba9fbff73a0d2e01566aff8e8ad1",
+    "url": "https://raw.githubusercontent.com/notparthyt/cursorracing/c01361fca4c26aca433634489171f39d4aa3a711/public/cars/hyper-rb22/helmets/max-verstappen-helmet.glb"
+  },
+  "/cars/hyper-rb22/model/redbull22-LOD1-textured-optimized.glb": {
+    "oid": "5959c62d3bcef6887df271cc00d240437aa9414ab8528693e910c814b1d18d54",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/c01361fca4c26aca433634489171f39d4aa3a711/public/cars/hyper-rb22/model/redbull22-LOD1-textured-optimized.glb"
+  },
+  "/cars/hyper-rb22/model/redbull22-LOD1.glb": {
+    "oid": "b5d695dee8d1daef277d84e233afdef0810fc0d1fa95cc727109002f4f2a2332",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/c01361fca4c26aca433634489171f39d4aa3a711/public/cars/hyper-rb22/model/redbull22-LOD1.glb"
+  },
+  "/cars/hyper-rb22/model/redbull22.glb": {
+    "oid": "7cab1dbdc3eddb9a3655f04b90f5900b5b6fb980e68131c92d2f5b71bc434fe0",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/c01361fca4c26aca433634489171f39d4aa3a711/public/cars/hyper-rb22/model/redbull22.glb"
+  },
+  "/cars/lc-lmdh/model/lc-lmdh.glb": {
+    "oid": "c755092796b7308f6d6dfd7ff112d985237baacf45765a7081722e90b596091d",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/cars/lc-lmdh/model/lc-lmdh.glb"
+  },
+  "/cars/pit-stop/pit-stop.glb": {
+    "oid": "5d25fad4cca371d30aac783fa9ec8d0fcf61c749cf1f765ac8901cba9dd76cb3",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/cars/pit-stop/pit-stop.glb"
+  },
+  "/tracks/abu_dhabi_2024/abu_dhabi_2024.glb": {
+    "oid": "1bcf62617f7e2178174596597bc97b55e599062d52d033e05eb6228646989d04",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/abu_dhabi_2024/abu_dhabi_2024.glb"
+  },
+  "/tracks/algarve_portimao_2023/algarve_portimao_2023.glb": {
+    "oid": "462e710759ee3df47bae61302efadbea9f6d084368a45a5b1afcbc032f1a39a9",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/algarve_portimao_2023/algarve_portimao_2023.glb"
+  },
+  "/tracks/bahrain_2027/bahrain_2027.glb": {
+    "oid": "1388136bdd48aa26390ac3f8d1d9957e3dca1087683115e3cbaec01a9b0a44a7",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/bahrain_2027/bahrain_2027.glb"
+  },
+  "/tracks/buddh/buddh.glb": {
+    "oid": "6f67bf0ba1d4aebcee14c01b41bb5b89ce71a8e984bd0e9993240f3fb1e67d21",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/buddh/buddh.glb"
+  },
+  "/tracks/cota/cota.glb": {
+    "oid": "2edf570a0a4afdb989080dc80b175370c9c79ea9e75f3f7323a2aed4ae3c4217",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/cota/cota.glb"
+  },
+  "/tracks/cota_reboot_gp/cota_reboot_gp.glb": {
+    "oid": "4af4b3f746571b0f2fa85c5164eed48e73729ccb484307343d538420464d4a7f",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/cota_reboot_gp/cota_reboot_gp.glb"
+  },
+  "/tracks/daytona/daytona.glb": {
+    "oid": "10da95fb2ee5cff139d018038cd6a3aa2bbb0c22d0e6c19ecbbbc84fd738900d",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/daytona/daytona.glb"
+  },
+  "/tracks/daytona_oval/daytona_oval.glb": {
+    "oid": "4e57a782100f790e090730755e61e3084db1a6fa3039339459d40276b1f3c83b",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/daytona_oval/daytona_oval.glb"
+  },
+  "/tracks/hungaroring_2024/hungaroring_2024.glb": {
+    "oid": "3709992a5efae382636fe4dbc112769db87b0f94d082e3f71cd5bf3643b3b63a",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/hungaroring_2024/hungaroring_2024.glb"
+  },
+  "/tracks/interlagos_f1_2023/interlagos_f1_2023.glb": {
+    "oid": "c98de57563a64692acf4392de96080dfa102834b867f82ab94e6986036fea57c",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/interlagos_f1_2023/interlagos_f1_2023.glb"
+  },
+  "/tracks/interlagos_vhe/interlagos_vhe.glb": {
+    "oid": "776c5f78b569c9bb41bb78068d68b00cfe982f778245279f8832a0018ca1133b",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/interlagos_vhe/interlagos_vhe.glb"
+  },
+  "/tracks/istanbul_park_2021/istanbul_park_2021.glb": {
+    "oid": "6bda4ef4ab81b720477b5c8064bbda62c26c4f6121ca3f122c842ea56dbf5c72",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/istanbul_park_2021/istanbul_park_2021.glb"
+  },
+  "/tracks/jeddah_f1_2024/jeddah_f1_2024.glb": {
+    "oid": "0039d07713d9de5ed7e381155d1d1ed9cf8c22f368a4e05a708229d7c01a2e11",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/jeddah_f1_2024/jeddah_f1_2024.glb"
+  },
+  "/tracks/jeddah_nukedrop_2024/jeddah_nukedrop_2024.glb": {
+    "oid": "edb199d0c2344b125ca280b4297fba095d3999cbb20135aa7549e121ea44f8b9",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/jeddah_nukedrop_2024/jeddah_nukedrop_2024.glb"
+  },
+  "/tracks/las_vegas/las_vegas.glb": {
+    "oid": "25c79e3f6edfd231239c05b5787fa64d649803c29ec4363abae71f178c2eefed",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/las_vegas/las_vegas.glb"
+  },
+  "/tracks/las_vegas_f1_2024/las_vegas_f1_2024.glb": {
+    "oid": "175b091c6649e461cef5f33abcfa66a4a033012bd223aece2c1d0e7ba406a879",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/las_vegas_f1_2024/las_vegas_f1_2024.glb"
+  },
+  "/tracks/lusail/lusail.glb": {
+    "oid": "5c84a8566e287a707e06e6d377eefb35fec1fd565989359cedcc07930160c1b2",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/lusail/lusail.glb"
+  },
+  "/tracks/melbourne/melbourne.glb": {
+    "oid": "b03ddc3cdb640dbfe8abf917ece2d8babf70d6a41f44f049c3882e15905e958a",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/melbourne/melbourne.glb"
+  },
+  "/tracks/melbourne_f1_2025/melbourne_f1_2025.glb": {
+    "oid": "92e220ec9c46695becc379e5480b6c82b542019ad163889470b7d69424325fb8",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/melbourne_f1_2025/melbourne_f1_2025.glb"
+  },
+  "/tracks/melbourne_gpk_2022/melbourne_gpk_2022.glb": {
+    "oid": "a8f2d5c9f635b2209853e224a6c0f07527ae44380b417c711308dc87f459c7f3",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/melbourne_gpk_2022/melbourne_gpk_2022.glb"
+  },
+  "/tracks/mexico_city/mexico_city.glb": {
+    "oid": "bb813e86a9cb23bfd2704a51fa12bfc97b7f44dd2209e40ea76748c9fc0f08d3",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/mexico_city/mexico_city.glb"
+  },
+  "/tracks/mexico_city_2023/mexico_city_2023.glb": {
+    "oid": "3141f88ee14135a22d5b4d6d64147d2bd3d6a5f92fd7683271cbe63e90812ef9",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/mexico_city_2023/mexico_city_2023.glb"
+  },
+  "/tracks/miami_2023/miami_2023.glb": {
+    "oid": "847ba1cff50364fcbbb4e38925df3e32436b86b80b0ab68fb83ecfcc761ad173",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/miami_2023/miami_2023.glb"
+  },
+  "/tracks/monaco/monaco.glb": {
+    "oid": "9afd6064b21e09a823ba0a28fd75fab7b966fdb971a5b963b6417efd37139127",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/monaco/monaco.glb"
+  },
+  "/tracks/monaco_asw_2022/monaco_asw_2022.glb": {
+    "oid": "7925ae6ebe03ea93234c932c828a4e4ae4aab519373c4d342fc4ce5cf6b6ec1c",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/monaco_asw_2022/monaco_asw_2022.glb"
+  },
+  "/tracks/montreal_2022/montreal_2022.glb": {
+    "oid": "e50173be79dbddc33cc11a86831be0d81c60eb9d54ed37b038f7a82db77f8f64",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/montreal_2022/montreal_2022.glb"
+  },
+  "/tracks/montreal_f1_alpha_037/montreal_f1_alpha_037.glb": {
+    "oid": "f0574ffbfe34c00c7e5742d1883d48654d3e1dd563e3c921c6fe62b445804410",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/montreal_f1_alpha_037/montreal_f1_alpha_037.glb"
+  },
+  "/tracks/nurburgring_24h/nurburgring_24h.glb": {
+    "oid": "4b73280ec80b06deb26528997bc00b6e9c2746da3384d436f15063061eb5e6f4",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/nurburgring_24h/nurburgring_24h.glb"
+  },
+  "/tracks/nurburgring_gp_2016/nurburgring_gp_2016.glb": {
+    "oid": "b3ce61abba132260709cb61809518d32ccda11492f982b74c423eb6c70f4fc37",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/nurburgring_gp_2016/nurburgring_gp_2016.glb"
+  },
+  "/tracks/nurburgring_nordschleife/nurburgring_nordschleife.glb": {
+    "oid": "680a1291d4dd4af532a314af2fe0a923ef6151fac38362d641a4aeeab355b7d9",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/nurburgring_nordschleife/nurburgring_nordschleife.glb"
+  },
+  "/tracks/nurburgring_nordschleife_fn/nurburgring_nordschleife_fn.glb": {
+    "oid": "8cfdcfb8f947cbb3e662a26b5544c43f09a8c737ecdeab87598134555d5c84f1",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/nurburgring_nordschleife_fn/nurburgring_nordschleife_fn.glb"
+  },
+  "/tracks/oschersleben/oschersleben.glb": {
+    "oid": "d07a81d3557541dbf8f5f7a866dbf79d12277522332912faccec0fca3f62aa50",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/oschersleben/oschersleben.glb"
+  },
+  "/tracks/qiddiya/qiddiya.glb": {
+    "oid": "adbb8fbe27d00931ee08e8ca44e9eac4d1070215b9322cfabb29b8b173641a2b",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/qiddiya/qiddiya.glb"
+  },
+  "/tracks/sachsenring/sachsenring.glb": {
+    "oid": "3a12f07c5bebbbd548cb34fab155e08b89f72af5127412971bed8076a34a3565",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/sachsenring/sachsenring.glb"
+  },
+  "/tracks/sachsenring_short/sachsenring_short.glb": {
+    "oid": "6c7042184c81d1fe710fe07c8dc7b99e55b0ac3f30beb132de72be264c9c31ed",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/sachsenring_short/sachsenring_short.glb"
+  },
+  "/tracks/sepang_chq_2026/sepang_chq_2026.glb": {
+    "oid": "8d7f9f8aa0bcf50c0546207d1388432371e11892c37741cd9f7282eeebc6a586",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/sepang_chq_2026/sepang_chq_2026.glb"
+  },
+  "/tracks/shanghai_blckbox_2021/shanghai_blckbox_2021.glb": {
+    "oid": "40ce701130b525e29a3868171210887e8b4b19dbe2f5a564fb4da937dfa53eb5",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/shanghai_blckbox_2021/shanghai_blckbox_2021.glb"
+  },
+  "/tracks/silverstone_2024/silverstone_2024.glb": {
+    "oid": "9ead2b5aeb2007056952289e5571c1628a24e42c99738b5859612c4820afdab1",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/silverstone_2024/silverstone_2024.glb"
+  },
+  "/tracks/silverstone_o21_2024/silverstone_o21_2024.glb": {
+    "oid": "fe4412a63ccb7b627895648eff397d6b3bae753a0d65b058f341120aad281263",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/silverstone_o21_2024/silverstone_o21_2024.glb"
+  },
+  "/tracks/singapore_2020/singapore_2020.glb": {
+    "oid": "23f1fc31c75cde5e18fa01ed9258210f9aec06d836d35382f8157bc94b971fdd",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/singapore_2020/singapore_2020.glb"
+  },
+  "/tracks/singapore_f1_2023/singapore_f1_2023.glb": {
+    "oid": "d7c368734c7594e86ffbe44187af3a1a3b742455c4c3dca8c7d6920f40b07261",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/singapore_f1_2023/singapore_f1_2023.glb"
+  },
+  "/tracks/spa_fenryr_2025/spa_fenryr_2025.glb": {
+    "oid": "752a91fbef2d330861880a78be130d51dcfcfeba9b4754b6f154d12cb0f319fd",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/spa_fenryr_2025/spa_fenryr_2025.glb"
+  },
+  "/tracks/spielberg/spielberg.glb": {
+    "oid": "cc1ad5ae933b6cd07c9a614c1b282f4ebee55be1d095255361ec40153a122ffb",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/spielberg/spielberg.glb"
+  },
+  "/tracks/spielberg_inner/spielberg_inner.glb": {
+    "oid": "e9b91c5091aa6f738f55d6c3b098b5b64bebde2bfc60eb4a028821542b386a5d",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/spielberg_inner/spielberg_inner.glb"
+  },
+  "/tracks/spielberg_south/spielberg_south.glb": {
+    "oid": "44eab5d998961a96b4a35515e56b08c9ac6bc38bdafaacd433d24b67ee38494c",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/spielberg_south/spielberg_south.glb"
+  },
+  "/tracks/suzuka_2026/suzuka_2026.glb": {
+    "oid": "a483a3c34730d22363f89f2f6b312ce10a1efca236ca330dfa7fbd4ce8dda944",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/suzuka_2026/suzuka_2026.glb"
+  },
+  "/tracks/yas_marina_2021/yas_marina_2021.glb": {
+    "oid": "4e19aa97c6d3308451597448c4cd113433e9c735c53a3570683d97cb7137470c",
+    "url": "https://media.githubusercontent.com/media/notparthyt/cursorracing/390f4edcfb12d6f8e6bf3657049578eb7e29502c/public/tracks/yas_marina_2021/yas_marina_2021.glb"
+  }
+}

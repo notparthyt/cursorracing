@@ -528,9 +528,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     physics: "amg-gt3",
     // The model's title gives no year: the Evo's homologation year
     year: 2020,
-    modelUrl: process.env.NEXT_PUBLIC_GITHUB_PAGES === "1"
-      ? "https://notparthyt.github.io/cursorracing-assets/amg-gt3-evo.glb"
-      : "/cars/amg-gt3-evo/model/amg-gt3-evo.glb",
+    modelUrl: "/cars/amg-gt3-evo/model/amg-gt3-evo.glb",
     skins: AMG_GT3_SKINS,
     sound: AMG_GT3_SOUND,
   },

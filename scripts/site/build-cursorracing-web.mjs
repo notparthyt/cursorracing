@@ -27,7 +27,8 @@ const env = {
 };
 for (const key of Object.keys(env)) if (/^NEXT_PUBLIC_.*(?:TURN|CREDENTIAL|SECRET|TOKEN)/i.test(key)) delete env[key];
 const run = (args) => execFileSync(process.execPath, args, { env, stdio: "inherit" });
+run(["scripts/assets/build-model-streams.mjs"]);
 run(["node_modules/next/dist/bin/next", "build", "--webpack"]);
 run(["scripts/site/build-offline-manifest.mjs"]);
 run(["scripts/site/asset-clearance.mjs", "--prune", "out"]);
-run(["scripts/site/prepare-pages-assets.mjs"]);
+run(["scripts/assets/prune-streamed-models.mjs", "out"]);

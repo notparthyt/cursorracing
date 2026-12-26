@@ -19,8 +19,10 @@ export function registerAssetCache(): void {
   // One address for every build: the browser installs a new worker only when sw.js itself changes, and the kept files
   // stay through any deploy (they are checked against the server, never tied to a build). The worker takes over the
   // page as it activates, so what this visit downloads after that is kept for the next one
+  const assetOrigin = process.env.NEXT_PUBLIC_CURSORRACING_ASSET_ORIGIN || "";
+  const workerUrl = withBasePath("/sw.js") + (assetOrigin ? "?assets=" + encodeURIComponent(assetOrigin) : "");
   navigator.serviceWorker
-    .register(withBasePath("/sw.js"), { scope: withBasePath("/") })
+    .register(workerUrl, { scope: withBasePath("/") })
     .catch((err) => console.warn("Asset cache not available", err));
   // A page that never loads a circuit (the home page, a visit cut short) still gets its offline copy, later
   window.setTimeout(requestShellSync, SHELL_SYNC_FALLBACK_MS);

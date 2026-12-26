@@ -4,6 +4,7 @@ import { MeshoptDecoder as ThreeMeshoptDecoder } from "three/examples/jsm/libs/m
 import { activeKtx2Loader, ktx2ReleaseTexels, ktx2TextureCheck } from "@/lib/render/ktx2";
 import { isSealed, openSealed } from "@/lib/sealed-content";
 import { gltfTextureBudget } from "@/lib/render/gltf-texture-budget";
+import { streamModelUrl } from "@/lib/model-streaming";
 
 type DecodeArgs = Parameters<typeof ThreeMeshoptDecoder.decodeGltfBufferAsync>;
 
@@ -159,6 +160,7 @@ class SealedGltfLoader extends GLTFLoader {
  */
 export function createGltfLoader(options: { embeddedTextureBudget?: number } = {}): GLTFLoader {
   const manager = new THREE.LoadingManager();
+  manager.setURLModifier(streamModelUrl);
   manager.onError = (url) => {
     if (url.startsWith("blob:") && typeof URL.revokeObjectURL === "function") {
       URL.revokeObjectURL(url);

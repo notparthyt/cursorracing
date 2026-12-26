@@ -37,6 +37,12 @@ const ASSET_PATH = /\/(tracks|cars|lc26|gt3|audio)\/[^?#]+\.(glb|gltf|bin|webp|p
 const TRANSCODER_PATH = /\/basis\/basis_transcoder\.(js|wasm)$/;
 /** The site's base path, where this file is served (`/` or `/<base>/`) */
 const BASE = self.location.pathname.replace(/[^/]*$/, "");
+const REMOTE_ASSETS = (() => {
+  try {
+    const value = new URL(self.location.href).searchParams.get("assets");
+    return value ? new URL(value).origin : "";
+  } catch { return ""; }
+})();
 /** Imported mod packages (src/lib/mods/mod-store.ts `MODS_CACHE`), by URL */
 const MODS = "librecorsa-mods-v1";
 /**
@@ -91,6 +97,22 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // Model URLs carry a content revision or a pinned Git commit. Keep their complete
+  // responses locally for repeat drives, including when the asset host is offline.
+    const pinnedModel = (url.origin === "https://media.githubusercontent.com" &&
+      /^\/media\/notparthyt\/cursorracing\/[a-f0-9]{40}\/public\/.+\.glb$/i.test(url.pathname)) ||
+      (url.origin === "https://raw.githubusercontent.com" &&
+      /^\/notparthyt\/cursorracing\/[a-f0-9]{40}\/public\/.+\.glb$/i.test(url.pathname));
+  const versionedModel = REMOTE_ASSETS && url.origin === REMOTE_ASSETS &&
+    /\.(glb)$/i.test(url.pathname) && /^[a-f0-9]{64}$/i.test(url.searchParams.get("v") || "");
+  if (url.origin !== self.location.origin && (pinnedModel || versionedModel) &&
+      !req.headers.has("range") && req.cache !== "no-store" && req.cache !== "reload") {
+    const later = [];
+    const answer = serveImmutableModel(event, later);
+    event.respondWith(answer);
+    event.waitUntil(answer.then(() => Promise.all(later)).catch(() => {}));
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   // A catalogue and the zips it offers: straight from the server and never kept, since a zip is downloaded once, to
   // be imported. Offline, the Mods panel says so
@@ -119,6 +141,18 @@ self.addEventListener("fetch", (event) => {
   const settle = () => Promise.all(later).catch(() => {});
   event.waitUntil(answer.then(settle, settle));
 });
+
+async function serveImmutableModel(event, later) {
+  const key = event.request.url;
+  let files;
+  try {
+    files = await caches.open(FILES);
+    const kept = await files.match(key);
+    if (kept) { later.push(touch(key)); return kept; }
+  } catch { return fetch(event.request); }
+  const res = await fetch(event.request);
+  return keep(later, files, key, res, false, "", true);
+}
 
 async function serveMod(req, url) {
   try {
@@ -193,8 +227,9 @@ async function check(key, kept) {
 }
 
 /** Serves a download and keeps it as it arrives (`replacing`: the copy kept under this name is out of date) */
-function keep(later, files, key, res, replacing, seen) {
-  const keepIt = keepable(res);
+function keep(later, files, key, res, replacing, seen, immutable = false) {
+  const keepIt = keepable(res) || (immutable && res.status === 200 && res.type === "cors" &&
+    !/no-store/i.test(res.headers.get("cache-control") || ""));
   const copy = keepIt ? res.clone() : null;
   const tally = keepIt ? res.clone() : null;
   later.push(
@@ -232,7 +267,7 @@ function roomFor(need) {
 
 /** A whole, successful same-origin response that can be checked later (an ETag or Last-Modified) */
 function keepable(res) {
-  if (res.status !== 200 || res.type !== "basic" || !validator(res)) return false;
+  if (res.status !== 200 || !["basic", "cors"].includes(res.type) || !validator(res)) return false;
   return !/no-store/i.test(res.headers.get("cache-control") || "");
 }
 
