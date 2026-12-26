@@ -64,3 +64,28 @@ func TestUnsafeURLs(t *testing.T) {
 		}
 	}
 }
+
+func TestPublishedUpdate(t *testing.T) {
+	if os.Getenv("CR_UPDATE_INTEGRATION") != "1" {
+		t.Skip("requires published update")
+	}
+	key, err := os.ReadFile("update-key.pub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := client()
+	data, err := fetch(c, manifestMirror, 8<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := verifyEnvelope(data, stringTrim(key))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range []Chunk{m.Chunks[0], m.Chunks[len(m.Chunks)-1]} {
+		b, err := fetchChunk(c, m.Base, ch)
+		if err != nil || digest(b) != ch.Hash {
+			t.Fatal("published chunk failed verification", err)
+		}
+	}
+}
