@@ -136,7 +136,12 @@ const APP_ORIGINS: readonly string[] = ["librecorsa://app"];
 function allowedOrigin(request: Request, url: URL, env: Env): string | null {
   const origin = request.headers.get("Origin");
   if (!origin) return null;
-  if (origin === url.origin || origin === "https://notparthyt.github.io" || APP_ORIGINS.includes(origin)) return origin;
+  if (origin === url.origin || origin === "https://notparthyt.github.io" ||
+      origin === "https://cursorracing.vercel.app" || APP_ORIGINS.includes(origin)) return origin;
+  // The Windows Rust host serves the game on this fixed loopback origin.
+  // Limit it to multiplayer discovery and rooms, keeping account endpoints private.
+  if (origin === "http://127.0.0.1:48731" &&
+      (url.pathname === "/api/config" || /^\/api\/rooms\/[A-Z0-9]{3,6}\/?$/i.test(url.pathname))) return origin;
   const extra = (env.DEV_ORIGINS ?? "").split(",").map((o) => o.trim());
   return extra.includes(origin) ? origin : null;
 }

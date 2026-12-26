@@ -297,6 +297,11 @@ async function main() {
   const cfg = await api('/api/config', live);
   check('GET /api/config answers the switches, never cached', cfg.status === 200 && cfg.headers.get('Cache-Control') === 'no-store' && (await cfg.json() as { rooms: boolean }).rooms === true);
   check('another site is refused', (await api('/api/config', live, { Origin: 'https://evil.example' })).status === 403);
+  check('the CursorRacing website is allowed', (await api('/api/config', live, { Origin: 'https://cursorracing.vercel.app' })).status === 200);
+  const desktop = await api('/api/config', live, { Origin: 'http://127.0.0.1:48731' });
+  check('the Windows game can discover rooms', desktop.status === 200 && desktop.headers.get('Access-Control-Allow-Origin') === 'http://127.0.0.1:48731');
+  check('the Windows origin cannot access account APIs', (await api('/api/accounts/session', live, { Origin: 'http://127.0.0.1:48731' })).status === 403);
+  check('other loopback ports are refused', (await api('/api/config', live, { Origin: 'http://127.0.0.1:48732' })).status === 403);
   check('the site itself is allowed', (await api('/api/config', live, { Origin: 'https://librecorsa.org' })).status === 200);
   const dev = await api('/api/config', { ...live, DEV_ORIGINS: 'http://127.0.0.1:3000' }, { Origin: 'http://127.0.0.1:3000' });
   check('a development origin is allowed when listed', dev.status === 200 && dev.headers.get('Access-Control-Allow-Origin') === 'http://127.0.0.1:3000');
