@@ -405,6 +405,27 @@ function toWirePayload(rec: LapRecording & { conditions: LapConditions }): LapRe
   };
 }
 
+/** Report an opted-in lap to the standalone record manager when the full board is off. */
+export async function reportLapRecord(
+  rec: LapRecording,
+  driver: { name: string; code: string },
+  sessionType: "Practice" | "RaceAI" | "Multiplayer",
+  laps: number
+): Promise<void> {
+  const url = onlineUrl("/records");
+  if (!url) return;
+  const online = await readOnlineConfig();
+  if (online.reach === "unreachable" || !online.config.leaderboardWebhook || online.config.board) return;
+  const valid = validateLapRecording({ ...rec, driverName: driver.name, driverCode: driver.code });
+  if (!valid?.conditions || !lapGoesOnBoards(valid) ||
+    !isCurrentLapPhysics(valid.vehicle, valid.conditions.physicsVersion, valid.trackId)) return;
+  await requestJson(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ rec: toWirePayload({ ...valid, conditions: valid.conditions }), sessionType, laps }),
+  });
+}
+
 /**
  * Uploads a valid lap with its ghost (POST /api/laps), claiming the driver's name with this browser's key. A board out
  * of reach (no answer to the switches, tried again now, or none to the upload) is `unreachable`, never "off"

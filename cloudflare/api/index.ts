@@ -59,6 +59,9 @@ import { analyticsConfigured, cloudflareStats } from "./analytics";
 import { turnConfigured } from "./turn";
 import { recordUsage, rollUpUsage } from "./usage";
 import { postLeaderboardRecord } from "./leaderboard-webhook";
+import { checkLap } from "./lap-check";
+import { lapRecordNotice } from "./lap-record-manager";
+import { isCurrentLapPhysics } from "../../src/lib/sim/lap-types";
 import { adminLinkSupporter, adminSupportReach, handleWebhook, recordSupportPress, setSupporterCredit, supporterCode, supporterCredits, supportProgress } from "./support";
 import { circuitStats, driversToDate, popularRanks, publicStats, siteTotals } from "./stats";
 import { accountProviders, accountsOn, handleAccounts, isAccountsPath, type AccountsDeps } from "./accounts";
@@ -386,6 +389,29 @@ export async function handleApi(request: Request, env: Env, url: URL, inject: Ap
   const config = onlineConfig(env);
 
   if (path === "/api/config" && request.method === "GET") return json(config, 200, origin);
+
+  if (path === "/api/records" && request.method === "POST") {
+    if (!env.LAP_RECORDS || !env.DISCORD_LEADERBOARD_WEBHOOK) return json({ ok: false }, 404, origin);
+    if (await overLimit(env.LEADERBOARD_LIMIT ?? env.ROOM_LIMIT, request)) return json({ ok: false }, 429, origin);
+    if (Number(request.headers.get("Content-Length") ?? 0) > 2 * 1024 * 1024) return json({ ok: false }, 413, origin);
+    const bytes = await request.arrayBuffer();
+    if (bytes.byteLength > 2 * 1024 * 1024) return json({ ok: false }, 413, origin);
+    let body: { rec?: unknown; sessionType?: unknown; laps?: unknown };
+    try { body = JSON.parse(new TextDecoder().decode(bytes)); }
+    catch { return json({ ok: false }, 400, origin); }
+    if (!body || typeof body !== "object") return json({ ok: false }, 400, origin);
+    const checked = checkLap(body.rec);
+    if (!checked.ok || !isCurrentLapPhysics(checked.rec.vehicle, checked.rec.conditions.physicsVersion, checked.rec.trackId)) {
+      return json({ ok: false }, 400, origin);
+    }
+    const notice = lapRecordNotice(checked.rec, body.sessionType, body.laps);
+    if (!notice) return json({ ok: false }, 400, origin);
+    const id = env.LAP_RECORDS.idFromName(notice.key);
+    const response = await env.LAP_RECORDS.get(id).fetch(new Request("https://lap-record.internal/record", {
+      method: "POST", body: JSON.stringify(notice),
+    }));
+    return json(await response.json(), response.status, origin);
+  }
 
   const room = /^\/api\/rooms\/([^/]+)$/.exec(path);
   if (room && request.method === "GET") {

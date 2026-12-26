@@ -78,6 +78,7 @@ export interface DurableObjectState {
 
 /** Bindings and settings of the librecorsa.org Worker (wrangler.jsonc); every online feature is optional */
 export interface Env {
+  LAP_RECORDS?: DurableObjectNamespace;
   ASSETS: { fetch(request: Request | URL | string): Promise<Response> };
   LARGE_ASSETS: unknown;
   /** Room server: pairs the players of a room code */

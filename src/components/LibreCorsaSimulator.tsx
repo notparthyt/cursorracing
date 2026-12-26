@@ -56,6 +56,7 @@ import { recordDrivingTime, recordLapDistance } from "@/lib/sim/driver-stats";
 import { sectorSplitsFromSamples, selectCarBestLap, type SessionLapEntry } from "@/lib/sim/lap-analysis";
 import { LapTelemetryModal } from "@/components/hud/LapTelemetryModal";
 import {
+  reportLapRecord,
   boardKeyOf,
   boardStatusOf,
   fetchRemoteBoard,
@@ -1703,6 +1704,11 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
           // again now, and if it still doesn't answer the lap waits and goes up once it does
           // A lap with mod content is the player's own: nothing goes up, and the card doesn't offer it
           if (!lapGoesOnBoards(recording)) return;
+          const notificationProfile = settingsRef.current.profile;
+          if (notificationProfile.autoUpload) {
+            void reportLapRecord(recording, notificationProfile, raceKind === "ai" ? "RaceAI" : raceKind === "mp" ? "Multiplayer" : "Practice",
+              Math.max(1, telemetry.race?.totalLaps ?? 1)).catch(() => {});
+          }
           const preferredEvent = session?.getSnapshot().timeTrial?.eventId;
           // A lap of the time trial being driven: the time trial panel says what became of it. One that missed the
           // trial's rules says which (the board's own check), and still goes up on the open board as any lap does
