@@ -29,6 +29,7 @@ import type { CarTelemetry, LiveryConfig, TireCompound } from "@/types/f1";
 
 import { createGltfLoader } from "@/lib/render/gltf-loader";
 import { PHONE_CAR_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
+import { createRB22ImpactDeformation } from "@/lib/render/rb22-impact-deformation";
 
 const DRIVER_HEAD_MESH_NAMES = new Set([
   "F1_1_M_Eyes_0",
@@ -217,6 +218,7 @@ export function createRB22CarRig(
   let modelTemplate: THREE.Group | undefined;
   let compound: TireCompound = "medium";
   let visual: RB22GestureVisual | null = null;
+  let impactDeformation: ReturnType<typeof createRB22ImpactDeformation> | null = null;
   let wheelDisplay: SteeringWheelDisplay | null = null;
   let armSteeringAngle = Number.NaN;
   let elapsedSeconds = 0;
@@ -382,6 +384,8 @@ export function createRB22CarRig(
     modelOrientation.add(built.group);
     root.updateMatrixWorld(true);
     chassisGroup.attach(built.body);
+    impactDeformation?.dispose();
+    impactDeformation = createRB22ImpactDeformation(built.body);
     for (const driver of built.driver) {
       helmetGroup.attach(driver);
       driver.traverse((object) => {
@@ -503,6 +507,7 @@ export function createRB22CarRig(
     chassisGroup.rotation.z = rollRad;
     if (!visual) return;
 
+    impactDeformation?.update(telemetry.race?.damage ?? telemetry.practiceDamage);
     const playerStanding = telemetry.race?.standings.find((standing) => standing.isPlayer);
     const opponent = assetTask === "opponents";
     if (!opponent && playerStanding?.retired) {
@@ -677,6 +682,8 @@ export function createRB22CarRig(
     },
     dispose: () => {
       disposed = true;
+      impactDeformation?.dispose();
+      impactDeformation = null;
       driverHelmetRequest++;
       if (driverHelmetCustom) {
         driverHelmetCustom.removeFromParent();
