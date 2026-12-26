@@ -21,6 +21,8 @@ import (
 var publicKey = ""
 var manifestURL = "https://cursorracing.vercel.app/updates/windows.json"
 
+const manifestMirror = "https://raw.githubusercontent.com/notparthyt/cursorracing/main/public/updates/windows.json"
+
 func stringTrim(b []byte) string { return strings.TrimSpace(string(b)) }
 func secureURL(s string) bool {
 	u, e := url.Parse(s)
@@ -202,6 +204,9 @@ func run() error {
 		check := client()
 		check.Timeout = 12 * time.Second
 		data, e := fetch(check, manifestURL, 8<<20)
+		if e != nil {
+			data, e = fetch(check, manifestMirror, 8<<20)
+		}
 		if e == nil {
 			var m Manifest
 			m, e = verifyEnvelope(data, publicKey)
