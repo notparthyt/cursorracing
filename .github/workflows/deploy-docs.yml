@@ -5,13 +5,6 @@ name: Deploy docs.librecorsa.org
 # site or the logo runs it.
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "docs/**"
-      - "docs-site/**"
-      - "public/branding/librecorsa-*.svg"
-      - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
 
 permissions:

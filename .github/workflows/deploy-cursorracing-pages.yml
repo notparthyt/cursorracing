@@ -2,7 +2,7 @@ name: Deploy CursorRacing to GitHub Pages
 
 on:
   push:
-    branches: ["performance/cursorracing-publication"]
+    branches: ["main", "performance/cursorracing-publication"]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref_name == 'performance/cursorracing-publication'
+    if: github.repository == 'notparthyt/cursorracing'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -106,7 +106,7 @@ jobs:
           path: ./out
 
   deploy:
-    if: github.ref_name == 'performance/cursorracing-publication'
+    if: github.repository == 'notparthyt/cursorracing'
     runs-on: ubuntu-latest
     needs: build
     permissions:

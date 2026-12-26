@@ -5,8 +5,6 @@ name: Deploy to librecorsa.org
 # bookmarks and articles still land on the game, with the player's saved data carried over.
 
 on:
-  push:
-    branches: ["main", "master", "performance/engine-optimization"]
   workflow_dispatch:
 
 permissions:
