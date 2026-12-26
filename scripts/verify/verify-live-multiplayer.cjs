@@ -44,5 +44,6 @@ async function check(origin, guestOrigin) {
 }
 (async()=>{
   const web="https://cursorracing.vercel.app", desktop="http://127.0.0.1:48731";
-  await check(web,web); await check(desktop,web); await check(web,desktop);
+  await check(web,web); await check(desktop,desktop); await check(desktop,web); await check(web,desktop);
 })().catch(e=>{console.error(e.message);process.exitCode=1});
+
