@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
-import { buildRB22Car, handTransferForAngle, loadRB22Template, STEERING_RATIO } from "../src/f1/rb22.mjs";
+import { buildRB22Car, handTransferForAngle, loadRB22Template, STEERING_RATIO, HAND_TRANSFER_ANGLE } from "../src/f1/rb22.mjs";
 
 const bytes = await fs.readFile(new URL("../public/cars/hyper-rb22/model/redbull22.glb", import.meta.url));
 const template = await loadRB22Template(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -466,12 +466,13 @@ test("RB22 head animation responds to driving forces and returns to rest", () =>
   assert.ok(1 - Math.abs(driverNeck.quaternion.dot(driverRest.neck)) < 1e-8);
 });
 
-test("RB22 only the opposite-side hand snaps across at full steering lock", () => {
-  const lockAngle = THREE.MathUtils.degToRad(270 / 14) * STEERING_RATIO;
+test("RB22 transfers only the opposite-side hand after 150 degrees", () => {
+  const threshold = HAND_TRANSFER_ANGLE;
   for (const side of [-1, 1]) {
     const crossingGripZ = -side;
-    assert.equal(handTransferForAngle(side * (lockAngle - 0.001), crossingGripZ, lockAngle), 0);
-    assert.equal(handTransferForAngle(side * lockAngle, crossingGripZ, lockAngle), 1);
-    assert.equal(handTransferForAngle(side * lockAngle, side, lockAngle), 0);
+    assert.equal(handTransferForAngle(side * threshold, crossingGripZ), 0);
+    assert.ok(handTransferForAngle(side * (threshold + THREE.MathUtils.degToRad(4)), crossingGripZ) > 0);
+    assert.equal(handTransferForAngle(side * (threshold + THREE.MathUtils.degToRad(9)), crossingGripZ), 1);
+    assert.equal(handTransferForAngle(side * (threshold + THREE.MathUtils.degToRad(9)), side), 0);
   }
 });
