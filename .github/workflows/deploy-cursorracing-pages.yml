@@ -22,7 +22,7 @@ jobs:
       NEXT_PUBLIC_GITHUB_PAGES: "1"
       NEXT_PUBLIC_SITE_URL: "https://notparthyt.github.io/cursorracing"
       NEXT_PUBLIC_BUILD: ${{ github.sha }}
-      NEXT_PUBLIC_ONLINE_API: "https://librecorsa.org/api"
+      NEXT_PUBLIC_ONLINE_API: "https://cursorracing-multiplayer.cursorracing.workers.dev/api"
       NEXT_PUBLIC_HOSTED_CONTENT: "0"
       NEXT_PUBLIC_DEFAULT_TRACK_ID: "interlagos_f1_2023"
       NEXT_PUBLIC_DISABLE_MODEL_BUILDS: "1"
