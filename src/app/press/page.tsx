@@ -284,7 +284,7 @@ export default function PressPage() {
           <a
             href={withBasePath(TRAILER_URL)}
             className={`${CARD_LINK} relative block self-start overflow-hidden`}
-            aria-label="Watch the trailer (22 seconds, MP4)"
+            aria-label="Watch the trailer (40 seconds, 1080p MP4)"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -298,7 +298,7 @@ export default function PressPage() {
             />
             <span className="absolute bottom-4 start-4">
               <Badge variant="solid" size="lg" icon="play">
-                {"Trailer, 22 s, MP4"}
+                {"Trailer, 40 s, 1080p"}
               </Badge>
             </span>
           </a>
