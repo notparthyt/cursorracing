@@ -11,6 +11,7 @@ export interface RB22Visual {
   body: THREE.Group;
   wheels: RB22Wheel[];
   driver: THREE.Object3D[];
+  driverHead: THREE.Bone | null;
   steeringWheel: THREE.Object3D;
   drsFlap: THREE.Object3D;
   rearLights: THREE.Object3D | undefined;
@@ -48,10 +49,26 @@ export declare const RB22_LOD1_URL: string;
 export declare const RB22_LOD1_OPTIMIZED_URL: string;
 export declare const STEERING_RATIO: number;
 export declare const HAND_TRANSFER_ANGLE: number;
+export interface RB22LiverySlot {
+  role: string | number;
+  c: readonly [number, number, number];
+  n: THREE.Vector3;
+  b?: THREE.Vector3;
+  w: number;
+  h: number;
+  depth?: number;
+  on?: "paint" | "decals";
+}
+export declare const LIVERY_SLOTS: readonly RB22LiverySlot[];
+export declare function liveryTexels(
+  template: THREE.Group,
+  slots?: readonly RB22LiverySlot[],
+  size?: number,
+): ReadonlyArray<{ idx: Int32Array; s: Float32Array; t: Float32Array } | undefined>;
 export declare function handTransferForAngle(angle: number, gripZ: number, lockAngle?: number): number;
 export declare function createRB22LiveryMaps(
   template: THREE.Group,
-  options: { paint: number; accent: number; secondary?: number; teamLabel?: string; index?: number },
+  options: { paint: number; accent: number; secondary?: number; teamLabel?: string; index?: number; japan?: boolean },
 ): { paint: THREE.Texture; decals: THREE.Texture; accent: number };
 export declare function loadRB22Template(source?: string): Promise<THREE.Group>;
 export declare function buildRB22Car(

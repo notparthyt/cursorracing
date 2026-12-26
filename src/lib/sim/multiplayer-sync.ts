@@ -131,6 +131,7 @@ export interface InterpolatedPeerState {
     atBox?: boolean;
     serviceProgress?: number;
     trafficAhead?: boolean;
+    boxIndex?: number;
   } | null;
   replayPlayback?: boolean;
   /** Sender's circuit, when it reports one */

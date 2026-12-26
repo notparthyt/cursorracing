@@ -473,6 +473,17 @@ export interface RaceStatus {
   lappedAhead?: string;
   /** Virtual Safety Car state when deployed or ending */
   vsc?: { phase: 'deployed' | 'ending'; deltaS: number; graceS: number; speedKmh: number };
+  /** Physical F1 safety car. It enters via the pit lane, then leads the field for two complete laps. */
+  safetyCar?: {
+    phase: 'entering' | 'leading';
+    x: number;
+    y: number;
+    z: number;
+    yawRad: number;
+    trackS: number;
+    speedKmh: number;
+    lapsRemaining: number;
+  };
   /** A place the player owes back after passing under yellow: to whom, and the time left to give it back */
   giveBack?: { code: string; double: boolean; remainingS: number; progress: number };
   /** The player's car damage (absent: none, or damage off) */

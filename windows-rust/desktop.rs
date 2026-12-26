@@ -37,10 +37,13 @@ async fn check_update(app: tauri::AppHandle) -> Result<(), Box<dyn std::error::E
 }
 
 pub fn launch() -> io::Result<()> {
-    let grid = env::args().any(|arg| arg == "--grid-test");
+    let sustained = env::args().any(|arg| arg == "--sustained-test");
+    let grid = sustained || env::args().any(|arg| arg == "--grid-test");
     let test = grid || env::args().any(|arg| arg == "--drive-test");
     let mut url = tauri::Url::parse(&format!("{ORIGIN}/play")).unwrap();
-    if grid {
+    if sustained {
+        url.set_query(Some("profile&perf=1&track=silverstone_2024&gridTest&sustainTest"));
+    } else if grid {
         url.set_query(Some("profile&perf=1&track=silverstone_2024&gridTest"));
     } else if test {
         url.set_query(Some("profile&perf=1&track=nurburgring_gp_2016"));

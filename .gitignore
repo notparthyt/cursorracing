@@ -142,6 +142,8 @@ public/tracks/*/*
 !/public/cars/hyper-rb22/thumbs/
 /public/cars/hyper-rb22/thumbs/*
 !/public/cars/hyper-rb22/thumbs/*.webp
+!/public/cars/hyper-rb22/helmets/
+!/public/cars/hyper-rb22/helmets/*.png
 !/public/cars/hyper-rb22/skins/
 /public/cars/hyper-rb22/skins/*
 !/public/cars/hyper-rb22/skins/*/

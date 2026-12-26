@@ -54,6 +54,7 @@ import { nominalGearRpm, OpponentAudio } from "@/lib/sim/opponent-audio";
 import { carById, carForVehicle, carOvertakingRules, portedSkinFor, type CarId } from "@/lib/cars/car-registry";
 import { isModContentId } from "@/lib/mods/mod-manifest";
 import { carSkinFor, subscribeCarSkins } from "@/lib/cars/car-skins";
+import { driverHelmetModelFor, subscribeDriverHelmets } from "@/lib/cars/driver-helmets";
 import { trackGeometryKey } from "@/lib/sim/ghost-align";
 import type { GuardBody } from "@/lib/sim/contact-guard";
 import { LocalContactSafety, type LocalSafetyState } from "@/lib/sim/mp-contact";
@@ -189,7 +190,6 @@ import { PuddleWakes, WAKE_LIFE_S, wakeUniforms } from "@/lib/render/wet-wakes";
 import { MEDIUM_TRACK_STATE_QUALITY, TrackStateMap } from "@/lib/render/track-state-map";
 import { OffroadMap } from "@/lib/render/offroad-map";
 import { offroadUniforms } from "@/lib/render/offroad-uniforms";
-import { GrassEdge, type GpuReadback } from "@/lib/render/grass-edge";
 import { applyRetroreflection, retroUniforms, updateRetroBeams } from "@/lib/render/retroreflection";
 import { setSceneryDensity, setSceneryDensityScale, setSceneryReach, SHORT_SCENERY_DENSITY, SHORT_SCENERY_REACH, ULTRA_REACH } from "@/lib/render/scenery-instances";
 import { setSurfaceDetailQuality, surfaceMotion, surfaceQuality } from "@/lib/render/surface-detail";
@@ -393,6 +393,35 @@ const ROAD_BLUR_CUT_M = 12;
 const ROAD_BLUR_SHUTTER = 0.5;
 /** The trackside and aerial TV views: on Ultra what stands between them and the car fades out */
 const TV_MODES: ReadonlySet<CameraMode> = new Set<CameraMode>(["tv_side", "helicopter"]);
+
+/** Reused visual peer for the physical AMG GT3 that appears in F1 Safety Car periods. */
+const safetyCarVisualPeer: InterpolatedPeerState = {
+  peerId: "ai_SC",
+  driverCode: "SC",
+  teamColorHex: "#d7dee7",
+  vehicle: "amg-gt3",
+  position: new THREE.Vector3(),
+  quaternion: new THREE.Quaternion(),
+  linearVelocity: new THREE.Vector3(),
+  steerAngle: 0,
+  wheelRPMs: [0, 0, 0, 0],
+  throttle: 0.45,
+  brake: 0,
+  trackS: 0,
+  speedKmh: 0,
+  isAiPeer: true,
+  contactReady: false,
+};
+
+function poseSafetyCarVisualPeer(pose: NonNullable<RaceStatus["safetyCar"]>): InterpolatedPeerState {
+  safetyCarVisualPeer.position.set(pose.x, pose.y, pose.z);
+  safetyCarVisualPeer.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, pose.yawRad);
+  safetyCarVisualPeer.speedKmh = pose.speedKmh;
+  safetyCarVisualPeer.trackS = pose.trackS;
+  const speedMs = pose.speedKmh / 3.6;
+  safetyCarVisualPeer.linearVelocity.set(Math.sin(pose.yawRad) * speedMs, 0, Math.cos(pose.yawRad) * speedMs);
+  return safetyCarVisualPeer;
+}
 
 /** What the start cue names as the clutch when no clutch is bound: the controller's Gear up, a wheel's paddle */
 const startClutchNames = perLanguage(() => ({ gearUp: tx("game.session.clutchGearUp"), paddle: tx("game.session.clutchPaddle") }));
@@ -1610,6 +1639,14 @@ export class DriveSession {
     };
     this.startQualifying = (field, minutes) => {
       if (disposed) return;
+      // Career's grid show starts as soon as the AI field reaches the lights. Build its opponent rigs during qualifying
+      // so the show does not point at empty grid slots while their models and materials load after the race starts.
+      if (preRaceShow.gridShowNext && !renderer.xr.isPresenting && !mpRaceOf(raceNow())) {
+        visualFx.prewarmField(
+          driversNow(raceSetupNow().opponents).map((driver) => ({ code: driver.code, vehicle: vehicleNow })),
+          false,
+        );
+      }
       this.setRace({ kind: "practice" });
       // The plan check on the line this car drives here (the road cars' own, where it passed theirs)
       const check = planCheckFor(vehicleNow, physics.racingLineId ?? "f1");
@@ -2155,7 +2192,7 @@ export class DriveSession {
         height: renderer.domElement.height,
         textures: memory.textures,
         geometries: memory.geometries,
-        calls: render.calls,
+        calls: onWebGPU ? ((render as typeof render & { drawCalls?: number }).drawCalls ?? render.calls) : render.calls,
         ready: this.snapshot.assetsReady,
       } }));
     };
@@ -2548,9 +2585,6 @@ export class DriveSession {
     const trackState = new TrackStateMap(track, prepared !== null);
     /** Ultra on WebGPU: ruts in the gravel and flattened grass (offroad-map.ts), fed by the state map; built on first use */
     let offroadMap: OffroadMap | null = null;
-    /** Ultra on WebGPU: grass blades along the road's edges that the cars flatten (grass-edge.ts) */
-    let grassEdge: GrassEdge | null = null;
-    let grassWanted = false;
     // Ultra's puddle wakes and splashes: where the road's look stands water (the asphalt's mask and water level)
     let puddleLevelNow = 0;
     let puddleLineLevelNow = 0;
@@ -2923,10 +2957,18 @@ export class DriveSession {
       if (profiling) (window as unknown as { __lcProbes?: unknown }).__lcProbes = grid;
     };
     const lampLight = new THREE.Color();
-    const lightOpponentByLamps = (root: THREE.Object3D) => {
-      if (venueNight) lightCarByLamps(root, venueNight.lightAt(root.position.x, root.position.z, lampLight), performance.now());
-    };
     const noLampLight = new THREE.Color(0, 0, 0);
+    const lampLitOpponents = new WeakSet<THREE.Object3D>();
+    const lightOpponentByLamps = (root: THREE.Object3D) => {
+      if (!venueNight) return;
+      if (root.position.distanceToSquared(camera.position) <= 150 * 150 && root.visible) {
+        lightCarByLamps(root, venueNight.lightAt(root.position.x, root.position.z, lampLight), performance.now());
+        lampLitOpponents.add(root);
+      } else if (lampLitOpponents.has(root)) {
+        lightCarByLamps(root, noLampLight, performance.now());
+        lampLitOpponents.delete(root);
+      }
+    };
     const darkOpponentForLamps = (root: THREE.Object3D) => lightCarByLamps(root, noLampLight, performance.now());
     // Track_Collider_Road / surface colliders and Track_Collider_Wall_* barriers for the f12026-car
     void builtCircuit.trackRoot.then((root) => {
@@ -2946,17 +2988,6 @@ export class DriveSession {
       physics.attachTrackRoot?.(root);
       // After the attach: the probes stand on the colliders' ground
       buildProbeGrid(root);
-      // Ultra on WebGPU: the trackside grass, planted on the colliders' grass near the camera as it goes
-      const groundForGrass = physics.groundQuery;
-      if (webgpuKit && GrassEdge.available() && currentGraphicsQuality() === "ultra" && !touchGraphics && !bareRequested() && groundForGrass?.stateless === true) {
-        grassEdge = new GrassEdge(track, groundForGrass);
-        grassEdge.takeColourFrom(root);
-        // The verge's texture where the rays met it, read on the GPU (the blades keep a first guess until it lands)
-        void grassEdge.measureColour(renderer as unknown as GpuReadback).catch((e) => console.warn("[grass] colour not measured", e));
-        grassEdge.setEnabled(grassWanted);
-        scene.add(grassEdge.group);
-        if (profiling) (window as unknown as { __lcGrass?: unknown }).__lcGrass = grassEdge;
-      }
       // After the attach: the marshals without posts stand on the colliders' ground
       crowdRoot = root;
       ensureCrowds();
@@ -3034,7 +3065,14 @@ export class DriveSession {
       const model = rigModel(car);
       carRigBody = skinFor(car)?.modelUrl ?? null;
       const rig = def.id === "hyper-rb22"
-        ? createRB22CarRig(model.rigConfig.chassis, livery, "car", skinFor(car), lightweightGraphics ? "low" : renderQuality(currentGraphicsQuality()))
+        ? createRB22CarRig(
+            model.rigConfig.chassis,
+            livery,
+            "car",
+            skinFor(car),
+            lightweightGraphics ? "low" : renderQuality(currentGraphicsQuality()),
+            driverHelmetModelFor(car),
+          )
         : def.modelUrl
           ? createPortedCarRig({
             url: def.modelUrl,
@@ -3253,6 +3291,9 @@ export class DriveSession {
         activeRace.field.playerSkinId =
           carRigCar === "hyper-rb22" ? (carSkinFor(carRigCar)?.id ?? "red-bull") : undefined;
       }
+    });
+    const unsubscribeDriverHelmets = subscribeDriverHelmets(() => {
+      if (carRigCar === "hyper-rb22") carRig.setDriverHelmet?.(driverHelmetModelFor(carRigCar));
     });
     const swapCarRig = (car: CarId, rebuild = false) => {
       if (car === carRigCar && !rebuild) return;
@@ -3748,8 +3789,6 @@ export class DriveSession {
       offroadMap?.setEnabled(offroadWanted);
       offroadUniforms.uRuts.value = offroadWanted && plan.ruts === true ? 1 : 0;
       offroadUniforms.uGrass.value = offroadWanted && plan.grass === true ? 1 : 0;
-      grassWanted = offroadWanted && plan.grass === true;
-      grassEdge?.setEnabled(grassWanted);
       // Ultra's trees keep their detail further out; the auto-quality `scenery` rung pulls reach and density in
       setSceneryReach(plan.shortScenery ? SHORT_SCENERY_REACH : webgpuKit !== null && selectedQuality === "ultra" && plan.reach === true ? ULTRA_REACH : 1);
       setSceneryDensityScale(plan.shortScenery ? SHORT_SCENERY_DENSITY : 1);
@@ -8453,7 +8492,7 @@ export class DriveSession {
         }
         flagPanels.update(frozen ? 0 : dtSeconds, performance.now() / 1000, {
           racing: raceStatus?.phase === "racing" && !replaying,
-          vsc: raceStatus?.vsc?.phase === "deployed",
+          vsc: raceStatus?.vsc?.phase === "deployed" || Boolean(raceStatus?.safetyCar),
           blue: Boolean(raceStatus?.blueFlag),
           playerS: physics.sMeters,
           cars: flagCarPoses,
@@ -8655,7 +8694,9 @@ export class DriveSession {
                 : {}),
             },
           ];
-          for (const p of renderPeers) {
+          const recordedSafetyCar = physics.telemetry.race?.safetyCar;
+          const recordedPeers = recordedSafetyCar ? [...renderPeers, poseSafetyCarVisualPeer(recordedSafetyCar)] : renderPeers;
+          for (const p of recordedPeers) {
             if (p.ghost) continue;
             replayNames.set(p.peerId, {
               code: p.driverCode,
@@ -8826,6 +8867,8 @@ export class DriveSession {
       // (carried forward to the predicted display time when that is on: copies, display-lead.ts)
       const shownPeers = podium.drawPeers(renderPeers);
       const drawnPeers = leadPeers(shownPeers, displayLead, leadPeerScratch);
+      const safetyCar = physics.telemetry.race?.safetyCar;
+      const visualPeers = safetyCar && !replaying ? [...drawnPeers, poseSafetyCarVisualPeer(safetyCar)] : drawnPeers;
 
       // Everything from here to the cameras only moves what is drawn: a frame the cap skips leaves it for the next
       // drawn one, which moves it on by the time since the last (drawDtS)
@@ -8967,7 +9010,7 @@ export class DriveSession {
           physics.worldQuaternion,
           physics.vxMs,
           fxCar.wheels,
-          drawnPeers,
+          visualPeers,
           driving
         );
         // The same wheels' marks on the road itself, and every other car's (not while replaying: they were laid live)
@@ -9746,7 +9789,6 @@ export class DriveSession {
         // (Ultra's beams in the air take over from the cones while they draw)
         headlightCones.update(rainBeams, postFx.volumetricActive ? 0 : rainBeamCount, wx.rainIntensity, skyLight);
         updateRetroBeams(rainBeams, rainBeamCount, webgpuKit !== null && planNow?.retro === true);
-        grassEdge?.update(camera.position);
         if (crowds) {
           crowdCars.length = 0;
           crowdCars.push(carRig.root.position);
@@ -10217,13 +10259,13 @@ export class DriveSession {
       setCornerRigContext(null);
       setCornerRigRenderer(false);
       offroadMap?.dispose();
-      grassEdge?.dispose();
       offroadUniforms.uRuts.value = 0;
       offroadUniforms.uGrass.value = 0;
       puddleWakes.dispose();
       resetCircuitWater();
       headlightCones.dispose();
       unsubscribeCarSkins();
+      unsubscribeDriverHelmets();
       showroomGarage.dispose();
       postFx.dispose();
       depthPrepass?.dispose();

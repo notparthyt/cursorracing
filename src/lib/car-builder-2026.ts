@@ -60,6 +60,8 @@ export interface SimCarRig {
   setLivery: (livery: LiveryConfig) => void;
   /** A ported car's own livery (`PortedSkin`), or null for the paint its model was made in */
   setSkin?: (skin: PortedSkin | null) => void | Promise<void>;
+  /** Player-only replacement model for a rig's driver helmet, when the model has a separate helmet mesh. */
+  setDriverHelmet?: (modelUrl: string | null) => void | Promise<void>;
   setTireCompound: (compound: TireCompound) => void;
   /** Onboard camera anchors once the 3D model has loaded (null until then, or for the procedural car) */
   getCameraAnchors: () => Lc26ModelInstance["cameraAnchors"] | null;
@@ -1015,7 +1017,12 @@ export function createF1Car2026(
     telemetry: CarTelemetry,
     dtSeconds: number
   ) => {
-    if (!options.opponent && telemetry.race?.standings.some((standing) => standing.isPlayer && standing.retired)) {
+    if (options.opponent) {
+      pitCrew?.dispose();
+      pitCrew = null;
+      return;
+    }
+    if (telemetry.race?.standings.some((standing) => standing.isPlayer && standing.retired)) {
       pitCrew?.update("exit", dtSeconds, undefined, { retired: true });
       return;
     }
@@ -1026,23 +1033,14 @@ export function createF1Car2026(
       typeof pitLane?.serviceProgress === "number" ||
       telemetry.pit?.phase === "servicing" ||
       telemetry.race?.pitStop?.phase === "service";
-    const pitCrewBox = pitCrewBoxForTelemetry(telemetry, Boolean(options.opponent));
+    const pitCrewBox = pitCrewBoxForTelemetry(telemetry, false);
     const onApproach = Boolean(pitLane && pitCrewBox && pitCrewIsOnApproach(pitLane, pitCrewBox));
-    const aiCrewEligible = Boolean(options.opponent && pitLane && (pitService || pitLane.atBox || onApproach));
-    if (options.opponent && !aiCrewEligible) {
-      if (pitCrew) {
-        pitCrew.update(pitLane ? "exit" : "idle", dtSeconds, undefined, {
-          distanceM: Number.POSITIVE_INFINITY,
-        });
-      }
-      return;
-    }
-    if (!options.opponent && !pitCrewBox) {
+    if (!pitCrewBox) {
       pitCrew?.dispose();
       pitCrew = null;
       return;
     }
-    const pitPhase = !options.opponent && !pitLane && !playerStanding?.inPit
+    const pitPhase = !pitLane && !playerStanding?.inPit
       ? "idle"
       : pitService
         ? "service"
@@ -1059,7 +1057,6 @@ export function createF1Car2026(
                   ? "approach"
                 : "lane"
             : telemetry.race?.pitStop?.phase ?? "lane";
-    if (!pitCrew && options.opponent && pitPhase === "lane") return;
     if (!pitCrew) {
       pitCrew = createGltfPitCrew(activeLivery.primary, activeLivery.accent);
     }
@@ -1075,7 +1072,7 @@ export function createF1Car2026(
       ? Math.hypot(pitCrewBox.laneM - pitLane.laneM, pitCrewBox.offsetM - pitLane.offsetM)
       : telemetry.race?.pitStop?.boxDistanceM;
     pitCrew.update(
-      !options.opponent && pitPhase === "lane" ? "idle" : pitPhase,
+      pitPhase === "lane" ? "idle" : pitPhase,
       dtSeconds,
       serviceProgress,
       {

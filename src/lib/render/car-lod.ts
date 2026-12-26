@@ -94,7 +94,7 @@ const pendingJobs = new Map<number, PendingJob>();
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** One cached LOD1 result per source BufferGeometry + target ratio, shared by every opponent rig. */
-const lod1Cache = new WeakMap<THREE.BufferGeometry, Map<number, LodCacheEntry>>();
+const lod1Cache = new WeakMap<THREE.BufferGeometry, Map<string, LodCacheEntry>>();
 
 function workersSupported(): boolean {
   return typeof window !== "undefined" && typeof Worker !== "undefined";
@@ -189,9 +189,10 @@ function shareAttributesWithIndex(
 
 function getOrBuildLod1Geometry(
   src: THREE.BufferGeometry,
-  ratio: number
+  ratio: number,
+  targetError = DEFAULT_TARGET_ERROR
 ): LodRequest {
-  const ratioKey = Math.round(ratio * 100);
+  const ratioKey = `${ratio}:${targetError}`;
   let byRatio = lod1Cache.get(src);
   if (!byRatio) {
     byRatio = new Map();
@@ -278,7 +279,7 @@ function getOrBuildLod1Geometry(
     positions,
     indices,
     targetIndexCount,
-    targetError: DEFAULT_TARGET_ERROR,
+    targetError,
   };
   try {
     worker.postMessage(job, [positions.buffer, indices.buffer]);
@@ -292,6 +293,11 @@ function getOrBuildLod1Geometry(
     resolvePromise(null);
   }
   return { entry, created: true };
+}
+
+/** Builds an index-only LOD in the shared worker without changing the source geometry. */
+export function requestGeometryLod(src: THREE.BufferGeometry, ratio: number, targetError: number): Promise<THREE.BufferGeometry | null> {
+  return getOrBuildLod1Geometry(src, ratio, targetError).entry.promise;
 }
 
 /**

@@ -733,7 +733,10 @@ export function resolveCarToCarObbCollision(
   const invIb = 1 / Math.max(100, B.yawInertiaKgM2);
 
   const invEffMassN = invMassA + invMassB + rnA * rnA * invIa + rnB * rnB * invIb;
-  const jn = (-(1 + restitution) * vn) / invEffMassN;
+  // High-speed impacts dissipate more energy as structures deform.
+  // Preserve the caller's low-speed restitution and bound it to a physical range.
+  const effectiveRestitution = Math.max(0, Math.min(1, restitution)) / (1 + Math.max(0, -vn - 3) / 12);
+  const jn = (-(1 + effectiveRestitution) * vn) / invEffMassN;
 
   // Tangential friction impulse
   let tx = rvx - vn * bestNx;

@@ -20,6 +20,7 @@ import {
   pitCrewIsOnApproach,
 } from "@/lib/render/pit-crew-gltf";
 import type { PitCrew } from "@/lib/render/pit-crew";
+import { disposeTree } from "@/lib/render/dispose-tree";
 import { revLedBand, revLeds, revRangeFor } from "@/lib/sim/rev-range";
 import { getTrackData } from "@/lib/track-data";
 import { assetProgress, type AssetTaskId } from "@/lib/loading/asset-progress";
@@ -32,9 +33,61 @@ import { PHONE_CAR_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 const DRIVER_HEAD_MESH_NAMES = new Set([
   "F1_1_M_Eyes_0",
   "F1_2_M_Head_0",
+  "F1_4_M_Plate_Carrier_0",
   "F1_6_M_Helmet_0",
   "Glass_M_Glass_0",
 ]);
+
+/** Follow the rigid motion of the upper head's skin weights while keeping the helmet shell rigid. */
+function createHelmetHeadFollower(head: THREE.SkinnedMesh) {
+  const positions = head.geometry.getAttribute("position");
+  const indices = head.geometry.getAttribute("skinIndex");
+  const weights = head.geometry.getAttribute("skinWeight");
+  if (!positions || !indices || !weights || positions.count !== weights.count) return null;
+  head.geometry.computeBoundingBox();
+  const box = head.geometry.boundingBox;
+  if (!box) return null;
+  const upperHeadY = THREE.MathUtils.lerp(box.min.y, box.max.y, 0.65);
+  const totals = new Float64Array(head.skeleton.bones.length);
+  for (let vertex = 0; vertex < positions.count; vertex++) {
+    if (positions.getY(vertex) < upperHeadY) continue;
+    for (let component = 0; component < 4; component++) {
+      const bone = indices.getComponent(vertex, component);
+      if (bone < totals.length) totals[bone] += weights.getComponent(vertex, component);
+    }
+  }
+  const sum = totals.reduce((a, b) => a + b, 0);
+  if (sum <= 0 || !head.parent) return null;
+  const influences = Array.from(totals, (weight, bone) => ({ bone, weight: weight / sum })).filter((x) => x.weight > 0);
+  const inverseWorld = new THREE.Matrix4();
+  const boneMatrix = new THREE.Matrix4();
+  const skinMatrix = new THREE.Matrix4();
+  const delta = new THREE.Matrix4();
+  const skinAtPose = () => {
+    head.updateWorldMatrix(true, false);
+    inverseWorld.copy(head.matrixWorld).invert();
+    skinMatrix.elements.fill(0);
+    for (const { bone, weight } of influences) {
+      const joint = head.skeleton.bones[bone];
+      joint.updateWorldMatrix(true, false);
+      boneMatrix.copy(joint.matrixWorld).multiply(head.skeleton.boneInverses[bone]).multiply(head.bindMatrix);
+      const target = skinMatrix.elements;
+      const source = boneMatrix.elements;
+      for (let i = 0; i < 16; i++) target[i] += source[i] * weight;
+    }
+    skinMatrix.premultiply(inverseWorld);
+    return skinMatrix;
+  };
+  const restInverse = skinAtPose().clone().invert();
+  return {
+    head,
+    pose: (helmet: THREE.Group, restFit: THREE.Matrix4) => {
+      delta.copy(skinAtPose()).multiply(restInverse);
+      helmet.matrix.copy(head.matrix).multiply(delta).multiply(restFit);
+      helmet.matrixWorldNeedsUpdate = true;
+    },
+  };
+}
 
 // Offsets are metres in car space: +X left, +Y up, +Z forward.
 const RB22_CAMERA_TUNING = {
@@ -79,11 +132,12 @@ const templateLoads = new Map<string, Promise<THREE.Group>>();
 const skinTextureCache = new Map<string, Promise<THREE.Texture>>();
 const skinAliases: Record<string, string> = JSON.parse(process.env.NEXT_PUBLIC_RB22_SKIN_ALIASES || "{}");
 
-const RB22_PROCEDURAL_LIVERIES: Record<string, { teamLabel: string; paint: number; accent: number; secondary: number; index: number }> = {
+const RB22_PROCEDURAL_LIVERIES: Record<string, { teamLabel: string; paint: number; accent: number; secondary: number; index: number; japan?: boolean }> = {
   "rb22-alpine": { teamLabel: "BWT ALPINE", paint: 0x0755a5, accent: 0xf2f4f7, secondary: 0xed65a5, index: 10 },
   "rb22-alphatauri": { teamLabel: "ALPHATAURI", paint: 0x15243a, accent: 0xf1f2f3, secondary: 0xc62335, index: 11 },
   "rb22-alfa-romeo": { teamLabel: "ALFA ROMEO", paint: 0x9f1d35, accent: 0xeeeeec, secondary: 0x17191b, index: 12 },
   "rb22-racing-bulls": { teamLabel: "RACING BULLS", paint: 0x17233f, accent: 0x87baff, secondary: 0xe32962, index: 13 },
+  "rb22-japan": { teamLabel: "ORACLE", paint: 0xf1f0eb, accent: 0xd81722, secondary: 0x111319, index: 0, japan: true },
 };
 
 function loadSkinTexture(path: string): Promise<THREE.Texture> {
@@ -130,6 +184,7 @@ export function createRB22CarRig(
   assetTask: AssetTaskId = "car",
   initialSkin?: PortedSkin | null,
   modelQuality: RB22ModelQuality = "high",
+  initialDriverHelmetUrl: string | null = null,
 ): SimCarRig {
   const root = new THREE.Group();
   root.name = "RB22_RIG";
@@ -148,6 +203,17 @@ export function createRB22CarRig(
   let skin = initialSkin;
   let skinManaged = initialSkin != null;
   let skinRequest = 0;
+  let driverHelmetUrl = initialDriverHelmetUrl;
+  let driverHelmetRequest = 0;
+  let driverHelmetMesh: THREE.Mesh | null = null;
+  let driverHelmetCustom: THREE.Group | null = null;
+  const driverHeadOriginalVisibility = new Map<THREE.Object3D, boolean>();
+  let driverHelmetMount: {
+    follower: NonNullable<ReturnType<typeof createHelmetHeadFollower>>;
+    referenceToHead: THREE.Matrix4;
+    bounds: THREE.Box3;
+  } | null = null;
+  let driverHelmetRestFit: THREE.Matrix4 | null = null;
   let modelTemplate: THREE.Group | undefined;
   let compound: TireCompound = "medium";
   let visual: RB22GestureVisual | null = null;
@@ -213,6 +279,98 @@ export function createRB22CarRig(
     applyLivery(livery);
   };
 
+  const applyDriverHelmet = async (nextUrl: string | null): Promise<void> => {
+    if (assetTask !== "car") return;
+    const request = ++driverHelmetRequest;
+    if (!driverHelmetMesh) {
+      const candidate = helmetGroup.getObjectByName("F1_6_M_Helmet_0");
+      if (!(candidate instanceof THREE.Mesh)) {
+        driverHelmetMesh = null;
+        return;
+      }
+      driverHelmetMesh = candidate;
+    }
+    const helmetMesh = driverHelmetMesh;
+    if (!helmetMesh) return;
+    if (!nextUrl) {
+      if (driverHelmetCustom) {
+        driverHelmetCustom.removeFromParent();
+        disposeTree(driverHelmetCustom);
+        driverHelmetCustom = null;
+      }
+      driverHelmetRestFit = null;
+      for (const [part, visible] of driverHeadOriginalVisibility) part.visible = visible;
+      driverHeadOriginalVisibility.clear();
+      return;
+    }
+    let source: THREE.Group | null = null;
+    let fitted: THREE.Group | null = null;
+    try {
+      const gltf = await createGltfLoader().loadAsync(withBasePath(nextUrl));
+      source = gltf.scene;
+      if (disposed || request !== driverHelmetRequest) {
+        disposeTree(source);
+        source = null;
+        return;
+      }
+      if (!driverHelmetMount) throw new Error("RB22 helmet has no usable animated head mount");
+      const { follower, referenceToHead, bounds: helmetTarget } = driverHelmetMount;
+
+      // The supplied Max helmet GLB faces backward relative to the RB22 driver's head bone.
+      // Correct its forward axis before measuring so the bounds-based fit keeps the mesh centered.
+      source.rotation.y = Math.PI;
+      source.updateMatrixWorld(true);
+      const sourceBounds = new THREE.Box3().setFromObject(source);
+      if (helmetTarget.isEmpty() || sourceBounds.isEmpty()) throw new Error("Replacement helmet mesh has no measurable geometry");
+      const targetSize = helmetTarget.getSize(new THREE.Vector3());
+      const sourceSize = sourceBounds.getSize(new THREE.Vector3());
+      if (sourceSize.x <= 1e-6 || sourceSize.y <= 1e-6 || sourceSize.z <= 1e-6) {
+        throw new Error("Replacement helmet mesh has a zero-sized axis");
+      }
+
+      fitted = new THREE.Group();
+      fitted.name = "MAX_VERSTAPPEN_HELMET_FIT";
+      fitted.scale.set(targetSize.x / sourceSize.x, targetSize.y / sourceSize.y, targetSize.z / sourceSize.z);
+      fitted.position.copy(helmetTarget.getCenter(new THREE.Vector3()))
+        .sub(sourceBounds.getCenter(new THREE.Vector3()).multiply(fitted.scale));
+      fitted.add(source);
+      fitted.updateMatrix();
+      const restFit = referenceToHead.clone().multiply(fitted.matrix);
+      fitted.matrixAutoUpdate = false;
+      follower.head.parent!.add(fitted);
+      follower.pose(fitted, restFit);
+      source.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      });
+      moveToDriverHeadLayer(fitted);
+      root.updateMatrixWorld(true);
+
+      driverHelmetCustom?.removeFromParent();
+      if (driverHelmetCustom) disposeTree(driverHelmetCustom);
+      driverHelmetCustom = fitted;
+      driverHelmetRestFit = restFit;
+      for (const name of DRIVER_HEAD_MESH_NAMES) {
+        const part = helmetGroup.getObjectByName(name);
+        if (!part) continue;
+        if (!driverHeadOriginalVisibility.has(part)) driverHeadOriginalVisibility.set(part, part.visible);
+        part.visible = false;
+      }
+      fitted = null;
+      source = null;
+    } catch (error) {
+      if (fitted) {
+        fitted.removeFromParent();
+        disposeTree(fitted);
+      } else if (source) {
+        disposeTree(source);
+      }
+      if (request === driverHelmetRequest) console.warn("RB22 driver helmet mesh failed to load", error);
+    }
+  };
+
   const installVisual = (template: THREE.Group) => {
     modelTemplate = template;
     const built = buildRB22Car(
@@ -233,6 +391,29 @@ export function createRB22CarRig(
     built.setDriverVisible(true);
     built.setTireCompound(compound === "supersoft" ? "soft" : compound);
     root.updateMatrixWorld(true);
+    if (assetTask === "car") {
+      const reference = helmetGroup.getObjectByName("Joints_5_06");
+      const shell = helmetGroup.getObjectByName("F1_6_M_Helmet_0");
+      const head = helmetGroup.getObjectByName("F1_2_M_Head_0");
+      if (reference && shell instanceof THREE.Mesh && head instanceof THREE.SkinnedMesh) {
+        // Capture the fit in the resting head frame before the driving animation begins.
+        if (shell instanceof THREE.SkinnedMesh) shell.skeleton.update();
+        const worldToReference = reference.matrixWorld.clone().invert().multiply(shell.matrixWorld);
+        const bounds = new THREE.Box3().makeEmpty();
+        const point = new THREE.Vector3();
+        for (let vertex = 0; vertex < shell.geometry.getAttribute("position").count; vertex++) {
+          if (shell instanceof THREE.SkinnedMesh) shell.getVertexPosition(vertex, point);
+          else point.fromBufferAttribute(shell.geometry.getAttribute("position"), vertex);
+          bounds.expandByPoint(point.applyMatrix4(worldToReference));
+        }
+        const follower = createHelmetHeadFollower(head);
+        if (follower) driverHelmetMount = {
+          follower,
+          referenceToHead: head.matrixWorld.clone().invert().multiply(reference.matrixWorld),
+          bounds,
+        };
+      }
+    }
     built.updateArms();
     armSteeringAngle = built.steeringWheel.rotation.x;
     if (assetTask === "car" && typeof document !== "undefined") {
@@ -243,11 +424,16 @@ export function createRB22CarRig(
       });
       if (display.found) {
         wheelDisplay = display;
-        const track = getTrackData();
-        const points = track.samples
-          .filter((_, index) => index % 3 === 0 || index === track.samples.length - 1)
-          .map((point) => new THREE.Vector2(point.position.x, point.position.z));
-        wheelDisplay.setTrackMap(points, !track.pointToPoint);
+        try {
+          const track = getTrackData();
+          const points = track.samples
+            .filter((_, index) => index % 3 === 0 || index === track.samples.length - 1)
+            .map((point) => new THREE.Vector2(point.position.x, point.position.z));
+          wheelDisplay.setTrackMap(points, !track.pointToPoint);
+        } catch {
+          // The standalone car browser/thumbnail can build the rig before a circuit is active.
+          // Keep the display working and leave its map panel blank until the next rig build on a track.
+        }
       } else {
         display.dispose();
       }
@@ -290,6 +476,7 @@ export function createRB22CarRig(
     visual = built as RB22GestureVisual;
     applyLivery(livery);
     if (skinManaged) void applySkin(skin ?? null);
+    void applyDriverHelmet(driverHelmetUrl);
   };
 
   assetProgress.begin(assetTask);
@@ -323,64 +510,62 @@ export function createRB22CarRig(
       return;
     }
     const pitLane = telemetry.pitLane;
-    const pitService =
-      pitLane?.phase === "service" ||
-      typeof pitLane?.serviceProgress === "number" ||
-      telemetry.pit?.phase === "servicing" ||
-      telemetry.race?.pitStop?.phase === "service";
-    const pitCrewBox = pitCrewBoxForTelemetry(telemetry, opponent);
-    const onApproach = Boolean(pitLane && pitCrewBox && pitCrewIsOnApproach(pitLane, pitCrewBox));
-    if (opponent && !pitService && !pitLane?.atBox && !onApproach) {
-      if (pitCrew) {
-        pitCrew.update(pitLane ? "exit" : "idle", dtSeconds ?? 1 / 60, undefined, {
-          distanceM: Number.POSITIVE_INFINITY,
-        });
-      }
-    } else if (!opponent && !pitCrewBox) {
+    if (opponent) {
+      // AI service runs in the race simulation without spawning visible crews; the renderer hides the AI car in-lane.
+      visual.group.visible = !pitLane;
       pitCrew?.dispose();
       pitCrew = null;
     } else {
-      const pitPhase = !opponent && !pitLane && !playerStanding?.inPit
-        ? "idle"
-        : pitService
-          ? "service"
-          : telemetry.pit?.phase === "box"
-            ? "box_entry"
-            : pitLane?.phase === "out"
-              ? pitLane.inLimitZone
-                ? "box_exit"
-                : "exit"
-              : pitLane?.phase === "in"
-                ? pitLane.atBox
-                  ? "box_entry"
-                  : onApproach
-                    ? "approach"
-                  : "lane"
-                : telemetry.race?.pitStop?.phase ?? "lane";
-      if (!pitCrew && opponent && pitPhase === "lane") return;
-      if (!pitCrew) {
-        pitCrew = createGltfPitCrew(livery.primary, livery.accent);
+      const pitService =
+        pitLane?.phase === "service" ||
+        typeof pitLane?.serviceProgress === "number" ||
+        telemetry.pit?.phase === "servicing" ||
+        telemetry.race?.pitStop?.phase === "service";
+      const pitCrewBox = pitCrewBoxForTelemetry(telemetry, false);
+      const onApproach = Boolean(pitLane && pitCrewBox && pitCrewIsOnApproach(pitLane, pitCrewBox));
+      if (!pitCrewBox) {
+        pitCrew?.dispose();
+        pitCrew = null;
+      } else {
+        const pitPhase = !pitLane && !playerStanding?.inPit
+          ? "idle"
+          : pitService
+            ? "service"
+            : telemetry.pit?.phase === "box"
+              ? "box_entry"
+              : pitLane?.phase === "out"
+                ? pitLane.inLimitZone
+                  ? "box_exit"
+                  : "exit"
+                : pitLane?.phase === "in"
+                  ? pitLane.atBox
+                    ? "box_entry"
+                    : onApproach
+                      ? "approach"
+                      : "lane"
+                  : telemetry.race?.pitStop?.phase ?? "lane";
+        if (!pitCrew) pitCrew = createGltfPitCrew(livery.primary, livery.accent);
+        const crewParent = root.parent;
+        if (crewParent) anchorPitCrewAtBox(pitCrew.group, crewParent, pitCrewBox);
+        const racePitBox = playerStanding?.pitBox;
+        const serviceProgress =
+          telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
+            ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
+            : pitLane?.serviceProgress ??
+              (racePitBox && racePitBox.totalS > 0 ? racePitBox.elapsedS / racePitBox.totalS : undefined);
+        const distanceM = pitLane
+          ? Math.hypot(pitCrewBox.laneM - pitLane.laneM, pitCrewBox.offsetM - pitLane.offsetM)
+          : telemetry.race?.pitStop?.boxDistanceM;
+        pitCrew.update(
+          pitPhase === "lane" ? "idle" : pitPhase,
+          dtSeconds ?? 1 / 60,
+          serviceProgress,
+          {
+            distanceM: distanceM ?? Number.POSITIVE_INFINITY,
+            trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
+          }
+        );
       }
-      const crewParent = root.parent;
-      if (pitCrewBox && crewParent) anchorPitCrewAtBox(pitCrew.group, crewParent, pitCrewBox);
-      const racePitBox = playerStanding?.pitBox;
-      const serviceProgress =
-        telemetry.pit?.phase === "servicing" && telemetry.pit.serviceTotalS > 0
-          ? 1 - telemetry.pit.serviceLeftS / telemetry.pit.serviceTotalS
-          : pitLane?.serviceProgress ??
-            (racePitBox && racePitBox.totalS > 0 ? racePitBox.elapsedS / racePitBox.totalS : undefined);
-      const distanceM = pitLane && pitCrewBox
-        ? Math.hypot(pitCrewBox.laneM - pitLane.laneM, pitCrewBox.offsetM - pitLane.offsetM)
-        : telemetry.race?.pitStop?.boxDistanceM;
-      pitCrew.update(
-        !opponent && pitPhase === "lane" ? "idle" : pitPhase,
-        dtSeconds ?? 1 / 60,
-        serviceProgress,
-        {
-          distanceM: distanceM ?? Number.POSITIVE_INFINITY,
-          trafficAhead: pitLane?.trafficAhead ?? telemetry.race?.pitStop?.trafficAhead,
-        }
-      );
     }
 
     const roadWheelRad = -telemetry.steering * maxRoadWheelRad;
@@ -443,6 +628,9 @@ export function createRB22CarRig(
       speed: telemetry.speedMs,
       time: elapsedSeconds,
     });
+    if (driverHelmetCustom && driverHelmetRestFit && driverHelmetMount) {
+      driverHelmetMount.follower.pose(driverHelmetCustom, driverHelmetRestFit);
+    }
   };
 
   return {
@@ -459,6 +647,10 @@ export function createRB22CarRig(
       skinManaged = next !== null;
       skin = next;
       return applySkin(next);
+    },
+    setDriverHelmet: (nextUrl) => {
+      driverHelmetUrl = nextUrl;
+      return applyDriverHelmet(nextUrl);
     },
     setTireCompound: (next) => {
       compound = next;
@@ -485,6 +677,12 @@ export function createRB22CarRig(
     },
     dispose: () => {
       disposed = true;
+      driverHelmetRequest++;
+      if (driverHelmetCustom) {
+        driverHelmetCustom.removeFromParent();
+        disposeTree(driverHelmetCustom);
+        driverHelmetCustom = null;
+      }
       pitCrew?.dispose();
       pitCrew = null;
       wheelDisplay?.dispose();

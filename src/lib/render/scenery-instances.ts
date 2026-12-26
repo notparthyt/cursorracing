@@ -30,8 +30,8 @@ const DENSITY: Record<Quality, number> = { high: 1, medium: 0.8, low: 0.5 };
 const VIEW_ONLY_FAR_M = 360;
 /** Minimum tiles sharing a far-level (geometry, material) before pooling them into one InstancedMesh */
 const MIN_BATCH_TILES = 4;
-/** Split large pooled buckets into 2x2 spatial quadrants so off-screen halves frustum-cull with tight bounds */
-const QUADRANT_SPLIT_TILES = 16;
+/** Keep pooled uploads and frustum bounds local as the camera travels along the circuit */
+const POOL_CELL_M = 768;
 /**
  * The middle levels are pooled across tiles as well as the far one: one draw per model, level and quadrant instead of
  * one per tile. `?treePool=0` keeps them per tile (checks)
@@ -400,7 +400,7 @@ class FarBatchSyncLod extends THREE.LOD {
 
 /**
  * Collapses non-shadow far-most foliage levels shared across tiles into pooled InstancedMeshes per (geometry, material)
- * pair (split into 2x2 spatial quadrants when >= 16 tiles so behind-camera halves frustum-cull cleanly). Each pooled tile
+ * pair in bounded spatial cells, so distant tiles do not force a whole-circuit upload. Each pooled tile
  * keeps an empty placeholder in its TileLod so LOD switching and hysteresis work identically.
  */
 function poolFarTileLevels(scenery: THREE.Object3D, tileLods: { lod: TileLod; levels: TileLevel[] }[]): void {
@@ -458,27 +458,14 @@ function poolFarTileLevels(scenery: THREE.Object3D, tileLods: { lod: TileLod; le
   for (const fullList of buckets.values()) {
     if (fullList.length < MIN_BATCH_TILES) continue;
 
-    // Split large tile sets into 2x2 quadrants around their midpoint so off-screen halves frustum-cull with tight bounds
-    let groups: Candidate[][];
-    if (fullList.length >= QUADRANT_SPLIT_TILES) {
-      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      for (const c of fullList) {
-        if (c.cx < minX) minX = c.cx;
-        if (c.cx > maxX) maxX = c.cx;
-        if (c.cz < minZ) minZ = c.cz;
-        if (c.cz > maxZ) maxZ = c.cz;
-      }
-      const midX = 0.5 * (minX + maxX);
-      const midZ = 0.5 * (minZ + maxZ);
-      const quads: Candidate[][] = [[], [], [], []];
-      for (const c of fullList) {
-        const q = (c.cx >= midX ? 1 : 0) | (c.cz >= midZ ? 2 : 0);
-        quads[q].push(c);
-      }
-      groups = quads.filter((g) => g.length > 0);
-    } else {
-      groups = [fullList];
+    const cells = new Map<string, Candidate[]>();
+    for (const c of fullList) {
+      const key = `${Math.floor(c.cx / POOL_CELL_M)},${Math.floor(c.cz / POOL_CELL_M)}`;
+      let cell = cells.get(key);
+      if (!cell) cells.set(key, cell = []);
+      cell.push(c);
     }
+    const groups = [...cells.values()].filter((cell) => cell.length >= MIN_BATCH_TILES);
 
     for (let gIdx = 0; gIdx < groups.length; gIdx++) {
       const list = groups[gIdx];
@@ -496,7 +483,7 @@ function poolFarTileLevels(scenery: THREE.Object3D, tileLods: { lod: TileLod; le
       if (!sample.geometry.boundingBox) sample.geometry.computeBoundingBox();
       const geomBox = sample.geometry.boundingBox;
       const batchBox = new THREE.Box3();
-      const suffix = groups.length > 1 ? `_FarBatch_Q${gIdx}` : "_FarBatch";
+      const suffix = `_FarBatch_Cell${gIdx}`;
       const batch = new FarTileBatch(
         sample.geometry,
         sample.material as THREE.Material,

@@ -1860,6 +1860,11 @@ export class AiOpponentField implements AiRace {
     this.yellowCar.length = 0;
     this.doubleState.clear();
     this.vsc.reset();
+    this.safetyCarPhase = null;
+    this.safetyCarLaneM = 0;
+    this.safetyCarDistM = 0;
+    this.safetyCarLedM = 0;
+    this.safetyCarInThisLapAnnounced = false;
     for (const car of this.cars) this.ownPace(car.sim);
     this.passOrder = [];
     this.passTimerS = 0;
@@ -2274,6 +2279,11 @@ export class AiOpponentField implements AiRace {
     this.yellowPasses.reset();
     this.blueFlags.reset();
     this.vsc.reset();
+    this.safetyCarPhase = null;
+    this.safetyCarLaneM = 0;
+    this.safetyCarDistM = 0;
+    this.safetyCarLedM = 0;
+    this.safetyCarInThisLapAnnounced = false;
     // Each car's own pace, built now rather than at its first hazard check mid-race (~10 ms a model)
     for (const car of this.cars) this.ownPace(car.sim);
     this.passOrder = [];
@@ -3555,7 +3565,8 @@ export class AiOpponentField implements AiRace {
         if (lift < 1) speedCap = Math.min(speedCap, (sample.optimalSpeedKmh / 3.6) * clamp(me.aiPaceScale ?? 1, 0.3, 1.1) * lift);
         // Under the VSC: the car's own VSC pace, the one its delta is judged by (`updateVsc`), not a share of the circuit's
         // (the fastest car's) speed, which is over a slow car's top end
-        if (vscActive) speedCap = Math.min(speedCap, vscReferenceSpeedMs(this.ownSpeedMs(car) * 3.6));
+        if (this.safetyCarPhase) speedCap = Math.min(speedCap, this.safetyCarFollowCap(car.distM));
+        else if (vscActive) speedCap = Math.min(speedCap, vscReferenceSpeedMs(this.ownSpeedMs(car) * 3.6));
         me.aiSpeedCapMs = speedCap;
         continue;
       }
@@ -3578,7 +3589,8 @@ export class AiOpponentField implements AiRace {
       // Yellow flag / VSC: lift through the zone (VSC holds the whole field at ~65 % reference pace)
       const vscPace = vscActive ? VSC_PACE_SHARE : 1;
       const yellowLift = Math.min(vscPace, yellowFlag === 2 ? DOUBLE_YELLOW_PACE : yellowFlag > 0 ? YELLOW_PACE : 1);
-      if (vscActive) speedCap = Math.min(speedCap, vscReferenceSpeedMs(sample.optimalSpeedKmh));
+      if (this.safetyCarPhase) speedCap = Math.min(speedCap, this.safetyCarFollowCap(car.distM));
+      else if (vscActive) speedCap = Math.min(speedCap, vscReferenceSpeedMs(sample.optimalSpeedKmh));
       // Making a pass stick: a little more into the corner (a later brake, more speed) once pulling alongside
       const passing = craft.passTargetId !== null && ahead !== null && aheadGap < CAR_LEN_M * 1.6 && !passBlocked;
       const attackPush = passing ? 1 + this.rc.attackPush * (1 + Math.max(0, this.aggressionOf(car))) : 1;
@@ -3722,7 +3734,7 @@ export class AiOpponentField implements AiRace {
     let cap = this.rollingFormation ? this.rollingPaceMs : Infinity;
     if (this.vsc.active) {
       // The car's own VSC pace, the one its delta is judged by (`updateVsc`)
-      cap = Math.min(cap, vscReferenceSpeedMs(this.ownSpeedMs(me) * 3.6));
+      cap = Math.min(cap, this.safetyCarPhase ? this.safetyCarFollowCap(me.distM) : vscReferenceSpeedMs(this.ownSpeedMs(me) * 3.6));
     }
     const targetLat = line + (sim.aiLineBiasM ?? 0);
     const corridor = CAR_WID_M + 0.55;
@@ -4219,9 +4231,24 @@ export class AiOpponentField implements AiRace {
 
   /** Virtual Safety Car controller for persistent severe hazards or retirements on track */
   private readonly vsc = new VscController();
+  /** F1's physical AMG GT3 Safety Car replaces the VSC presentation and runs for two leader laps. */
+  private safetyCarPhase: 'entering' | 'leading' | null = null;
+  private safetyCarLaneM = 0;
+  private readonly safetyCarSpeedMs = 60 / 3.6;
+  private safetyCarDistM = 0;
+  private safetyCarLedM = 0;
+  private safetyCarInThisLapAnnounced = false;
 
   public get vscActive(): boolean {
     return this.vsc.active;
+  }
+
+  /** Brake progressively before the physical safety car, even when the field is spread out. */
+  private safetyCarFollowCap(distM: number): number {
+    if (this.safetyCarPhase !== 'leading') return this.safetyCarSpeedMs;
+    const gap = this.safetyCarDistM - distM;
+    if (gap <= 0 || gap > 100) return this.safetyCarSpeedMs;
+    return Math.min(this.safetyCarSpeedMs, Math.sqrt(2 * 3 * Math.max(0, gap - 8)));
   }
 
   private updateVsc(dt: number): void {
@@ -4236,6 +4263,39 @@ export class AiOpponentField implements AiRace {
     const leaderDistM = this.cars.reduce((m, c) => (c.removed ? m : Math.max(m, c.distM)), 0);
     const raceTotalM = this.raceLaps * L;
     const finalLapClosing = raceTotalM > 0 && leaderDistM >= raceTotalM - 0.4 * L;
+    if (this.safetyCarPhase) {
+      if (!racing) {
+        this.safetyCarPhase = null;
+        this.vsc.reset();
+        return;
+      }
+      if (this.safetyCarPhase === 'entering') {
+        const lane = this.pitLane;
+        if (lane) this.safetyCarLaneM = Math.min(lane.rejoinM, this.safetyCarLaneM + Math.max(0, dt) * this.safetyCarSpeedMs);
+        if (!lane || this.safetyCarLaneM >= lane.rejoinM) {
+          this.safetyCarPhase = 'leading';
+          const rejoinS = lane ? lane.trackSAt(lane.rejoinM) : lapPositionM(leaderDistM + 32, L);
+          this.safetyCarDistM = leaderDistM + ((rejoinS - lapPositionM(leaderDistM, L) + L) % L);
+        }
+        return;
+      }
+      const advanceM = Math.max(0, dt) * this.safetyCarSpeedMs;
+      this.safetyCarDistM += advanceM;
+      this.safetyCarLedM += advanceM;
+      const remainingM = Math.max(0, 2 * L - this.safetyCarLedM);
+      if (!this.safetyCarInThisLapAnnounced && remainingM <= 200) {
+        this.safetyCarInThisLapAnnounced = true;
+        this.raceControl.announce(this.raceTimeS, 'yellow', 'Safety Car in this lap', 'Prepare to resume racing');
+      }
+      if (remainingM <= 0) {
+        this.safetyCarPhase = null;
+        this.safetyCarLedM = 0;
+        this.safetyCarInThisLapAnnounced = false;
+        this.vsc.reset();
+        this.raceControl.announce(this.raceTimeS, 'green', 'Green flag', 'Safety Car in · racing resumes');
+      }
+      return;
+    }
     const me = this.cars.find((c) => c.isPlayer);
     // The VSC pace is a share of the car's own (a road car at full pace kept a positive delta against the circuit's)
     const playerOptimalKmh = me ? this.ownSpeedMs(me) * 3.6 : 180;
@@ -4255,7 +4315,18 @@ export class AiOpponentField implements AiRace {
     const t = this.raceTimeS;
     for (const e of events) {
       if (e.kind === 'deployed') {
-        this.raceControl.announce(t, 'yellow', 'Virtual Safety Car', e.detail, true);
+        if (this.classId === 'f1-2026') {
+          this.safetyCarPhase = this.pitLane && this.pitLane.rejoinM > 0 ? 'entering' : 'leading';
+          this.safetyCarLaneM = this.pitLane
+            ? Math.min(this.pitLane.rejoinM, Math.max(this.pitLane.leaveM, this.pitLane.rejoinM - 150))
+            : 0;
+          this.safetyCarDistM = leaderDistM + 32;
+          this.safetyCarLedM = 0;
+          this.safetyCarInThisLapAnnounced = false;
+          this.raceControl.announce(t, 'yellow', 'Safety Car deployed', 'Safety Car entering from pit lane · no overtaking');
+        } else {
+          this.raceControl.announce(t, 'yellow', 'Virtual Safety Car', e.detail, true);
+        }
       } else if (e.kind === 'ending') {
         this.raceControl.announce(t, 'yellow', 'VSC ending', e.detail, true);
       } else if (e.kind === 'green') {
@@ -4264,6 +4335,39 @@ export class AiOpponentField implements AiRace {
         this.raceControl.penalise(t, me.code, e.seconds ?? 5, 'vsc_delta', e.detail ?? 'VSC delta infringement', true);
       }
     }
+  }
+
+  /** Physical AMG GT3 pace car pose, serialized with race status for the main render thread. */
+  private safetyCarStatus(): RaceStatus['safetyCar'] {
+    if (!this.safetyCarPhase) return undefined;
+    const L = this.track.totalLengthM;
+    const remainingM = Math.max(0, 2 * L - this.safetyCarLedM);
+    if (this.safetyCarPhase === 'entering' && this.pitLane) {
+      const p = this.pitLane.pointAt(this.safetyCarLaneM);
+      return {
+        phase: 'entering',
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        yawRad: Math.atan2(p.tx, p.tz),
+        trackS: this.pitLane.trackSAt(this.safetyCarLaneM),
+        speedKmh: 60,
+        lapsRemaining: 2,
+      };
+    }
+    const trackS = lapPositionM(this.safetyCarDistM, L);
+    const sample = this.track.getSampleAtDistance(trackS);
+    const speedKmh = 60;
+    return {
+      phase: 'leading',
+      x: sample.position.x,
+      y: sample.position.y,
+      z: sample.position.z,
+      yawRad: Math.atan2(sample.tangent.x, sample.tangent.z),
+      trackS,
+      speedKmh,
+      lapsRemaining: Math.max(1, Math.ceil(remainingM / L)),
+    };
   }
 
   /** Passes the player makes under yellow, and the places owed back */
@@ -4283,10 +4387,12 @@ export class AiOpponentField implements AiRace {
       const wrongWay = Math.abs(this.headingErr(c.sim)) > Math.PI / 2;
       cars.push({ code: c.code, distM: c.distM, exempt: gone || off || wrongWay || this.isHazard(c), gone });
     }
+    if (this.safetyCarPhase === 'leading') cars.push({ code: 'Safety Car', distM: this.safetyCarDistM, exempt: false, gone: false });
     const t = this.raceTimeS;
     const flagLevel: YellowLevel = this.vsc.active ? 2 : this.playerYellowLevel();
+    const flagName = this.safetyCarPhase ? 'Safety Car' : 'VSC';
     for (const e of this.yellowPasses.update(dt, me.distM, cars, flagLevel, active)) {
-      const flag = this.vsc.active ? 'VSC' : e.double ? 'double yellow' : 'yellow';
+      const flag = this.vsc.active ? flagName : e.double ? 'double yellow' : 'yellow';
       if (e.kind === 'order') {
         this.raceControl.announce(t, 'investigation', `Overtake under ${flag}`, `Give the place back to ${this.labelOf(e.code)}`);
       } else if (e.kind === 'returned') {
@@ -4970,6 +5076,7 @@ export class AiOpponentField implements AiRace {
               (pitRun.phase === "in" && boxDistanceM >= -boxApproachM && boxDistanceM <= 1) ||
               (pitRun.phase === "out" && Math.abs(boxDistanceM) <= 22))
         ),
+        boxIndex: pitRun.box?.index,
         serviceProgress:
           pitRun.phase === 'service' && !pitRun.usesExternalService
             ? 1 - pitRun.serviceLeftS / Math.max(0.001, pitRun.serviceTotalS)
@@ -5079,6 +5186,11 @@ export class AiOpponentField implements AiRace {
     this.weatherCallAtS = this.raceTimeS;
     this.blueFlags.reset();
     this.vsc.reset();
+    this.safetyCarPhase = null;
+    this.safetyCarLaneM = 0;
+    this.safetyCarDistM = 0;
+    this.safetyCarLedM = 0;
+    this.safetyCarInThisLapAnnounced = false;
 
     // Find the latest damage/retirement snapshot at or before the rewound raceTimeS and drop future snapshots
     // (keep the earliest t=0 anchor if rewinding all the way to the start)
@@ -5596,7 +5708,8 @@ export class AiOpponentField implements AiRace {
       doubleYellow: this.playerYellowLevel() === 2 || undefined,
       blueFlag: (this.blueFlags.active ? this.labelOf(this.blueFlags.active.code) : this.playerBlueFlag()) ?? undefined,
       blueFlagWarn: this.blueFlags.active?.warned || undefined,
-      vsc: this.vsc.status(),
+      vsc: this.safetyCarPhase ? undefined : this.vsc.status(),
+      safetyCar: this.safetyCarStatus(),
       giveBack: this.giveBackStatus(),
       damage: this.playerDamageStatus(),
     };

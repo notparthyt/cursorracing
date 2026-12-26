@@ -51,8 +51,6 @@ import { poolCarFx } from '@/lib/render/car-fx-slots';
 import { CarHeadlights, type HeadlightBeam } from '@/lib/render/car-headlights';
 import { makeWetLamp, type WetLamp } from '@/lib/render/wet-road-lamps';
 import { TyreSpray } from '@/lib/render/tyre-spray';
-import { AI_PIT_CREW_REACH_M, selectActiveAiPitCrews } from '@/lib/render/pit-crew-budget';
-import { pitCrewBoxForPitLane, pitCrewIsOnApproach } from '@/lib/render/pit-crew-gltf';
 import type { EffectsGpu } from '@/lib/render/effects-gpu';
 import { disposeTree } from '@/lib/render/dispose-tree';
 import { LIVERIES, liveryForDriverCode, resolveLivery } from '@/lib/track-data';
@@ -305,6 +303,9 @@ export class SimVisualFxManager {
       /** The AI car's wheels on its ground at the drawn pose (refreshed in place each frame) */
       wheels?: WheelSeating;
       ghostCheckS?: number;
+      farTag?: THREE.Sprite;
+      farTagText?: string;
+      farHidden?: boolean;
       /** A ghost's translucent materials, faded as it nears the player's car */
       ghostMats?: THREE.Material[];
       /** Last frame's braking state for opponent tail-light brightening */
@@ -325,9 +326,8 @@ export class SimVisualFxManager {
       focusFrame?: number;
       /** Its livery brings its own body (ownBodyRigs): drawn by its own meshes */
       ownBody?: boolean;
-      /** Previous frame's pit state, so crew geometry is updated only at the box and on teardown */
+      /** Previous frame's pit state, so a distant hidden car is refreshed when it returns */
       pitLaneLastFrame?: boolean;
-      pitCrewWasAtBox?: boolean;
     }
   >();
   /** Lights-only CarHeadlights (front/rear flares + cloned emissive lenses, zero SpotLights) attached to solid opponent rigs */
@@ -1608,27 +1608,6 @@ export class SimVisualFxManager {
 
   private updateOpponentCars(dt: number, peers: InterpolatedPeerState[]): void {
     const activeIds = new Set<string>();
-    const pitCrewCandidates: {
-      peerId: string;
-      distanceM: number;
-      atBox: boolean;
-      servicing: boolean;
-      approaching: boolean;
-    }[] = [];
-    for (const peer of peers) {
-      const pitLane = peer.pitLane;
-      if (!pitLane || peer.race?.retired) continue;
-      const servicing = pitLane.phase === 'service' || typeof pitLane.serviceProgress === 'number';
-      const atBox = Boolean(pitLane.atBox);
-      const box = pitCrewBoxForPitLane(pitLane);
-      const approaching = Boolean(box && pitCrewIsOnApproach(pitLane, box));
-      if (!atBox && !servicing && !approaching) continue;
-      const distanceM = this.playerPosValid ? peer.position.distanceTo(this.playerPos) : 0;
-      if (distanceM <= AI_PIT_CREW_REACH_M) {
-        pitCrewCandidates.push({ peerId: peer.peerId, distanceM, atBox, servicing, approaching });
-      }
-    }
-    const activeAiPitCrewIds = selectActiveAiPitCrews(pitCrewCandidates);
 
     for (const peer of peers) {
       activeIds.add(peer.peerId);
@@ -1690,9 +1669,50 @@ export class SimVisualFxManager {
         carRig.root.visible = fade > 0.004;
         for (const m of entry.ghostMats) m.opacity = GHOST_OPACITY * fade;
       }
+      // Local AI runs its pit service off-screen. Keep its body hidden for the full lane visit, including visits
+      // without rendering pit crews, then restore solid cars immediately after the lane telemetry clears.
+      if (peer.isAiPeer) {
+        if (peer.pitLane) carRig.root.visible = false;
+        else if (!ghost) carRig.root.visible = true;
+      }
 
       carRig.root.position.copy(peer.position);
       carRig.root.quaternion.copy(peer.quaternion);
+      // At long range the car is only a few pixels wide. Cross over to a cheap
+      // billboard as it leaves the camera's detailed-car radius.
+      const tagEligible = this.graphicsQuality === 'high' && this.viewPosValid && !ghost &&
+        !peer.pitLane && !(entry.focusFrame !== undefined && this.frameNo - entry.focusFrame < POOL_FOCUS_FRAMES);
+      const viewDistance = tagEligible ? peer.position.distanceTo(this.viewPos) : 0;
+      const tagBlend = tagEligible ? THREE.MathUtils.smoothstep(viewDistance, 220, 260) : 0;
+      carRig.root.scale.setScalar(Math.max(0.001, 1 - tagBlend));
+      if (entry.farHidden && tagBlend < 0.999) {
+        carRig.root.visible = !peer.pitLane;
+        entry.farHidden = false;
+      }
+      if (tagEligible && tagBlend >= 0.999) {
+        carRig.root.visible = false;
+        entry.farHidden = true;
+      }
+      if (tagBlend > 0 && carRig.root.visible !== false || tagBlend >= 0.999) {
+        const text = peer.name || peer.driverCode || peer.peerId;
+        if (!entry.farTag || entry.farTagText !== text) {
+          if (entry.farTag) {
+            this.group.remove(entry.farTag);
+            entry.farTag.material.map?.dispose();
+            entry.farTag.material.dispose();
+          }
+          entry.farTag = makeOpponentTag(text);
+          entry.farTagText = text;
+          if (entry.farTag) this.group.add(entry.farTag);
+        }
+      }
+      if (entry.farTag) {
+        entry.farTag.visible = tagBlend > 0 && !peer.pitLane;
+        entry.farTag.position.copy(peer.position);
+        entry.farTag.position.y += 2.6;
+        entry.farTag.material.opacity = tagBlend;
+      }
+
 
       // Integrated, so the spokes turn smoothly with frame-time jitter and stop when the car does (paused, replay)
       const rpm = peer.wheelRPMs[0];
@@ -1709,9 +1729,6 @@ export class SimVisualFxManager {
       // One telemetry object per opponent, refreshed in place (it was a ~70-field literal per car per frame)
       const syntheticTelemetry = (entry.telemetry ??= createPeerTelemetry());
       const wasInPitLane = entry.pitLaneLastFrame === true;
-      const crewWasAtBox = entry.pitCrewWasAtBox === true;
-      const pitLaneForCrew = activeAiPitCrewIds.has(peer.peerId) ? peer.pitLane : null;
-      const pitCrewRendering = pitLaneForCrew !== null;
       const speedMs = peer.speedKmh / 3.6;
       syntheticTelemetry.speedKmh = peer.speedKmh;
       syntheticTelemetry.speedMs = speedMs;
@@ -1735,10 +1752,9 @@ export class SimVisualFxManager {
       const bt = syntheticTelemetry.brakeTempsC;
       for (let i = 0; i < 4; i++) bt[i] = heat.tempsC[i];
       syntheticTelemetry.trackDistanceM = peer.trackS;
-      syntheticTelemetry.pitLane = pitLaneForCrew;
+      syntheticTelemetry.pitLane = null;
       syntheticTelemetry.replayPlayback = peer.replayPlayback === true;
       entry.pitLaneLastFrame = Boolean(peer.pitLane);
-      entry.pitCrewWasAtBox = pitCrewRendering;
 
       let wheels: WheelSeating | undefined;
       const isLow = this.graphicsQuality === 'low';
@@ -1778,10 +1794,10 @@ export class SimVisualFxManager {
       const ownBody = (entry.ownBody ??= Boolean(opponentSkin(peer.vehicle, liveryCodeOf(peer))?.modelUrl));
       const poolEnter = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_ENTER_M : POOL_ENTER_M;
       const poolExit = this.simplerOpponents && !Number.isFinite(POOL_NEAR_PARAM) ? POOL_SIMPLE_EXIT_M : POOL_EXIT_M;
-      const pooled = this.carPoolOn && !entry.ghost && !pitCrewRendering && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
+      const pooled = this.carPoolOn && !entry.ghost && !ownBody && !focused && distToPlayer > (entry.pooled ? poolExit : poolEnter);
       if (entry.pooled && !pooled) this.carPool.release(carRig.root);
       entry.pooled = pooled;
-      if (!skipFarAnimation || pitCrewRendering || crewWasAtBox || (wasInPitLane && !peer.pitLane)) {
+      if (!skipFarAnimation || (wasInPitLane && !peer.pitLane)) {
         carRig.updateFromTelemetry(syntheticTelemetry, pitchRad, rollRad, wheelRot, dt, wheels);
       }
       // Dirt from the surfaces under its wheels (a ghost stays clean)
@@ -1822,7 +1838,12 @@ export class SimVisualFxManager {
   }
 
   /** Takes a car's rigs (the one drawn and the spare of its other look) out of the scene and off the GPU */
-  private dropOpponentRigs(entry: { rig: SimCarRig; spare?: SimCarRig }): void {
+  private dropOpponentRigs(entry: { rig: SimCarRig; spare?: SimCarRig; farTag?: THREE.Sprite }): void {
+    if (entry.farTag) {
+      this.group.remove(entry.farTag);
+      entry.farTag.material.map?.dispose();
+      entry.farTag.material.dispose();
+    }
     for (const rig of [entry.rig, entry.spare]) {
       if (!rig) continue;
       const hl = this.rigHeadlights.get(rig);
@@ -2242,4 +2263,27 @@ function makeFxGroup(): THREE.Group {
   const group = new THREE.Group();
   group.matrixAutoUpdate = false;
   return group;
+}
+
+
+/** Small camera-facing label used after a distant opponent leaves the detail radius. */
+function makeOpponentTag(name: string): THREE.Sprite | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return undefined;
+  ctx.fillStyle = 'rgba(12, 17, 25, 0.85)';
+  ctx.fillRect(2, 5, 252, 54);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 27px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(name.slice(0, 20), 128, 32, 236);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false }));
+  sprite.scale.set(5, 1.25, 1);
+  return sprite;
 }

@@ -40,7 +40,7 @@ import { useUnits } from "@/lib/settings/ui-prefs";
 import { PRESSURE_LABEL, pressureDecimals, pressureIn, SPEED_LABEL, speedIn } from "@/lib/settings/units";
 import { CarPhysicsSwitch } from "./CarPicker";
 import { CarBrowser, CarThumb } from "./CarBrowser";
-import { carBoardTag, CarClassTag, CarQualityBadge, CarSkinPicker, LiveryPicker } from "./menu-content-ui";
+import { carBoardTag, CarClassTag, CarQualityBadge, CarSkinPicker, DriverHelmetPicker, LiveryPicker } from "./menu-content-ui";
 import { currentInputMode, useInputMode } from "./input-mode";
 import { focusables, useMoveHandler } from "./useFocusNav";
 import { carTakesPhysicsSwitch } from "@/lib/cars/f1-mod-physics";
@@ -701,6 +701,11 @@ export const EngineersGarage: React.FC<
               />
             ) : null}
           </SettingRow>
+          {p.carId === "hyper-rb22" ? (
+            <SettingRow label="Driver helmet" stacked>
+              <DriverHelmetPicker carId={p.carId} />
+            </SettingRow>
+          ) : null}
         </div>
       </Card>
 

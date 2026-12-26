@@ -1,10 +1,11 @@
-param([string]$Executable = "artifacts/CursorRacing.exe", [switch]$FullGrid, [switch]$Ultra)
+param([string]$Executable = "artifacts/CursorRacing.exe", [switch]$FullGrid, [switch]$Ultra, [switch]$Sustained)
 $ErrorActionPreference = "Stop"
 $mode = if ($FullGrid) { "--grid-test" } else { "--drive-test" }
+if ($Sustained) { $mode = "--sustained-test" }
 if ($Ultra) { $mode += " --ultra" }
 $game = Start-Process -FilePath (Resolve-Path $Executable).Path -ArgumentList $mode -PassThru
 try {
-    $deadline = [DateTime]::UtcNow.AddSeconds(150)
+    $deadline = [DateTime]::UtcNow.AddSeconds(210)
     do {
         Start-Sleep -Milliseconds 500
         $game.Refresh()

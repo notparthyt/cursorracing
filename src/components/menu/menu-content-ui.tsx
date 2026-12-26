@@ -18,6 +18,7 @@ import {
 import { ClassTag } from "@/components/ui/badges/ClassTag";
 import type { CarClassCode } from "@/components/ui/badges/class-colors";
 import { setCarSkin, useCarSkinId } from "@/lib/cars/car-skins";
+import { RB22_DRIVER_HELMETS, setDriverHelmet, useDriverHelmetId } from "@/lib/cars/driver-helmets";
 import { carPhysics, useF1ModPhysics } from "@/lib/cars/f1-mod-physics";
 import type { CustomLiveryColors, LiveryCategory, LiveryConfig } from "@/types/f1";
 import { buildCustomLivery, CUSTOM_LIVERY_PALETTE, LIVERY_CATEGORY_LABELS } from "@/lib/track-data";
@@ -437,6 +438,38 @@ export const CarSkinPicker: React.FC<{
         })}
       </div>
       <span className="min-w-0 truncate text-[13px] font-semibold text-lc-fog" title={shown?.name}>{shown?.name}</span>
+    </div>
+  );
+};
+
+/** The RB22 player's helmet is an independent fitted model choice for the driver's head rig. */
+export const DriverHelmetPicker: React.FC<{ carId: CarId }> = ({ carId }) => {
+  const selected = useDriverHelmetId(carId);
+  const helmets = carId === "hyper-rb22" ? RB22_DRIVER_HELMETS : [];
+  const shown = helmets.find((helmet) => helmet.id === selected) ?? helmets[0];
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Driver helmet">
+        {helmets.map((helmet) => {
+          const on = selected === helmet.id;
+          const [primary, accent] = helmet.id === "factory" ? ["#14233f", "#e6edf5"] : ["#d71920", "#f4f4f4"];
+          return (
+            <button
+              key={helmet.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={helmet.name}
+              onClick={() => setDriverHelmet(carId, helmet.id)}
+              className={`${SWATCH} ${on ? SWATCH_CHOSEN : SWATCH_IDLE}`}
+              style={{ "--lc-swatch-gap": "var(--color-lc-carbon)", background: `linear-gradient(135deg, ${primary} 0 58%, ${accent} 58% 100%)` } as React.CSSProperties}
+            >
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
+            </button>
+          );
+        })}
+      </div>
+      {shown ? <span className="min-w-0 truncate text-[13px] font-semibold text-lc-fog">{shown.name}</span> : null}
     </div>
   );
 };

@@ -230,6 +230,7 @@ const CC_BY_NC_SA = { license: "CC BY-NC-SA 4.0", licenseUrl: "https://creativec
 
 const RB22_SKINS: readonly CarSkin[] = [
   { id: "red-bull", name: "Red Bull Racing", swatch: ["#101b38", "#f7c900", "#e52b31"], useModelPaint: true },
+  { id: "rb21-japan-adaptation", name: "RB21 Japan (RB22 adaptation)", swatch: ["#f1f0eb", "#d81722", "#111319"], procedural: "rb22-japan" },
   { id: "mercedes", name: "Mercedes", swatch: ["#101719", "#00d2be", "#eeeeee"], files: ["paint.png", "decals.png"] },
   { id: "mclaren", name: "McLaren", swatch: ["#ff8000", "#151515", "#f5f5f5"], files: ["paint.png", "decals.png"] },
   { id: "aston-martin", name: "Aston Martin", swatch: ["#00594f", "#c5a878", "#101c1b"], files: ["paint.png", "decals.png"] },

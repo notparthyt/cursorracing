@@ -13,6 +13,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from PIL import Image
 
 
@@ -378,9 +379,31 @@ def rasterize(
     if tree is None:
         raise ValueError("No matching source triangles were found")
     overlay_tree = build_kd_tree(overlay_triangles) if overlay_triangles else None
-    channels = 3
     output = bytearray((0, 0, 0) * (size * size))
-    written = bytearray(size * size)
+    output_pixels = np.frombuffer(output, dtype=np.uint8).reshape(size * size, 3)
+    written = np.zeros(size * size, dtype=np.bool_)
+    image_arrays: dict[int, np.ndarray] = {}
+
+    def sample_batch(image: TextureImage, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+        key = id(image)
+        pixels = image_arrays.get(key)
+        if pixels is None:
+            pixels = np.frombuffer(image.pixels, dtype=np.uint8).reshape(image.height, image.width, 4)
+            image_arrays[key] = pixels
+        x = np.mod(u, 1.0) * (image.width - 1)
+        y = np.mod(v, 1.0) * (image.height - 1)
+        x0 = np.floor(x).astype(np.int32)
+        y0 = np.floor(y).astype(np.int32)
+        x1 = np.minimum(image.width - 1, x0 + 1)
+        y1 = np.minimum(image.height - 1, y0 + 1)
+        fx = (x - x0).astype(np.float32)[:, None]
+        fy = (y - y0).astype(np.float32)[:, None]
+        a = pixels[y0, x0].astype(np.float32)
+        b = pixels[y0, x1].astype(np.float32)
+        c = pixels[y1, x0].astype(np.float32)
+        d = pixels[y1, x1].astype(np.float32)
+        return np.rint((a * (1.0 - fx) + b * fx) * (1.0 - fy) + (c * (1.0 - fx) + d * fx) * fy)
+
     overlaid = 0
     for target in target_triangles:
         best_distance = math.inf
@@ -422,6 +445,12 @@ def rasterize(
             closest_point_barycentric(point, best_triangle)[1]
             for point in target.points
         ]
+        source_vertex_bary_array = np.asarray(source_vertex_bary, dtype=np.float64)
+        source_uv_array = np.asarray(best_triangle.uvs, dtype=np.float64)
+        if overlay_triangle:
+            overlay_vertex_bary_array = np.asarray(overlay_vertex_bary, dtype=np.float64)
+            overlay_vertex_delta_array = np.asarray(overlay_vertex_delta, dtype=np.float64)
+            overlay_uv_array = np.asarray(overlay_uvs, dtype=np.float64)
         for uv in wrapped_uv_tiles(target.uvs):
             px = [coord[0] * size for coord in uv]
             py = [coord[1] * size for coord in uv]
@@ -430,50 +459,36 @@ def rasterize(
             denominator = (py[1] - py[2]) * (px[0] - px[2]) + (px[2] - px[1]) * (py[0] - py[2])
             if abs(denominator) < 1e-12:
                 continue
-            for y in range(y0, y1 + 1):
-                for x in range(x0, x1 + 1):
-                    alpha = ((py[1] - py[2]) * (x + 0.5 - px[2]) + (px[2] - px[1]) * (y + 0.5 - py[2])) / denominator
-                    beta = ((py[2] - py[0]) * (x + 0.5 - px[2]) + (px[0] - px[2]) * (y + 0.5 - py[2])) / denominator
-                    gamma = 1.0 - alpha - beta
-                    if min(alpha, beta, gamma) < -1e-5:
-                        continue
-                    source_bary = tuple(
-                        alpha * source_vertex_bary[0][i]
-                        + beta * source_vertex_bary[1][i]
-                        + gamma * source_vertex_bary[2][i]
-                        for i in range(3)
+            xs, ys = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+            x_centers = xs.ravel().astype(np.float64) + 0.5
+            y_centers = ys.ravel().astype(np.float64) + 0.5
+            alpha = ((py[1] - py[2]) * (x_centers - px[2]) + (px[2] - px[1]) * (y_centers - py[2])) / denominator
+            beta = ((py[2] - py[0]) * (x_centers - px[2]) + (px[0] - px[2]) * (y_centers - py[2])) / denominator
+            gamma = 1.0 - alpha - beta
+            inside = (alpha >= -1e-5) & (beta >= -1e-5) & (gamma >= -1e-5)
+            if not np.any(inside):
+                continue
+            indices = (ys.ravel()[inside] * size + xs.ravel()[inside]).astype(np.int64)
+            weights = np.column_stack((alpha[inside], beta[inside], gamma[inside]))
+            source_bary = weights @ source_vertex_bary_array
+            source_uv = source_bary @ source_uv_array
+            colors = sample_batch(best_triangle.image, source_uv[:, 0], source_uv[:, 1])
+            if overlay_triangle and overlay_uvs:
+                decal_bary = weights @ overlay_vertex_bary_array
+                decal_delta = weights @ overlay_vertex_delta_array
+                within_overlay = np.einsum("ij,ij->i", decal_delta, decal_delta) <= overlay_max_distance**2
+                if np.any(within_overlay):
+                    decal_uv = decal_bary[within_overlay] @ overlay_uv_array
+                    decal = sample_batch(overlay_triangle.image, decal_uv[:, 0], decal_uv[:, 1])
+                    opacity = decal[:, 3:4] / 255.0
+                    visible = opacity[:, 0] > 0
+                    colors[within_overlay, :3] = np.rint(
+                        decal[:, :3] * opacity + colors[within_overlay, :3] * (1.0 - opacity)
                     )
-                    su = sum(source_bary[i] * best_triangle.uvs[i][0] for i in range(3))
-                    sv = sum(source_bary[i] * best_triangle.uvs[i][1] for i in range(3))
-                    color = sample_image(best_triangle.image, su, sv)[:3]
-                    if overlay_triangle and overlay_uvs:
-                        decal_bary = tuple(
-                            alpha * overlay_vertex_bary[0][i]
-                            + beta * overlay_vertex_bary[1][i]
-                            + gamma * overlay_vertex_bary[2][i]
-                            for i in range(3)
-                        )
-                        decal_delta = tuple(
-                            alpha * overlay_vertex_delta[0][axis]
-                            + beta * overlay_vertex_delta[1][axis]
-                            + gamma * overlay_vertex_delta[2][axis]
-                            for axis in range(3)
-                        )
-                        if sum(value * value for value in decal_delta) <= overlay_max_distance**2:
-                            overlay_u = sum(decal_bary[i] * overlay_uvs[i][0] for i in range(3))
-                            overlay_v = sum(decal_bary[i] * overlay_uvs[i][1] for i in range(3))
-                            decal = sample_image(overlay_triangle.image, overlay_u, overlay_v)
-                            opacity = decal[3] / 255.0
-                            if opacity:
-                                color = tuple(
-                                    round(decal[channel] * opacity + color[channel] * (1.0 - opacity))
-                                    for channel in range(3)
-                                )
-                                overlaid += 1
-                    offset = (y * size + x) * channels
-                    output[offset : offset + channels] = bytes(color)
-                    written[y * size + x] = 1
-    covered = sum(written)
+                    overlaid += int(np.count_nonzero(visible))
+            output_pixels[indices] = colors[:, :3].astype(np.uint8)
+            written[indices] = True
+    covered = int(np.count_nonzero(written))
     if covered == 0:
         raise ValueError("The target material has no rasterized UV pixels")
     print(f"    projected {covered:,} texels from {len(source_triangles):,} source triangles")

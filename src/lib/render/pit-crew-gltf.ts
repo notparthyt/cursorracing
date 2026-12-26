@@ -95,6 +95,10 @@ export function pitCrewBoxForPitLane(
   boxes = getTrackData().pitLane?.boxes ?? []
 ): PitBox | null {
   if (!boxes.length) return null;
+  const requestedIndex = pitLane.boxIndex;
+  if (Number.isInteger(requestedIndex) && requestedIndex! >= 0 && requestedIndex! < boxes.length) {
+    return boxes[requestedIndex!] ?? null;
+  }
   return boxes.reduce((nearest, box) => {
     const distance = Math.hypot(box.laneM - pitLane.laneM, box.offsetM - pitLane.offsetM);
     const nearestDistance = Math.hypot(nearest.laneM - pitLane.laneM, nearest.offsetM - pitLane.offsetM);

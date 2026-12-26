@@ -37,6 +37,7 @@ import { venueModelFiles, type VenueModelFiles, type VenuePair } from "@/lib/ven
 import { disposeTree } from "@/lib/render/dispose-tree";
 import { LOW_TRACK_TEXTURE_BUDGET } from "@/lib/render/gltf-texture-budget";
 import { traverseObjectCooperatively } from "@/lib/render/cooperative-traverse";
+import { prepareSceneryRendering } from "@/lib/render/scenery-render-budget";
 
 /** Height of a racing-line dash over the driving surface: clear of its ripple, low enough to read as paint */
 const DASH_SEAT_LIFT_M = 0.012;
@@ -613,6 +614,7 @@ function loadTrackGlb(
       }
       // Before onLoaded, so the camera occlusion pass and the shader warm-up see them
       for (const scenery of files) if (scenery) await attachSceneryInstances(root, scenery);
+      await prepareSceneryRendering(root, current);
       return root;
     })
     .then((root) => {

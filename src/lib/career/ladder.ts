@@ -319,7 +319,8 @@ export const CAREER_SERIES: readonly CareerSeries[] = [
     grid: 22,
     skill: 90,
     promoteTop: 3,
-    stops: { short: 2, medium: 2, long: 2, full: 2 },
+    // Stop count follows the selected race distance, then stopsFor caps it for the actual track lap count.
+    stops: { short: 1, medium: 1, long: 2, full: 2 },
     // The F1 career continues each year on the same ladder step. Each saved season gets its own seeded calendar.
     next: ["f1_championship"],
   },

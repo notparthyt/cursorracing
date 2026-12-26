@@ -66,6 +66,15 @@ function launchBrowser(): Promise<Browser> {
 async function openCarPage(browser: Browser, port: number, carId: CarId): Promise<Page> {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   page.on("pageerror", (e) => console.log(`        ${carId} page error: ${e.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") console.log(`        ${carId} console error: ${message.text()}`);
+  });
+  page.on("requestfailed", (request) => {
+    console.log(`        ${carId} request failed: ${request.url()} (${request.failure()?.errorText ?? "unknown"})`);
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) console.log(`        ${carId} HTTP ${response.status()}: ${response.url()}`);
+  });
   await page.goto(`http://127.0.0.1:${port}/__thumbs/?car=${encodeURIComponent(carId)}`);
   const ready = await page
     .waitForFunction(() => (window.__thumbReady ? "ready" : window.__thumbError ? `error:${window.__thumbError}` : null), undefined, {
@@ -167,6 +176,50 @@ async function main(): Promise<void> {
           const liveries = LIVERIES.filter((l) => l.id !== "custom");
           const page = await openCarPage(browser, port, car.id);
           try {
+            if (car.id === "hyper-rb22" && process.env.CAR_THUMBS_SKIN_ID && process.env.CAR_THUMBS_SKIN_OUTPUT) {
+              const skinImage = await page.evaluate((id) => window.__thumbApi!.snapSkin(id), process.env.CAR_THUMBS_SKIN_ID);
+              const skinOutput = process.env.CAR_THUMBS_SKIN_OUTPUT;
+              mkdirSync(join(skinOutput, ".."), { recursive: true });
+              writeFileSync(skinOutput, Buffer.from(skinImage.slice(skinImage.indexOf(",") + 1), "base64"));
+              const paintInfo = await page.evaluate(() => window.__thumbApi!.inspectPaint());
+              const slotInfo = await page.evaluate(() => window.__thumbApi!.inspectLiverySlots());
+              console.log(`  ok    ${car.id} skin preview → ${skinOutput}; paint map ${JSON.stringify(paintInfo.slice(0, 1))}; livery slots ${JSON.stringify(slotInfo.slice(0, 6))}`);
+              if (process.env.CAR_THUMBS_PAINT_MAP_OUTPUT) {
+                const paintMap = await page.evaluate(() => window.__thumbApi!.snapshotPaintMap());
+                if (paintMap) {
+                  const mapOutput = process.env.CAR_THUMBS_PAINT_MAP_OUTPUT;
+                  mkdirSync(join(mapOutput, ".."), { recursive: true });
+                  writeFileSync(mapOutput, Buffer.from(paintMap.slice(paintMap.indexOf(",") + 1), "base64"));
+                }
+              }
+            }
+            if (car.id === "hyper-rb22" && process.env.CAR_THUMBS_TCAM_OUTPUT) {
+              const helmetUrl = process.env.CAR_THUMBS_TCAM_HELMET_URL;
+              const image = await page.evaluate(
+                (url) => window.__thumbApi!.snapTcam(url),
+                helmetUrl === "factory"
+                  ? null
+                  : helmetUrl || "/cars/hyper-rb22/helmets/max-verstappen-helmet.glb",
+              );
+              const helmetInfo = await page.evaluate(() => window.__thumbApi!.inspectDriverHelmet());
+              const output = process.env.CAR_THUMBS_TCAM_OUTPUT;
+              mkdirSync(join(output, ".."), { recursive: true });
+              writeFileSync(output, Buffer.from(image.slice(image.indexOf(",") + 1), "base64"));
+              console.log(`  ok    ${car.id} T-Cam helmet preview → ${output}; mesh material ${JSON.stringify(helmetInfo)}`);
+              if (process.env.CAR_THUMBS_TCAM_MOTION === "1") {
+                for (const [label, motion] of [["left", -1], ["right", 1]] as const) {
+                  const frame = await page.evaluate(
+                    ({ url, motion }) => window.__thumbApi!.snapTcam(url, motion),
+                    { url: helmetUrl === "factory" ? null : helmetUrl || "/cars/hyper-rb22/helmets/max-verstappen-helmet.glb", motion },
+                  );
+                  const motionOutput = output.replace(/\.png$/i, `-${label}.png`);
+                  writeFileSync(motionOutput, Buffer.from(frame.slice(frame.indexOf(",") + 1), "base64"));
+                  const poseInfo = await page.evaluate(() => window.__thumbApi!.inspectDriverHelmet());
+                  console.log(`  ok    ${car.id} ${label} head pose → ${motionOutput}; head motion RMS ${poseInfo.headMotionErrorMm} mm`);
+                }
+              }
+              if (process.env.CAR_THUMBS_TCAM_ONLY === "1") continue;
+            }
             const first = liveries[0];
             const firstPng = await page.evaluate((id) => window.__thumbApi!.snapLivery(id), first.id);
             shotsInBrowser++;

@@ -237,14 +237,25 @@
       "modification": true,
       "redistribution": true,
       "evidence": "Used with permission — https://www.overtake.gg/downloads/f1-las-vegas-2023-grand-prix-layout.49878/"
+    },
+    "singapore_2020": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed explicit permission for modification and redistribution in this session."
     }
   },
   "blockedTracks": {
-    "singapore_2020": "Not specified in archive; local conversion only",
     "zandvoort_euroracers": "Not specified in archive; local conversion only",
     "baku_f1_2022": "Source licence unverified; local conversion only",
     "madrid_2026": "Source licence unverified; local conversion only",
     "monza_f1_2023": "Source licence unverified; local conversion only"
+  },
+  "additionalAssets": {
+    "cars/hyper-rb22/helmets/max-verstappen-helmet.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "User supplied the GLB. Embedded glTF metadata credits Maubian (Fabianmml), identifies the Sketchfab source model, and states CC BY 4.0, which permits modification and redistribution with attribution."
+    }
   },
   "blockedAssetPrefixes": {
     "cars/liana/": "CREDITS.md states the model and sounds are not licensed for redistribution.",

@@ -14,7 +14,19 @@ const clearedTracks = new Set(Object.entries(clearance.tracks ?? {})
   .filter(([, rights]) => rights?.modification === true && rights?.redistribution === true && typeof rights?.evidence === "string" && rights.evidence.trim())
   .map(([id]) => id));
 const blockedAssetPrefixes = Object.keys(clearance.blockedAssetPrefixes ?? {});
-const packagedTracked = [...tracked].filter(name => !blockedAssetPrefixes.some(prefix => name.startsWith(prefix)));
+const additionalAssets = Object.entries(clearance.additionalAssets ?? {});
+const explicitlyClearedAssets = additionalAssets.map(([name, rights]) => {
+  if (!/^[a-z0-9_-]+(?:\/[a-z0-9._-]+)+$/.test(name) || name.split("/").some(part => part === "." || part === "..")) {
+    throw new Error("Unsafe additional public asset path: " + name);
+  }
+  if (rights?.modification !== true || rights?.redistribution !== true || typeof rights?.evidence !== "string" || !rights.evidence.trim()) {
+    throw new Error("Additional public asset lacks explicit modification and redistribution clearance: " + name);
+  }
+  if (!existsSync(join("public", name))) throw new Error("Cleared additional public asset is missing: " + name);
+  return name;
+});
+const packagedTracked = [...new Set([...tracked, ...explicitlyClearedAssets])]
+  .filter(name => !blockedAssetPrefixes.some(prefix => name.startsWith(prefix)));
 const circuits = JSON.parse(readFileSync("public/tracks/index.json", "utf8"))
   .map(t => t.id)
   .filter(id => clearedTracks.has(id) && tracked.has(`tracks/${id}/${id}.glb`) && tracked.has(`tracks/${id}/track_data.json`));

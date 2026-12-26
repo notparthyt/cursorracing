@@ -28,6 +28,15 @@ for (const id of Object.keys(clearance.blockedTracks ?? {})) {
 for (const prefix of Object.keys(clearance.blockedAssetPrefixes ?? {})) {
   if (!/^(?:[a-z0-9_-]+\/)+$/.test(prefix)) throw new Error(`Unsafe blocked asset prefix: ${prefix}`);
 }
+for (const [name, rights] of Object.entries(clearance.additionalAssets ?? {})) {
+  if (!/^[a-z0-9_-]+(?:\/[a-z0-9._-]+)+$/.test(name) || name.split("/").some((part) => part === "." || part === "..")) {
+    throw new Error(`Unsafe additional public asset path: ${name}`);
+  }
+  if (rights?.modification !== true || rights?.redistribution !== true || typeof rights?.evidence !== "string" || !rights.evidence.trim()) {
+    throw new Error(`Additional public asset lacks explicit modification and redistribution clearance: ${name}`);
+  }
+  if (!existsSync(resolve(root, "public", name))) throw new Error(`Cleared additional public asset is missing: ${name}`);
+}
 
 const localIds = sourceIndex.filter((track) => {
   if (!safeId(track?.id)) throw new Error("Track index contains an unsafe id");

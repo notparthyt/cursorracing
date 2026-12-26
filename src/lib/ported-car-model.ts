@@ -1146,7 +1146,8 @@ export function createPortedCarRig(options: PortedCarOptions): SimCarRig {
       steerPivot.quaternion.copy(steerRest);
       steerPivot.rotateZ(t.steering * steerLockRad);
     }
-    updateCorners(corners, roadWheel, wheelRotationRad, wheels, t.speedMs);
+    // The ported GT wheel meshes use the opposite axle orientation to the F1 rigs.
+    updateCorners(corners, roadWheel, -wheelRotationRad, wheels, t.speedMs);
     brakeGlow?.update(t.brakeTempsC);
     if (options.opponent) {
       const lod: 0 | 1 = wheels?.lod ?? 0;

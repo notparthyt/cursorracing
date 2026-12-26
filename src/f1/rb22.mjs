@@ -639,7 +639,8 @@ const mirror = s => ({ ...s, c: [-s.c[0], s.c[1], s.c[2]], n: new THREE.Vector3(
 const sides = s => [s, mirror(s)];
 export const LIVERY_SLOTS = [
   ...sides({ role: 'stripe', c: [0.58, 0.32, -0.5], n: v(1, 0, -0.3), w: 0.78, h: 0.055 }),
-  ...sides({ role: 0, c: [0.575, 0.41, -0.35], n: v(1, 0, -0.3), w: 1.0, h: 0.2 }), // sidepod
+  ...sides({ role: 'sidepod', c: [0.575, 0.41, -0.35], n: v(1, 0, -0.3), w: 1.0, h: 0.2 }), // sidepod
+  ...sides({ role: 'japan', c: [0.575, 0.41, -0.35], n: v(1, 0, -0.3), w: 1.0, h: 0.2 }), // Japan GP dragon mark on the proven sidepod paint area
   // Engine cover spine, either side of the fin, tops toward the fin: read from the car's side,
   // that runs rearward on the left and forward on the right.
   { role: 0, c: [0.062, 0.86, -0.95], n: v(0, 1, 0), b: v(0, 0, -1), w: 0.64, h: 0.09 },
@@ -790,9 +791,113 @@ function drawLabel(slot, text, color, PX) {
   return label;
 }
 
+function drawJapanDragon(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const scale = height / 180;
+  ctx.scale(scale, scale);
+  const w = width / scale;
+  const red = '#d81722';
+  const ink = '#101319';
+  const ivory = '#f4f1e8';
+
+  // Sun disc and fine rays echo the white, black and crimson RB21 Japan bodywork.
+  ctx.save();
+  ctx.translate(92, 90);
+  ctx.strokeStyle = red;
+  ctx.lineWidth = 2.2;
+  for (let ray = 0; ray < 12; ray++) {
+    const a = ray * Math.PI / 6;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 42, Math.sin(a) * 42);
+    ctx.lineTo(Math.cos(a) * 68, Math.sin(a) * 68);
+    ctx.stroke();
+  }
+  ctx.fillStyle = red;
+  ctx.beginPath();
+  ctx.arc(0, 0, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // One continuous brush stroke forms a dragon neck, with a sharp head and scale marks.
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 15;
+  ctx.beginPath();
+  ctx.moveTo(142, 132);
+  ctx.bezierCurveTo(238, 168, 257, 28, 352, 54);
+  ctx.bezierCurveTo(433, 77, 453, 151, 540, 113);
+  ctx.bezierCurveTo(610, 82, 662, 31, 742, 57);
+  ctx.stroke();
+  ctx.strokeStyle = red;
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(142, 132);
+  ctx.bezierCurveTo(238, 168, 257, 28, 352, 54);
+  ctx.bezierCurveTo(433, 77, 453, 151, 540, 113);
+  ctx.bezierCurveTo(610, 82, 662, 31, 742, 57);
+  ctx.stroke();
+
+  ctx.fillStyle = red;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(684, 42);
+  ctx.lineTo(736, 26);
+  ctx.lineTo(764, 40);
+  ctx.lineTo(816, 36);
+  ctx.lineTo(790, 58);
+  ctx.lineTo(827, 75);
+  ctx.lineTo(774, 71);
+  ctx.lineTo(746, 93);
+  ctx.lineTo(736, 72);
+  ctx.lineTo(700, 72);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = ivory;
+  ctx.beginPath();
+  ctx.arc(775, 50, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.arc(776, 50, 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = ivory;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(777, 69);
+  ctx.lineTo(795, 66);
+  ctx.stroke();
+  for (let i = 0; i < 7; i++) {
+    const x = 361 + i * 48;
+    const y = 60 + Math.sin(i * 0.8) * 24;
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 6);
+    ctx.lineTo(x + 8, y);
+    ctx.lineTo(x - 8, y + 6);
+    ctx.stroke();
+  }
+
+  // Feathered tail strokes tie the mark into the black lower sidepod.
+  ctx.strokeStyle = red;
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(145, 124 + i * 4);
+    ctx.quadraticCurveTo(205, 112 + i * 5, 260, 115 + i * 8);
+    ctx.stroke();
+  }
+  if (w < 820) ctx.clearRect(width * 0.88, 0, width * 0.12, height);
+  return canvas;
+}
+
 // One car's paint and decal textures (browser only): the paint refilled in the car's colour,
 // the decals cleared, and each slot's label baked into its layer.
-export function liveryTextures(texels, { paint, accent, secondary = accent, teamLabel, index = 0 }, slots = LIVERY_SLOTS, size = PAINT_SIZE) {
+export function liveryTextures(texels, { paint, accent, secondary = accent, teamLabel, index = 0, japan = false }, slots = LIVERY_SLOTS, size = PAINT_SIZE) {
   const names = teamLabel
     ? [teamLabel.toUpperCase(), 'RACING', '2026', teamLabel.toUpperCase()]
     : SPONSORS.map((_, k) => SPONSORS[(k + index) % SPONSORS.length]);
@@ -804,8 +909,10 @@ export function liveryTextures(texels, { paint, accent, secondary = accent, team
     return [layer, { canvas, ctx, image: ctx.getImageData(0, 0, size, size) }];
   }));
   slots.forEach((slot, k) => {
+    if (slot.role === 'japan' && !japan) return;
+    if (slot.role === 'sidepod' && japan) return;
     const layer = slot.on ?? 'paint', out = layers[layer].image.data;
-    const text = slot.role === 'github' ? GITHUB : slot.role === 'number' ? String(index + 1) : names[slot.role];
+    const text = slot.role === 'github' ? GITHUB : slot.role === 'number' ? String(index + 1) : names[slot.role === 'sidepod' ? 0 : slot.role];
     // Decals sit on dark carbon: light text there.
     let label;
     if (slot.role === 'stripe') {
@@ -815,6 +922,8 @@ export function liveryTextures(texels, { paint, accent, secondary = accent, team
       const stripe = label.getContext('2d');
       stripe.fillStyle = css(secondary);
       stripe.fillRect(0, 0, label.width, label.height);
+    } else if (slot.role === 'japan' && japan) {
+      label = drawJapanDragon(Math.ceil(slot.w * PX), Math.ceil(slot.h * PX));
     } else {
       label = drawLabel(slot, text, slot.role === 0 || slot.role === 'number' ? accent : layer === 'paint' ? inkFor(paint) : 0xf4f4f4, PX);
     }
@@ -840,7 +949,7 @@ export function createRB22LiveryMaps(template, options) {
   if (!TEXELS.has(template)) TEXELS.set(template, liveryTexels(template));
   let cache = TEAM_LIVERY_MAPS.get(template);
   if (!cache) TEAM_LIVERY_MAPS.set(template, cache = new Map());
-  const key = `${options.paint}|${options.accent}|${options.secondary ?? options.accent}|${options.teamLabel ?? ''}|${options.index ?? 0}`;
+  const key = `${options.paint}|${options.accent}|${options.secondary ?? options.accent}|${options.teamLabel ?? ''}|${options.index ?? 0}|${options.japan ? 1 : 0}`;
   if (!cache.has(key)) {
     cache.set(key, {
       ...liveryTextures(TEXELS.get(template), options),
