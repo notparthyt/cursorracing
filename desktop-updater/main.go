@@ -168,9 +168,10 @@ func install(c *http.Client, root string, m Manifest, sources []string) (string,
 		if _, e = out.Write(b); e != nil {
 			return "", e
 		}
-		fmt.Printf("\rPreparing update %d/%d", i+1, len(m.Chunks))
+		if reportProgress != nil {
+			reportProgress(i+1, len(m.Chunks))
+		}
 	}
-	fmt.Println()
 	if hex.EncodeToString(hash.Sum(nil)) != m.Hash {
 		return "", errors.New("complete update failed integrity check")
 	}
@@ -186,20 +187,15 @@ func install(c *http.Client, root string, m Manifest, sources []string) (string,
 	}
 	return dest, nil
 }
-func run() error {
-	seed := flag.String("seed", "", "Existing CursorRacing executable to reuse for matching chunks")
-	offline := flag.Bool("offline", false, "Launch installed game without checking for updates")
-	flag.Parse()
-	local := os.Getenv("LOCALAPPDATA")
-	if local == "" {
-		return errors.New("LOCALAPPDATA missing")
-	}
-	root := filepath.Join(local, "CursorRacing", "versions")
+
+var reportProgress func(int, int)
+
+func prepare(root, seed string, offline bool) (string, error) {
 	if e := os.MkdirAll(root, 0700); e != nil {
-		return e
+		return "", e
 	}
 	version, game := installed(root)
-	if !*offline {
+	if !offline {
 		c := client()
 		check := client()
 		check.Timeout = 12 * time.Second
@@ -212,7 +208,7 @@ func run() error {
 			m, e = verifyEnvelope(data, publicKey)
 			if e == nil && m.Version > version {
 				var updated string
-				updated, e = install(c, root, m, []string{game, *seed})
+				updated, e = install(c, root, m, []string{game, seed})
 				if e == nil {
 					game = updated
 				}
@@ -223,7 +219,41 @@ func run() error {
 		}
 	}
 	if game == "" {
-		return errors.New("No installed game. Connect to the internet and retry with a configured update service.")
+		return "", errors.New("No installed game. Connect to the internet and retry.")
+	}
+	return game, nil
+}
+
+func run() error {
+	seed := flag.String("seed", "", "Existing CursorRacing executable to reuse for matching chunks")
+	offline := flag.Bool("offline", false, "Launch installed game without checking for updates")
+	configure := flag.Bool("configure", false, "Open the graphical installer to change the game folder")
+	flag.Parse()
+	local := os.Getenv("LOCALAPPDATA")
+	if local == "" {
+		return errors.New("LOCALAPPDATA missing")
+	}
+	config := filepath.Join(local, "CursorRacing", "install.json")
+	legacy := filepath.Join(local, "CursorRacing", "versions")
+	root, err := readRoot(config)
+	var game string
+	if err != nil || *configure {
+		initial := legacy
+		if err == nil {
+			initial = root
+		}
+		game, err = setup(config, initial, legacy, *seed, *offline)
+		if err != nil {
+			return err
+		}
+		if game == "" {
+			return nil
+		}
+	} else {
+		game, err = prepare(root, *seed, *offline)
+		if err != nil {
+			return err
+		}
 	}
 	cmd := exec.Command(game, flag.Args()...)
 	cmd.Dir = filepath.Dir(game)
@@ -246,6 +276,7 @@ func main() {
 	}
 	if e := run(); e != nil {
 		fmt.Fprintln(os.Stderr, e)
+		showError(e.Error())
 		os.Exit(1)
 	}
 }

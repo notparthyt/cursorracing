@@ -34,3 +34,15 @@ update check. The updater needs enough space for the new and previous versions.
 
 The manifest does not update itself on ordinary website deployments. Each desktop
 release must be packed, signed, uploaded and published using the steps above.
+
+## Windows setup
+
+The graphical installer opens on first launch and lets the player select a
+folder on any writable drive. Existing installations in the default location
+are offered for migration. The optional removal checkbox deletes only game
+executables whose copies have been verified. Run `CursorRacing.exe -configure`
+to change the folder later. Keep the updater itself wherever convenient.
+
+Build the GUI executable with `-ldflags "-s -w -H windowsgui -X main.publicKey=$pub"`.
+The small settings file remains in Local AppData even when the game is on
+another drive.
