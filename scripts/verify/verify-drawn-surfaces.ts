@@ -30,7 +30,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { applyDrawnSurfaceRules, type DrawnSurfaceRule } from '../../src/lib/sim/drawn-surfaces';
 import { DRAWN_ROAD_EDGES, drawnRoadRangeAt, type DrawnRoadEdge } from '../../src/lib/sim/drawn-road-edges';
-import { createGroundHit, TrackColliderQuery } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
+import { createGroundHit, TrackColliderQuery, VISIBLE_SIDE_TRACK_SOURCE } from '../../src/lib/sim/f12026-car/TrackColliderQuery';
 import { DEFAULT_SURFACE_TABLE } from '../../src/lib/sim/track-surfaces';
 import { trackColliders } from '../../src/lib/sim/track-colliders';
 import { getActiveSurfaceTable, getActiveTrackData, getActiveTrackMetadata, setActiveTrack, type RawTrackJson } from '../../src/lib/track-data';
@@ -416,6 +416,51 @@ if (dunsfold) {
   for (const s of [2000, 2200, 2280, 2300, 2640, 2760, 100, 560, 1520, 1940])
     for (let l = -half(s); l <= half(s); l += 0.25) if (pointOn(dunsfold.before, s, l) !== pointOn(dunsfold.after, s, l)) elsewhere.push(`${s}/${l.toFixed(2)}`);
   check('Dunsfold: the rest of the lap is as it was', elsewhere.length === 0, elsewhere.slice(0, 12).join(' '));
+}
+
+// Interlagos has detached side-circuit meshes identified by material, while the GP
+// asphalt must retain the ordinary 0.5 m road-collider precedence.
+{
+  const id = 'interlagos_f1_2023';
+  const json = `public/tracks/${id}/track_data.json`;
+  const model = `public/tracks/${id}/${id}.glb`;
+  if (!hasFile(json) || !hasFile(model)) noteSkip('Interlagos side-track contact', !hasFile(json) ? json : model);
+  else {
+    setActiveTrack(id, JSON.parse(readFileSync(json, 'utf8')) as RawTrackJson);
+    const track = getActiveTrackData();
+    const root = loadGlbGeometry(model);
+    const ground = TrackColliderQuery.fromTrackRoot(root, getActiveSurfaceTable());
+    const hit = createGroundHit();
+    let mainBad = 0;
+    for (const sample of track.samples) {
+      if (!ground.query(sample.position.x, sample.position.z, sample.position.y + 2, hit) ||
+          hit.source === VISIBLE_SIDE_TRACK_SOURCE || Math.abs(hit.height - sample.position.y) > 0.5) mainBad++;
+    }
+    check('Interlagos: main GP asphalt keeps its normal 0.5 m contact tolerance', mainBad === 0, `${track.samples.length - mainBad}/${track.samples.length} centreline samples`);
+    const sideHits: Record<string, number> = { ROADI: 0, ROADK: 0 };
+    root.updateMatrixWorld(true);
+    root.getObjectByName('Track_Model')?.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const material = String(o.userData.materialName || o.material?.name || '').toUpperCase();
+      if (!(material in sideHits)) return;
+      const pos = o.geometry.getAttribute('position');
+      const index = o.geometry.getIndex();
+      const count = index?.count ?? pos.count;
+      const step = Math.max(3, Math.floor(count / 180 / 3) * 3);
+      for (let i = 0; i + 2 < count; i += step) {
+        const a = index ? index.getX(i) : i;
+        const b = index ? index.getX(i + 1) : i + 1;
+        const c = index ? index.getX(i + 2) : i + 2;
+        const p = new THREE.Vector3(
+          (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3,
+          (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3,
+          (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3,
+        ).applyMatrix4(o.matrixWorld);
+        if (ground.query(p.x, p.z, p.y + 2, hit) && hit.source === VISIBLE_SIDE_TRACK_SOURCE) sideHits[material]++;
+      }
+    });
+    check('Interlagos: ROADI and ROADK provide contact on their side meshes only', sideHits.ROADI > 0 && sideHits.ROADK > 0, JSON.stringify(sideHits));
+  }
 }
 
 if (failures.length) {

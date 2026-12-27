@@ -87,6 +87,8 @@ const CAND_SLOTS = 6;
 const OVERRIDE_REACH_M = 1.0;
 /** A fallback layer is the ground where there is none, or none within this far under it (an underpass) (m) */
 const FALLBACK_OVER_M = 1.0;
+/** Interlagos side-road meshes whose material IDs identify the elevated side circuit, not the GP asphalt. */
+export const VISIBLE_SIDE_TRACK_SOURCE = 'Visible_side_track';
 /**
  * The layer of the pit road's margin (track-colliders.ts `buildPitRoad`): the circuit's run-off and grass within reach
  * of the lap's road edge where the pit road runs by, at the drawn road's height. A car coming out of the pits crosses
@@ -891,39 +893,31 @@ export class TrackColliderQuery implements GroundQuery {
     // Converted layouts sweep hidden bands along the lap. Beyond those bands use the
     // opaque surface drawn by the track. Group by kind so chunks share a collider layer.
     const vergeMeshes = new Map<TrackSurfaceKind, THREE.Mesh[]>();
-    const visibleRoadMeshes: THREE.Mesh[] = [];
-    const trackModel = root.getObjectByName('Track_Model');
-    let visibleMeshCount = 0;
-    trackModel?.traverse(o => { if (o instanceof THREE.Mesh) visibleMeshCount++; });
-    const inferRoadMaterials = visibleMeshCount >= 12;
-    trackModel?.traverse(o => {
+    const sideTrackMeshes: THREE.Mesh[] = [];
+    root.getObjectByName('Track_Model')?.traverse(o => {
       if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || o.material.transparent ||
           o.material.alphaTest > 0 || o.userData.alphaMode === 'MASK' || o.userData.alphaMode === 'BLEND') return;
       const name = String(o.userData.materialName || o.material.name || o.name).toLowerCase();
       if (/blade|billboard|decal|wall|fence|tree|shadow|sponsor|banner|card|3dgras/.test(name)) return;
-      // Imported layouts use many material naming schemes (ROAD1, ROADI, road_austria,
-      // tarmac_01, NewAsphalt, Racetrack). Their opaque surface meshes should provide
-      // tyre height even when a coarse Track_Collider_Road sits lower.
-      const roadLike = (/asphalt|asph|tarmac|racetrack/.test(name) || (inferRoadMaterials && /^road(?:[a-z0-9_-]*)$/.test(name))) &&
-        !/paint|runoff|green/.test(name);
-      const roadDetail = /line|mark|grid|wall|fence|barrier|curb|kerb|decal|sign|light|garage|building/.test(name);
-      if (roadLike && !roadDetail) {
-        visibleRoadMeshes.push(o);
+      // ROADI and ROADK are detached Interlagos side-circuit surfaces. Do not infer
+      // main-road height from generic asphalt/tarmac materials: the GP road keeps its
+      // normal Track_Collider_Road / visual-surface 0.5 m precedence.
+      if (name === 'roadi' || name === 'roadk') {
+        sideTrackMeshes.push(o);
         return;
       }
       const surface = /grass|gras|lawn|turf|terrain/.test(name) ? 'grass'
         : /gravel|sand/.test(name) ? 'gravel'
-        : /pit_?lane|pitlane/.test(name) && !roadDetail ? 'pitlane'
-        : /asphalt|asph|tarmac|run_?off|astro|greenconc|roadverge|offtrack|pavement|concrete|(?:^|[_ .-])conc|ground|floor/.test(name) ? 'runoff' : null;
+        : /run_?off|astro|greenconc|roadverge|offtrack|pavement|concrete|(?:^|[_ .-])conc|ground|floor/.test(name) ? 'runoff' : null;
       if (!surface) return;
       let meshes = vergeMeshes.get(surface);
       if (!meshes) vergeMeshes.set(surface, meshes = []);
       meshes.push(o);
     });
-    if (visibleRoadMeshes.length) {
+    if (sideTrackMeshes.length) {
       const object = new THREE.Group();
-      object.name = 'Visible_road';
-      sources.push({ object, surface: 'road', visualMeshes: visibleRoadMeshes, fallbackGround: false });
+      object.name = VISIBLE_SIDE_TRACK_SOURCE;
+      sources.push({ object, surface: 'runoff', visualMeshes: sideTrackMeshes, fallbackGround: true });
     }
     for (const [surface, visualMeshes] of vergeMeshes) {
       const object = new THREE.Group();
