@@ -191,6 +191,13 @@ const pitExit = (bands: Band[]): DrawnSurfaceRule => ({
 });
 
 export const DRAWN_SURFACE_RULES: Readonly<Record<string, readonly DrawnSurfaceRule[]>> = {
+  spa_fenryr_2025: [
+    // La Source narrows sharply around s=385. The scan includes both painted
+    // kerbs, even on samples whose kerb-width flags are zero.
+    { materials: ["curbs", "curbs_b", "curbs_b_gp"], surface: "kerb", from: OFF_ROAD,
+      within: { stretches: [[335, 455, -1], [335, 455, 1]] }, overRoadCollider: true,
+      pieceM: 0.3, note: "La Source painted kerbs" },
+  ],
   norisring: [
     // The gravel traps and grass drawn over the street mesh in places stay as they are; cut to 0.5 m, as where the
     // street meets a gravel trap inside the barriers its edge is the track limit

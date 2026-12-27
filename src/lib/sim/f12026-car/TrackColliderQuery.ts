@@ -201,6 +201,7 @@ export interface ColliderLayerSource {
   surface?: TrackSurfaceKind;
   grip?: number;
   isRoadCollider?: boolean;
+  visualMeshes?: THREE.Mesh[];
 }
 
 function asSurface(v: unknown): TrackSurfaceKind | null {
@@ -885,6 +886,27 @@ export class TrackColliderQuery implements GroundQuery {
         sources.push({ object: obj, surface: 'runoff' });
       }
     });
+    // Converted layouts sweep hidden bands along the lap. Beyond those bands use the
+    // opaque surface drawn by the track. Group by kind so chunks share a collider layer.
+    const vergeMeshes = new Map<TrackSurfaceKind, THREE.Mesh[]>();
+    root.getObjectByName('Track_Model')?.traverse(o => {
+      if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || o.material.transparent ||
+          o.material.alphaTest > 0 || o.userData.alphaMode === 'MASK' || o.userData.alphaMode === 'BLEND') return;
+      const name = String(o.userData.materialName || o.material.name || o.name).toLowerCase();
+      if (/blade|billboard|decal|wall|fence|tree|shadow|sponsor|banner|card|3dgras/.test(name)) return;
+      const surface = /^(?:grass|gras(?:s|_|[0-9])|terrain|lawn|turf)/.test(name) ? 'grass'
+        : /^(?:gravel|sand)/.test(name) ? 'gravel'
+        : /^(?:asph|tarmac|run_?off|astro|greenconc|roadverge|offtrack|concpavement)/.test(name) ? 'runoff' : null;
+      if (!surface) return;
+      let meshes = vergeMeshes.get(surface);
+      if (!meshes) vergeMeshes.set(surface, meshes = []);
+      meshes.push(o);
+    });
+    for (const [surface, visualMeshes] of vergeMeshes) {
+      const object = new THREE.Group();
+      object.name = 'Visible_' + surface;
+      sources.push({ object, surface, visualMeshes });
+    }
     if (!found.road) throw new Error('TrackColliderQuery: Track_Collider_Road not found under the track root');
     sources.unshift({ object: found.road, isRoadCollider: true });
     return new TrackColliderQuery(sources, table, options);
@@ -961,6 +983,9 @@ export class TrackColliderQuery implements GroundQuery {
     const b = new THREE.Vector3();
     const c = new THREE.Vector3();
 
+    const circuitBounds = new THREE.Box3();
+    const road = sources.find(src => src.isRoadCollider);
+    if (road) circuitBounds.setFromObject(road.object).expandByScalar(100);
     for (const src of sources) {
       const ud = src.object.userData ?? {};
       const isRoadCollider = src.isRoadCollider ?? ud.collider === 'road';
@@ -978,11 +1003,11 @@ export class TrackColliderQuery implements GroundQuery {
       const isTagged = !!(src.surface ?? tagged);
       const drivable = isTagged && (DRIVABLE_SURFACES.has(surface) || (fitted && surface === 'grass'));
       const override = ud.overrideGround === true || undefined;
-      const fallback = ud.fallbackGround === true || undefined;
+      const fallback = !!src.visualMeshes || ud.fallbackGround === true || undefined;
       this.layers.push({ name: src.object.name, isRoadCollider, surface, grip, props, tagged: isTagged, drivable, uvScaleM, override, fallback });
 
       src.object.updateWorldMatrix(true, true);
-      src.object.traverse((o) => {
+      const append = (o: THREE.Object3D) => {
         if (!(o instanceof THREE.Mesh)) return;
         const geom = o.geometry as THREE.BufferGeometry;
         const pos = geom.getAttribute('position');
@@ -998,6 +1023,15 @@ export class TrackColliderQuery implements GroundQuery {
           a.fromBufferAttribute(pos, i0).applyMatrix4(m);
           b.fromBufferAttribute(pos, i1).applyMatrix4(m);
           c.fromBufferAttribute(pos, i2).applyMatrix4(m);
+          if (src.visualMeshes) {
+            if (Math.max(a.x, b.x, c.x) < circuitBounds.min.x || Math.min(a.x, b.x, c.x) > circuitBounds.max.x ||
+                Math.max(a.z, b.z, c.z) < circuitBounds.min.z || Math.min(a.z, b.z, c.z) > circuitBounds.max.z) continue;
+            // Ignore vertical scenery faces and distant backdrop polygons.
+            const dx = b.x - a.x, dz = b.z - a.z, ex = c.x - a.x, ez = c.z - a.z;
+            const area = Math.abs(dx * ez - dz * ex);
+            if (area < 1e-6 || Math.max(Math.abs(dx), Math.abs(dz), Math.abs(ex), Math.abs(ez)) > 512 ||
+                Math.hypot((b.y-a.y)*ez - dz*(c.y-a.y), dx*(c.y-a.y) - (b.y-a.y)*ex) > area) continue;
+          }
           tri.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
           layerOf.push(li);
           if (uv) {
@@ -1007,7 +1041,9 @@ export class TrackColliderQuery implements GroundQuery {
             uvAt.push(-1);
           }
         }
-      });
+      };
+      if (src.visualMeshes) src.visualMeshes.forEach(append);
+      else src.object.traverse(append);
     }
 
     this.tris = Float32Array.from(tri);
@@ -1415,7 +1451,9 @@ export class TrackColliderQuery implements GroundQuery {
     }
     // A fallback layer where there is no ground, or none near under it
     const fbT = this.candT[c + CAND_FALLBACK];
-    if (fbT >= 0 && (baseT < 0 || this.candH[c + CAND_FALLBACK] > baseH + FALLBACK_OVER_M)) {
+    const offRoadBase = baseT >= 0 && !this.layers[this.triLayer[baseT]].props.validTrack && !this.layers[this.triLayer[baseT]].override;
+    const clearance = offRoadBase && fbT >= 0 && this.layers[this.triLayer[fbT]].name.startsWith('Visible_') ? SURFACE_MATCH_M : FALLBACK_OVER_M;
+    if (fbT >= 0 && (baseT < 0 || this.candH[c + CAND_FALLBACK] > baseH + clearance)) {
       baseT = fbT;
       baseH = this.candH[c + CAND_FALLBACK];
       baseU = this.candU[c + CAND_FALLBACK];

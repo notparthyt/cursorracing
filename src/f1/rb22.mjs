@@ -417,7 +417,7 @@ function createSteeringShiftLedBar(root) {
       color: 0x11151c,
       side: THREE.DoubleSide,
       toneMapped: false,
-      depthTest: false,
+      depthTest: true,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -427,7 +427,7 @@ function createSteeringShiftLedBar(root) {
     const led = new THREE.Mesh(geometryForSegment(segmentIndices[i]), material);
     led.name = material.name;
     led.position.z = 0.006;
-    led.renderOrder = 1000;
+
     source.add(led);
     return material;
   });

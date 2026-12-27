@@ -2369,6 +2369,7 @@ export class F1Physics2026 {
    * point (grade along, bank across; see updateRoadContacts; one closure, reused). Camber is already relative to
    * that plane, so only what departs from it (kerb lips, rumble strips, texture) may tilt the patch.
    */
+  private readonly wheelOffTrack = [false, false, false, false];
   private patchWheel: VehicleWheelState | null = null;
   private patchContact: ReturnType<typeof queryWheelGroundContact> | null = null;
   private patchSample: ReturnType<BuiltTrackData['getSampleAtDistance']> | null = null;
@@ -2387,6 +2388,7 @@ export class F1Physics2026 {
     const dFwd = dx * sample.tangent.x + dz * sample.tangent.z;
     const dRight = dx * sample.binormal.x + dz * sample.binormal.z;
     const plane = contact.zRoad + dFwd * sample.slopeSin - dRight * Math.sin(contact.bankRad);
+    if (this.ground?.query(x, z, contact.zRoad + 0.6, _groundHit)) return _groundHit.height - plane;
     const c = queryWheelGroundContact(this.track, x, z, this.patchApproxS, this.patchSpeed);
     if (c.surfaceType !== 'kerb') {
       const kerbBumpM = this.meshKerbBumpAt(x, z, c.zRoad, this.patchApproxS + dFwd, this.patchSpeed);
@@ -2409,12 +2411,16 @@ export class F1Physics2026 {
     for (const w of this.wheels) {
       const approxS = this.sMeters + w.staticPos.x;
       const contact = queryWheelGroundContact(this.track, w.worldPos.x, w.worldPos.z, approxS, speed);
-      const kerbBumpM = this.meshKerbBumpAt(w.worldPos.x, w.worldPos.z, contact.zRoad, approxS, speed);
-      if (kerbBumpM !== null) {
-        contact.surfaceType = 'kerb';
+      if (this.ground?.query(w.worldPos.x, w.worldPos.z, w.worldPos.y + 1, _groundHit)) {
+        const kind = _groundHit.surface;
+        contact.isOutOfTrack = !_groundHit.props.validTrack;
+        contact.zRoad = _groundHit.height;
+        contact.bumpM = 0;
         contact.frictionMult = _groundHit.grip;
-        contact.bumpM = Math.max(contact.bumpM, kerbBumpM);
+        contact.surfaceType = kind === 'road' ? 'asphalt' : kind === 'kerb' || kind === 'sausage' ? 'kerb'
+          : kind === 'grass' || kind === 'gravel' ? 'grass' : 'runoff';
       }
+      this.wheelOffTrack[w.index] = contact.isOutOfTrack;
       w.zRoad = contact.zRoad;
       w.surfaceType = contact.surfaceType;
       w.surfaceBumpM = contact.bumpM;
@@ -2423,7 +2429,7 @@ export class F1Physics2026 {
       this.patchContact = contact;
       this.patchSample = sample;
       this.patchNearKerb = this.meshKerbs
-        ? contact.surfaceType === 'kerb' || Math.abs(contact.lateralOffsetM) > contact.halfWidthM - 1.5
+        ? contact.surfaceType === 'kerb' || (contact.surfaceType === 'asphalt' && Math.abs(contact.lateralOffsetM) > contact.halfWidthM - 1.5)
         : Math.abs(contact.lateralOffsetM) > contact.halfWidthM - 0.65;
       this.patchApproxS = approxS;
       this.patchSpeed = speed;
@@ -3302,7 +3308,7 @@ export class F1Physics2026 {
 
   /** Computes the world positions of the 4 contact points on the local road plane */
   private updateWheelWorldPositions(sample: ReturnType<BuiltTrackData['getSampleAtDistance']>): void {
-    const carGroundY = evaluateSampleLateralHeightM(sample, this.lateralOffsetM);
+    const carGroundY = this.contactPlaneHeight(sample);
     const carUp = this.localRoadUp(sample);
     const f = this.headingOnRoad(carUp);
     const r = _right.crossVectors(f, carUp).normalize();
@@ -3393,7 +3399,7 @@ export class F1Physics2026 {
     const gapToRacingLineM = this.lateralOffsetM - racelineOffsetM;
     let wheelsOut = 0;
     for (const w of this.wheels) {
-      if (w.surfaceType === 'runoff' || w.surfaceType === 'grass') wheelsOut++;
+      if (this.wheelOffTrack[w.index]) wheelsOut++;
     }
     const W = this.wheels;
     return {
@@ -3423,7 +3429,7 @@ export class F1Physics2026 {
       lookaheadCurvatures,
       lookaheadTargetSpeedsMs,
       wheelsOutOfTrack: wheelsOut,
-      outOfTrack: wheelsOut >= 3,
+      outOfTrack: wheelsOut === this.wheels.length,
     };
   }
 
@@ -3725,14 +3731,19 @@ export class F1Physics2026 {
     this.telemetry.lapInvalid = true;
   }
 
+  private contactPlaneHeight(sample: ReturnType<BuiltTrackData['getSampleAtDistance']>): number {
+    const sampled = evaluateSampleLateralHeightM(sample, this.lateralOffsetM);
+    // Follow the current deck as the car moves off the sampled road and up a bank.
+    // A teleport starts the probe on the destination road instead.
+    const nearby = Math.hypot(this.worldX - this.worldPosition.x, this.worldZ - this.worldPosition.z) < 4;
+    const reference = nearby ? this.worldPosition.y : sampled;
+    return this.ground?.query(this.worldX, this.worldZ, reference + 1.5, _groundHit)
+      ? _groundHit.height : sampled;
+  }
+
   private syncWorldTransform(): void {
     const sample = this.track.getSampleAtDistance(this.sMeters);
-    let exactGroundY = evaluateSampleLateralHeightM(sample, this.lateralOffsetM);
-    if (this.ground && this.ground.query(this.worldX, this.worldZ, exactGroundY + 0.6, _groundHit)) {
-      if (Math.abs(_groundHit.height - exactGroundY) < 0.5) {
-        exactGroundY = _groundHit.height;
-      }
-    }
+    const exactGroundY = this.contactPlaneHeight(sample);
     this.worldPosition.set(this.worldX, exactGroundY, this.worldZ);
 
     const carUp = this.localRoadUp(sample);
