@@ -126,8 +126,10 @@ fn serve(mut stream: TcpStream, file: &mut File, base: u64) -> io::Result<()> {
         status = format!("206 Partial Content\r\nContent-Range: bytes {from}-{}/{}",to-1,a.size);
         (from,to)
     } else { (0,a.size) };
+    // Stable per-build ETags let the app window keep large circuit models on disk between visits. `no-cache`
+    // forces a cheap ETag check against the new executable after updates, while avoiding repeated full GLB reads.
     let cache = if a.name.starts_with("_next/static/") { "public, max-age=31536000, immutable" }
-        else if a.name.ends_with(".glb") { "no-store" } else { "no-cache" };
+        else { "private, no-cache" };
     let headers = format!("HTTP/1.1 {status}\r\nContent-Type: {}\r\nContent-Length: {}\r\n\
         Cache-Control: {cache}\r\nETag: {etag}\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\
         Cross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Embedder-Policy: require-corp\r\n\

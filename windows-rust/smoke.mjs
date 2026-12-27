@@ -56,6 +56,9 @@ try {
     assert.equal(r.status, 206, path);
     assert.equal(await r.text(), "glTF");
     assert.equal(r.headers.get("content-type"), "model/gltf-binary");
+    const full = await get(path, { method: "HEAD" });
+    assert.equal(full.headers.get("cache-control"), "private, no-cache");
+    assert.equal((await get(path, { headers: { "If-None-Match": full.headers.get("etag") } })).status, 304);
   }
   async function digest(stream) {
     const hash=createHash("sha256");

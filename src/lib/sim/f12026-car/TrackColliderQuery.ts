@@ -876,6 +876,14 @@ export class TrackColliderQuery implements GroundQuery {
     root.traverse((obj) => {
       if (obj.name === 'Track_Collider_Road') found.road = obj;
       else if (asSurface(obj.userData?.surface) && !obj.userData?.collider) sources.push({ object: obj });
+      // The Yas Marina and Abu Dhabi GLBs include a broad, low-detail green runoff floor which is visible
+      // beside the circuit but has no `surface` extras. Keep it as a fallback only: road, fitted surfaces,
+      // and bridges still win unless this floor is the only ground or sits more than a metre above them.
+      else if (/^green_floor(?:_chunk\d+)?$/i.test(obj.name) && !obj.userData?.collider) {
+        obj.userData.surface = 'runoff';
+        obj.userData.fallbackGround = true;
+        sources.push({ object: obj, surface: 'runoff' });
+      }
     });
     if (!found.road) throw new Error('TrackColliderQuery: Track_Collider_Road not found under the track root');
     sources.unshift({ object: found.road, isRoadCollider: true });

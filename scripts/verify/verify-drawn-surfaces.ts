@@ -100,6 +100,21 @@ function mergeTwo(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.Buffe
   return g;
 }
 
+// The Yas Marina and Abu Dhabi GLBs have a large visible green floor beyond the drawn surfaces. It should
+// catch the car off the circuit, but never replace the actual road collider.
+{
+  const root = new THREE.Group();
+  root.add(strip('Track_Collider_Road', -5, 5, { userData: { collider: 'road', hidden: true } }));
+  root.add(strip('green_floor_chunk0', -25, 25));
+  root.updateMatrixWorld(true);
+  const ground = TrackColliderQuery.fromTrackRoot(root);
+  const hit = createGroundHit();
+  const onRoad = ground.query(0, 40, 2, hit) && hit.surface === 'road';
+  const onFloor = ground.query(15, 40, 2, hit) && hit.surface === 'runoff' && hit.source === 'green_floor_chunk0';
+  check('Yas / Abu Dhabi green floor catches off-track ground without masking road', onRoad && onFloor,
+    `road=${onRoad} floor=${onFloor} source=${hit.source}`);
+}
+
 {
   const track = createFlatTestTrack(200, 10, 100);
   // Barriers 10 m either side

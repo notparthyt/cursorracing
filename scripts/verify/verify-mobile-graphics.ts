@@ -14,7 +14,7 @@ check("Auto mode stays off for an unconstrained desktop", !autoMobileGraphicsMod
 check("Manual On overrides detection", mobileGraphicsModeEnabled("on"));
 check("Manual Off overrides detection", !mobileGraphicsModeEnabled("off"));
 check("Mobile mode survives settings parsing", parsePlayerSettings({ graphics: { mobileMode: "on" } }).graphics.mobileMode === "on");
-check("Older saves default to automatic mobile mode", parsePlayerSettings({}).graphics.mobileMode === "auto");
+check("Older saves default to desktop graphics mode", parsePlayerSettings({}).graphics.mobileMode === "off");
 
 if (failed) process.exitCode = 1;
 else console.log("\nAll mobile graphics checks passed.");

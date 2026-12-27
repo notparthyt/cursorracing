@@ -15,7 +15,7 @@ export const F1_MOD_PHYSICS_OPTIONS: readonly { id: F1ModPhysics; title: string;
 ];
 
 const STORAGE_KEY = "librecorsa.f1ModPhysics";
-const DEFAULT: F1ModPhysics = "f12026-car";
+const DEFAULT: F1ModPhysics = "lc26";
 
 const isF1ModPhysics = (v: unknown): v is F1ModPhysics => v === "f12026-car" || v === "lc26";
 
