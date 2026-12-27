@@ -202,6 +202,8 @@ export interface ColliderLayerSource {
   grip?: number;
   isRoadCollider?: boolean;
   visualMeshes?: THREE.Mesh[];
+  /** Visual meshes with explicit road/runoff semantics use normal surface precedence, not fallback-only precedence. */
+  fallbackGround?: boolean;
 }
 
 function asSurface(v: unknown): TrackSurfaceKind | null {
@@ -889,19 +891,40 @@ export class TrackColliderQuery implements GroundQuery {
     // Converted layouts sweep hidden bands along the lap. Beyond those bands use the
     // opaque surface drawn by the track. Group by kind so chunks share a collider layer.
     const vergeMeshes = new Map<TrackSurfaceKind, THREE.Mesh[]>();
-    root.getObjectByName('Track_Model')?.traverse(o => {
+    const visibleRoadMeshes: THREE.Mesh[] = [];
+    const trackModel = root.getObjectByName('Track_Model');
+    let visibleMeshCount = 0;
+    trackModel?.traverse(o => { if (o instanceof THREE.Mesh) visibleMeshCount++; });
+    const inferRoadMaterials = visibleMeshCount >= 12;
+    trackModel?.traverse(o => {
       if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || o.material.transparent ||
           o.material.alphaTest > 0 || o.userData.alphaMode === 'MASK' || o.userData.alphaMode === 'BLEND') return;
       const name = String(o.userData.materialName || o.material.name || o.name).toLowerCase();
       if (/blade|billboard|decal|wall|fence|tree|shadow|sponsor|banner|card|3dgras/.test(name)) return;
-      const surface = /^(?:grass|gras(?:s|_|[0-9])|terrain|lawn|turf)/.test(name) ? 'grass'
-        : /^(?:gravel|sand)/.test(name) ? 'gravel'
-        : /^(?:asph|tarmac|run_?off|astro|greenconc|roadverge|offtrack|concpavement)/.test(name) ? 'runoff' : null;
+      // Imported layouts use many material naming schemes (ROAD1, ROADI, road_austria,
+      // tarmac_01, NewAsphalt, Racetrack). Their opaque surface meshes should provide
+      // tyre height even when a coarse Track_Collider_Road sits lower.
+      const roadLike = (/asphalt|asph|tarmac|racetrack/.test(name) || (inferRoadMaterials && /^road(?:[a-z0-9_-]*)$/.test(name))) &&
+        !/paint|runoff|green/.test(name);
+      const roadDetail = /line|mark|grid|wall|fence|barrier|curb|kerb|decal|sign|light|garage|building/.test(name);
+      if (roadLike && !roadDetail) {
+        visibleRoadMeshes.push(o);
+        return;
+      }
+      const surface = /grass|gras|lawn|turf|terrain/.test(name) ? 'grass'
+        : /gravel|sand/.test(name) ? 'gravel'
+        : /pit_?lane|pitlane/.test(name) && !roadDetail ? 'pitlane'
+        : /asphalt|asph|tarmac|run_?off|astro|greenconc|roadverge|offtrack|pavement|concrete|(?:^|[_ .-])conc|ground|floor/.test(name) ? 'runoff' : null;
       if (!surface) return;
       let meshes = vergeMeshes.get(surface);
       if (!meshes) vergeMeshes.set(surface, meshes = []);
       meshes.push(o);
     });
+    if (visibleRoadMeshes.length) {
+      const object = new THREE.Group();
+      object.name = 'Visible_road';
+      sources.push({ object, surface: 'road', visualMeshes: visibleRoadMeshes, fallbackGround: false });
+    }
     for (const [surface, visualMeshes] of vergeMeshes) {
       const object = new THREE.Group();
       object.name = 'Visible_' + surface;
@@ -1003,7 +1026,7 @@ export class TrackColliderQuery implements GroundQuery {
       const isTagged = !!(src.surface ?? tagged);
       const drivable = isTagged && (DRIVABLE_SURFACES.has(surface) || (fitted && surface === 'grass'));
       const override = ud.overrideGround === true || undefined;
-      const fallback = !!src.visualMeshes || ud.fallbackGround === true || undefined;
+      const fallback = src.fallbackGround ?? (src.visualMeshes ? true : ud.fallbackGround === true || undefined);
       this.layers.push({ name: src.object.name, isRoadCollider, surface, grip, props, tagged: isTagged, drivable, uvScaleM, override, fallback });
 
       src.object.updateWorldMatrix(true, true);

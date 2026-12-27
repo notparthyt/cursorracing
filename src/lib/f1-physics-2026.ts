@@ -2411,7 +2411,10 @@ export class F1Physics2026 {
     for (const w of this.wheels) {
       const approxS = this.sMeters + w.staticPos.x;
       const contact = queryWheelGroundContact(this.track, w.worldPos.x, w.worldPos.z, approxS, speed);
-      if (this.ground?.query(w.worldPos.x, w.worldPos.z, w.worldPos.y + 1, _groundHit)) {
+      // Query from the sampled track profile as well as the car's last frame. If the
+      // car has already fallen below a visible mesh, probing only from wheel Y can
+      // leave the mesh forever above the ray and make the car stay under the track.
+      if (this.ground?.query(w.worldPos.x, w.worldPos.z, Math.max(w.worldPos.y, contact.zRoad) + 1.5, _groundHit)) {
         const kind = _groundHit.surface;
         contact.isOutOfTrack = !_groundHit.props.validTrack;
         contact.zRoad = _groundHit.height;
@@ -3736,7 +3739,7 @@ export class F1Physics2026 {
     // Follow the current deck as the car moves off the sampled road and up a bank.
     // A teleport starts the probe on the destination road instead.
     const nearby = Math.hypot(this.worldX - this.worldPosition.x, this.worldZ - this.worldPosition.z) < 4;
-    const reference = nearby ? this.worldPosition.y : sampled;
+    const reference = nearby ? Math.max(this.worldPosition.y, sampled) : sampled;
     return this.ground?.query(this.worldX, this.worldZ, reference + 1.5, _groundHit)
       ? _groundHit.height : sampled;
   }

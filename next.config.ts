@@ -43,6 +43,9 @@ const oneThree: Record<string, string> = {
 
 const nextConfig = (phase: string): NextConfig => ({
   reactStrictMode: true,
+  // Keep the large Three.js and track bundles from retaining duplicate compiler strings
+  // during the client/server webpack passes on low-memory Windows build hosts.
+  experimental: { webpackMemoryOptimizations: true },
   // Always set: with a `webpack` config and no `turbopack` one, Next 16 stops a default (Turbopack) `next dev` / `next build`
   turbopack: turbopackRoot ? { root: turbopackRoot } : {},
   ...(devOrigins.length ? { allowedDevOrigins: devOrigins } : {}),
