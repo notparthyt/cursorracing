@@ -125,13 +125,40 @@ func indexFile(path string, index map[string]location) error {
 		return nil
 	})
 }
-func install(c *http.Client, root string, m Manifest, sources []string) (string, error) {
+func install(c *http.Client, root string, m Manifest, sources []string, discover ...bool) (string, error) {
 	index := map[string]location{}
 	reportStage(scanning)
 	for _, p := range sources {
 		if p != "" {
 			if e := indexFile(p, index); e != nil {
 				fmt.Fprintln(os.Stderr, "Cannot reuse local file:", e)
+			}
+		}
+	}
+	if len(discover) > 0 && discover[0] {
+		complete := func() bool {
+			for _, ch := range m.Chunks {
+				if loc, ok := index[ch.Hash]; !ok || loc.size != ch.Size {
+					return false
+				}
+			}
+			return true
+		}
+		if !complete() {
+			for _, p := range payloadCandidates(payloadDrives()) {
+				already := false
+				for _, source := range sources {
+					if samePath(p, source) {
+						already = true
+						break
+					}
+				}
+				if !already {
+					_ = indexFile(p, index)
+				}
+				if complete() {
+					break
+				}
 			}
 		}
 	}
@@ -250,7 +277,7 @@ func prepare(root, seed string, offline bool) (string, error) {
 		m, e := latestManifest(check)
 		if e == nil && m.Version > version {
 			var updated string
-			updated, e = install(c, root, m, []string{game, seed})
+			updated, e = install(c, root, m, []string{game, seed}, true)
 			if e == nil {
 				game = updated
 			}

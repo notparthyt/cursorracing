@@ -1131,6 +1131,7 @@ export class DriveSession {
    * menus are page elements on top of it). Null with no frame drawn within 1.5 s (a lost GPU context, a headset).
    */
   readonly captureFrame: (maxWidth?: number) => Promise<Blob | null>;
+  readonly captureStillPhoto: import("@/lib/render/still-photo").StillPhoto;
   /** Online race reports (cloudflare/api/reports.ts): the moments this car touched another in the race under way */
   readonly reportMoments: () => ReportMoment[];
   /** A clip of the replay around `markReplayS` (the replay's clock; the last minute when null), for a report */
@@ -2482,6 +2483,12 @@ export class DriveSession {
     let captureWaiting: ((source: HTMLCanvasElement) => void) | null = null;
     /** The capture under way: a second request meanwhile gets the same picture */
     let capturePending: Promise<Blob | null> | null = null;
+    this.captureStillPhoto = async (progress, signal) => {
+      if (disposed || renderer.xr.isPresenting) throw new Error("Photo mode is unavailable in this session");
+      const { renderStillPhoto } = await import("@/lib/render/still-photo");
+      if (disposed) throw new Error("Session ended");
+      return renderStillPhoto(scene, camera, renderer.domElement.width, renderer.domElement.height, progress, signal);
+    };
     this.captureFrame = (maxWidth = 1280) => {
       if (disposed) return Promise.resolve(null);
       if (capturePending) return capturePending;

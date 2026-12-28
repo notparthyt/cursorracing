@@ -38,6 +38,7 @@
     "i18n:add": "node --import tsx scripts/i18n/add-locale.ts"
   },
   "dependencies": {
+    "@ffmpeg/ffmpeg": "0.12.15",
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
@@ -51,8 +52,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "0.187.0",
-    "use-intl": "4.15.1",
-    "@ffmpeg/ffmpeg": "0.12.15"
+    "three-gpu-pathtracer": "0.0.28",
+    "three-mesh-bvh": "0.9.18",
+    "use-intl": "4.15.1"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
