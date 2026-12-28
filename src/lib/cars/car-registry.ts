@@ -18,6 +18,7 @@ import { VW_SCIROCCO_SOUND } from "@/lib/sim/road/VwSciroccoSim";
 import { CHAPARRAL_2D_67_SOUND, CHAPARRAL_2D_SOUND } from "@/lib/sim/classic/Chaparral2dSim";
 import { F12007_SOUND } from "@/lib/sim/f1-2007/F12007Sim";
 import { KA100_KART_SOUND } from "@/lib/sim/kart/Ka100Sim";
+import { BOLIDE_SKINS, JESKO_SKINS } from "./special-skins";
 import { NISSAN_R32_SKINS, NISSAN_R33_SKINS } from "./classic-skins";
 import { BMW_M1_PROCAR_SKINS, PORSCHE_934_RSR_SKINS, VW_SCIROCCO_SKINS } from "./pfalzdriver-skins";
 import { CHAPARRAL_2D_67_SKINS, CHAPARRAL_2D_SKINS } from "./chaparral-skins";
@@ -801,6 +802,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     simProfile: specialProfile("bugatti-bolide", 1240, 2.75, 1176),
     year: 2024,
     modelUrl: "/cars/bugatti-bolide/model/bugatti-bolide.glb",
+    skins: BOLIDE_SKINS,
     sound: ZONDA_C12R_SOUND,
   },
   {
@@ -822,6 +824,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     simProfile: specialProfile("koenigsegg-jesko", 1315, 2.7, 1193),
     year: 2023,
     modelUrl: "/cars/koenigsegg-jesko/model/koenigsegg-jesko.glb",
+    skins: JESKO_SKINS,
     sound: MTR_496R_SOUND,
   },
   // A preview, reached only by its link (`?car=ka100`): no class of its own yet, no online board (lap-types.ts
