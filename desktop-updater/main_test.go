@@ -89,3 +89,18 @@ func TestPublishedUpdate(t *testing.T) {
 		}
 	}
 }
+
+func TestLatestPublishedManifest(t *testing.T) {
+	if os.Getenv("CR_UPDATE_INTEGRATION") != "1" {
+		t.Skip("requires published update")
+	}
+	key, err := os.ReadFile("update-key.pub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	publicKey = stringTrim(key)
+	m, err := latestManifest(client())
+	if err != nil || m.Version < 124 {
+		t.Fatal("latest signed manifest unavailable", err)
+	}
+}

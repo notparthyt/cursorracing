@@ -208,6 +208,35 @@ func reportStage(stage int) {
 	}
 }
 
+// A cached site deployment can lag behind the repository. Both sources are
+// independently verified before selecting the newest signed manifest.
+func latestManifest(c *http.Client) (Manifest, error) {
+	var best Manifest
+	var lastErr error
+	for _, source := range []string{manifestURL, manifestMirror} {
+		data, err := fetch(c, source, 8<<20)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		m, err := verifyEnvelope(data, publicKey)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		if m.Version > best.Version {
+			best = m
+		}
+	}
+	if best.Version == 0 {
+		if lastErr == nil {
+			lastErr = errors.New("No valid update manifest")
+		}
+		return Manifest{}, lastErr
+	}
+	return best, nil
+}
+
 func prepare(root, seed string, offline bool) (string, error) {
 	if e := os.MkdirAll(root, 0700); e != nil {
 		return "", e
@@ -218,19 +247,12 @@ func prepare(root, seed string, offline bool) (string, error) {
 		c := client()
 		check := client()
 		check.Timeout = 12 * time.Second
-		data, e := fetch(check, manifestURL, 8<<20)
-		if e != nil {
-			data, e = fetch(check, manifestMirror, 8<<20)
-		}
-		if e == nil {
-			var m Manifest
-			m, e = verifyEnvelope(data, publicKey)
-			if e == nil && m.Version > version {
-				var updated string
-				updated, e = install(c, root, m, []string{game, seed})
-				if e == nil {
-					game = updated
-				}
+		m, e := latestManifest(check)
+		if e == nil && m.Version > version {
+			var updated string
+			updated, e = install(c, root, m, []string{game, seed})
+			if e == nil {
+				game = updated
 			}
 		}
 		if e != nil {
