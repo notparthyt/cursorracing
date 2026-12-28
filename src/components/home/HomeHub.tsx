@@ -393,9 +393,6 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
               className="max-lg:order-last max-lg:w-full"
             />
           </div>
-          <a href={withBasePath("/bikes")} className="ms-auto rounded-lg border border-lc-slate/40 px-3 py-2 text-sm font-bold text-lc-chalk hover:border-lc-chalk">
-            Moto Garage
-          </a>
           {/* Beside the logo on a phone too: the tabs take the row under them */}
           <Button
             ref={driveRef}
@@ -405,7 +402,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
             size="lg"
             icon={<Icon name="drive" />}
             onClick={() => rememberPicks(picks)}
-            className=""
+            className="ms-auto"
           >
             {tx("drive")}
           </Button>
