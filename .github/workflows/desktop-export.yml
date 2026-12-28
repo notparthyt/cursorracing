@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -29,7 +29,7 @@ jobs:
         run: node scripts/site/build-cursorracing-local.mjs
       - name: Archive compiled application files
         run: tar -czf desktop-code.tar.gz -C artifacts/native-game _next index.html play.html play.txt play 404.html manifest.webmanifest favicon.ico privacy.html terms.html about.html download.html build.json network.json tracks/index.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-code
           path: desktop-code.tar.gz
