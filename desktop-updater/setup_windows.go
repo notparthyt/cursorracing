@@ -63,6 +63,9 @@ type msg struct {
 }
 
 var ui struct {
+	automatic                                  bool
+	bar                                        uintptr
+	failure                                    error
 	hwnd, edit, check, status, install, browse uintptr
 	old, config, seed                          string
 	offline, busy                              bool
@@ -121,11 +124,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			go func() {
 				err := migrate(ui.config, ui.old, root, checked == 1)
 				if err == nil {
-					reportProgress = func(n, total int) {
-						if total > 0 && (n == total || n*100/total != (n-1)*100/total) {
-							post(0x8001, uintptr(n*100/total))
-						}
-					}
+					reportProgress = showProgress
 					ui.game, err = prepare(root, ui.seed, ui.offline)
 					reportProgress = nil
 				}
@@ -136,13 +135,24 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			user.NewProc("DestroyWindow").Call(hwnd)
 		}
 		return 0
+	case 0x8003:
+		labels := []string{"Checking for updates…", "Checking existing files for reusable data…", "Verifying the completed download…", "Update unavailable. Starting the installed game."}
+		setText(ui.status, labels[wparam])
+		if wparam == unavailable {
+			messageBox(hwnd, labels[wparam], 0x40)
+		}
+		return 0
 	case 0x8001:
-		setText(ui.status, fmt.Sprintf("Preparing game files — %d%%", wparam))
+		user.NewProc("SendMessageW").Call(ui.bar, 0x402, wparam, 0)
+		setText(ui.status, fmt.Sprintf("Installing game files — %d%%", wparam))
 		return 0
 	case 0x8002:
 		err := <-ui.result
 		ui.busy = false
-		if err == nil {
+		if ui.automatic {
+			ui.failure = err
+		}
+		if err == nil || ui.automatic {
 			user.NewProc("DestroyWindow").Call(hwnd)
 			return 0
 		}
@@ -164,7 +174,21 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 	r, _, _ := user.NewProc("DefWindowProcW").Call(hwnd, uintptr(message), wparam, lparam)
 	return r
 }
+func launchWithProgress(config, root, seed string, offline bool) (string, error) {
+	if offline {
+		return prepare(root, seed, true)
+	}
+	return updaterWindow(config, root, seed, offline, true)
+}
 func setup(config, initial, legacy, seed string, offline bool) (string, error) {
+	return updaterWindow(config, initial, seed, offline, false)
+}
+func updaterWindow(config, initial, seed string, offline, automatic bool) (string, error) {
+	ui.automatic = automatic
+	ui.failure = nil
+	syscall.NewLazyDLL("comctl32.dll").NewProc("InitCommonControls").Call()
+	reportStatus = func(stage int) { post(0x8003, uintptr(stage)) }
+	defer func() { reportStatus = nil; reportProgress = nil }()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	ole.NewProc("CoInitializeEx").Call(0, 2)
@@ -181,20 +205,38 @@ func setup(config, initial, legacy, seed string, offline bool) (string, error) {
 	cursor, _, _ := user.NewProc("LoadCursorW").Call(0, 32512)
 	class := wndClass{Proc: syscall.NewCallback(wndProc), Instance: instance, Cursor: cursor, Background: 16, Name: wide("CursorRacingSetup")}
 	user.NewProc("RegisterClassW").Call(uintptr(unsafe.Pointer(&class)))
-	hwnd, _, err := user.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(wide("CursorRacing Setup"))), 0x00ca0000, 0x80000000, 0x80000000, 650, 350, 0, 0, instance, 0)
+	title, height := "CursorRacing Setup", uintptr(350)
+	if automatic {
+		title, height = "CursorRacing Updater", 165
+	}
+	hwnd, _, err := user.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(class.Name)), uintptr(unsafe.Pointer(wide(title))), 0x00ca0000, 0x80000000, 0x80000000, 650, height, 0, 0, instance, 0)
 	if hwnd == 0 {
 		return "", fmt.Errorf("cannot open setup window: %v", err)
 	}
 	ui.hwnd = hwnd
-	control("STATIC", "CursorRacing", 0, 24, 20, 560, 26, 0)
-	control("STATIC", "Choose where to keep the offline game and future updates.", 0, 24, 55, 575, 24, 0)
-	control("STATIC", "Installation folder", 0, 24, 91, 550, 22, 0)
-	ui.edit = control("EDIT", filepath.Dir(initial), 0x00800080|0x00010000, 24, 116, 470, 28, 100)
-	ui.browse = control("BUTTON", "Browse…", 0x00010000, 505, 116, 108, 28, 101)
-	ui.check = control("BUTTON", "Remove old game files after verified copy", 0x00010003, 24, 157, 570, 26, 104)
-	ui.status = control("STATIC", "The first download needs about 2.2 GB of free space.", 0, 24, 198, 580, 34, 0)
-	ui.install = control("BUTTON", "Install / Move", 0x00010001, 393, 252, 130, 32, 102)
-	control("BUTTON", "Cancel", 0x00010000, 530, 252, 83, 32, 103)
+	if automatic {
+		ui.busy = true
+		ui.status = control("STATIC", "Checking for updates…", 0, 24, 22, 580, 34, 0)
+		ui.bar = control("msctls_progress32", "", 0, 24, 67, 580, 20, 0)
+		go func() {
+			reportProgress = showProgress
+			var err error
+			ui.game, err = prepare(initial, seed, offline)
+			ui.result <- err
+			post(0x8002, 0)
+		}()
+	} else {
+		control("STATIC", "CursorRacing", 0, 24, 20, 560, 26, 0)
+		control("STATIC", "Choose where to keep the offline game and future updates.", 0, 24, 55, 575, 24, 0)
+		control("STATIC", "Installation folder", 0, 24, 91, 550, 22, 0)
+		ui.edit = control("EDIT", filepath.Dir(initial), 0x00800080|0x00010000, 24, 116, 470, 28, 100)
+		ui.browse = control("BUTTON", "Browse…", 0x00010000, 505, 116, 108, 28, 101)
+		ui.check = control("BUTTON", "Remove old game files after verified copy", 0x00010003, 24, 157, 570, 26, 104)
+		ui.status = control("STATIC", "The first download needs about 2.2 GB of free space.", 0, 24, 198, 580, 34, 0)
+		ui.install = control("BUTTON", "Install / Move", 0x00010001, 393, 252, 130, 32, 102)
+		control("BUTTON", "Cancel", 0x00010000, 530, 252, 83, 32, 103)
+		ui.bar = control("msctls_progress32", "", 0, 24, 233, 580, 12, 0)
+	}
 	user.NewProc("ShowWindow").Call(hwnd, 5)
 	user.NewProc("UpdateWindow").Call(hwnd)
 	var m msg
@@ -209,5 +251,11 @@ func setup(config, initial, legacy, seed string, offline bool) (string, error) {
 			user.NewProc("DispatchMessageW").Call(uintptr(unsafe.Pointer(&m)))
 		}
 	}
-	return ui.game, nil
+	return ui.game, ui.failure
+}
+
+func showProgress(done, total int) {
+	if total > 0 {
+		post(0x8001, uintptr(int64(done)*100/int64(total)))
+	}
 }

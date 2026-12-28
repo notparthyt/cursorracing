@@ -127,6 +127,7 @@ func indexFile(path string, index map[string]location) error {
 }
 func install(c *http.Client, root string, m Manifest, sources []string) (string, error) {
 	index := map[string]location{}
+	reportStage(scanning)
 	for _, p := range sources {
 		if p != "" {
 			if e := indexFile(p, index); e != nil {
@@ -143,7 +144,8 @@ func install(c *http.Client, root string, m Manifest, sources []string) (string,
 	defer f.Close()
 	hash := sha256.New()
 	out := io.MultiWriter(f, hash)
-	for i, ch := range m.Chunks {
+	var written int64
+	for _, ch := range m.Chunks {
 		var b []byte
 		if loc, ok := index[ch.Hash]; ok && loc.size == ch.Size {
 			src, err := os.Open(loc.path)
@@ -169,9 +171,11 @@ func install(c *http.Client, root string, m Manifest, sources []string) (string,
 			return "", e
 		}
 		if reportProgress != nil {
-			reportProgress(i+1, len(m.Chunks))
+			written += int64(len(b))
+			reportProgress(int(written), int(m.Size))
 		}
 	}
+	reportStage(verifying)
 	if hex.EncodeToString(hash.Sum(nil)) != m.Hash {
 		return "", errors.New("complete update failed integrity check")
 	}
@@ -188,12 +192,27 @@ func install(c *http.Client, root string, m Manifest, sources []string) (string,
 	return dest, nil
 }
 
+const (
+	checking = iota
+	scanning
+	verifying
+	unavailable
+)
+
 var reportProgress func(int, int)
+var reportStatus func(int)
+
+func reportStage(stage int) {
+	if reportStatus != nil {
+		reportStatus(stage)
+	}
+}
 
 func prepare(root, seed string, offline bool) (string, error) {
 	if e := os.MkdirAll(root, 0700); e != nil {
 		return "", e
 	}
+	reportStage(checking)
 	version, game := installed(root)
 	if !offline {
 		c := client()
@@ -215,6 +234,9 @@ func prepare(root, seed string, offline bool) (string, error) {
 			}
 		}
 		if e != nil {
+			if game != "" {
+				reportStage(unavailable)
+			}
 			fmt.Fprintln(os.Stderr, "Update unavailable:", e)
 		}
 	}
@@ -250,7 +272,7 @@ func run() error {
 			return nil
 		}
 	} else {
-		game, err = prepare(root, *seed, *offline)
+		game, err = launchWithProgress(config, root, *seed, *offline)
 		if err != nil {
 			return err
 		}

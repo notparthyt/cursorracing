@@ -3,7 +3,7 @@ name: Compile desktop game export
 on:
   push:
     branches: ["performance/cursorracing-publication"]
-    paths: [".github/workflows/desktop-export.yml"]
+    paths: [".github/workflows/desktop-export.yml", "src/**", "windows-rust/**"]
 
 permissions:
   contents: read
@@ -24,6 +24,7 @@ jobs:
       - name: Build offline game export
         env:
           CURSORRACING_ROOM_API: https://cursorracing-multiplayer.cursorracing.workers.dev/api
+          NEXT_PUBLIC_BUILD: ${{ github.sha }}
           NEXT_TELEMETRY_DISABLED: "1"
         run: node scripts/site/build-cursorracing-local.mjs
       - name: Archive compiled application files

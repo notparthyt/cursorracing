@@ -87,7 +87,7 @@ const CAND_SLOTS = 6;
 const OVERRIDE_REACH_M = 1.0;
 /** A fallback layer is the ground where there is none, or none within this far under it (an underpass) (m) */
 const FALLBACK_OVER_M = 1.0;
-/** Interlagos side-road meshes whose material IDs identify the elevated side circuit, not the GP asphalt. */
+/** Visible paved ground outside the mapped road. */
 export const VISIBLE_SIDE_TRACK_SOURCE = 'Visible_side_track';
 /**
  * The layer of the pit road's margin (track-colliders.ts `buildPitRoad`): the circuit's run-off and grass within reach
@@ -893,35 +893,22 @@ export class TrackColliderQuery implements GroundQuery {
     // Converted layouts sweep hidden bands along the lap. Beyond those bands use the
     // opaque surface drawn by the track. Group by kind so chunks share a collider layer.
     const vergeMeshes = new Map<TrackSurfaceKind, THREE.Mesh[]>();
-    const sideTrackMeshes: THREE.Mesh[] = [];
     root.getObjectByName('Track_Model')?.traverse(o => {
       if (!(o instanceof THREE.Mesh) || Array.isArray(o.material) || o.material.transparent ||
           o.material.alphaTest > 0 || o.userData.alphaMode === 'MASK' || o.userData.alphaMode === 'BLEND') return;
       const name = String(o.userData.materialName || o.material.name || o.name).toLowerCase();
-      if (/blade|billboard|decal|wall|fence|tree|shadow|sponsor|banner|card|3dgras/.test(name)) return;
-      // ROADI and ROADK are detached Interlagos side-circuit surfaces. Do not infer
-      // main-road height from generic asphalt/tarmac materials: the GP road keeps its
-      // normal Track_Collider_Road / visual-surface 0.5 m precedence.
-      if (name === 'roadi' || name === 'roadk') {
-        sideTrackMeshes.push(o);
-        return;
-      }
+      if (/obj_building|obj_barrier|grandstand|drain|blade|billboard|decal|wall|fence|tree|shadow|sponsor|banner|card|3dgras|roof|building|stand|background|bridge|barrier|marking|roadline|roadgrid/.test(name)) return;
       const surface = /grass|gras|lawn|turf|terrain/.test(name) ? 'grass'
-        : /gravel|sand/.test(name) ? 'gravel'
-        : /run_?off|astro|greenconc|roadverge|offtrack|pavement|concrete|(?:^|[_ .-])conc|ground|floor/.test(name) ? 'runoff' : null;
+        : /gravel|^sand(?:$|[_0-9])/.test(name) ? 'gravel'
+        : /run_?off|astro|greenconc|roadverge|offtrack|pavement|concrete|crete|(?:^|[_ .-])conc|ground|floor|asph|tarmac|(?:^|[_ .-])road|^rdil|serviceroad|realroad|offroad/.test(name) ? 'runoff' : null;
       if (!surface) return;
       let meshes = vergeMeshes.get(surface);
       if (!meshes) vergeMeshes.set(surface, meshes = []);
       meshes.push(o);
     });
-    if (sideTrackMeshes.length) {
-      const object = new THREE.Group();
-      object.name = VISIBLE_SIDE_TRACK_SOURCE;
-      sources.push({ object, surface: 'runoff', visualMeshes: sideTrackMeshes, fallbackGround: true });
-    }
     for (const [surface, visualMeshes] of vergeMeshes) {
       const object = new THREE.Group();
-      object.name = 'Visible_' + surface;
+      object.name = surface === 'runoff' ? VISIBLE_SIDE_TRACK_SOURCE : 'Visible_' + surface;
       sources.push({ object, surface, visualMeshes });
     }
     if (!found.road) throw new Error('TrackColliderQuery: Track_Collider_Road not found under the track root');
@@ -1002,7 +989,7 @@ export class TrackColliderQuery implements GroundQuery {
 
     const circuitBounds = new THREE.Box3();
     const road = sources.find(src => src.isRoadCollider);
-    if (road) circuitBounds.setFromObject(road.object).expandByScalar(100);
+    if (road) circuitBounds.setFromObject(road.object).expandByScalar(300);
     for (const src of sources) {
       const ud = src.object.userData ?? {};
       const isRoadCollider = src.isRoadCollider ?? ud.collider === 'road';
@@ -1468,9 +1455,13 @@ export class TrackColliderQuery implements GroundQuery {
     }
     // A fallback layer where there is no ground, or none near under it
     const fbT = this.candT[c + CAND_FALLBACK];
-    const offRoadBase = baseT >= 0 && !this.layers[this.triLayer[baseT]].props.validTrack && !this.layers[this.triLayer[baseT]].override;
-    const clearance = offRoadBase && fbT >= 0 && this.layers[this.triLayer[fbT]].name.startsWith('Visible_') ? SURFACE_MATCH_M : FALLBACK_OVER_M;
-    if (fbT >= 0 && (baseT < 0 || this.candH[c + CAND_FALLBACK] > baseH + clearance)) {
+    // Keep mapped asphalt, pit lanes and kerbs authoritative. A swept verge can
+    // be metres below the drawn bank, or only a few centimetres beneath it.
+    const visible = fbT >= 0 && this.layers[this.triLayer[fbT]].name.startsWith('Visible_');
+    const offRoadBase = baseT < 0 || (!this.layers[this.triLayer[baseT]].props.validTrack &&
+      !this.layers[this.triLayer[baseT]].override && this.layers[this.triLayer[baseT]].surface !== 'pitlane');
+    if (fbT >= 0 && (baseT < 0 || (visible ? offRoadBase && this.candH[c + CAND_FALLBACK] > baseH + 0.005
+      : this.candH[c + CAND_FALLBACK] > baseH + FALLBACK_OVER_M))) {
       baseT = fbT;
       baseH = this.candH[c + CAND_FALLBACK];
       baseU = this.candU[c + CAND_FALLBACK];
@@ -1539,7 +1530,7 @@ export class TrackColliderQuery implements GroundQuery {
     let bestTagT = -1;
     let bestTagH = -Infinity;
     let bestTagRaised = false;
-    if (RAISED_SURFACES.has(this.layers[this.triLayer[contactT]].surface) || this.layers[this.triLayer[contactT]].override) {
+    if (contactT === fbT || RAISED_SURFACES.has(this.layers[this.triLayer[contactT]].surface) || this.layers[this.triLayer[contactT]].override) {
       bestTagT = contactT;
       bestTagH = contactH;
       bestTagRaised = true;

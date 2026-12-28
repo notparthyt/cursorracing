@@ -437,6 +437,11 @@ if (dunsfold) {
           hit.source === VISIBLE_SIDE_TRACK_SOURCE || Math.abs(hit.height - sample.position.y) > 0.5) mainBad++;
     }
     check('Interlagos: main GP asphalt keeps its normal 0.5 m contact tolerance', mainBad === 0, `${track.samples.length - mainBad}/${track.samples.length} centreline samples`);
+    // Outer Interlagos runoff beyond the old 100 m collision cutoff.
+    for (const [x, y, z] of [[460.138, 36.616, 69.512], [470.322, 36.756, 77.763]]) {
+      check('Interlagos: outer ROADK stays supported at the drawn height', ground.query(x, z, y + 1.5, hit) &&
+        Math.abs(hit.height - y) < 0.05 && !hit.props.validTrack, String(hit.height));
+    }
     const sideHits: Record<string, number> = { ROADI: 0, ROADK: 0 };
     root.updateMatrixWorld(true);
     root.getObjectByName('Track_Model')?.traverse((o) => {
