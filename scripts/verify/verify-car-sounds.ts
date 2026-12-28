@@ -60,7 +60,6 @@ interface ExpectedSound {
 
 const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
   "bugatti-bolide": { sound: ZONDA_C12R_SOUND, maxIdleRpm: 1100 },
-  "koenigsegg-jesko": { sound: MTR_496R_SOUND, maxIdleRpm: 2200 },
   lc26: { sound: F1_2026_SOUND, maxIdleRpm: 4200, ...(HOSTED_CONTENT ? { authorLevels: true as const } : {}) },
   "hyper-rb22": { sound: F1_2026_SOUND, maxIdleRpm: 4200 },
   lc25: { sound: LC25_SOUND, maxIdleRpm: 4200 },

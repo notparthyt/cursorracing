@@ -85,6 +85,8 @@ export interface DriverFigureOptions {
    * hands change grips at once
    */
   coarse?: boolean;
+  /** Per-body sleeve length adjustment for a cockpit with a more distant wheel. */
+  armLengthScale?: number;
 }
 
 const DEG = Math.PI / 180;
@@ -386,6 +388,8 @@ function skipWhenCut(limb: THREE.Mesh, lengthM: number, radiusM: number): void {
 export function createDriverFigure(options: DriverFigureOptions): DriverFigure {
   const geo = (shapes ??= buildShapes());
   const coarse = options.coarse === true;
+  const armScale = options.armLengthScale ?? 1;
+  const upperLength = UPPER_ARM_M * armScale, foreLength = FOREARM_M * armScale;
 
   const group = new THREE.Group();
   group.name = "DRIVER_FIGURE";
@@ -413,6 +417,8 @@ export function createDriverFigure(options: DriverFigureOptions): DriverFigure {
     const tag = side > 0 ? "L" : "R";
     const upper = mesh(`DRIVER_UPPER_ARM_${tag}`, geo.upperArm, suit);
     const fore = mesh(`DRIVER_FOREARM_${tag}`, geo.forearm, [suit, gloves]);
+    upper.scale.z = armScale;
+    fore.scale.z = armScale;
     skipWhenCut(upper, UPPER_ARM_M, UPPER_ARM_R);
     skipWhenCut(fore, FOREARM_M, FOREARM_R);
     return { side, upper, fore, glove: mesh(`DRIVER_GLOVE_${tag}`, side > 0 ? geo.gloveL : geo.gloveR, gloves) };
@@ -442,7 +448,7 @@ export function createDriverFigure(options: DriverFigureOptions): DriverFigure {
     _shoulder.set(side * SHOULDER.x, SHOULDER.y, SHOULDER.z).add(helmet);
 
     // The shoulder comes forward for a grip the arm cannot reach
-    const full = UPPER_ARM_M + FOREARM_M;
+    const full = upperLength + foreLength;
     let reach = _along.subVectors(_wrist, _shoulder).length();
     _along.divideScalar(reach);
     const give = THREE.MathUtils.clamp(reach - REACH * full, 0, SHOULDER_GIVE_M);
@@ -450,8 +456,8 @@ export function createDriverFigure(options: DriverFigureOptions): DriverFigure {
     reach = Math.min(reach - give, full);
 
     // The elbow: on the circle both bones allow, turned from straight down toward the outside of the car
-    const toElbow = (UPPER_ARM_M * UPPER_ARM_M - FOREARM_M * FOREARM_M + reach * reach) / (2 * reach);
-    const radius = Math.sqrt(Math.max(0, UPPER_ARM_M * UPPER_ARM_M - toElbow * toElbow));
+    const toElbow = (upperLength * upperLength - foreLength * foreLength + reach * reach) / (2 * reach);
+    const radius = Math.sqrt(Math.max(0, upperLength * upperLength - toElbow * toElbow));
     _down.copy(DOWN).addScaledVector(_along, -DOWN.dot(_along)).normalize();
     _out.crossVectors(_along, _down).multiplyScalar(side);
     let swivel = swivelFor(side * handRad);

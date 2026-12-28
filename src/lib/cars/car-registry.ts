@@ -18,7 +18,7 @@ import { VW_SCIROCCO_SOUND } from "@/lib/sim/road/VwSciroccoSim";
 import { CHAPARRAL_2D_67_SOUND, CHAPARRAL_2D_SOUND } from "@/lib/sim/classic/Chaparral2dSim";
 import { F12007_SOUND } from "@/lib/sim/f1-2007/F12007Sim";
 import { KA100_KART_SOUND } from "@/lib/sim/kart/Ka100Sim";
-import { BOLIDE_SKINS, JESKO_SKINS } from "./special-skins";
+import { BOLIDE_SKINS } from "./special-skins";
 import { NISSAN_R32_SKINS, NISSAN_R33_SKINS } from "./classic-skins";
 import { BMW_M1_PROCAR_SKINS, PORSCHE_934_RSR_SKINS, VW_SCIROCCO_SKINS } from "./pfalzdriver-skins";
 import { CHAPARRAL_2D_67_SKINS, CHAPARRAL_2D_SKINS } from "./chaparral-skins";
@@ -64,8 +64,7 @@ export type BuiltInCarId =
   | "porsche-934-rsr"
   | "f1-2007"
   | "ka100"
-  | "bugatti-bolide"
-  | "koenigsegg-jesko";
+  | "bugatti-bolide";
 
 /** CursorRacing's car used for new players and unrestricted car selection. */
 export const DEFAULT_CAR_ID: BuiltInCarId = "hyper-rb22";
@@ -804,28 +803,6 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     modelUrl: "/cars/bugatti-bolide/model/bugatti-bolide.glb",
     skins: BOLIDE_SKINS,
     sound: ZONDA_C12R_SOUND,
-  },
-  {
-    id: "koenigsegg-jesko",
-    classId: "special",
-    title: "Koenigsegg Jesko",
-    sub: "THE GHOST...",
-    badge: "JESKO",
-    quality: "shared",
-    credit: {
-      title: "Koenigsegg Jesko 2023",
-      author: "Ceky Performance (By Syke)",
-      url: "https://www.patreon.com/CekyPerformance",
-      note: "Lower-detail source mesh with simplified materials.",
-      license: "Used with permission",
-      licenseUrl: "https://www.patreon.com/CekyPerformance",
-    },
-    physics: "zonda-c12r",
-    simProfile: specialProfile("koenigsegg-jesko", 1315, 2.7, 1193),
-    year: 2023,
-    modelUrl: "/cars/koenigsegg-jesko/model/koenigsegg-jesko.glb",
-    skins: JESKO_SKINS,
-    sound: MTR_496R_SOUND,
   },
   // A preview, reached only by its link (`?car=ka100`): no class of its own yet, no online board (lap-types.ts
   // OFF_BOARD_VEHICLES), no liveries (its body's licence allows no changes to it), and the Liana's engine sound as a

@@ -1123,7 +1123,10 @@ export function createPortedCarRig(options: PortedCarOptions): SimCarRig {
       };
       if (options.opponent) disableCarCastShadow(standInHelmet.group);
       else if (steerNode) {
-        standInFigure = createDriverFigure({ helmet: standInHelmet.group.position, wheel: steerNode, frame: bodyGroup });
+        standInFigure = createDriverFigure({
+          helmet: standInHelmet.group.position, wheel: steerNode, frame: bodyGroup,
+          armLengthScale: options.url.includes("/bugatti-bolide/") ? 1.15 : undefined,
+        });
         bodyGroup.add(standInFigure.group);
       }
     }
