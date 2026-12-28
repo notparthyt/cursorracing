@@ -145,7 +145,7 @@ func install(c *http.Client, root string, m Manifest, sources []string, discover
 			return true
 		}
 		if !complete() {
-			for _, p := range payloadCandidates(payloadDrives()) {
+			visitPayloads(payloadDrives(), func(p string) bool {
 				already := false
 				for _, source := range sources {
 					if samePath(p, source) {
@@ -156,10 +156,8 @@ func install(c *http.Client, root string, m Manifest, sources []string, discover
 				if !already {
 					_ = indexFile(p, index)
 				}
-				if complete() {
-					break
-				}
-			}
+				return complete()
+			})
 		}
 	}
 	f, e := os.CreateTemp(root, "download-*.partial")

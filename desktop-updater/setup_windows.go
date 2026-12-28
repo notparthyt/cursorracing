@@ -4,6 +4,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
 	"syscall"
@@ -45,6 +46,38 @@ func browse(hwnd uintptr) string {
 	return syscall.UTF16ToString(path[:])
 }
 
+// OPENFILENAMEW lets users select a payload even if it is outside a scanned folder.
+type openFileName struct {
+	Size                         uint32
+	Owner, Instance              uintptr
+	Filter, CustomFilter         *uint16
+	MaxCustomFilter, FilterIndex uint32
+	File                         *uint16
+	MaxFile                      uint32
+	FileTitle                    *uint16
+	MaxFileTitle                 uint32
+	InitialDir, Title            *uint16
+	Flags                        uint32
+	FileOffset, FileExtension    uint16
+	DefaultExtension             *uint16
+	CustomData, Hook             uintptr
+	TemplateName                 *uint16
+	Reserved                     uintptr
+	Reserved2, FlagsEx           uint32
+}
+
+func browsePayload(hwnd uintptr) string {
+	var path [32768]uint16
+	filter := []uint16{'G', 'a', 'm', 'e', ' ', 'e', 'x', 'e', 0, '*', '.', 'e', 'x', 'e', 0, 0}
+	of := openFileName{Owner: hwnd, Filter: &filter[0], File: &path[0], MaxFile: uint32(len(path)), Title: wide("Select an existing CursorRacing game executable"), Flags: 0x80000 | 0x1000 | 0x800 | 0x8}
+	of.Size = uint32(unsafe.Sizeof(of))
+	ok, _, _ := syscall.NewLazyDLL("comdlg32.dll").NewProc("GetOpenFileNameW").Call(uintptr(unsafe.Pointer(&of)))
+	if ok == 0 {
+		return ""
+	}
+	return syscall.UTF16ToString(path[:])
+}
+
 type wndClass struct {
 	Style                              uint32
 	Proc                               uintptr
@@ -68,6 +101,7 @@ var ui struct {
 	failure                                    error
 	hwnd, edit, check, status, install, browse uintptr
 	old, config, seed                          string
+	payloadEdit, payloadBrowse                 uintptr
 	offline, busy                              bool
 	game                                       string
 	result                                     chan error
@@ -108,7 +142,18 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			if p := browse(hwnd); p != "" {
 				setText(ui.edit, p)
 			}
+		case 105:
+			if p := browsePayload(hwnd); p != "" {
+				setText(ui.payloadEdit, p)
+			}
 		case 102:
+			ui.seed = getText(ui.payloadEdit)
+			if ui.seed != "" {
+				if info, err := os.Stat(ui.seed); err != nil || !info.Mode().IsRegular() {
+					messageBox(hwnd, "Select an existing game executable.", 0x10)
+					return 0
+				}
+			}
 			base := getText(ui.edit)
 			if !filepath.IsAbs(base) {
 				messageBox(hwnd, "Choose an absolute folder path.", 0x10)
@@ -117,7 +162,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 			root := filepath.Join(base, "versions")
 			checked, _, _ := user.NewProc("SendMessageW").Call(ui.check, 0xf0, 0, 0)
 			ui.busy = true
-			for _, h := range []uintptr{ui.edit, ui.check, ui.install, ui.browse} {
+			for _, h := range []uintptr{ui.edit, ui.check, ui.install, ui.browse, ui.payloadEdit, ui.payloadBrowse} {
 				enable(h, false)
 			}
 			setText(ui.status, "Preparing game files. This may take several minutes.")
@@ -158,7 +203,7 @@ func wndProc(hwnd uintptr, message uint32, wparam, lparam uintptr) uintptr {
 		}
 		messageBox(hwnd, err.Error(), 0x10)
 		setText(ui.status, "Installation could not finish. Check the folder and connection.")
-		for _, h := range []uintptr{ui.edit, ui.check, ui.install, ui.browse} {
+		for _, h := range []uintptr{ui.edit, ui.check, ui.install, ui.browse, ui.payloadEdit, ui.payloadBrowse} {
 			enable(h, true)
 		}
 		return 0
@@ -205,7 +250,7 @@ func updaterWindow(config, initial, seed string, offline, automatic bool) (strin
 	cursor, _, _ := user.NewProc("LoadCursorW").Call(0, 32512)
 	class := wndClass{Proc: syscall.NewCallback(wndProc), Instance: instance, Cursor: cursor, Background: 16, Name: wide("CursorRacingSetup")}
 	user.NewProc("RegisterClassW").Call(uintptr(unsafe.Pointer(&class)))
-	title, height := "CursorRacing Setup", uintptr(350)
+	title, height := "CursorRacing Setup", uintptr(430)
 	if automatic {
 		title, height = "CursorRacing Updater", 165
 	}
@@ -232,10 +277,13 @@ func updaterWindow(config, initial, seed string, offline, automatic bool) (strin
 		ui.edit = control("EDIT", filepath.Dir(initial), 0x00800080|0x00010000, 24, 116, 470, 28, 100)
 		ui.browse = control("BUTTON", "Browse…", 0x00010000, 505, 116, 108, 28, 101)
 		ui.check = control("BUTTON", "Remove old game files after verified copy", 0x00010003, 24, 157, 570, 26, 104)
-		ui.status = control("STATIC", "The first download needs about 2.2 GB of free space.", 0, 24, 198, 580, 34, 0)
-		ui.install = control("BUTTON", "Install / Move", 0x00010001, 393, 252, 130, 32, 102)
-		control("BUTTON", "Cancel", 0x00010000, 530, 252, 83, 32, 103)
-		ui.bar = control("msctls_progress32", "", 0, 24, 233, 580, 12, 0)
+		control("STATIC", "Existing game executable (optional)", 0, 24, 190, 550, 22, 0)
+		ui.payloadEdit = control("EDIT", seed, 0x00800080|0x00010000, 24, 215, 470, 28, 106)
+		ui.payloadBrowse = control("BUTTON", "Find file...", 0x00010000, 505, 215, 108, 28, 105)
+		ui.status = control("STATIC", "Mounted drives are searched for reusable game files.", 0, 24, 253, 580, 30, 0)
+		ui.install = control("BUTTON", "Install / Move", 0x00010001, 393, 322, 130, 32, 102)
+		control("BUTTON", "Cancel", 0x00010000, 530, 322, 83, 32, 103)
+		ui.bar = control("msctls_progress32", "", 0, 24, 292, 580, 12, 0)
 	}
 	user.NewProc("ShowWindow").Call(hwnd, 5)
 	user.NewProc("UpdateWindow").Call(hwnd)

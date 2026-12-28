@@ -106,6 +106,10 @@ const CABIN_CLASS_PROFILES: Readonly<Record<Exclude<CarClassId, "f1">, CabinProf
     frontAheadOfEyeM: 0.98,
     roofFrontAheadOfEyeM: 0.50,
   },
+  special: {
+    defaultEye: [0.36, 1.05, -0.45], halfWidthM: 0.76, floorBelowEyeM: 0.92, roofAboveEyeM: 0.38,
+    rearBehindEyeM: 0.95, frontAheadOfEyeM: 0.96, roofFrontAheadOfEyeM: 0.48,
+  },
   road: {
     defaultEye: [0.36, 1.05, -0.45],
     halfWidthM: 0.76,

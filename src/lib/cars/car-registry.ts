@@ -7,6 +7,7 @@ import { AMG_GT3_SOUND } from "@/lib/sim/gt3/AmgGt3Sim";
 import { BMW_M6_GT3_SOUND } from "@/lib/sim/gt3/BmwM6Gt3Sim";
 import { SUZUKI_LIANA_SOUND } from "@/lib/sim/road/SuzukiLianaSim";
 import { MTR_496R_SOUND } from "@/lib/sim/proto/Mtr496rSim";
+import { specialProfile } from "@/lib/sim/road/special-profile";
 import { ZONDA_C12R_SOUND } from "@/lib/sim/proto/ZondaC12rSim";
 import { LC_LMDH_SOUND } from "@/lib/sim/proto/LcLmdhSim";
 import { NISSAN_R33_SOUND } from "@/lib/sim/classic/NissanR33Sim";
@@ -61,7 +62,9 @@ export type BuiltInCarId =
   | "chaparral-2d-67"
   | "porsche-934-rsr"
   | "f1-2007"
-  | "ka100";
+  | "ka100"
+  | "bugatti-bolide"
+  | "koenigsegg-jesko";
 
 /** CursorRacing's car used for new players and unrestricted car selection. */
 export const DEFAULT_CAR_ID: BuiltInCarId = "hyper-rb22";
@@ -70,7 +73,7 @@ export const DEFAULT_CAR_ID: BuiltInCarId = "hyper-rb22";
  * The kinds of car, one menu category each; a car's year groups it within its class. Class ids live only in code
  * and the menus' state (saved choices are `CarId`s, an online room's rule is `CarClassRule`), so they can be renamed.
  */
-export type CarClassId = "f1" | "gt3" | "proto" | "classic" | "road";
+export type CarClassId = "f1" | "gt3" | "proto" | "classic" | "road" | "special";
 
 export interface CarClass {
   id: CarClassId;
@@ -418,6 +421,7 @@ export const CAR_CLASSES: readonly CarClass[] = [
   { id: "gt3", title: "GT3", get sub() { return t("game.carClass.gt3Detail"); }, color: "#00E5FF" },
   { id: "proto", get title() { return t("game.carClass.proto"); }, get sub() { return t("game.carClass.protoDetail"); }, color: "#B388FF" },
   { id: "classic", get title() { return t("game.carClass.classic"); }, get sub() { return t("game.carClass.classicDetail"); }, color: "#FFD23F" },
+  { id: "special", title: "Specials", sub: "Track-focused hypercars", color: "#E8B84C" },
   { id: "road", get title() { return t("game.carClass.road"); }, get sub() { return t("game.carClass.roadDetail"); }, color: "#FF8A3D" },
 ];
 
@@ -778,6 +782,47 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     modelUrl: "/cars/porsche-934-rsr/model/porsche-934-rsr.glb",
     skins: PORSCHE_934_RSR_SKINS,
     sound: PORSCHE_934_RSR_SOUND,
+  },
+  {
+    id: "bugatti-bolide",
+    classId: "special",
+    title: "Bugatti Bolide",
+    sub: "THE MONSTER...",
+    badge: "BOLIDE",
+    quality: "shared",
+    credit: {
+      title: "Bugatti Bolide 2024",
+      author: "Source mod authors",
+      url: "https://www.assettoworld.com/car/bugatti-bolide-2024",
+      license: "Used with permission",
+      licenseUrl: "https://www.assettoworld.com/car/bugatti-bolide-2024",
+    },
+    physics: "zonda-c12r",
+    simProfile: specialProfile("bugatti-bolide", 1240, 2.75, 1176),
+    year: 2024,
+    modelUrl: "/cars/bugatti-bolide/model/bugatti-bolide.glb",
+    sound: ZONDA_C12R_SOUND,
+  },
+  {
+    id: "koenigsegg-jesko",
+    classId: "special",
+    title: "Koenigsegg Jesko",
+    sub: "THE GHOST...",
+    badge: "JESKO",
+    quality: "shared",
+    credit: {
+      title: "Koenigsegg Jesko 2023",
+      author: "Ceky Performance (By Syke)",
+      url: "https://www.patreon.com/CekyPerformance",
+      note: "Lower-detail source mesh with simplified materials.",
+      license: "Used with permission",
+      licenseUrl: "https://www.patreon.com/CekyPerformance",
+    },
+    physics: "zonda-c12r",
+    simProfile: specialProfile("koenigsegg-jesko", 1315, 2.7, 1193),
+    year: 2023,
+    modelUrl: "/cars/koenigsegg-jesko/model/koenigsegg-jesko.glb",
+    sound: MTR_496R_SOUND,
   },
   // A preview, reached only by its link (`?car=ka100`): no class of its own yet, no online board (lap-types.ts
   // OFF_BOARD_VEHICLES), no liveries (its body's licence allows no changes to it), and the Liana's engine sound as a

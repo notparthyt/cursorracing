@@ -20,6 +20,8 @@ interface OverWheelView {
 }
 
 const OVER_WHEEL: Readonly<Record<CarId, OverWheelView>> = {
+  "bugatti-bolide": { fromEye: [0, 0, 0.62], pitchDeg: -5, fovDeg: 58 },
+  "koenigsegg-jesko": { fromEye: [0, 0, 0.62], pitchDeg: -5, fovDeg: 58 },
   lc26: { fromEye: [0, -0.03, 0.18], pitchDeg: -14, fovDeg: 58 },
   "hyper-rb22": { fromEye: [0, -0.03, 0.18], pitchDeg: -14, fovDeg: 58 },
   lc25: { fromEye: [0, -0.03, 0.18], pitchDeg: -14, fovDeg: 58 },

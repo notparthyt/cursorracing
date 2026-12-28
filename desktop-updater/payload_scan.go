@@ -10,14 +10,24 @@ import (
 // until their chunks match the signed manifest during installation.
 func payloadCandidates(roots []string) []string {
 	var found []string
+	visitPayloads(roots, func(path string) bool { found = append(found, path); return false })
+	return found
+}
+
+// Visit candidates as they are discovered so a matching payload stops the scan early.
+func visitPayloads(roots []string, visit func(string) bool) {
+	stopped := false
 	seen := make(map[string]bool)
 	var walk func(string)
 	walk = func(dir string) {
 		entries, err := os.ReadDir(dir)
-		if err != nil {
+		if err != nil || stopped {
 			return
 		}
 		for _, entry := range entries {
+			if stopped {
+				return
+			}
 			name := strings.ToLower(entry.Name())
 			path := filepath.Join(dir, entry.Name())
 			if !entry.IsDir() && !strings.HasSuffix(name, ".exe") {
@@ -53,7 +63,7 @@ func payloadCandidates(roots []string) []string {
 				key := strings.ToLower(filepath.Clean(path))
 				if !seen[key] {
 					seen[key] = true
-					found = append(found, path)
+					stopped = visit(path)
 				}
 			}
 		}
@@ -61,5 +71,4 @@ func payloadCandidates(roots []string) []string {
 	for _, root := range roots {
 		walk(root)
 	}
-	return found
 }

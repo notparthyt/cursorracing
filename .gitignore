@@ -189,3 +189,13 @@ public/tracks/*/*
 
 # Renders of cars wearing their livery templates (scripts/cars/build-livery-templates.ts checks), for review only
 /docs/livery-templates/_checks/
+
+# Cleared Specials models
+!/public/cars/bugatti-bolide/
+!/public/cars/bugatti-bolide/model/
+!/public/cars/bugatti-bolide/model/bugatti-bolide.glb
+!/public/cars/koenigsegg-jesko/
+!/public/cars/koenigsegg-jesko/model/
+!/public/cars/koenigsegg-jesko/model/koenigsegg-jesko.glb
+!/public/cars/bugatti-bolide/thumb.webp
+!/public/cars/koenigsegg-jesko/thumb.webp

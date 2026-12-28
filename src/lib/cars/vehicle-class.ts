@@ -4,9 +4,9 @@
  */
 import type { VehicleModelId } from "@/types/f1";
 
-export type VehicleClassId = "f1" | "gt3" | "proto" | "classic" | "road";
+export type VehicleClassId = "f1" | "gt3" | "proto" | "classic" | "road" | "special";
 
-export const VEHICLE_CLASS_IDS = ["f1", "gt3", "proto", "classic", "road"] as const satisfies readonly VehicleClassId[];
+export const VEHICLE_CLASS_IDS = ["f1", "gt3", "proto", "classic", "road", "special"] as const satisfies readonly VehicleClassId[];
 
 export const isVehicleClassId = (v: unknown): v is VehicleClassId =>
   typeof v === "string" && (VEHICLE_CLASS_IDS as readonly string[]).includes(v);
@@ -28,6 +28,7 @@ export const VEHICLE_CLASS_META: Readonly<Record<VehicleClassId, VehicleClassMet
   gt3: { id: "gt3", short: "GT3", label: "GT3", color: "cyan" },
   proto: { id: "proto", short: "Proto", label: "Prototypes", color: "purple" },
   classic: { id: "classic", short: "Classic", label: "Classic", color: "lemon" },
+  special: { id: "special", short: "Specials", label: "Specials", color: "amber" },
   road: { id: "road", short: "Road", label: "Road", color: "amber" },
 };
 

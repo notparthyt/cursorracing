@@ -475,7 +475,7 @@ export const DriverHelmetPicker: React.FC<{ carId: CarId }> = ({ carId }) => {
 };
 
 /** The registry's class ids on the kit's class codes (one colour table, in class-colors.ts) */
-const CLASS_CODE: Record<CarClassId, CarClassCode> = { f1: "openWheel", gt3: "gt3", proto: "proto", classic: "classic", road: "road" };
+const CLASS_CODE: Record<CarClassId, CarClassCode> = { f1: "openWheel", gt3: "gt3", proto: "proto", classic: "classic", road: "road", special: "road" };
 
 /** A car on the online board of every car (src/lib/cars/board-tag.ts, shared with the home page) */
 export { carBoardTag } from "@/lib/cars/board-tag";

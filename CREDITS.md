@@ -432,3 +432,9 @@ If you made a model, texture, sound or other asset used here and it is uncredite
 wrong license, or simply not meant to be in LibreCorsa, open a
 [rights / takedown request](https://github.com/librecorsa/librecorsa/issues/new?template=takedown-request.yml).
 It will be fixed or removed from the live site, usually within 7 days.
+
+## Specials car conversions
+
+* Bugatti Bolide 2024 — [source mod](https://www.assettoworld.com/car/bugatti-bolide-2024), used with permission. Converted with `scripts/cars/port_ac_car.py`.
+* Koenigsegg Jesko 2023 — Ceky Performance (By Syke), [source](https://www.patreon.com/CekyPerformance), used with permission. The supplied main mesh is encrypted; the separately supplied LOD B was converted with simplified stand-in materials using `scripts/cars/port_jesko_lod.py` and `port_ac_car.py`.
+* Both cars use estimated physics based on the shared closed-wheel solver and substitute engine sounds. The project owner confirmed modification and public redistribution permission for both supplied archives.

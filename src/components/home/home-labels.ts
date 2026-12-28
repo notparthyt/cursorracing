@@ -39,6 +39,7 @@ export function useLocalizedHome(data: HomeData): HomeData {
       proto: t("carClass.proto"),
       classic: t("carClass.classic"),
       road: t("carClass.road"),
+      special: "Specials",
     };
     return {
       ...data,

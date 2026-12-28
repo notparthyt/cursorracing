@@ -295,6 +295,10 @@ const CLASS_PROFILES: Readonly<Record<CarClassId, HeadlightProfile>> = {
     flareSizeM: 0.28,
     rearFlareSizeM: 0.20,
   },
+  special: {
+    halfWidthM: 0.54, heightM: 0.62, frontZM: 1.70, rearZM: -2.28, rearHalfWidthM: 0.60, rearHeightM: 0.74,
+    color: 0xfff0d4, intensity: 270, distanceM: 220, angleRad: 0.58, penumbra: 0.66, aimSpreadM: 3, flareSizeM: 0.28, rearFlareSizeM: 0.22,
+  },
   road: {
     halfWidthM: 0.54,
     heightM: 0.62,

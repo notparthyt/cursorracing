@@ -652,7 +652,7 @@ async function main() {
   // The start follows the class of the week's car (#289): the GT3s and the prototypes roll, the rest stand. The
   // lobby says it before the grid forms and the start carries it, both as the game reads them (sanitizeControl)
   {
-    const expected: Record<CarClassId, MpStartType> = { f1: 'standing', gt3: 'rolling', proto: 'rolling', classic: 'standing', road: 'standing' };
+    const expected: Record<CarClassId, MpStartType> = { f1: 'standing', gt3: 'rolling', proto: 'rolling', classic: 'standing', road: 'standing', special: 'standing' };
     check(
       'the class rule: GT3 and prototypes roll; single-seaters, classics and road cars stand',
       (Object.keys(expected) as CarClassId[]).every((c) => startTypeForClass(c) === expected[c]),
