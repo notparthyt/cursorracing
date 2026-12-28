@@ -1,0 +1,35 @@
+name: Compile desktop game export
+
+on:
+  push:
+    branches: ["performance/cursorracing-publication"]
+    paths: [".github/workflows/desktop-export.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build offline game export
+        env:
+          CURSORRACING_ROOM_API: https://cursorracing-multiplayer.cursorracing.workers.dev/api
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: node scripts/site/build-cursorracing-local.mjs
+      - name: Archive compiled application files
+        run: tar -czf desktop-code.tar.gz -C artifacts/native-game _next index.html play.html play.txt play 404.html manifest.webmanifest favicon.ico privacy.html terms.html about.html download.html build.json network.json tracks/index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-code
+          path: desktop-code.tar.gz
+          retention-days: 3
