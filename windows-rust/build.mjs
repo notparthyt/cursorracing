@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 
 const desktop = process.argv.includes('--desktop');
 const skipChecks = process.argv.includes('--skip-checks');
+const targetTriple = process.argv.find(arg => arg.startsWith('--target='))?.slice('--target='.length) || null;
 const args = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
 const root = resolve(args[0] ?? 'artifacts/native-game');
 const dest = resolve(args[1] ?? (desktop ? 'artifacts/CursorRacing.exe' : 'artifacts/CursorRacing-Rust.exe'));
@@ -52,7 +53,7 @@ static FILES:&[Asset]=&[\n${table.join(',\n')}\n];\n`);
 const env = { ...process.env, CR_ASSET_INDEX: index };
 for (const key in env) if (/BATON/i.test(key)) delete env[key];
 function compile(file, flags) {
-  execFileSync(env.RUSTC || 'rustc', ['--edition=2021',join(import.meta.dirname,'main.rs'),...flags,'-o',file],
+  execFileSync(env.RUSTC || 'rustc', ['--edition=2021', ...(targetTriple ? ['--target', targetTriple] : []), join(import.meta.dirname,'main.rs'),...flags,'-o',file],
     {stdio:'inherit',env,cwd:work});
 }
 if (!skipChecks) {
@@ -63,12 +64,13 @@ if (!skipChecks) {
 let shell = join(work,'shell.exe');
 if (desktop) {
   const cwd = import.meta.dirname;
-  const target = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
+  const targetDir = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
   const profile = process.argv.includes('--dev') ? 'debug' : 'release';
-  const flags = ['--locked', '--target-dir', target];
+  const flags = ['--locked', '--target-dir', targetDir];
+  if (targetTriple) flags.push('--target', targetTriple);
   if (profile === 'release') flags.push('--release');
   execFileSync('cargo', ['build', ...flags], { cwd, env, stdio: 'inherit' });
-  shell = join(target, profile, 'CursorRacing.exe');
+  shell = join(targetDir, ...(targetTriple ? [targetTriple] : []), profile, 'CursorRacing.exe');
 } else {
   compile(shell,['-Copt-level=3','-Clto=fat','-Ccodegen-units=1','-Cpanic=abort','-Cstrip=symbols','-Ctarget-feature=+crt-static']);
 }
