@@ -143,6 +143,20 @@ People whose pull requests are in the game (the list the home page's About secti
 * **Physics**: the mod gives every team the same engine, gearing, tyres, brakes and aero; the Ferrari F2007's data (its 680 kg, wheelbase and suspension) is mapped onto LibreCorsa's rigid-body vehicle model in `src/lib/sim/f1-2007/F12007Config.ts`, one set for the whole grid; each value carries a `[spec]` tag there. The mod has no rain tyres of its own, so its intermediate and full wet are derived from its Medium with Nuzzi's rain-tyre ratios, as the LC25's are (below). Checked by `scripts/verify/verify-f1-2007.ts` and `scripts/verify/verify-mod-parity.ts`.
 * **3D models**: changes for the simulator (`scripts/cars/port_ac_car.py`): each team's KN5 converted to glTF 2.0 on the ported-car rig (`WHEEL_*` hubs with rim, brake disc and tyre, `STEER` pivot), materials converted from their shader settings, one driver's skin baked into each team's paint, textures downscaled and re-encoded. The mod's skins are the liveries (`public/cars/f1-2007/skins/`), one per driver; picking one puts that driver's team car on the track.
 
+### Formula Renault 3.5 2014 (`formula-renault-35`, `public/cars/formula-renault-35/`)
+
+* Converted from the 2014 season by **Virtua Simulazioni** ([OverTake](https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/)), with the project owner's confirmation of modification and redistribution permission. The included team and driver liveries remain their authors' work and retain their respective trademarks.
+* **Physics and sound**: currently use an approximate Formula Renault profile based on the existing F1 2007 chassis solver and its sound bank. The source archive contains FMOD banks, but they are not yet converted into the game's audio format.
+
+### 125 cc Shifter Kart (`shifter-kart`, `public/cars/shifter-kart/`)
+
+* Converted from **Esotic**'s Shifter Kart 125 ([OverTake](https://www.overtake.gg/downloads/shifter-kart-125.41682/)), with the project owner's confirmation of modification and redistribution permission. The archive's skin textures are included as selectable liveries.
+* **Physics and sound**: the current handling profile is an approximation based on the existing kart solver. The car uses the existing KA100 sound bank until the supplied FMOD bank is converted.
+
+### CARLA TownBig Free Roam (`public/free-roam/town-big.json`)
+
+* The road network is sampled from CARLA TownBig OpenDRIVE data and converted to runtime road surfaces. CARLA is maintained by the Computer Vision Center at Universitat Autònoma de Barcelona. Its source code is MIT licensed ([CARLA repository](https://github.com/carla-simulator/carla)). The project owner supplied permission to use the CARLA town source for CursorRacing Free Roam. This build contains generated road geometry, not CARLA's original Unreal Engine environment meshes.
+
 ### BMW M6 GT3 (`public/cars/bmw-m6-gt3/`, `src/lib/sim/gt3/BmwM6Gt3*.ts`)
 
 * From `"BMW M6 GT3 2016"` by **vityaz** (support: [https://boosty.to/9nepe/donate](https://boosty.to/9nepe/donate)), an Assetto Corsa car made with **Bonny**, as the mod credits them, used in LibreCorsa with the author's permission. The model, textures, liveries and sounds stay their authors'; they are not covered by the code's licence.

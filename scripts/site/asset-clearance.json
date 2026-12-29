@@ -260,6 +260,1381 @@
       "modification": true,
       "redistribution": true,
       "evidence": "User supplied the GLB. Embedded glTF metadata credits Maubian (Fabianmml), identifies the Sketchfab source model, and states CC BY 4.0, which permits modification and redistribution with attribution."
+    },
+    "cars/f1-2007/model/f1-2007-bmw-sauber.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-ferrari.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-honda.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-mclaren.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-red-bull.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-renault.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-spyker.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-super-aguri.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-toro-rosso.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-toyota.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/model/f1-2007-williams.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/formula-renault-35/model/formula-renault-35.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/shifter-kart/model/shifter-kart.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/f1-2007/thumb.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/bmw-sauber-heidfeld.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/bmw-sauber-kubica.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/bmw-sauber-vettel.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-massa.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-massa_early.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-massa_marlboro.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-massa_marlboro_early.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-raikkonen.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-raikkonen_early.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-raikkonen_marlboro.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/ferrari-raikkonen_marlboro_early.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/honda-barrichello.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/honda-button.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/mclaren-alonso.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/mclaren-hamilton.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/red-bull-coulthard.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/red-bull-webber.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/renault-fisichella.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/renault-kovalainen.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/spyker-albers.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/spyker-sutil.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/super-aguri-davidson.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/super-aguri-sato.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/toro-rosso-liuzzi.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/toro-rosso-speed.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/toro-rosso-vettel.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/toyota-rschumacher.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/toyota-trulli.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/williams-rosberg.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/thumbs/williams-wurz.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-kubica/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-kubica/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-kubica/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-kubica/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/bmw-sauber-vettel/wcwing.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_early/wcextra5.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_early/wcextra6.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_early/wcextra7.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro_early/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro_early/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro_early/wcextra5.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro_early/wcextra6.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-massa_marlboro_early/wcextra7.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_early/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_early/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_early/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro_early/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro_early/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro_early/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro_early/wcextra5.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro_early/wcextra6.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/ferrari-raikkonen_marlboro_early/wcextra7.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/honda-button/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/honda-button/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/honda-button/honda_07extra4.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/honda-button/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/honda-button/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/honda-button/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/mclaren-hamilton/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/mclaren-hamilton/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/mclaren-hamilton/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/mclaren-hamilton/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/mclaren-hamilton/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/mclaren-hamilton/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/red-bull-webber/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/red-bull-webber/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/red-bull-webber/red_bull_14extra4.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/red-bull-webber/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/renault-kovalainen/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/renault-kovalainen/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/renault-kovalainen/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/renault-kovalainen/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/spyker-sutil/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/spyker-sutil/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/spyker-sutil/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/spyker-sutil/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/super-aguri-sato/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/super-aguri-sato/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/super-aguri-sato/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/super-aguri-sato/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-speed/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-speed/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-speed/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-speed/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-vettel/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-vettel/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-vettel/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toro-rosso-vettel/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toyota-trulli/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toyota-trulli/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toyota-trulli/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toyota-trulli/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toyota-trulli/wcextra0.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/toyota-trulli/wcextra1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/williams-wurz/driver_helmet.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/williams-wurz/driver_helmet2.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/williams-wurz/t_cam1.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/f1-2007/skins/williams-wurz/wccarbody.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.gtplanet.net/forum/threads/f1-2007-mod-by-cimmerian-iter.425458/"
+    },
+    "cars/formula-renault-35/thumb.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_01dams_redbull.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_02dams.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_04fortec.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_05draco.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_07arden_redbull.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_08arden.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_09techone.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_10techone.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_11strakka.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_15lotus.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_17isr.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_19avf.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_22zetacorse.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_25pons.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/2014_27comtec.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/thumbs/bonus_35virtua.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_02dams/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_04fortec/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_05draco/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_07arden_redbull/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_08arden/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_09techone/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_10techone/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_11strakka/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_15lotus/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_17isr/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_19avf/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_22zetacorse/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_25pons/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/2014_27comtec/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/formula-renault-35/skins/bonus_35virtua/body.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"
+    },
+    "cars/shifter-kart/thumb.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/11_fatnose.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/21_ikito.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/22_lotus.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/23.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/24_striped.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/27_taxiservice.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/33.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/39_esotic.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/40.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/41_white_v.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/42_grey_v.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/44.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/72.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/73.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/80_flyinglizard.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/budweiser.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/candy.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/cars.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/gulf.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/honda_marlboro.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/kart_mini.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/lotus_gen.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/lotus_old.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/lucky_strike.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/marsbluedune.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/medley.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/monster_energy.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/nascar.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/ppk.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/praga.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/redbull.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/redbull_racing_2017.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/repsol.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/rothmans.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/spiral_gfx.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/thumbs/vw_redbull.webp": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/21_ikito/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/21_ikito/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/22_lotus/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/22_lotus/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/23/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/23/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/24_striped/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/24_striped/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/27_taxiservice/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/27_taxiservice/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/33/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/33/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/39_esotic/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/39_esotic/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/40/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/40/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/41_white_v/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/41_white_v/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/42_grey_v/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/42_grey_v/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/44/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/44/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/72/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/72/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/73/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/73/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/80_flyinglizard/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/80_flyinglizard/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/budweiser/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/budweiser/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/candy/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/candy/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/cars/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/cars/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/gulf/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/gulf/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/honda_marlboro/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/honda_marlboro/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/kart_mini/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/kart_mini/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/lotus_gen/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/lotus_gen/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/lotus_old/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/lotus_old/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/lucky_strike/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/lucky_strike/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/marsbluedune/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/marsbluedune/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/medley/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/medley/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/monster_energy/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/monster_energy/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/nascar/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/nascar/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/ppk/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/ppk/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/praga/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/praga/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/redbull/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/redbull/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/redbull_racing_2017/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/redbull_racing_2017/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/repsol/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/repsol/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/rothmans/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/rothmans/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/spiral_gfx/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/spiral_gfx/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/vw_redbull/seat_back.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "cars/shifter-kart/skins/vw_redbull/vinyl_material.jpg": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed permission for modification and redistribution of model, textures, and included liveries. Source: https://www.overtake.gg/downloads/shifter-kart-125.41682/"
+    },
+    "free-roam/town-big.json": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Generated road geometry from CARLA TownBig OpenDRIVE data. CARLA project source: https://github.com/carla-simulator/carla; project owner supplied permission for Free Roam use."
     }
   },
   "blockedAssetPrefixes": {

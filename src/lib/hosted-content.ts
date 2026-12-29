@@ -26,7 +26,7 @@ export const HOSTED_ORIGIN = SITE_URL;
 const hostedListed = (id: string): boolean => HOSTED_LISTED && (HOSTED_ALLOW === null || HOSTED_ALLOW.has(id));
 
 /** Cars with models and sounds checked into this conversion build */
-export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["hyper-rb22", "amg-gt3", "bmw-m4-gt3", "lc-lmdh", "bugatti-bolide"]);
+export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["hyper-rb22", "amg-gt3", "bmw-m4-gt3", "lc-lmdh", "bugatti-bolide", "shifter-kart", "formula-renault-35", "f1-2007"]);
 
 /** Circuits shipped by either side of this integration */
 export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([

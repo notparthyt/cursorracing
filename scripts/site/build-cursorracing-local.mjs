@@ -63,9 +63,9 @@ execFileSync(process.execPath, ["node_modules/next/dist/bin/next", "build", "--w
 
 const index = JSON.parse(readFileSync("out/tracks/index.json", "utf8")).filter(t => circuits.includes(t.id));
 if (index.length !== circuits.length) throw new Error("Incomplete circuit index");
-const files = new Set(["index.html", "play.html", "play.txt", "404.html", "manifest.webmanifest", "favicon.ico",
+const files = new Set(["index.html", "play.html", "play.txt", "free-roam.html", "free-roam.txt", "404.html", "manifest.webmanifest", "favicon.ico",
   "privacy.html", "terms.html", "about.html", "download.html", "build.json"]);
-for (const dir of ["_next/static", "play"]) {
+for (const dir of ["_next/static", "play", "free-roam"]) {
   for (const entry of readdirSync(join("out", dir), { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const name = join(entry.parentPath, entry.name).replaceAll("\\", "/").slice(4);
@@ -74,7 +74,7 @@ for (const dir of ["_next/static", "play"]) {
 }
 for (const name of packagedTracked) {
   if (name.startsWith("tracks/") && !circuits.some(id => name.startsWith(`tracks/${id}/`))) continue;
-  if (/^(ai|audio|basis|cars|home|sky|surface|vendor|tracks)\//.test(name) ||
+  if (/^(ai|audio|basis|cars|free-roam|home|sky|surface|vendor|tracks)\//.test(name) ||
       /^branding\/(cursor-racing-|favicon-|icon-)/.test(name)) files.add(name);
 }
 for (const id of circuits) {

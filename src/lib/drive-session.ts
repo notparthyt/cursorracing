@@ -186,6 +186,7 @@ import { shapeStick } from "@/lib/input/stick-shape";
 import { combineStickAndGyro, gyroSteerValue } from "@/lib/input/gyro-steer";
 import { gyroSource } from "@/lib/input/gyro-source";
 import { advanceAsphaltRain, createRacingLineMask, setAsphaltStandingWater, setAsphaltWetness, setWetRoadProbe, standingWaterLevel, stateMapUniforms } from "@/lib/render/asphalt-sheen";
+import { createWinterSnow, type WinterSnowEffect } from "@/lib/render/winter-snow";
 import { PuddleWakes, WAKE_LIFE_S, wakeUniforms } from "@/lib/render/wet-wakes";
 import { MEDIUM_TRACK_STATE_QUALITY, TrackStateMap } from "@/lib/render/track-state-map";
 import { OffroadMap } from "@/lib/render/offroad-map";
@@ -1773,6 +1774,8 @@ export class DriveSession {
     prefetchSoundBank(soundFor(carIdNow).assetDir);
     /** The authored track once the GLB is loaded: the f12026-car drives on its Track_Collider_* meshes */
     let trackRoot: THREE.Object3D | null = null;
+    let winterSnow: WinterSnowEffect | null = null;
+    let winterSnowQuality: PlayerSettings["graphics"]["quality"] | null = null;
 
     /**
      * A car of the chosen model on the start grid, with the session's presets carried over from `prev`
@@ -2981,6 +2984,9 @@ export class DriveSession {
     void builtCircuit.trackRoot.then((root) => {
       if (disposed) return;
       trackRoot = root;
+      winterSnowQuality = currentGraphicsQuality();
+      winterSnow = createWinterSnow(track, winterSnowQuality);
+      if (winterSnow) scene.add(winterSnow.group);
       depthPrepass?.setRoot(root);
       // A circuit baked with occlusion (scripts/tracks/bake-ao.mjs) draws it; one without draws as before
       if (lightingOn("bakedao") && installVertexOcclusion([root], BAKED_AO.directShare)) console.info("[light] baked occlusion on the circuit");
@@ -3538,7 +3544,7 @@ export class DriveSession {
       visualFx.syncFxPool(cam, (target as unknown as THREE.RenderTarget | null)?.height ?? (renderer as { domElement?: HTMLCanvasElement }).domElement?.height ?? 0);
       // A pool's material made by that fill (a tyre's look first seen as a race starts) takes the grid's patch before it
       // draws: drawn without, it was one more program, linked in the race's first second. The next frame settles the rest
-      if (!prepared && carTreesChanged && probeUniforms) {
+      if (!prepared && carTreesChanged) {
         patchCarsForProbes("pool filled");
         carTreesChanged = true;
       }
@@ -9972,6 +9978,17 @@ export class DriveSession {
         } else {
           const t0 = loggedFirstFrame && !firstFrameLog ? 0 : performance.now();
           startupMonitor?.begin();
+          const visualQuality = currentGraphicsQuality();
+          if (winterSnowQuality !== visualQuality) {
+            if (winterSnow) {
+              scene.remove(winterSnow.group);
+              winterSnow.dispose();
+            }
+            winterSnowQuality = visualQuality;
+            winterSnow = createWinterSnow(track, visualQuality);
+            if (winterSnow) scene.add(winterSnow.group);
+          }
+          winterSnow?.update(camera);
           // The sun's cached static shadows: this view (not triple screens) and the player's car, which casts only into
           // the cascades its shadow reaches (a trackside camera can see it far off)
           staticShadowFrame.armedFor = screensNow ? null : camera;
@@ -10314,6 +10331,11 @@ export class DriveSession {
       pitGuide.dispose();
       floorSparks.dispose();
       ultraParticles?.dispose();
+      if (winterSnow) {
+        scene.remove(winterSnow.group);
+        winterSnow.dispose();
+        winterSnow = null;
+      }
       carRig.dispose();
       disposeTree(carRig.root);
       builtCircuit.dispose();

@@ -3497,6 +3497,7 @@ def port(car_dir, out_path, preset, skin, kn5_name, max_tex, small_tex, normal_t
         preset['variant_files'] = {v: sorted({f for n, (f, _) in skin_files.items() if seen.get(n) is None or v in seen[n]})
                                    for v in everyone}
     # The cameras read the body as the first livery wears it
+    body_parts = [p for p in parts if p[0] == 'body']
     body_parts = [p for p in body_parts if p[8] is None or 'base' in part_variants.get(p[8], ('base',))]
 
     # The palettes: PALETTE_CELL px per colour, PALETTE_COLS to a row, sampled without filtering
@@ -3530,7 +3531,8 @@ def port(car_dir, out_path, preset, skin, kn5_name, max_tex, small_tex, normal_t
     # engine bay)
     ini_eyes = ini_driver_eyes(data)
     eyes = ini_eyes + shift if ini_eyes is not None else pivot + [0, 0.27, -0.47]
-    solid = np.vstack([p[3] for p in body_parts if spec_of(p[2]).get('mode', 'OPAQUE') == 'OPAQUE'])
+    opaque = [p[3] for p in body_parts if spec_of(p[2]).get('mode', 'OPAQUE') == 'OPAQUE']
+    solid = np.vstack(opaque or [p[3] for p in body_parts])
     windscreen = [p[3] for p in body_parts if p[2] in preset['windscreen']]
     glass = np.vstack(windscreen) if windscreen else np.zeros((0, 3))
 

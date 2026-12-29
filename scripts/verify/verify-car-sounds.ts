@@ -59,6 +59,8 @@ interface ExpectedSound {
 }
 
 const EXPECTED_SOUNDS: Record<CarId, ExpectedSound> = {
+  "formula-renault-35": { sound: F12007_SOUND, maxIdleRpm: 4500 },
+  "shifter-kart": { sound: KA100_KART_SOUND, maxIdleRpm: 1600 },
   "bugatti-bolide": { sound: ZONDA_C12R_SOUND, maxIdleRpm: 1100 },
   lc26: { sound: F1_2026_SOUND, maxIdleRpm: 4200, ...(HOSTED_CONTENT ? { authorLevels: true as const } : {}) },
   "hyper-rb22": { sound: F1_2026_SOUND, maxIdleRpm: 4200 },

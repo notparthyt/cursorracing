@@ -17,12 +17,20 @@ import { PORSCHE_934_RSR_SOUND } from "@/lib/sim/classic/Porsche934RsrSim";
 import { VW_SCIROCCO_SOUND } from "@/lib/sim/road/VwSciroccoSim";
 import { CHAPARRAL_2D_67_SOUND, CHAPARRAL_2D_SOUND } from "@/lib/sim/classic/Chaparral2dSim";
 import { F12007_SOUND } from "@/lib/sim/f1-2007/F12007Sim";
+import { f12007Sound, type F12007Team } from "@/lib/sim/f1-2007/f12007-sounds";
 import { KA100_KART_SOUND } from "@/lib/sim/kart/Ka100Sim";
 import { BOLIDE_SKINS } from "./special-skins";
 import { NISSAN_R32_SKINS, NISSAN_R33_SKINS } from "./classic-skins";
 import { BMW_M1_PROCAR_SKINS, PORSCHE_934_RSR_SKINS, VW_SCIROCCO_SKINS } from "./pfalzdriver-skins";
 import { CHAPARRAL_2D_67_SKINS, CHAPARRAL_2D_SKINS } from "./chaparral-skins";
-import { F1_2007_SKINS, f12007BodyUrl } from "./f1-2007-skins";
+import { SEASON_SKINS } from "./season-skins";
+import { seasonProfile } from "../sim/road/season-profile";
+import { f12007BodyUrl } from "./f1-2007-skins";
+
+const F12007_IMPORTED_SKINS = SEASON_SKINS["f1-2007"].map((skin) => {
+  const team = skin.modelUrl?.match(/f1-2007-([a-z-]+)\.glb$/)?.[1] ?? "ferrari";
+  return { ...skin, sound: f12007Sound(team as F12007Team) };
+});
 import { AMG_GT3_SKINS, BMW_M4_GT3_SKINS, BMW_M6_GT3_SKINS } from "./gt3-skins";
 import { LC_LMDH_SKINS } from "./lmdh-skins";
 import { LIANA_SKINS } from "./liana-skins";
@@ -64,7 +72,9 @@ export type BuiltInCarId =
   | "porsche-934-rsr"
   | "f1-2007"
   | "ka100"
-  | "bugatti-bolide";
+  | "bugatti-bolide"
+  | "formula-renault-35"
+  | "shifter-kart";
 
 /** CursorRacing's car used for new players and unrestricted car selection. */
 export const DEFAULT_CAR_ID: BuiltInCarId = "hyper-rb22";
@@ -511,7 +521,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     year: 2007,
     // The champions' Ferrari F2007; the other teams' cars come with their drivers' liveries
     modelUrl: f12007BodyUrl("ferrari"),
-    skins: F1_2007_SKINS,
+    skins: F12007_IMPORTED_SKINS,
     sound: F12007_SOUND,
   },
   {
@@ -784,6 +794,36 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
     sound: PORSCHE_934_RSR_SOUND,
   },
   {
+    id: "formula-renault-35",
+    title: "Formula Renault 3.5 2014",
+    sub: "Medium-downforce package",
+    classId: "f1",
+    badge: "FR 3.5",
+    quality: "shared",
+    credit: {title: "Formula Renault 3.5 2014", author: "Virtua Simulazioni", url: "https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/", license: "Used with permission", licenseUrl: "https://www.overtake.gg/downloads/formula-renault-3-5-2014-season.6951/"},
+    physics: "f1-2007",
+    simProfile: seasonProfile("formula-renault-35"),
+    modelUrl: "/cars/formula-renault-35/model/formula-renault-35.glb",
+    skins: SEASON_SKINS["formula-renault-35"],
+    sound: F12007_SOUND,
+    year: 2014,
+  },
+  {
+    id: "shifter-kart",
+    year: 2024,
+    title: "125 cc Shifter Kart",
+    sub: "Six-speed racing kart",
+    classId: "road",
+    badge: "125 cc",
+    quality: "shared",
+    credit: {title: "125 cc Shifter Kart", author: "Esotic", url: "https://www.overtake.gg/downloads/shifter-kart-125.41682/", license: "Used with permission", licenseUrl: "https://www.overtake.gg/downloads/shifter-kart-125.41682/"},
+    physics: "ka100",
+    simProfile: seasonProfile("shifter-kart"),
+    modelUrl: "/cars/shifter-kart/model/shifter-kart.glb",
+    skins: SEASON_SKINS["shifter-kart"],
+    sound: KA100_KART_SOUND,
+  },
+  {
     id: "bugatti-bolide",
     classId: "special",
     title: "Bugatti Bolide",
@@ -842,7 +882,7 @@ const BUILT_IN_CARS: readonly CarDefinition[] = [
  * Open cars outside the open-wheel class, with no screen or cabin around the driver: the rain falls on them and
  * nothing is wiped (render/rain-fx.ts, render/windscreen-water.ts)
  */
-export const OPEN_CAR_IDS: ReadonlySet<string> = new Set(["ka100"]);
+export const OPEN_CAR_IDS: ReadonlySet<string> = new Set(["ka100", "shifter-kart", "formula-renault-35"]);
 
 /** The game's own car ids, whether or not this copy lists them: what a mod package's liveries and cars may name */
 export const BUILT_IN_CAR_IDS: ReadonlySet<string> = new Set(BUILT_IN_CARS.map((c) => c.id));

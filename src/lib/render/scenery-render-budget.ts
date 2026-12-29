@@ -11,6 +11,7 @@ const MAX_CANDIDATES = 24;
 const MAX_LODS = 12;
 const FAR_M = 320;
 const NEAR_M = 270;
+const INDEX_PAGE_SIZE = 4095; // Keep page boundaries aligned to whole triangles.
 
 const cameraPosition = new THREE.Vector3();
 const point = new THREE.Vector3();
@@ -106,22 +107,26 @@ async function batchSmallScenery(root: THREE.Object3D, current: () => boolean): 
   }
 }
 
-function shareGeometry(src: THREE.BufferGeometry, indices: number[], box: THREE.Box3): THREE.BufferGeometry {
+function shareGeometry(src: THREE.BufferGeometry, indices: number[] | Uint16Array | Uint32Array, box: THREE.Box3): THREE.BufferGeometry {
   const out = new THREE.BufferGeometry();
   for (const [name, attr] of Object.entries(src.attributes)) out.setAttribute(name, attr);
-  out.setIndex(indices);
+  out.setIndex(Array.isArray(indices) ? indices : new THREE.BufferAttribute(indices, 1));
   out.boundingBox = box;
   out.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
   return out;
 }
 
 /** Partition long merged scenery by triangle centre. Vertex buffers remain shared, with tight per-cell bounds. */
-async function splitCells(mesh: THREE.Mesh): Promise<{ indices: number[]; box: THREE.Box3 }[] | null> {
+export async function splitCells(mesh: THREE.Mesh): Promise<{ indices: Uint16Array | Uint32Array; box: THREE.Box3 }[] | null> {
   const g = mesh.geometry, index = g.index!, pos = g.getAttribute("position");
-  const cells = new Map<string, { indices: number[]; box: THREE.Box3 }>();
+  const IndexArray = index.array instanceof Uint16Array ? Uint16Array : Uint32Array;
+  const triangleCount = Math.floor(index.count / 3);
+  const cells = new Map<string, { indexCount: number; box: THREE.Box3; chunks: (Uint16Array | Uint32Array)[]; indices?: Uint16Array | Uint32Array }>();
+  const cellList: { indexCount: number; box: THREE.Box3; chunks: (Uint16Array | Uint32Array)[]; indices?: Uint16Array | Uint32Array }[] = [];
   const e = mesh.matrixWorld.elements;
   let slice = performance.now();
-  for (let i = 0; i + 2 < index.count; i += 3) {
+  for (let triangle = 0; triangle < triangleCount; triangle++) {
+    const i = triangle * 3;
     const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
     const x = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
     const y = (pos.getY(a) + pos.getY(b) + pos.getY(c)) / 3;
@@ -130,19 +135,39 @@ async function splitCells(mesh: THREE.Mesh): Promise<{ indices: number[]; box: T
     let cell = cells.get(key);
     if (!cell) {
       if (cells.size >= 48) return null;
-      cells.set(key, cell = { indices: [], box: new THREE.Box3() });
+      cell = { indexCount: 0, box: new THREE.Box3(), chunks: [] };
+      cells.set(key, cell);
+      cellList.push(cell);
     }
-    cell.indices.push(a, b, c);
+    if (cell.indexCount % INDEX_PAGE_SIZE === 0) cell.chunks.push(new IndexArray(INDEX_PAGE_SIZE));
+    const chunk = cell.chunks[cell.chunks.length - 1];
+    const chunkOffset = cell.indexCount % INDEX_PAGE_SIZE;
+    chunk[chunkOffset] = a;
+    chunk[chunkOffset + 1] = b;
+    chunk[chunkOffset + 2] = c;
+    cell.indexCount += 3;
     cell.box.expandByPoint(point.set(pos.getX(a), pos.getY(a), pos.getZ(a)));
     cell.box.expandByPoint(point.set(pos.getX(b), pos.getY(b), pos.getZ(b)));
     cell.box.expandByPoint(point.set(pos.getX(c), pos.getY(c), pos.getZ(c)));
-    if (i % 12288 === 0 && performance.now() - slice > 5) {
+    if (triangle % 4096 === 0 && performance.now() - slice > 5) {
       await yieldTask();
       slice = performance.now();
     }
   }
-  if (cells.size < 2 || index.count / (3 * cells.size) < 512) return null;
-  return [...cells.values()];
+  if (cells.size < 2 || triangleCount / cells.size < 512) return null;
+  const packed = new IndexArray(triangleCount * 3);
+  let offset = 0;
+  for (const cell of cellList) {
+    cell.indices = packed.subarray(offset, offset + cell.indexCount);
+    let chunkOffset = offset;
+    for (const chunk of cell.chunks) {
+      const count = Math.min(chunk.length, offset + cell.indexCount - chunkOffset);
+      cell.indices.set(chunk.subarray(0, count), chunkOffset - offset);
+      chunkOffset += count;
+    }
+    offset += cell.indexCount;
+  }
+  return cellList.map(({ indices, box }) => ({ indices: indices!, box }));
 }
 
 function copyTransform(from: THREE.Object3D, to: THREE.Object3D): void {

@@ -1095,6 +1095,7 @@ export const HomeHub: React.FC<{ data: HomeData }> = ({ data: built }) => {
           <div data-nav-skip="" className="flex shrink-0 items-center gap-x-5 text-[13px] font-semibold max-md:hidden">
             {(
               [
+                ["Free Roam", withBasePath("/free-roam"), false, ""],
                 ["GitHub", data.repoUrl, true, ""],
                 [tx("about.links.docs"), DOCS_URL, true, ""],
                 // On screen only where they fit: narrower, they fold the key prompts beside them onto two rows (in French,

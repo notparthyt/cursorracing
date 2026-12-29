@@ -28,7 +28,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
         run: node scripts/site/build-cursorracing-local.mjs
       - name: Archive compiled application files
-        run: tar -czf desktop-code.tar.gz -C artifacts/native-game _next index.html play.html play.txt play 404.html manifest.webmanifest favicon.ico privacy.html terms.html about.html download.html build.json network.json tracks/index.json
+        run: tar -czf desktop-code.tar.gz -C artifacts/native-game _next index.html play.html play.txt play free-roam free-roam.html free-roam.txt 404.html manifest.webmanifest favicon.ico privacy.html terms.html about.html download.html build.json network.json tracks/index.json
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-code
