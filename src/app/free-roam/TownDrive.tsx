@@ -8,14 +8,16 @@ import { CARS } from "@/lib/cars/car-registry";
 import { withBasePath } from "@/lib/base-path";
 import { loadPlayerSettings } from "@/lib/settings/player-settings";
 import { addTownRoadSnow, createSnowfall } from "@/lib/render/winter-snow";
+import { TrafficSim, STEP_S } from "@/lib/traffic/sim";
+import type { TrafficCar } from "@/lib/traffic/car";
+import { configureTownTraffic, createTownTrafficSim } from "@/lib/free-roam/town-traffic";
+import { buildTownStreetEvents } from "@/lib/free-roam/street-events";
+import { StreetEventRules, type StreetEvent } from "@/lib/free-roam/street-event-rules";
 import {
   buildTownRoadRoutes,
   damageFromImpact,
   enginePowerFactor,
-  sampleTownRoad,
-  trafficCountForLevel,
   TRAFFIC_LEVELS,
-  type TownRoadRoute,
   type TrafficLevel,
   townEventDistanceReward,
   townEventDuration,
@@ -26,14 +28,10 @@ const driveable = CARS.filter((car) => car.modelUrl);
 const driveKeys = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"]);
 const PAINTS = [0xe04636, 0x235c9a, 0xd6a52d, 0x3b795d, 0x9b4b70, 0xd6dce2, 0x59636b, 0xeee9dc];
 const BEST_SPRINT_KEY = "cursorracing.free-roam.town-big.best-sprint-m";
+const BEST_STREET_SPRINT_KEY = "cursorracing.free-roam.town-big.best-street-sprint-s";
 
-interface TrafficAgent {
-  route: TownRoadRoute;
-  distance: number;
-  direction: 1 | -1;
-  speed: number;
+interface TrafficVisual {
   group: THREE.Group;
-  lastImpactAt: number;
 }
 
 interface SprintRun {
@@ -64,6 +62,7 @@ export default function TownDrive() {
   const [damageEnabled, setDamageEnabled] = useState(true);
   const [sprintActive, setSprintActive] = useState(false);
   const [bestSprint, setBestSprint] = useState(0);
+  const [streetMessage, setStreetMessage] = useState("");
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const trafficRef = useRef<TrafficLevel>(traffic);
   const damageEnabledRef = useRef(damageEnabled);
@@ -231,15 +230,33 @@ export default function TownDrive() {
       let hudAt = 0;
       let collisionAt = 0;
       const routes = buildTownRoadRoutes(roads, 70);
-      const orderedRoutes = [...routes].sort((a, b) => {
-        const near = (route: TownRoadRoute) => {
-          const first = route.points[0];
-          const last = route.points[route.points.length - 1];
-          return Math.min(Math.hypot(first.x - origin[0], first.z - origin[2]), Math.hypot(last.x - origin[0], last.z - origin[2]));
-        };
-        return near(a) - near(b);
+      if (!routes.length) throw Error("TownBig did not contain enough road geometry for traffic lanes.");
+      let placement = 0;
+      const streetEvents = buildTownStreetEvents(routes);
+      const streetRules = new StreetEventRules(streetEvents, (event: StreetEvent) => {
+        if (event.kind === "started") {
+          setStreetMessage(`${event.run.sprint.name} started · follow the road to the finish`);
+        } else if (event.kind === "split") {
+          setStreetMessage(`Sprint split ${event.index + 1} · ${event.timeS.toFixed(2)} s`);
+        } else if (event.kind === "finished") {
+          setStreetMessage(`${event.run.sprint.name} finished · ${event.timeS.toFixed(2)} s`);
+          try {
+            const previous = Number(localStorage.getItem(BEST_STREET_SPRINT_KEY));
+            if (!Number.isFinite(previous) || event.timeS < previous) localStorage.setItem(BEST_STREET_SPRINT_KEY, String(event.timeS));
+          } catch {
+            // Street timing remains usable for this session when storage is blocked.
+          }
+        } else if (event.kind === "trap") {
+          setStreetMessage(`${event.trap.name} speed trap · ${Math.round(event.speedKmh)} km/h`);
+        } else {
+          setStreetMessage(`Sprint ended · ${event.why}`);
+        }
       });
-      const trafficAgents: TrafficAgent[] = [];
+      const trafficSim = createTownTrafficSim(routes);
+      let trafficLevel = trafficRef.current;
+      let trafficAccumulator = 0;
+      const nearbyTraffic: TrafficCar[] = [];
+      const trafficImpactAt = new WeakMap<TrafficCar, number>();
       const trafficPaints = PAINTS.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.48, metalness: 0.12 }));
       const trafficGlass = new THREE.MeshStandardMaterial({ color: 0x18222a, roughness: 0.2, metalness: 0.15 });
       const trafficRubber = new THREE.MeshStandardMaterial({ color: 0x121416, roughness: 0.9 });
@@ -249,10 +266,10 @@ export default function TownDrive() {
       const cabinGeometry = new THREE.BoxGeometry(1.5, 0.62, 2.1);
       const wheelGeometry = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 12);
       const lampGeometry = new THREE.BoxGeometry(0.34, 0.15, 0.08);
-      const trafficCount = Math.min(16, orderedRoutes.length);
-      for (let i = 0; i < trafficCount; i++) {
-        const route = orderedRoutes[(i * 7) % orderedRoutes.length];
+      const trafficVisuals: TrafficVisual[] = [];
+      for (let i = 0; i < 48; i++) {
         const group = new THREE.Group();
+        group.visible = false;
         const body = new THREE.Mesh(bodyGeometry, trafficPaints[i % trafficPaints.length]);
         body.position.y = 0.76;
         group.add(body);
@@ -274,11 +291,11 @@ export default function TownDrive() {
           group.add(tailLamp);
         }
         scene.add(group);
-        const distance = ((i + 1) / (trafficCount + 1)) * route.length;
-        trafficAgents.push({ route, distance, direction: i % 2 === 0 ? 1 : -1, speed: 8 + (i % 5) * 1.8, group, lastImpactAt: -Infinity });
+        trafficVisuals.push({ group });
       }
 
       const reset = () => {
+        placement++;
         model.position.set((origin[0] + origin[3]) * 0.5, origin[1], (origin[2] + origin[5]) * 0.5);
         yaw = Math.atan2(next[0] + next[3] - origin[0] - origin[3], next[2] + next[5] - origin[2] - origin[5]);
         speed = 0;
@@ -303,25 +320,6 @@ export default function TownDrive() {
           reset();
           report("Car reset · damage repaired");
         }
-        const activeTraffic = trafficCountForLevel(trafficRef.current, routes.length);
-        for (let i = 0; i < trafficAgents.length; i++) {
-          const agent = trafficAgents[i];
-          agent.group.visible = i < activeTraffic;
-          if (!agent.group.visible) continue;
-          const step = agent.speed * dt;
-          agent.distance += step * agent.direction;
-          if (agent.distance > agent.route.length) {
-            agent.distance = agent.route.length;
-            agent.direction = -1;
-          } else if (agent.distance < 0) {
-            agent.distance = 0;
-            agent.direction = 1;
-          }
-          const point = sampleTownRoad(agent.route, agent.distance, agent.direction);
-          agent.group.position.set(point.x, point.y, point.z);
-          agent.group.rotation.y = point.yaw;
-        }
-
         const forward = held.has("KeyW") || held.has("ArrowUp");
         const back = held.has("KeyS") || held.has("ArrowDown");
         const throttle = forward ? 1 : back ? -1 : 0;
@@ -351,16 +349,56 @@ export default function TownDrive() {
           x = previousX;
           z = previousZ;
         } else {
-          for (const agent of trafficAgents) {
-            if (!agent.group.visible || Math.hypot(x - agent.group.position.x, z - agent.group.position.z) > 2.7) continue;
+          const trafficPlayer = trafficSim.player;
+          trafficPlayer.on = true;
+          trafficPlayer.x = x;
+          trafficPlayer.z = z;
+          trafficPlayer.dirX = Math.sin(yaw);
+          trafficPlayer.dirZ = Math.cos(yaw);
+          trafficPlayer.vx = trafficPlayer.dirX * speed;
+          trafficPlayer.vz = trafficPlayer.dirZ * speed;
+          trafficPlayer.turnRate = steer * speed / (3 + Math.abs(speed) * 0.65);
+          trafficPlayer.halfLengthM = 2.3;
+          trafficPlayer.halfWidthM = 1.05;
+          trafficPlayer.flashes = false;
+          trafficSim.eye.x = x;
+          trafficSim.eye.z = z;
+          if (trafficRef.current !== trafficLevel) {
+            trafficLevel = trafficRef.current;
+            if (trafficLevel === "off") trafficSim.clear();
+            configureTownTraffic(trafficSim, trafficLevel, 12);
+          }
+          trafficAccumulator = Math.min(trafficAccumulator + dt, STEP_S * 4);
+          while (trafficAccumulator >= STEP_S) {
+            trafficSim.step(trafficSim.timeS + STEP_S);
+            trafficAccumulator -= STEP_S;
+          }
+          const nearbyCount = trafficSim.near(x, z, 115, nearbyTraffic);
+          nearbyTraffic.length = nearbyCount;
+          nearbyTraffic.sort((a, b) => (a.x - x) ** 2 + (a.z - z) ** 2 - ((b.x - x) ** 2 + (b.z - z) ** 2));
+          for (let i = 0; i < trafficVisuals.length; i++) {
+            const visual = trafficVisuals[i];
+            const other = i < nearbyCount ? nearbyTraffic[i] : null;
+            visual.group.visible = other !== null;
+            if (!other) continue;
+            visual.group.position.set(other.x, other.y, other.z);
+            visual.group.rotation.y = Math.atan2(other.dirX, other.dirZ);
+            visual.group.scale.set(other.halfWidthM / 0.925, other.heightM / 1.48, other.lengthM / 4.3);
+          }
+          for (let i = 0; i < nearbyCount; i++) {
+            const other = nearbyTraffic[i];
+            const halfLength = other.lengthM * 0.5;
+            const reach = Math.hypot(halfLength + 1.15, other.halfWidthM + 0.7);
+            if (Math.hypot(x - other.x, z - other.z) > reach) continue;
             collided = true;
             if (sprintRef.current?.mode === "clean-run") sprintRef.current.clean = false;
             x = previousX;
             z = previousZ;
-            if (now - agent.lastImpactAt > 900) {
-              const hit = damageFromImpact(speed - agent.speed * agent.direction, damageEnabledRef.current);
+            if (now - (trafficImpactAt.get(other) ?? -Infinity) > 900) {
+              const relativeSpeed = speed - other.v * (other.dirX * Math.sin(yaw) + other.dirZ * Math.cos(yaw));
+              const hit = damageFromImpact(relativeSpeed, damageEnabledRef.current);
               damage = Math.min(100, damage + hit);
-              agent.lastImpactAt = now;
+              trafficImpactAt.set(other, now);
               collisionAt = now;
               speed *= -0.12;
               report(hit ? `Traffic impact · ${hit}% damage` : "Traffic contact · slow down and give room");
@@ -370,6 +408,7 @@ export default function TownDrive() {
           model.position.set(x, ground.point.y + 0.015, z);
         }
         model.rotation.y = yaw;
+        streetRules.update({ timeS: now / 1000, x: model.position.x, z: model.position.z, speedMs: Math.abs(speed), carId: choice, placement, autopilot: false });
         const run = sprintRef.current;
         if (run) {
           run.remaining = Math.max(0, run.remaining - dt);
@@ -443,7 +482,7 @@ export default function TownDrive() {
         <a href={withBasePath("/")} className="rounded px-2 py-1 text-sm font-semibold text-slate-300 hover:text-white">← Garage</a>
         <div className="min-w-0 flex-1">
           <h1 className="m-0 text-lg font-black tracking-[0.12em]">FREE ROAM <span className="font-medium tracking-normal text-slate-400">· TownBig</span></h1>
-          <p className="m-0 text-xs text-slate-400">Street traffic, timed sprints, and repairable impact damage</p>
+          <p className="m-0 text-xs text-slate-400">Lane-following traffic, speed traps, route sprints, and impact damage</p>
         </div>
         <label className="flex items-center gap-2 text-xs font-semibold text-slate-300">
           Car
@@ -471,6 +510,11 @@ export default function TownDrive() {
             {sprintRef.current?.mode === "clean-run" ? "CLEAN RUN" : "SPRINT"} · {snapshot.sprintRemaining.toFixed(1)} s · {snapshot.sprintMeters} m · peak {snapshot.sprintTopSpeed} km/h
           </span>
         ) : null}
+        {streetMessage ? (
+          <span className="max-w-[min(460px,70vw)] rounded-md border border-cyan-300/25 bg-black/75 px-3 py-2 text-xs font-semibold text-cyan-100 backdrop-blur">
+            {streetMessage}
+          </span>
+        ) : null}
       </div>
 
       {status ? <div role="status" aria-live="polite" className="pointer-events-none absolute bottom-5 right-4 z-10 max-w-[min(440px,60vw)] rounded-md border border-white/10 bg-black/70 px-3 py-2 text-xs text-slate-100 backdrop-blur sm:bottom-7 sm:right-6">{status}</div> : null}
@@ -491,7 +535,7 @@ export default function TownDrive() {
                 <div><h3 className="m-0 text-sm font-bold">Street traffic</h3><p className="m-0 text-xs text-slate-400">Live cars follow TownBig road lanes</p></div>
                 <strong className="text-xs uppercase text-cyan-300">{traffic}</strong>
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5">
                 {TRAFFIC_LEVELS.map((level) => (
                   <button key={level} type="button" aria-pressed={traffic === level} onClick={() => setTraffic(level)} className={`rounded-md px-2 py-2 text-[11px] font-bold uppercase transition-colors ${traffic === level ? "bg-cyan-500 text-slate-950" : "bg-white/8 text-slate-300 hover:bg-white/15"}`}>
                     {level}

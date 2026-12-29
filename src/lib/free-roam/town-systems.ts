@@ -1,4 +1,6 @@
-export type TrafficLevel = "off" | "light" | "normal" | "heavy";
+import { TRAFFIC_LEVELS } from "@/lib/traffic/level";
+export { TRAFFIC_LEVELS };
+export type TrafficLevel = import("@/lib/traffic/level").TrafficLevel;
 export type TownEventMode = "sprint" | "clean-run";
 
 export interface TownPoint {
@@ -16,14 +18,6 @@ export interface TownRoadRoute {
 
 export interface TownRoadSample extends TownPoint {
   yaw: number;
-}
-
-export const TRAFFIC_LEVELS: readonly TrafficLevel[] = ["off", "light", "normal", "heavy"];
-
-export function trafficCountForLevel(level: TrafficLevel, roadCount: number): number {
-  if (roadCount <= 0 || level === "off") return 0;
-  const target = level === "light" ? 4 : level === "normal" ? 9 : 16;
-  return Math.min(target, Math.max(1, Math.floor(roadCount * 0.12)));
 }
 
 /** Build reusable centreline paths from TownBig's paired road-edge samples. */
