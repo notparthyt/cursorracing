@@ -1,9 +1,9 @@
 // Node streams the payload after linking. rustc only sees the small asset table.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync, renameSync } from 'node:fs';
+import { copyFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
 const desktop = process.argv.includes('--desktop');
@@ -86,4 +86,10 @@ for (const name of names) {
 const total = statSync(pending).size;
 if (total !== statSync(shell).size + size) throw Error('Truncated package');
 renameSync(pending,dest);
+if (desktop) {
+  const loader = join(dirname(shell), 'WebView2Loader.dll');
+  if (!existsSync(loader)) throw Error('Missing WebView2Loader.dll beside the desktop shell');
+  mkdirSync(dirname(dest), {recursive:true});
+  copyFileSync(loader, join(dirname(dest), 'WebView2Loader.dll'));
+}
 console.log({assets:names.length, shellBytes:total-size, payloadBytes:size, total, dest});
