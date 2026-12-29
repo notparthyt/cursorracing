@@ -34,7 +34,10 @@ const defaultTrack = "nurburgring_gp_2016";
 if (!circuits.includes(defaultTrack)) throw new Error("Missing default track");
 const api = process.env.CURSORRACING_ROOM_API?.replace(/\/+$/, "") || "";
 if (api && !/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*$/i.test(api)) throw new Error("Expected HTTPS room API");
-const stage = "artifacts/native-game";
+const stage = process.env.CURSORRACING_NATIVE_STAGE || "artifacts/native-game";
+if (!/^artifacts\/native-game(?:-[A-Za-z0-9_-]+)?$/.test(stage)) {
+  throw new Error("CURSORRACING_NATIVE_STAGE must stay under artifacts/native-game");
+}
 // Resolve identical skin maps before decoding. A changed atlas automatically
 // gets its own URL on the next export, even when its filename stays the same.
 const skinSources = new Map();
