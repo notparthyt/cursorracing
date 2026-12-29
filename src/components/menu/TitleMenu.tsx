@@ -991,7 +991,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       label: "Free Roam",
       detail: "Drive around TownBig",
       icon: "car" as const,
-      href: withBasePath("/free-roam"),
+      run: () => window.location.assign(withBasePath("/free-roam")),
     },
     ...(props.challengePanel && props.challengePanel.trials.length > 0
       ? (() => {

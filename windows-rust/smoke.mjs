@@ -28,6 +28,11 @@ try {
   assert.equal(await page.text() === play, true, "packaged page differs from staged page");
   assert.equal(page.headers.get("cross-origin-opener-policy"), "same-origin");
   assert.equal(page.headers.get("cross-origin-embedder-policy"), "require-corp");
+  const freeRoam = await get("/free-roam");
+  assert.equal(freeRoam.status, 200, "Free Roam route is not available in the packaged app");
+  const freeRoamHtml = await freeRoam.text();
+  assert.match(freeRoamHtml, /FREE ROAM/, "Free Roam page did not render");
+  assert.match(freeRoamHtml, /app\/free-roam\/page-/, "Free Roam client bundle is missing");
   assert.equal((await get("/play", { headers: { "If-None-Match": page.headers.get("etag") } })).status, 304);
   assert.equal((await get("/play", { method: "POST" })).status, 405);
   assert.equal((await get("/play", { headers: { Origin: "https://other.invalid" } })).status, 403);
