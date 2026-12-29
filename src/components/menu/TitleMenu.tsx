@@ -18,7 +18,6 @@ import { COMPOUNDS } from "@/components/ui/badges/compounds";
 import { formatLapTime } from "@/components/hud/hud-format";
 import { EngineersGarage } from "./EngineersGarage";
 import { MultiplayerPanel } from "@/components/hud/MultiplayerPanel";
-import { WatchRacesPanel } from "./WatchRacesPanel";
 import { ChallengePanel, type ChallengePanelProps } from "@/components/menu/ChallengePanel";
 import { isPermanentChallenge, timeLeftLabel } from "@/lib/net/weekly-challenge";
 import { LeaderboardPanel } from "@/components/hud/LeaderboardPanel";
@@ -98,7 +97,7 @@ const BACKDROP_FOR: Partial<Record<TitlePanel, BackdropPreset>> = {
   leaderboard: "leaderboard",
 };
 
-type TitlePanel = "race" | "circuit" | "car" | "conditions" | "garage" | "multiplayer" | "watchRaces" | "challenge" | "leaderboard" | "display" | "credits" | "mods" | "request" | "whatsNew";
+type TitlePanel = "race" | "circuit" | "car" | "conditions" | "garage" | "multiplayer" | "challenge" | "leaderboard" | "display" | "credits" | "mods" | "request" | "whatsNew";
 /** Where a panel opened from another place goes back to */
 type ReturnTo = "race" | "multiplayer" | "showroom" | "garage";
 
@@ -114,7 +113,6 @@ const PANEL_COLUMNS: Partial<Record<TitlePanel, string>> = {
   circuit: "lg:grid-cols-[240px_minmax(0,1480px)]",
   car: "lg:grid-cols-[240px_minmax(0,1480px)]",
   challenge: "lg:grid-cols-[240px_minmax(0,1360px)]",
-  watchRaces: "lg:grid-cols-[240px_minmax(0,1320px)]",
   leaderboard: "lg:grid-cols-[240px_minmax(0,1200px)]",
   request: "lg:grid-cols-[240px_minmax(0,1080px)]",
   whatsNew: "lg:grid-cols-[240px_minmax(0,960px)]",
@@ -989,12 +987,11 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
       badge: props.races?.entry.state === "joined" ? t("multiplayerEntered") : lobbyPlayers > 1 ? t("multiplayerInLobby", { count: lobbyPlayers }) : undefined,
     },
     {
-      id: "watch-races",
-      label: t("watchRaces"),
-      detail: t("watchRacesDetail"),
-      icon: "play" as const,
-      panel: "watchRaces",
-      run: () => openPanel("watchRaces"),
+      id: "free-roam",
+      label: "Free Roam",
+      detail: "Drive around TownBig",
+      icon: "car" as const,
+      href: withBasePath("/free-roam"),
     },
     ...(props.challengePanel && props.challengePanel.trials.length > 0
       ? (() => {
@@ -1382,7 +1379,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             {/* Below lg the rail would stack 13 rows above the panel: the panel takes the screen, Close goes back */}
             <nav className="flex flex-col gap-0.5 max-lg:hidden" data-nav-zone="rail" aria-label={t("mainMenu")}>
               <HeroAction id={drive.id} label={drive.label} onClick={drive.run!} size="slim" />
-              {byId(["hyper-mode", "race", "career", "multiplayer", "watch-races", "challenge"]).map((item) => row(item, "md", true))}
+              {byId(["hyper-mode", "race", "career", "multiplayer", "free-roam", "challenge"]).map((item) => row(item, "md", true))}
               <div aria-hidden className="h-3" />
               {byId(["circuit", "garage", "conditions", "leaderboard", "settings", "showroom"]).map((item) => row(item, "md", true))}
               <div aria-hidden className="h-3" />
@@ -1471,7 +1468,6 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
                       onPickCircuit={onSelectTrack ? () => openPanel("circuit", { returnTo: "multiplayer" }) : undefined}
                     />
                   ) : null}
-                  {panel === "watchRaces" ? <WatchRacesPanel /> : null}
                   {panel === "challenge" && props.challengePanel ? (
                     <ChallengePanel
                       {...props.challengePanel}
@@ -1518,7 +1514,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
             >
               <div className="flex flex-col gap-1 phone:gap-0.5">
                 <HeroAction id={drive.id} label={drive.label} detail={drive.detail} onClick={drive.run!} />
-                {byId(["hyper-mode", "race", "career", "multiplayer", "watch-races", "challenge"]).map((item) => row(item, "lg"))}
+                {byId(["hyper-mode", "race", "career", "multiplayer", "free-roam", "challenge"]).map((item) => row(item, "lg"))}
               </div>
               <div className="flex flex-col gap-3 pt-4 compact:pt-2 short:pt-0">
                 <div className="grid grid-cols-1 gap-1 min-[360px]:grid-cols-2">
