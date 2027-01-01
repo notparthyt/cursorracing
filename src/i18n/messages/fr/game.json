@@ -360,7 +360,17 @@
     "mpsPreset1": "Préréglage MPS 1 (Qualif)",
     "mpsPreset2": "Préréglage MPS 2 (Course)",
     "mpsPreset3": "Préréglage MPS 3 (Tour de sortie)",
-    "mpsPreset4": "Préréglage MPS 4 (Pluie / Économie)"
+    "mpsPreset4": "Préréglage MPS 4 (Pluie / Économie)",
+    "handbrake": "Handbrake (hold)",
+    "mfdUp": "MFD up (previous row)",
+    "mfdDown": "MFD down (next row)",
+    "mfdPrev": "MFD left (value −)",
+    "mfdNext": "MFD right (value +)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "padActions": {
     "shiftUp": "Rapport supérieur",
@@ -393,7 +403,13 @@
     "mpsPreset1": "Préréglage MPS 1 (Qualif)",
     "mpsPreset2": "Préréglage MPS 2 (Course)",
     "mpsPreset3": "Préréglage MPS 3 (Tour de sortie)",
-    "mpsPreset4": "Préréglage MPS 4 (Pluie / Économie)"
+    "mpsPreset4": "Préréglage MPS 4 (Pluie / Économie)",
+    "handbrake": "Handbrake (hold)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "pedals": {
     "throttle": "Accélérateur",
@@ -406,7 +422,9 @@
     "holdButton": "Maintenez {button}",
     "pushStick": "Poussez le stick {side, select, left {gauche} other {droit}} {way, select, up {vers le haut} down {vers le bas} left {vers la gauche} other {vers la droite}}",
     "clutchPedal": "pédale d’embrayage",
-    "button": "Bouton {number}"
+    "button": "Bouton {number}",
+    "stickAny": "{side, select, left {left} other {right}} stick, any direction",
+    "pushStickAny": "Push the {side, select, left {left} other {right}} stick any way"
   },
   "padLayouts": {
     "gt": "Style GT",

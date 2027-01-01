@@ -180,6 +180,8 @@ import { StormLightning } from "@/lib/render/storm-lightning";
 import { DETAIL_LAYER, DRIVER_HEAD_LAYER, OVERLAY_LAYER, VR_HUD_LAYER } from "@/lib/render/layers";
 import { updateCityScenery } from "@/lib/render/city-scenery";
 import { trafficLevel } from "@/lib/settings/traffic-level";
+import type { TrafficCar } from "@/lib/traffic/car";
+import { feedStreetMap } from "@/lib/street-map";
 import { KEY_BRAKE_FALL_S, KEY_THROTTLE_FALL_S, KeyboardPedalAssist, rampKeyPedal } from "@/lib/input/keyboard-pedals";
 import { MousePedals, mouseOffsetOf } from "@/lib/input/mouse-pedals";
 import { MouseButtons, mouseButtonUse } from "@/lib/input/mouse-buttons";
@@ -2703,7 +2705,16 @@ export class DriveSession {
       // WebGL Medium / High: the nearest lamps as real lights on the cars (the count is fixed for the session)
       const startQuality = renderQuality(currentGraphicsQuality());
       // (the owner's option `?lever-flood2=on`: High's two nearest lamps, shader-levers.ts)
-      const floodCount = startQuality === "high" ? (leverOptIn("flood2") ? 2 : FLOOD.webglLightsHigh) : startQuality === "medium" ? FLOOD.webglLightsMedium : 0;
+      const floodCount =
+        startQuality === "high"
+          ? leverOptIn("flood2")
+            ? 2
+            : FLOOD.webglLightsHigh
+          : startQuality === "medium"
+            ? FLOOD.webglLightsMedium
+            : startQuality === "low"
+              ? FLOOD.webglLightsLow
+              : 0;
       const flood = !webgpuKit && nightLights === null && floodCount > 0 && !touchGraphics && lightingOn("flood");
       venueNight = createVenueNightLighting(root, track, track.nightLighting ?? {}, {
         mode,
@@ -5832,6 +5843,9 @@ export class DriveSession {
     let roomTraffic: import("@/lib/traffic/room-traffic").RoomTraffic | null = null;
     const trafficNose = new THREE.Vector3();
     const trafficLight = { lights: false, night: 0 };
+    const cityTrafficNear: TrafficCar[] = [];
+    const cityTrafficContactPeersNow: InterpolatedPeerState[] = [];
+    const cityTrafficContactPeers = new Map<number, InterpolatedPeerState>();
     const trafficFiles = getActiveTrackSource().raw.traffic;
     if (trafficFiles && !new URLSearchParams(window.location.search).has("bare")) {
       void import("@/lib/render/city-traffic")
@@ -8379,6 +8393,18 @@ export class DriveSession {
           inMenu,
         });
       }
+      // This feeds the existing HUD map when Free Roam is active. The HUD uses the city's full street graph there,
+      // while every circuit continues using its current lap outline.
+      feedStreetMap(
+        { x: livePos.x, z: livePos.z },
+        physics.worldQuaternion,
+        physics.telemetry.speedKmh,
+        samePeers,
+        null,
+        null,
+        cityTraffic?.play.sim.cars,
+        cityTraffic?.play.sim.used ?? 0,
+      );
       const activeCollisionMode = mpRace
         ? mpRace.start.collisions
         : (multiplayerSync.lobby?.settings.collisions ?? "on");
@@ -8486,6 +8512,60 @@ export class DriveSession {
             else multiplayerSync.sendContact({ type: "contact", id: mpRace.start.id, other: p.peerId, t: hostMs, closing: Math.round(closingMs * 100) / 100 });
           }
         );
+        // Town traffic uses the same oriented-box contact solver as multiplayer cars. The traffic sim used to draw
+        // the cars and move them, but its physics-feed hook was never connected to the player's worker, so the player
+        // drove through them. Resolve the player's half here and let RoomTraffic apply or relay the traffic car's half.
+        if (cityTraffic && roomTraffic && driving && !replaying && !localSafety.ghost && !away) {
+          const trafficSim = cityTraffic.play.sim;
+          trafficSim.near(livePos.x, livePos.z, 11, cityTrafficNear);
+          cityTrafficContactPeersNow.length = 0;
+          for (const trafficCar of cityTrafficNear) {
+            let peer = cityTrafficContactPeers.get(trafficCar.index);
+            if (!peer) {
+              peer = {
+                peerId: "", driverCode: "TRAFFIC", teamColorHex: "#858b92",
+                position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), linearVelocity: new THREE.Vector3(),
+                steerAngle: 0, wheelRPMs: [0, 0, 0, 0], throttle: 0, brake: 0, trackS: 0, speedKmh: 0,
+                isAiPeer: false, contactReady: true,
+              };
+              cityTrafficContactPeers.set(trafficCar.index, peer);
+            }
+            peer.peerId = `t${trafficCar.id}`;
+            peer.position.set(trafficCar.x, trafficCar.y, trafficCar.z);
+            peer.quaternion.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, Math.atan2(trafficCar.dirX, trafficCar.dirZ));
+            peer.linearVelocity.set(trafficCar.vx, 0, trafficCar.vz);
+            peer.speedKmh = Math.hypot(trafficCar.vx, trafficCar.vz) * 3.6;
+            peer.yawRateRadS = trafficCar.mode === 1 ? -trafficCar.spin : 0;
+            peer.contactBox = {
+              halfLengthM: trafficCar.lengthM * 0.5,
+              halfWidthM: trafficCar.halfWidthM,
+              centreAheadM: 0,
+              reachM: Math.hypot(trafficCar.lengthM * 0.5, trafficCar.halfWidthM),
+            };
+            peer.contactMassKg = trafficCar.massKg;
+            peer.contactYawInertiaKgM2 = Math.max(100, trafficCar.massKg * (trafficCar.lengthM ** 2 + (trafficCar.halfWidthM * 2) ** 2) / 12);
+            cityTrafficContactPeersNow.push(peer);
+          }
+          if (cityTrafficContactPeersNow.length) {
+            touchOtherPlayers(
+              heldContacts.of(physics),
+              cityTrafficContactPeersNow,
+              {
+                dtS: dtSeconds,
+                driving,
+                collisionMode: activeCollisionMode,
+                localSafetyGhost: localSafety.ghost || away,
+                race: null,
+                frame: null,
+                guard: null,
+                guardSelf,
+                inPitlane: isInPitlaneAt,
+              },
+              vel,
+              (peer, closingMs) => roomTraffic?.hit(peer.peerId, closingMs)
+            );
+          }
+        }
         // (drawn see-through as the tail judged them)
         if (tailLater) for (let i = 0; i < playersDrawn; i++) samePeers[i].passThrough = tailPeers[i].passThrough;
         if (mpRace && mpFrame) {

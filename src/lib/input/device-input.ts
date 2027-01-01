@@ -752,6 +752,11 @@ export function wheelRimAngleDeg(raw: number, binding: Pick<AxisBinding, "center
 export function padPedalValue(pad: Pick<PadLike, "axes" | "buttons">, source: PadPedalSource | null, stickDeadzone: number): number {
   if (!source) return 0;
   if (source.kind === "button") return pad.buttons[source.button]?.value ?? 0;
+  if (source.kind === "stick") {
+    const x = source.stick === "left" ? 0 : 2;
+    const push = Math.min(1, Math.hypot(pad.axes[x] ?? 0, pad.axes[x + 1] ?? 0));
+    return shapeStick(push, stickDeadzone, STICK_PEDAL_OUTER, 1);
+  }
   return Math.max(0, source.sign * shapeStick(pad.axes[source.axis] ?? 0, stickDeadzone, STICK_PEDAL_OUTER, 1));
 }
 

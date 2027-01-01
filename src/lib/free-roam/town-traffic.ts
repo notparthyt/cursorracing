@@ -95,6 +95,13 @@ export function createTownTrafficSim(routes: readonly TownRoadRoute[], seed = 0x
   return sim;
 }
 
+/** Use a published city's prepared lane network while retaining the shared deterministic traffic rules. */
+export function createTrafficSimFromJson(json: TrafficJson, seed = 0x4341524c): TrafficSim {
+  const sim = new TrafficSim(parseTraffic(json), TOWN_TRAFFIC_MODELS, seed);
+  configureTownTraffic(sim, "normal", 12);
+  return sim;
+}
+
 export function configureTownTraffic(sim: TrafficSim, level: TrafficLevel, hour: number): void {
   sim.perKm = trafficPerKm(level, hour);
   sim.parked.fill(parkedShare(level));

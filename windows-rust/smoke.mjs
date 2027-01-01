@@ -31,7 +31,7 @@ try {
   const freeRoam = await get("/free-roam");
   assert.equal(freeRoam.status, 200, "Free Roam route is not available in the packaged app");
   const freeRoamHtml = await freeRoam.text();
-  assert.match(freeRoamHtml, /FREE ROAM/, "Free Roam page did not render");
+  assert.match(freeRoamHtml, /CursorRacing Free Roam/i, "Free Roam page did not render");
   assert.match(freeRoamHtml, /app\/free-roam\/page-/, "Free Roam client bundle is missing");
   assert.equal((await get("/play", { headers: { "If-None-Match": page.headers.get("etag") } })).status, 304);
   assert.equal((await get("/play", { method: "POST" })).status, 405);

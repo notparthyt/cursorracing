@@ -113,7 +113,8 @@ export const SKY_FILL = {
  * pools. Glare sprites sit on every lamp head. Ultra (WebGPU) lights every lamp through its clustered lights instead.
  */
 export const FLOOD = {
-  /** Lamps on the cars on WebGL (High / Medium); Low keeps the map's pools only */
+  /** Nearest lamps lighting car materials on WebGL (Low / Medium / High); the venue map lights the road and scenery */
+  webglLightsLow: 1,
   webglLightsHigh: 4,
   webglLightsMedium: 3,
   /**

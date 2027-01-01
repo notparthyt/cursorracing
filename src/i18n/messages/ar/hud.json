@@ -352,7 +352,8 @@
       "corners": "المنعطفات",
       "multiplayer": "اللعب الجماعي",
       "lapTimes": "أزمنة اللفات",
-      "feedback": "الملاحظات"
+      "feedback": "الملاحظات",
+      "map": "Map"
     },
     "actions": {
       "label": "قائمة الإيقاف المؤقت",
@@ -375,7 +376,11 @@
       "leaveUltra": "مغادرة الفائقة الآن",
       "switchRestarts": "تبدأ القيادة من جديد",
       "raceTheAi": "سابق ضد AI",
-      "raceSettings": "إعدادات السباق"
+      "raceSettings": "إعدادات السباق",
+      "backToStart": "Back to the start",
+      "backOnRoad": "Back on the road",
+      "watchLastRace": "Watch last race",
+      "switchGraphics": "Apply new graphics now"
     },
     "prompts": {
       "move": "تنقّل",
@@ -423,7 +428,24 @@
       "skipTrack": "تخطي المقطع",
       "graphicsSettings": "إعدادات الرسوميات",
       "fullScreen": "ملء الشاشة",
-      "fullScreenEsc": "لا يزال Esc يوقف اللعبة مؤقتًا؛ اضغط مطولًا على Esc للخروج من ملء الشاشة"
+      "fullScreenEsc": "لا يزال Esc يوقف اللعبة مؤقتًا؛ اضغط مطولًا على Esc للخروج من ملء الشاشة",
+      "traffic": {
+        "label": "Traffic",
+        "off": "Off",
+        "light": "Light",
+        "normal": "Normal",
+        "heavy": "Heavy",
+        "time": "By time of day",
+        "timeDetail": "Heavy in the rush hours, light at night",
+        "room": "The host chooses the traffic for the room",
+        "autopilot": "No traffic while Autopilot drives"
+      },
+      "damage": {
+        "label": "Car damage",
+        "off": "Hitting things does nothing to your car",
+        "reduced": "Hits damage your car at half strength. Back on the road repairs it",
+        "full": "Hits damage your car as in a race. Back on the road repairs it"
+      }
     },
     "corners": {
       "title": "المنعطفات",
@@ -442,6 +464,24 @@
       "circuit": "الحلبة من <name>{author}</name>",
       "model": "النموذج من <name>{author}</name>",
       "physics": "الفيزياء من <name>{author}</name>"
+    },
+    "map": {
+      "title": "Map",
+      "mapLabel": "Street map of the city, north at the top",
+      "you": "You",
+      "others": "Other cars",
+      "sprint": "Sprint start",
+      "trap": "Speed trap",
+      "finish": "Finish"
+    },
+    "confirm": {
+      "restartTitle": "Restart the race?",
+      "restartBody": "The race starts again from the grid, and the laps so far are lost.",
+      "restartBodyApply": "The race starts again from the grid with your changes, and the laps so far are lost.",
+      "restartBodyOnline": "The race starts again from the grid for everyone in the room.",
+      "quitTitle": "Quit to the main menu?",
+      "quit": "Quit to menu",
+      "keepDriving": "Keep driving"
     }
   },
   "lapSummary": {
@@ -1684,5 +1724,53 @@
     "text": "يتوقف المحرك؟ يتولى <b>قابض تلقائي</b> القابض عنك، فلا يتوقف المحرك أبدًا.",
     "turnOn": "تفعيل القابض التلقائي",
     "dismiss": "ليس الآن"
+  },
+  "quickMenu": {
+    "title": "Quick menu",
+    "map": "Street map",
+    "sprintStart": "Start sprint",
+    "sprintGiveUp": "Give up sprint",
+    "sprintAway": "{name} · {distance}",
+    "camera": "View",
+    "conditions": "Time and weather",
+    "timeOfDay": "Time of day",
+    "weather": "Weather",
+    "music": "Music",
+    "musicNext": "Next piece",
+    "musicOn": "While driving",
+    "musicVolume": "Volume",
+    "car": "Change car",
+    "carClass": "Class",
+    "carModel": "Car",
+    "carDrive": "Drive this car",
+    "carFromStart": "A new car starts where the map does.",
+    "settings": "Settings",
+    "on": "On",
+    "off": "Off",
+    "back": "Back",
+    "close": "Close",
+    "select": "Select",
+    "change": "Change",
+    "move": "Move",
+    "zoom": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "mapMove": "Move onto a mark to pick it"
+  },
+  "streetEvents": {
+    "startedFirst": "{length} · no best yet",
+    "startedBest": "{length} · best {time}",
+    "best": "Best {value}",
+    "newBest": "New best",
+    "newBestBy": "New best {delta}",
+    "nameBest": "{name} · best {value}",
+    "autopilot": "Autopilot: doesn't count as a best",
+    "ended": {
+      "route": "Sprint over: you left the route",
+      "moved": "Sprint over: the car was moved",
+      "car": "Sprint over: you changed cars",
+      "standing": "Sprint over: you stood still too long",
+      "quit": "Sprint given up"
+    }
   }
 }

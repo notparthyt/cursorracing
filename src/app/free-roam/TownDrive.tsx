@@ -3,14 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { CARS } from "@/lib/cars/car-registry";
 import { withBasePath } from "@/lib/base-path";
 import { loadPlayerSettings } from "@/lib/settings/player-settings";
 import { addTownRoadSnow, createSnowfall } from "@/lib/render/winter-snow";
 import { TrafficSim, STEP_S } from "@/lib/traffic/sim";
-import type { TrafficCar } from "@/lib/traffic/car";
-import { configureTownTraffic, createTownTrafficSim } from "@/lib/free-roam/town-traffic";
+import type { TrafficCar, TrafficKind } from "@/lib/traffic/car";
+import { configureTownTraffic, createTrafficSimFromJson } from "@/lib/free-roam/town-traffic";
+import type { RawTrackJson } from "@/lib/track-json";
+import { getActiveTrackSource, setActiveTrack } from "@/lib/track-data";
+import { attachCityScenery, resetCityScenery, updateCityScenery } from "@/lib/render/city-scenery";
+import { DETAIL_LAYER } from "@/lib/render/layers";
 import { buildTownStreetEvents } from "@/lib/free-roam/street-events";
 import { StreetEventRules, type StreetEvent } from "@/lib/free-roam/street-event-rules";
 import {
@@ -27,11 +32,12 @@ import {
 const driveable = CARS.filter((car) => car.modelUrl);
 const driveKeys = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"]);
 const PAINTS = [0xe04636, 0x235c9a, 0xd6a52d, 0x3b795d, 0x9b4b70, 0xd6dce2, 0x59636b, 0xeee9dc];
-const BEST_SPRINT_KEY = "cursorracing.free-roam.town-big.best-sprint-m";
-const BEST_STREET_SPRINT_KEY = "cursorracing.free-roam.town-big.best-street-sprint-s";
+const BEST_SPRINT_KEY = "cursorracing.free-roam.town13.best-sprint-m";
+const BEST_STREET_SPRINT_KEY = "cursorracing.free-roam.town13.best-street-sprint-s";
 
 interface TrafficVisual {
   group: THREE.Group;
+  kind?: TrafficKind;
 }
 
 interface SprintRun {
@@ -56,7 +62,7 @@ export default function TownDrive() {
   const mount = useRef<HTMLDivElement>(null);
   const speedDisplay = useRef<HTMLOutputElement>(null);
   const [choice, select] = useState("bugatti-bolide");
-  const [status, report] = useState("Loading TownBig…");
+  const [status, report] = useState("Loading Town13 city…");
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [traffic, setTraffic] = useState<TrafficLevel>("normal");
   const [damageEnabled, setDamageEnabled] = useState(true);
@@ -116,12 +122,15 @@ export default function TownDrive() {
     let disposed = false;
     let snowBanks: THREE.Group | null = null;
     let snowfall: ReturnType<typeof createSnowfall> = null;
+    let ktx2Loader: KTX2Loader | null = null;
+    let previousTrack: ReturnType<typeof getActiveTrackSource> | null = null;
     const scene = new THREE.Scene();
     const quality = loadPlayerSettings().graphics.quality;
     const sky = 0xbed8e5;
     scene.background = new THREE.Color(sky);
     scene.fog = new THREE.Fog(sky, 220, 900);
     const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 1400);
+    camera.layers.enable(DETAIL_LAYER);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     host.append(renderer.domElement);
@@ -162,49 +171,111 @@ export default function TownDrive() {
     window.addEventListener("keyup", input);
     window.addEventListener("blur", clear);
     const abort = new AbortController();
-    report("Loading TownBig…");
+    report("Loading Town13 city and traffic…");
 
     async function start() {
-      const response = await fetch(withBasePath("/free-roam/town-big.json"), { signal: abort.signal });
-      if (!response.ok) throw Error("TownBig road data could not be loaded.");
-      const roads: number[][][] = await response.json();
-      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const loadedCar = await loader.loadAsync(withBasePath(car!.modelUrl!));
+      const response = await fetch(withBasePath("/tracks/carla_town13_slice/track_data.json"), { signal: abort.signal });
+      if (!response.ok) throw Error("Town13 track data could not be loaded.");
+      const raw = await response.json() as RawTrackJson;
+      previousTrack = getActiveTrackSource();
+      setActiveTrack("carla_town13_slice", raw);
+      const trafficResponse = await fetch(withBasePath(raw.traffic?.url ?? "/tracks/carla_town13_slice/traffic.json"), { signal: abort.signal });
+      if (!trafficResponse.ok) throw Error("Town13 traffic network could not be loaded.");
+      const trafficJson = await trafficResponse.json();
+      ktx2Loader = new KTX2Loader().setTranscoderPath(withBasePath("/basis/")).detectSupport(renderer);
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx2Loader);
+      const trackUrl = raw.metadata.mesh.url;
+      const sceneryUrl = raw.metadata.mesh.scenery?.[0];
+      const trafficCarsUrl = raw.traffic?.cars;
+      if (!trackUrl || !sceneryUrl) throw Error("Town13 is missing its city or road model.");
+      const [loadedCar, loadedTrack, loadedCity, loadedTraffic] = await Promise.all([
+        loader.loadAsync(withBasePath(car!.modelUrl!)),
+        loader.loadAsync(withBasePath(trackUrl)),
+        loader.loadAsync(withBasePath(sceneryUrl)),
+        trafficCarsUrl ? loader.loadAsync(withBasePath(trafficCarsUrl)) : Promise.resolve(null),
+      ]);
       const model = loadedCar.scene;
       if (disposed) {
         release(model);
+        release(loadedTrack.scene);
+        release(loadedCity.scene);
+        if (loadedTraffic) release(loadedTraffic.scene);
+        ktx2Loader.dispose();
+        ktx2Loader = null;
         return;
       }
       scene.add(model);
-      const surface = new THREE.MeshStandardMaterial({ color: 0x43474b, roughness: 1, side: THREE.DoubleSide });
-      const stripe = new THREE.LineBasicMaterial({ color: 0xe8e3bb });
-      const lines: number[] = [];
+      const trackRoot = loadedTrack.scene;
+      scene.add(trackRoot);
+      // CARLA's scenery GLB already stores its placements in the track's centered coordinate space.
+      // metadata.modelOffset is the source-map origin used by the converter, not an extra scene transform.
+      attachCityScenery(trackRoot, loadedCity.scene);
+      const roads: number[][][] = [raw.samples.map((sample) => {
+        const half = Math.max(4, sample.w * 0.5);
+        const sideX = sample.t[2] ?? 0;
+        const sideZ = -(sample.t[0] ?? 1);
+        return [
+          sample.p[0] + sideX * half, sample.p[1], sample.p[2] + sideZ * half,
+          sample.p[0] - sideX * half, sample.p[1], sample.p[2] - sideZ * half,
+        ];
+      })];
       const tiles = new Map<string, THREE.Mesh[]>();
-      let lowestRoadY = Infinity;
-      for (const road of roads) {
-        const vertices = road.flat();
-        for (const pair of road) for (let i = 1; i < pair.length; i += 3) lowestRoadY = Math.min(lowestRoadY, pair[i]);
-        const indices: number[] = [];
-        for (let i = 1; i < road.length; i++) {
-          const j = i * 2;
-          indices.push(j - 2, j - 1, j, j, j - 1, j + 1);
-          if (i % 2 === 1) {
-            for (const point of [road[i - 1], road[i]]) lines.push((point[0] + point[3]) * 0.5, point[1] + 0.025, (point[2] + point[5]) * 0.5);
-          }
-        }
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-        geometry.setIndex(indices);
-        geometry.computeVertexNormals();
-        geometry.computeBoundingBox();
-        const mesh = new THREE.Mesh(geometry, surface);
-        scene.add(mesh);
-        const bounds = geometry.boundingBox!;
+      const colliderNames = raw.metadata.mesh.colliders ?? ["Track_Collider_Road"];
+      trackRoot.updateMatrixWorld(true);
+      const collisionMeshes: THREE.Mesh[] = [];
+      const collisionMaterial = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
+      trackRoot.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const roadSurface = mesh.name === "Track_Surface_Road";
+        if (!roadSurface && !colliderNames.some((name) => mesh.name.includes(name))) return;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const sourceBounds = mesh.geometry.boundingBox;
+        if (!sourceBounds) return;
+        const horizontalSpan = Math.max(sourceBounds.max.x - sourceBounds.min.x, sourceBounds.max.z - sourceBounds.min.z);
+        // Town13's Track_Collider_Road node is a malformed 10 cm fragment. Use the mapped road surface for contact.
+        if (!roadSurface && /Road/i.test(mesh.name) && horizontalSpan < 100) return;
+        const collider = new THREE.Mesh(mesh.geometry, collisionMaterial);
+        collider.name = `${mesh.name}_FreeRoamCollision`;
+        collider.matrixAutoUpdate = false;
+        collider.matrix.copy(mesh.matrixWorld);
+        scene.add(collider);
+        collisionMeshes.push(collider);
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const bounds = mesh.geometry.boundingBox?.clone();
+        if (!bounds) return;
+        bounds.applyMatrix4(mesh.matrixWorld);
         for (let x = Math.floor(bounds.min.x / 32); x <= Math.floor(bounds.max.x / 32); x++) {
           for (let z = Math.floor(bounds.min.z / 32); z <= Math.floor(bounds.max.z / 32); z++) {
             const key = `${x},${z}`;
             const bin = tiles.get(key) ?? [];
-            bin.push(mesh);
+            bin.push(collider);
+            tiles.set(key, bin);
+          }
+        }
+      });
+      if (!collisionMeshes.some((mesh) => /Road/i.test(mesh.name))) {
+        const points = roads[0];
+        const geometry = new THREE.BufferGeometry();
+        const positions = points.flat();
+        const indices: number[] = [];
+        for (let i = 1; i < points.length; i++) {
+          const j = i * 2;
+          indices.push(j - 2, j - 1, j, j, j - 1, j + 1);
+        }
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        const fallback = new THREE.Mesh(geometry, collisionMaterial);
+        fallback.name = "Town13_RoadCollisionFallback";
+        scene.add(fallback);
+        collisionMeshes.push(fallback);
+        for (let x = Math.floor(geometry.boundingBox!.min.x / 32); x <= Math.floor(geometry.boundingBox!.max.x / 32); x++) {
+          for (let z = Math.floor(geometry.boundingBox!.min.z / 32); z <= Math.floor(geometry.boundingBox!.max.z / 32); z++) {
+            const key = `${x},${z}`;
+            const bin = tiles.get(key) ?? [];
+            bin.push(fallback);
             tiles.set(key, bin);
           }
         }
@@ -212,25 +283,18 @@ export default function TownDrive() {
       snowBanks = addTownRoadSnow(scene, roads, quality);
       snowfall = createSnowfall(quality);
       if (snowfall) scene.add(snowfall.group);
-      const marks = new THREE.BufferGeometry();
-      marks.setAttribute("position", new THREE.Float32BufferAttribute(lines, 3));
-      scene.add(new THREE.LineSegments(marks, stripe));
-      const terrain = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.MeshStandardMaterial({ color: 0x627b54 }));
-      terrain.rotation.x = -Math.PI / 2;
-      terrain.position.y = Number.isFinite(lowestRoadY) ? lowestRoadY - 1 : 0;
-      scene.add(terrain);
 
       const firstRoad = roads.find((road) => road.length >= 4);
-      if (!firstRoad) throw Error("TownBig has no drivable roads.");
-      const origin = firstRoad[2];
-      const next = firstRoad[3];
-      let yaw = 0;
+      if (!firstRoad || !raw.spawnGrid.length) throw Error("Town13 has no drivable start point.");
+      const spawn = raw.spawnGrid[0];
+      const origin = spawn.position;
+      let yaw = spawn.yawRad;
       let speed = 0;
       let damage = 0;
       let hudAt = 0;
       let collisionAt = 0;
       const routes = buildTownRoadRoutes(roads, 70);
-      if (!routes.length) throw Error("TownBig did not contain enough road geometry for traffic lanes.");
+      if (!routes.length) throw Error("Town13 did not contain enough road geometry for street events.");
       let placement = 0;
       const streetEvents = buildTownStreetEvents(routes);
       const streetRules = new StreetEventRules(streetEvents, (event: StreetEvent) => {
@@ -252,7 +316,16 @@ export default function TownDrive() {
           setStreetMessage(`Sprint ended · ${event.why}`);
         }
       });
-      const trafficSim = createTownTrafficSim(routes);
+      const trafficSim = createTrafficSimFromJson(trafficJson);
+      addOpenCityRoads(scene, trafficSim.net.lanes, raw.samples, tiles, collisionMaterial);
+      const authoredTrafficModels = new Map<TrafficKind, { root: THREE.Object3D; width: number; height: number; length: number }[]>();
+      loadedTraffic?.scene.traverse((object) => {
+        const extras = object.userData as { trafficCar?: string; kind?: TrafficKind; level?: number; width?: number; height?: number; length?: number };
+        if (!extras.trafficCar || extras.level !== 0 || !extras.kind || !extras.width || !extras.height || !extras.length) return;
+        const entries = authoredTrafficModels.get(extras.kind) ?? [];
+        entries.push({ root: object, width: extras.width, height: extras.height, length: extras.length });
+        authoredTrafficModels.set(extras.kind, entries);
+      });
       let trafficLevel = trafficRef.current;
       let trafficAccumulator = 0;
       const nearbyTraffic: TrafficCar[] = [];
@@ -296,8 +369,8 @@ export default function TownDrive() {
 
       const reset = () => {
         placement++;
-        model.position.set((origin[0] + origin[3]) * 0.5, origin[1], (origin[2] + origin[5]) * 0.5);
-        yaw = Math.atan2(next[0] + next[3] - origin[0] - origin[3], next[2] + next[5] - origin[2] - origin[5]);
+        model.position.set(origin[0], origin[1], origin[2]);
+        yaw = spawn.yawRad;
         speed = 0;
         damage = 0;
         sprintRef.current = null;
@@ -381,9 +454,20 @@ export default function TownDrive() {
             const other = i < nearbyCount ? nearbyTraffic[i] : null;
             visual.group.visible = other !== null;
             if (!other) continue;
+            if (authoredTrafficModels.has(other.kind) && visual.kind !== other.kind) {
+              const variants = authoredTrafficModels.get(other.kind)!;
+              const authored = variants[i % variants.length];
+              visual.group.clear();
+              const body = authored.root.clone(true);
+              body.position.set(0, 0, 0);
+              body.rotation.set(0, 0, 0);
+              body.scale.set(other.halfWidthM * 2 / authored.width, other.heightM / authored.height, other.lengthM / authored.length);
+              visual.group.add(body);
+              visual.kind = other.kind;
+            }
             visual.group.position.set(other.x, other.y, other.z);
             visual.group.rotation.y = Math.atan2(other.dirX, other.dirZ);
-            visual.group.scale.set(other.halfWidthM / 0.925, other.heightM / 1.48, other.lengthM / 4.3);
+            if (!visual.kind || !authoredTrafficModels.has(other.kind)) visual.group.scale.set(other.halfWidthM / 0.925, other.heightM / 1.48, other.lengthM / 4.3);
           }
           for (let i = 0; i < nearbyCount; i++) {
             const other = nearbyTraffic[i];
@@ -400,6 +484,13 @@ export default function TownDrive() {
               damage = Math.min(100, damage + hit);
               trafficImpactAt.set(other, now);
               collisionAt = now;
+              // Send struck AI cars into the shared traffic rigid-body state. They coast, yaw, take dents,
+              // and can contact other moving traffic through StruckCars until they settle.
+              const hitNormal = new THREE.Vector3(other.x - x, 0, other.z - z);
+              if (hitNormal.lengthSq() < 1e-5) hitNormal.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+              hitNormal.normalize();
+              const impulseSpeed = Math.max(1.2, Math.min(12, Math.abs(relativeSpeed) * 0.48));
+              trafficSim.strike(other, -hitNormal.x * impulseSpeed, -hitNormal.z * impulseSpeed, steer * Math.min(1.8, impulseSpeed * 0.12));
               speed *= -0.12;
               report(hit ? `Traffic impact · ${hit}% damage` : "Traffic contact · slow down and give room");
             } else speed *= 0.25;
@@ -434,6 +525,7 @@ export default function TownDrive() {
         camera.position.lerp(chase, firstFrame ? 1 : 1 - Math.exp(-dt * 8));
         firstFrame = false;
         camera.lookAt(x, model.position.y + 1, z);
+        updateCityScenery(camera);
         const speedKmh = Math.round(Math.abs(speed) * 3.6);
         if (speedDisplay.current) speedDisplay.current.value = `${speedKmh} km/h`;
         if (now - snapshotAt > 180) {
@@ -466,6 +558,9 @@ export default function TownDrive() {
         scene.remove(snowfall.group);
         snowfall.dispose();
       }
+      resetCityScenery();
+      if (previousTrack?.id) setActiveTrack(previousTrack.id, previousTrack.raw);
+      ktx2Loader?.dispose();
       resize.disconnect();
       window.removeEventListener("keydown", input);
       window.removeEventListener("keyup", input);
@@ -477,12 +572,12 @@ export default function TownDrive() {
   }, [choice]);
 
   return (
-    <main className="relative flex h-dvh flex-col overflow-hidden bg-[#101317] text-white">
+      <main className="relative flex h-dvh flex-col overflow-hidden bg-[#101317] text-white">
       <header className="z-10 flex flex-wrap items-center gap-3 border-b border-white/10 bg-[#101317]/95 px-4 py-3 sm:gap-5 sm:px-6">
         <a href={withBasePath("/")} className="rounded px-2 py-1 text-sm font-semibold text-slate-300 hover:text-white">← Garage</a>
         <div className="min-w-0 flex-1">
-          <h1 className="m-0 text-lg font-black tracking-[0.12em]">FREE ROAM <span className="font-medium tracking-normal text-slate-400">· TownBig</span></h1>
-          <p className="m-0 text-xs text-slate-400">Lane-following traffic, speed traps, route sprints, and impact damage</p>
+          <h1 className="m-0 text-lg font-black tracking-[0.12em]">FREE ROAM <span className="font-medium tracking-normal text-slate-400">· Town13</span></h1>
+          <p className="m-0 text-xs text-slate-400">CARLA city streets, live lane-following traffic, street events, and impact damage</p>
         </div>
         <label className="flex items-center gap-2 text-xs font-semibold text-slate-300">
           Car
@@ -532,7 +627,7 @@ export default function TownDrive() {
           <div className="grid gap-3">
             <div className="rounded-lg border border-white/10 bg-white/[0.035] p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <div><h3 className="m-0 text-sm font-bold">Street traffic</h3><p className="m-0 text-xs text-slate-400">Live cars follow TownBig road lanes</p></div>
+                <div><h3 className="m-0 text-sm font-bold">Street traffic</h3><p className="m-0 text-xs text-slate-400">Live cars follow Town13 city lanes</p></div>
                 <strong className="text-xs uppercase text-cyan-300">{traffic}</strong>
               </div>
               <div className="grid grid-cols-5 gap-1.5">
@@ -567,7 +662,7 @@ export default function TownDrive() {
             </div>
 
             <button type="button" onClick={() => { resetRequestRef.current = true; setQuickMenuOpen(false); }} className="rounded-md border border-white/12 bg-white/7 px-3 py-2.5 text-left text-xs font-bold text-slate-200 hover:bg-white/12">
-              Repair damage and reset to the TownBig start <span className="float-right font-mono text-slate-400">R</span>
+              Repair damage and reset to the Town13 start <span className="float-right font-mono text-slate-400">R</span>
             </button>
           </div>
           <p className="mb-0 mt-3 text-[11px] text-slate-500">WASD / arrows drive · Q opens this menu · R repairs and resets</p>
@@ -586,4 +681,120 @@ function release(root: THREE.Object3D) {
       material.dispose();
     }
   });
+}
+
+/** Draw the city's authored traffic network as drivable streets and split its contact meshes into nearby tiles. */
+function addOpenCityRoads(
+  scene: THREE.Scene,
+  lanes: readonly import("@/lib/traffic/net").Lane[],
+  circuitSamples: RawTrackJson["samples"],
+  tiles: Map<string, THREE.Mesh[]>,
+  collisionMaterial: THREE.Material,
+) {
+  const tileSize = 32;
+  const circuitCells = new Map<string, [number, number][]>();
+  for (const sample of circuitSamples) {
+    const gx = Math.floor(sample.p[0] / tileSize);
+    const gz = Math.floor(sample.p[2] / tileSize);
+    const key = `${gx},${gz}`;
+    const points = circuitCells.get(key) ?? [];
+    points.push([sample.p[0], sample.p[2]]);
+    circuitCells.set(key, points);
+  }
+  const closeToCircuit = (x: number, z: number) => {
+    const gx = Math.floor(x / tileSize);
+    const gz = Math.floor(z / tileSize);
+    for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
+      for (const [px, pz] of circuitCells.get(`${gx + ox},${gz + oz}`) ?? []) {
+        if ((x - px) ** 2 + (z - pz) ** 2 < 12 ** 2) return true;
+      }
+    }
+    return false;
+  };
+
+  const visualPositions: number[] = [];
+  const visualIndices: number[] = [];
+  const tilePositions = new Map<string, number[]>();
+  for (const lane of lanes) {
+    const pointCount = Math.floor(lane.points.length / 3);
+    for (let i = 1; i < pointCount; i++) {
+      const a = (i - 1) * 3;
+      const b = i * 3;
+      const ax = lane.points[a];
+      const az = lane.points[a + 2];
+      const bx = lane.points[b];
+      const bz = lane.points[b + 2];
+      const dx = bx - ax;
+      const dz = bz - az;
+      const length = Math.hypot(dx, dz);
+      if (length < 0.2 || closeToCircuit((ax + bx) * 0.5, (az + bz) * 0.5)) continue;
+
+      // Traffic's lane widths are center-to-kerb distances. Keep at least a narrow road shoulder
+      // when a source lane omits width data.
+      const left = Math.max(1.8, lane.roomLeftM || 0);
+      const right = Math.max(1.8, lane.roomRightM || 0);
+      const nx = dz / length;
+      const nz = -dx / length;
+      const y0 = lane.points[a + 1] + 0.035;
+      const y1 = lane.points[b + 1] + 0.035;
+      const quad = [
+        ax + nx * left, y0, az + nz * left,
+        ax - nx * right, y0, az - nz * right,
+        bx + nx * left, y1, bz + nz * left,
+        bx - nx * right, y1, bz - nz * right,
+      ];
+      const base = visualPositions.length / 3;
+      visualPositions.push(...quad);
+      visualIndices.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
+
+      const minX = Math.min(quad[0], quad[3], quad[6], quad[9]);
+      const maxX = Math.max(quad[0], quad[3], quad[6], quad[9]);
+      const minZ = Math.min(quad[2], quad[5], quad[8], quad[11]);
+      const maxZ = Math.max(quad[2], quad[5], quad[8], quad[11]);
+      for (let tx = Math.floor(minX / tileSize); tx <= Math.floor(maxX / tileSize); tx++) {
+        for (let tz = Math.floor(minZ / tileSize); tz <= Math.floor(maxZ / tileSize); tz++) {
+          const key = `${tx},${tz}`;
+          const positions = tilePositions.get(key) ?? [];
+          positions.push(...quad);
+          tilePositions.set(key, positions);
+        }
+      }
+    }
+  }
+
+  if (visualPositions.length === 0) return;
+  const visualGeometry = new THREE.BufferGeometry();
+  visualGeometry.setAttribute("position", new THREE.Float32BufferAttribute(visualPositions, 3));
+  visualGeometry.setIndex(visualIndices);
+  visualGeometry.computeVertexNormals();
+  const asphalt = new THREE.MeshStandardMaterial({ color: 0x414449, roughness: 0.96, metalness: 0.01 });
+  const streets = new THREE.Mesh(visualGeometry, asphalt);
+  streets.name = "Town13_OpenStreetNetwork";
+  streets.receiveShadow = true;
+  scene.add(streets);
+
+  for (const [key, positions] of tilePositions) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    const indexCount = (positions.length / 3 / 4) * 6;
+    const indices = new Uint32Array(indexCount);
+    let cursor = 0;
+    for (let vertex = 0; vertex < positions.length / 3; vertex += 4) {
+      indices[cursor++] = vertex;
+      indices[cursor++] = vertex + 1;
+      indices[cursor++] = vertex + 2;
+      indices[cursor++] = vertex + 2;
+      indices[cursor++] = vertex + 1;
+      indices[cursor++] = vertex + 3;
+    }
+    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+    geometry.computeBoundingBox();
+    const collider = new THREE.Mesh(geometry, collisionMaterial);
+    collider.name = `Town13_OpenStreetCollision_${key}`;
+    collider.matrixAutoUpdate = false;
+    scene.add(collider);
+    const bin = tiles.get(key) ?? [];
+    bin.push(collider);
+    tiles.set(key, bin);
+  }
 }

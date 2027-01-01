@@ -11,6 +11,9 @@ import { inDeadZone, type BuiltTrackData, type PointToPointDef } from "@/lib/tra
 import { hudPartHidden, hudPartOfOrigin, type HudLayoutParts } from "@/lib/settings/hud-parts";
 import type { OwnNotices } from "@/lib/settings/hud-layouts";
 import type { HudSettings } from "@/lib/settings/player-settings";
+import { streetMapNet, StreetShapes, watchStreetMap } from "@/lib/street-map";
+import type { StreetNetwork } from "@/lib/streets";
+import { CityView, Mark } from "@/components/hud/CityMapPanel";
 import { Badge, type BadgeSize } from "@/components/ui/Badge";
 import { CHOSEN_PILL, cx, DISABLED, HOVER_PILL, MOTION, PRESSED_PILL } from "@/components/ui/styles";
 import { Trend } from "@/components/ui/icons/Trend";
@@ -345,7 +348,7 @@ export function mapHeading(map: HudMap, progress: number): number {
 }
 
 /** Circuit outline with the car and, in a race, the field placed by their track position */
-export const MiniMap: React.FC<{
+type MiniMapProps = {
   map: HudMap;
   t: CarTelemetry;
   className?: string;
@@ -356,7 +359,45 @@ export const MiniMap: React.FC<{
   rivals?: boolean;
   /** Zoomed heading-up map around the car instead of the whole circuit */
   local?: boolean;
-}> = ({ map, t, className, sectors = false, stroke = 22, outline = "var(--color-lc-chalk)", rivals = true, local = false }) => {
+};
+
+/** The existing HUD map shows the whole street network on Free Roam and keeps its circuit map everywhere else. */
+export const MiniMap: React.FC<MiniMapProps> = (props) => {
+  const streets = streetMapNet();
+  return streets ? <CityNetworkMiniMap net={streets} className={props.className} /> : <CircuitMiniMap {...props} />;
+};
+
+const CityNetworkMiniMap: React.FC<{ net: StreetNetwork; className?: string }> = ({ net, className }) => {
+  const [view, shapes] = useMemo(() => [new CityView(net.bounds), new StreetShapes(net)] as const, [net]);
+  const road = useMemo(() => view.path([...shapes.streets, ...shapes.junctions]), [view, shapes]);
+  const carRef = useRef<SVGGElement | null>(null);
+  const othersRef = useRef<SVGGElement | null>(null);
+  useEffect(() => watchStreetMap((f) => {
+    carRef.current?.setAttribute("transform", `${view.at(f.x, f.z)} rotate(${((f.bearing * 180) / Math.PI).toFixed(1)})`);
+    carRef.current?.removeAttribute("visibility");
+    const dots = othersRef.current;
+    if (!dots) return;
+    while (dots.childElementCount > f.count) dots.lastElementChild!.remove();
+    while (dots.childElementCount < f.count) {
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("r", "4");
+      dots.append(dot);
+    }
+    for (let i = 0; i < f.count; i++) {
+      dots.children[i].setAttribute("transform", view.at(f.cars[i].x, f.cars[i].z));
+      dots.children[i].setAttribute("fill", f.cars[i].color);
+    }
+  }), [view]);
+  return (
+    <svg viewBox={`0 0 ${view.width} ${view.height}`} className={className} aria-hidden>
+      <path d={road} fill="var(--color-lc-chalk)" fillOpacity={0.68} stroke="var(--color-lc-void)" strokeOpacity={0.65} strokeWidth={2} strokeLinejoin="round" />
+      <g ref={othersRef} stroke="var(--color-lc-void)" strokeWidth={2} paintOrder="stroke" />
+      <g ref={carRef} visibility="hidden"><Mark kind="car" /></g>
+    </svg>
+  );
+};
+
+const CircuitMiniMap: React.FC<MiniMapProps> = ({ map, t, className, sectors = false, stroke = 22, outline = "var(--color-lc-chalk)", rivals = true, local = false }) => {
   const [cx, cy] = mapPoint(map, t.trackProgress);
   const [sx, sy] = mapPoint(map, 0);
   const pad = 60;

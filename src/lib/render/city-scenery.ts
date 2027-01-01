@@ -140,6 +140,8 @@ function batchOf(source: THREE.InstancedMesh[], capacity: number, layer: number,
 /** Takes a city's scenery under the circuit's root */
 export function attachCityScenery(trackRoot: THREE.Object3D, scenery: THREE.Object3D): void {
   layRoadTextures(trackRoot);
+  // CARLA's city instances are already authored in the centered Town13 track frame. The
+  // root modelOffset extra records the converter's source origin and must not be applied here.
   scenery.updateMatrixWorld(true);
   const byId = new Map<string, { name: string; extras: CityExtras; meshes: THREE.InstancedMesh[] }[]>();
   const taken: THREE.Object3D[] = [];

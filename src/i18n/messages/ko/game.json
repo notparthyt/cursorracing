@@ -360,7 +360,17 @@
     "mpsPreset1": "MPS 프리셋 1 (예선)",
     "mpsPreset2": "MPS 프리셋 2 (레이스)",
     "mpsPreset3": "MPS 프리셋 3 (아웃 랩)",
-    "mpsPreset4": "MPS 프리셋 4 (웻 / 절약)"
+    "mpsPreset4": "MPS 프리셋 4 (웻 / 절약)",
+    "handbrake": "Handbrake (hold)",
+    "mfdUp": "MFD up (previous row)",
+    "mfdDown": "MFD down (next row)",
+    "mfdPrev": "MFD left (value −)",
+    "mfdNext": "MFD right (value +)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "padActions": {
     "shiftUp": "기어 업",
@@ -393,7 +403,13 @@
     "mpsPreset1": "MPS 프리셋 1 (예선)",
     "mpsPreset2": "MPS 프리셋 2 (레이스)",
     "mpsPreset3": "MPS 프리셋 3 (아웃 랩)",
-    "mpsPreset4": "MPS 프리셋 4 (웻 / 절약)"
+    "mpsPreset4": "MPS 프리셋 4 (웻 / 절약)",
+    "handbrake": "Handbrake (hold)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "pedals": {
     "throttle": "스로틀",
@@ -406,7 +422,9 @@
     "holdButton": "{button} 길게 누르기",
     "pushStick": "{side, select, left {왼쪽} other {오른쪽}} 스틱을 {way, select, up {위로} down {아래로} left {왼쪽으로} other {오른쪽으로}} 밀기",
     "clutchPedal": "클러치 페달",
-    "button": "버튼 {number}"
+    "button": "버튼 {number}",
+    "stickAny": "{side, select, left {left} other {right}} stick, any direction",
+    "pushStickAny": "Push the {side, select, left {left} other {right}} stick any way"
   },
   "padLayouts": {
     "gt": "GT 스타일",

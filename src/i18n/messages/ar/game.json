@@ -360,7 +360,17 @@
     "mpsPreset1": "إعداد MPS الجاهز 1 (التصفيات)",
     "mpsPreset2": "إعداد MPS الجاهز 2 (السباق)",
     "mpsPreset3": "إعداد MPS الجاهز 3 (لفة الخروج)",
-    "mpsPreset4": "إعداد MPS الجاهز 4 (المطر / التوفير)"
+    "mpsPreset4": "إعداد MPS الجاهز 4 (المطر / التوفير)",
+    "handbrake": "Handbrake (hold)",
+    "mfdUp": "MFD up (previous row)",
+    "mfdDown": "MFD down (next row)",
+    "mfdPrev": "MFD left (value −)",
+    "mfdNext": "MFD right (value +)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "padActions": {
     "shiftUp": "رفع الترس",
@@ -393,7 +403,13 @@
     "mpsPreset1": "إعداد MPS الجاهز 1 (التصفيات)",
     "mpsPreset2": "إعداد MPS الجاهز 2 (السباق)",
     "mpsPreset3": "إعداد MPS الجاهز 3 (لفة الخروج)",
-    "mpsPreset4": "إعداد MPS الجاهز 4 (المطر / التوفير)"
+    "mpsPreset4": "إعداد MPS الجاهز 4 (المطر / التوفير)",
+    "handbrake": "Handbrake (hold)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "pedals": {
     "throttle": "دواسة التسارع",
@@ -406,7 +422,9 @@
     "holdButton": "اضغط مطوّلًا على {button}",
     "pushStick": "ادفع العصا {side, select, left {اليسرى} other {اليمنى}} {way, select, up {للأعلى} down {للأسفل} left {لليسار} other {لليمين}}",
     "clutchPedal": "دواسة القابض",
-    "button": "زر {number}"
+    "button": "زر {number}",
+    "stickAny": "{side, select, left {left} other {right}} stick, any direction",
+    "pushStickAny": "Push the {side, select, left {left} other {right}} stick any way"
   },
   "padLayouts": {
     "gt": "نمط GT",

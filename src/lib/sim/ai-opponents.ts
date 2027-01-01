@@ -1186,7 +1186,7 @@ export function resolvePlayerVsRemoteCar(player: SimulatorCar, remote: Interpola
   const dz = remote.position.z - player.worldPosition.z;
   const dy = remote.position.y - player.worldPosition.y;
   // Broad phase: two boxes can only overlap with their centres of mass within both boxes' reach from them
-  const remoteBox = remoteContactBox(remote.vehicle);
+  const remoteBox = remote.contactBox ?? remoteContactBox(remote.vehicle);
   const reach = contactBoxOf(player).reachM + remoteBox.reachM;
   if (dx * dx + dz * dz > reach * reach || Math.abs(dy) > 2) return false;
   fillObb(player, _obbA);
@@ -1208,7 +1208,9 @@ export function resolvePlayerVsRemoteCar(player: SimulatorCar, remote: Interpola
   _obbB.halfLengthM = remoteBox.halfLengthM;
   _obbB.halfWidthM = remoteBox.halfWidthM;
   _obbB.centreAheadM = remoteBox.centreAheadM;
-  [_obbB.massKg, _obbB.yawInertiaKgM2] = remoteContactMass(remote.vehicle);
+  const [massKg, yawInertiaKgM2] = remoteContactMass(remote.vehicle);
+  _obbB.massKg = remote.contactMassKg ?? massKg;
+  _obbB.yawInertiaKgM2 = remote.contactYawInertiaKgM2 ?? yawInertiaKgM2;
   const hit = resolveCarToCarObbCollision(_obbA, _obbB, REMOTE_RESTITUTION);
   // The remote box is a prediction, good to about a decimetre: an overlap within the slop is not contact. This,
   // not a tight broad phase, is what keeps prediction error from turning grazes into phantom hits

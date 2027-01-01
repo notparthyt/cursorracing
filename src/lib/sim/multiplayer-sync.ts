@@ -169,6 +169,11 @@ export interface InterpolatedPeerState {
   race?: PeerRaceProgress;
   /** Drawn translucent and never collides (the personal-best ghost) */
   ghost?: boolean;
+  /** Optional measured contact outline, used by local city traffic whose body size differs from a race car. */
+  contactBox?: import("@/lib/sim/contact-box").ContactBox;
+  /** Optional mass and yaw inertia for local traffic contact. */
+  contactMassKg?: number;
+  contactYawInertiaKgM2?: number;
   /** Yaw rate (rad/s, + turning right), for car-to-car contact */
   yawRateRadS?: number;
   /** False while the pose is a guess (packets stale, just appeared, just jumped): no contact then */

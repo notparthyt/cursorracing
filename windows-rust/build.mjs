@@ -92,6 +92,16 @@ if (desktop) {
   const loader = [
     join(dirname(shell), 'WebView2Loader.dll'),
     join(import.meta.dirname, '..', 'packages', 'WebView2Loader.dll'),
+    ...(process.env.CARGO_TARGET_DIR
+      ? (() => {
+          const buildRoot = join(process.env.CARGO_TARGET_DIR, 'release', 'build');
+          return readdirSync(buildRoot, { withFileTypes: true })
+            .filter(entry => entry.isDirectory() && entry.name === 'webview2-com-sys')
+            .flatMap(entry => readdirSync(join(buildRoot, entry.name), { withFileTypes: true })
+              .filter(hash => hash.isDirectory())
+              .map(hash => join(buildRoot, entry.name, hash.name, 'out', 'x64', 'WebView2Loader.dll')));
+        })()
+      : []),
   ].find(path => existsSync(path));
   if (!loader) throw Error('Missing WebView2Loader.dll beside the desktop shell or in packages/');
   mkdirSync(dirname(dest), {recursive:true});

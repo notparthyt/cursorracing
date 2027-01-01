@@ -25,6 +25,9 @@ export const OVERLAY_LAYER = 10;
  */
 export const DETAIL_LAYER = 11;
 
+/** Render layer for a city's lighter all-round reflection and mirror representations. */
+export const CITY_AROUND_LAYER = 13;
+
 /**
  * Ported opponents' close-range parts (hubs, the posed driver, the wheel, shift lights, mirror glass, interior, calipers,
  * exhausts) on DETAIL_LAYER and hidden at LOD1: fewer draws in the mirrors and the probe, but the mirrors then show

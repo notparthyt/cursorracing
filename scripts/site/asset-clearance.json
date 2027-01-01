@@ -251,6 +251,31 @@
     "monza_f1_2023": "Source licence unverified; local conversion only"
   },
   "additionalAssets": {
+    "tracks/carla_town13_slice/track_data.json": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CARLA Town13 source conversion; CC BY 4.0 with attribution recorded in CREDITS.md — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "tracks/carla_town13_slice/traffic.json": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CARLA Town13 source conversion; CC BY 4.0 with attribution recorded in CREDITS.md — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "tracks/carla_town13_slice/carla_town13_slice.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CARLA Town13 source conversion; CC BY 4.0 with attribution recorded in CREDITS.md — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "tracks/carla_town13_slice/scenery/carla.ktx2.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CARLA Town13 source conversion; CC BY 4.0 with attribution recorded in CREDITS.md — https://creativecommons.org/licenses/by/4.0/"
+    },
+    "tracks/carla_town13_slice/traffic-cars.ktx2.glb": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CARLA Town13 source conversion; CC BY 4.0 with attribution recorded in CREDITS.md — https://creativecommons.org/licenses/by/4.0/"
+    },
     "cars/bugatti-bolide/model/bugatti-bolide.glb": {
       "modification": true,
       "redistribution": true,

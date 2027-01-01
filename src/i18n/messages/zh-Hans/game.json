@@ -360,7 +360,17 @@
     "mpsPreset1": "MPS 预设 1（排位赛）",
     "mpsPreset2": "MPS 预设 2（正赛）",
     "mpsPreset3": "MPS 预设 3（出场圈）",
-    "mpsPreset4": "MPS 预设 4（雨战／节能）"
+    "mpsPreset4": "MPS 预设 4（雨战／节能）",
+    "handbrake": "Handbrake (hold)",
+    "mfdUp": "MFD up (previous row)",
+    "mfdDown": "MFD down (next row)",
+    "mfdPrev": "MFD left (value −)",
+    "mfdNext": "MFD right (value +)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "padActions": {
     "shiftUp": "升档",
@@ -393,7 +403,13 @@
     "mpsPreset1": "MPS 预设 1（排位赛）",
     "mpsPreset2": "MPS 预设 2（正赛）",
     "mpsPreset3": "MPS 预设 3（出场圈）",
-    "mpsPreset4": "MPS 预设 4（雨战／节能）"
+    "mpsPreset4": "MPS 预设 4（雨战／节能）",
+    "handbrake": "Handbrake (hold)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "pedals": {
     "throttle": "油门",
@@ -406,7 +422,9 @@
     "holdButton": "按住 {button}",
     "pushStick": "将{side, select, left {左} other {右}}摇杆{way, select, up {向上} down {向下} left {向左} other {向右}}推",
     "clutchPedal": "离合器踏板",
-    "button": "按钮 {number}"
+    "button": "按钮 {number}",
+    "stickAny": "{side, select, left {left} other {right}} stick, any direction",
+    "pushStickAny": "Push the {side, select, left {left} other {right}} stick any way"
   },
   "padLayouts": {
     "gt": "GT 风格",

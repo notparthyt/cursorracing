@@ -25,8 +25,11 @@ const explicitlyClearedAssets = additionalAssets.map(([name, rights]) => {
   if (!existsSync(join("public", name))) throw new Error("Cleared additional public asset is missing: " + name);
   return name;
 });
+const explicitlyClearedAssetSet = new Set(explicitlyClearedAssets);
 const packagedTracked = [...new Set([...tracked, ...explicitlyClearedAssets])]
-  .filter(name => !blockedAssetPrefixes.some(prefix => name.startsWith(prefix)));
+  .filter(name => (!name.startsWith("tracks/") || explicitlyClearedAssetSet.has(name) ||
+      [...clearedTracks].some(id => name.startsWith(`tracks/${id}/`))) &&
+    !blockedAssetPrefixes.some(prefix => name.startsWith(prefix)));
 const circuits = JSON.parse(readFileSync("public/tracks/index.json", "utf8"))
   .map(t => t.id)
   .filter(id => clearedTracks.has(id) && tracked.has(`tracks/${id}/${id}.glb`) && tracked.has(`tracks/${id}/track_data.json`));
@@ -50,9 +53,13 @@ for (const name of packagedTracked) {
   else skinSources.set(digest, "/" + name);
 }
 const env = {
-  ...process.env, NEXT_PUBLIC_TRACK_ALLOW: circuits.join(","), NEXT_PUBLIC_DEFAULT_TRACK_ID: defaultTrack,
+  ...process.env, NEXT_PUBLIC_DEFAULT_TRACK_ID: defaultTrack,
+  CURSORRACING_BUILD_MEMORY_SAFE: "1",
   NEXT_PUBLIC_RB22_SKIN_ALIASES: JSON.stringify(skinAliases),
   NEXT_PUBLIC_CURSORRACING_LOCAL: "1", NEXT_PUBLIC_ONLINE_API: api, NEXT_PUBLIC_HOSTED_CONTENT: "0",
+  // Town13 is available only from the Free Roam entry point. Keep it out of the race calendar while allowing TrackGate
+  // to resolve the same map through its existing simulator and renderer.
+  NEXT_PUBLIC_TRACK_ALLOW: [...circuits, "carla_town13_slice"].join(","),
   NEXT_PUBLIC_ONLINE_SOCKET_BASE: "", NEXT_PUBLIC_TURN_URLS: "", NEXT_PUBLIC_TURN_USERNAME: "", NEXT_PUBLIC_TURN_CREDENTIAL: "",
   NEXT_PUBLIC_PACKED_BANKS: packagedTracked.filter(n => n.endsWith("/audio/manifest.json"))
     .map(n => "/" + n.slice(0, -"manifest.json".length)).join(","),
@@ -76,7 +83,7 @@ for (const dir of ["_next/static", "play", "free-roam"]) {
   }
 }
 for (const name of packagedTracked) {
-  if (name.startsWith("tracks/") && !circuits.some(id => name.startsWith(`tracks/${id}/`))) continue;
+  if (name.startsWith("tracks/") && !explicitlyClearedAssetSet.has(name) && !circuits.some(id => name.startsWith(`tracks/${id}/`))) continue;
   if (/^(ai|audio|basis|cars|free-roam|home|sky|surface|vendor|tracks)\//.test(name) ||
       /^branding\/(cursor-racing-|favicon-|icon-)/.test(name)) files.add(name);
 }

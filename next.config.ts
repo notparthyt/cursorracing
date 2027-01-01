@@ -45,15 +45,18 @@ const nextConfig = (phase: string): NextConfig => ({
   reactStrictMode: true,
   // Keep the large Three.js and track bundles from retaining duplicate compiler strings
   // during the client/server webpack passes on low-memory Windows build hosts.
-  experimental: { cpus: 1, webpackMemoryOptimizations: true },
+  experimental: { cpus: 1, webpackMemoryOptimizations: true, webpackBuildWorker: true },
   // Always set: with a `webpack` config and no `turbopack` one, Next 16 stops a default (Turbopack) `next dev` / `next build`
   turbopack: turbopackRoot ? { root: turbopackRoot } : {},
   ...(devOrigins.length ? { allowedDevOrigins: devOrigins } : {}),
   output: "export",
   trailingSlash: githubPages,
   env: { LC_CONTENT_SEAL: contentSeal },
-  webpack: (config: { resolve: { alias: Record<string, unknown> } }) => {
+  webpack: (config: { resolve: { alias: Record<string, unknown> }; cache?: boolean | object }) => {
     config.resolve.alias = { ...config.resolve.alias, ...oneThree };
+    // The local desktop export has a very large static asset graph. Webpack's in-memory module cache can request
+    // multi-gigabyte contiguous allocations on Windows, so this opt-in path trades a slower compile for bounded memory.
+    if (process.env.CURSORRACING_BUILD_MEMORY_SAFE === "1") config.cache = false;
     return config;
   },
   images: {

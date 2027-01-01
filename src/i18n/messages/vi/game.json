@@ -360,7 +360,17 @@
     "mpsPreset1": "Cấu hình sẵn MPS 1 (Phân hạng)",
     "mpsPreset2": "Cấu hình sẵn MPS 2 (Đua chính)",
     "mpsPreset3": "Cấu hình sẵn MPS 3 (Vòng xuất pit)",
-    "mpsPreset4": "Cấu hình sẵn MPS 4 (Mưa / Tiết kiệm)"
+    "mpsPreset4": "Cấu hình sẵn MPS 4 (Mưa / Tiết kiệm)",
+    "handbrake": "Handbrake (hold)",
+    "mfdUp": "MFD up (previous row)",
+    "mfdDown": "MFD down (next row)",
+    "mfdPrev": "MFD left (value −)",
+    "mfdNext": "MFD right (value +)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "padActions": {
     "shiftUp": "Lên số",
@@ -393,7 +403,13 @@
     "mpsPreset1": "Cấu hình sẵn MPS 1 (Phân hạng)",
     "mpsPreset2": "Cấu hình sẵn MPS 2 (Đua chính)",
     "mpsPreset3": "Cấu hình sẵn MPS 3 (Vòng xuất pit)",
-    "mpsPreset4": "Cấu hình sẵn MPS 4 (Mưa / Tiết kiệm)"
+    "mpsPreset4": "Cấu hình sẵn MPS 4 (Mưa / Tiết kiệm)",
+    "handbrake": "Handbrake (hold)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "pedals": {
     "throttle": "Chân ga",
@@ -406,7 +422,9 @@
     "holdButton": "Giữ {button}",
     "pushStick": "Đẩy {side, select, left {cần trái} other {cần phải}} {way, select, up {lên} down {xuống} left {trái} other {phải}}",
     "clutchPedal": "bàn đạp côn",
-    "button": "Nút {number}"
+    "button": "Nút {number}",
+    "stickAny": "{side, select, left {left} other {right}} stick, any direction",
+    "pushStickAny": "Push the {side, select, left {left} other {right}} stick any way"
   },
   "padLayouts": {
     "gt": "Kiểu GT",

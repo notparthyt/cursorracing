@@ -222,6 +222,9 @@ export function createNightLights(scene: THREE.Scene): NightLightsGpu {
   const order: number[] = [];
   const dist: number[] = [];
   let lit = 0;
+  // Night share can sit at exactly 0 through a full day and 1 through a full night. Avoid
+  // rewriting every lamp's GPU-backed light properties on every frame while that value holds.
+  let lastLampNight = -1;
 
   const spot = (): THREE.SpotLight => {
     const l = new THREE.SpotLight();
@@ -252,16 +255,21 @@ export function createNightLights(scene: THREE.Scene): NightLightsGpu {
         // The map keeps a share of the pool as fill (LAMP_MAP_FILL): the light brings the rest
         lamps.push({ light: l, intensity: v.intensity * (1 - LAMP_MAP_FILL) });
       }
+      lastLampNight = -1;
       console.info(`[gpu] night lights: ${lamps.length} lamps`);
     },
     update(night, list: readonly HeadlightBeam[], beamCount, camera, on) {
       lit = 0;
       const k = on ? Math.max(0, Math.min(1, night)) : 0;
-      for (const { light, intensity } of lamps) {
-        light.visible = k > 0.02;
-        light.intensity = intensity * k;
-        if (light.visible) lit++;
+      if (k !== lastLampNight) {
+        const active = k > 0.02;
+        for (const { light, intensity } of lamps) {
+          light.visible = active;
+          light.intensity = intensity * k;
+        }
+        lastLampNight = k;
       }
+      if (k > 0.02) lit = lamps.length;
       // the other cars' beams: the nearest first
       order.length = 0;
       if (on) {

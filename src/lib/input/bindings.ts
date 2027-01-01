@@ -1,5 +1,6 @@
 /**
  * Rebindable controls: keyboard codes and controller / wheel buttons per action.
+ * The defaults reproduce the original hard-coded layout exactly.
  */
 
 import { text as t } from "@/lib/text";
@@ -32,16 +33,26 @@ export type KeyAction =
   | "throttleHalf"
   | "brakeHalf"
   | "clutch"
+  | "handbrake"
   | "replay"
   | "mfdPage"
   | "mfd"
+  | "mfdUp"
+  | "mfdDown"
+  | "mfdPrev"
+  | "mfdNext"
   | "hud"
   | "board"
   | "gtSimList"
   | "headlights"
   | "headlightFlash"
   | "pitLimiter"
+  | "towToPit"
+  | "backOnRoad"
+  | "quickMenu"
   | "tearOff"
+  | "extraA"
+  | "extraB"
   | "driveMode"
   | "mpsPresetCycle"
   | "mpsPreset1"
@@ -57,6 +68,7 @@ export type PadAction =
   | "shiftUp"
   | "shiftDown"
   | "neutral"
+  | "handbrake"
   | "camera"
   | "freeCamera"
   | "tvCamera"
@@ -75,7 +87,12 @@ export type PadAction =
   | "headlights"
   | "headlightFlash"
   | "pitLimiter"
+  | "towToPit"
+  | "backOnRoad"
+  | "quickMenu"
   | "tearOff"
+  | "extraA"
+  | "extraB"
   | "driveMode"
   | "mpsPresetCycle"
   | "mpsPreset1"
@@ -113,9 +130,16 @@ export const KEY_ACTIONS: readonly { id: KeyAction; label: string }[] = [
   { id: "throttleHalf", get label() { return t("game.keyActions.throttleHalf"); } },
   { id: "brakeHalf", get label() { return t("game.keyActions.brakeHalf"); } },
   { id: "clutch", get label() { return t("game.keyActions.clutch"); } },
+  // Held: the rear wheels' handbrake, on the cars that have one; on any other car it does nothing
+  { id: "handbrake", get label() { return t("game.keyActions.handbrake"); } },
   { id: "replay", get label() { return t("game.keyActions.replay"); } },
   { id: "mfdPage", get label() { return t("game.keyActions.mfdPage"); } },
   { id: "mfd", get label() { return t("game.keyActions.mfd"); } },
+  // The MFD's dials, as the pad's D-pad works them: up / down pick a row, left / right change it (#561)
+  { id: "mfdUp", get label() { return t("game.keyActions.mfdUp"); } },
+  { id: "mfdDown", get label() { return t("game.keyActions.mfdDown"); } },
+  { id: "mfdPrev", get label() { return t("game.keyActions.mfdPrev"); } },
+  { id: "mfdNext", get label() { return t("game.keyActions.mfdNext"); } },
   { id: "hud", get label() { return t("game.keyActions.hud"); } },
   { id: "board", get label() { return t("game.keyActions.board"); } },
   // The ACC-Like HUD layout's list: keyboard only, as every pad button has a job already
@@ -123,7 +147,16 @@ export const KEY_ACTIONS: readonly { id: KeyAction; label: string }[] = [
   { id: "headlights", get label() { return t("game.keyActions.headlights"); } },
   { id: "headlightFlash", get label() { return t("game.keyActions.headlightFlash"); } },
   { id: "pitLimiter", get label() { return t("game.keyActions.pitLimiter"); } },
+  // Held for a second, and only once the car cannot move (car-recovery.ts): never a tap by accident
+  { id: "towToPit", get label() { return t("game.keyActions.towToPit"); } },
+  // On a free-roam map only (back-on-road.ts): the car on the nearest street, standing
+  { id: "backOnRoad", get label() { return t("game.keyActions.backOnRoad"); } },
+  // On a free-roam map only (quick-menu/): the menu over the drive
+  { id: "quickMenu", get label() { return t("game.keyActions.quickMenu"); } },
   { id: "tearOff", get label() { return t("game.keyActions.tearOff"); } },
+  // The car's own extras (extra-switches.ts): the LC-GT3's doors and bonnet, another car's lamps
+  { id: "extraA", get label() { return t("game.keyActions.extraA"); } },
+  { id: "extraB", get label() { return t("game.keyActions.extraB"); } },
   { id: "driveMode", get label() { return t("game.keyActions.driveMode"); } },
   { id: "mpsPresetCycle", get label() { return t("game.keyActions.mpsPresetCycle"); } },
   { id: "mpsPreset1", get label() { return t("game.keyActions.mpsPreset1"); } },
@@ -136,6 +169,8 @@ export const PAD_ACTIONS: readonly { id: PadAction; label: string }[] = [
   { id: "shiftUp", get label() { return t("game.padActions.shiftUp"); } },
   { id: "shiftDown", get label() { return t("game.padActions.shiftDown"); } },
   { id: "neutral", get label() { return t("game.padActions.neutral"); } },
+  // Held: the rear wheels' handbrake, on the cars that have one
+  { id: "handbrake", get label() { return t("game.padActions.handbrake"); } },
   { id: "boost", get label() { return t("game.padActions.boost"); } },
   { id: "overtake", get label() { return t("game.padActions.overtake"); } },
   { id: "aero", get label() { return t("game.padActions.aero"); } },
@@ -159,7 +194,12 @@ export const PAD_ACTIONS: readonly { id: PadAction; label: string }[] = [
   { id: "headlights", get label() { return t("game.padActions.headlights"); } },
   { id: "headlightFlash", get label() { return t("game.padActions.headlightFlash"); } },
   { id: "pitLimiter", get label() { return t("game.padActions.pitLimiter"); } },
+  { id: "towToPit", get label() { return t("game.padActions.towToPit"); } },
+  { id: "backOnRoad", get label() { return t("game.padActions.backOnRoad"); } },
+  { id: "quickMenu", get label() { return t("game.padActions.quickMenu"); } },
   { id: "tearOff", get label() { return t("game.padActions.tearOff"); } },
+  { id: "extraA", get label() { return t("game.padActions.extraA"); } },
+  { id: "extraB", get label() { return t("game.padActions.extraB"); } },
   // A hybrid's or an electric car's modes (its own, as its maker named them), in turn
   { id: "driveMode", get label() { return t("game.padActions.driveMode"); } },
   { id: "mpsPresetCycle", get label() { return t("game.padActions.mpsPresetCycle"); } },
@@ -169,10 +209,14 @@ export const PAD_ACTIONS: readonly { id: PadAction; label: string }[] = [
   { id: "mpsPreset4", get label() { return t("game.padActions.mpsPreset4"); } },
 ];
 
+/**
+ * A new player's keys, and what Reset returns to: the WASD layout (KEY_LAYOUTS), driving on W A S D with the MFD under
+ * the right hand on the arrows. Saves from before the layouts (#561) drove on both and had the MFD on − = , .: they keep
+ * those keys as they were (parseKeys), shown as Custom until the player picks a layout.
+ */
 export const DEFAULT_KEY_BINDINGS: KeyBindings = {
-  throttle: ["KeyW", "ArrowUp"],
-  brake: ["KeyS", "ArrowDown"],
-  // Left/right arrows page the RB22 steering display; A/D remain steering controls.
+  throttle: ["KeyW"],
+  brake: ["KeyS"],
   steerLeft: ["KeyA"],
   steerRight: ["KeyD"],
   boostHold: ["Space", "ShiftLeft", "ShiftRight"],
@@ -200,9 +244,17 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   brakeHalf: ["KeyG"],
   // No key: the clutch is the car's own until a player wants it
   clutch: [],
+  // Space is the boost, and every letter has a job: Tab, under the left hand beside the WASD keys, free while driving
+  handbrake: ["Tab"],
   replay: ["KeyT"],
-  mfdPage: ["Insert", "KeyI"],
+  // Enter beside the arrows (I as before; Insert is not on every keyboard)
+  mfdPage: ["Enter", "KeyI"],
   mfd: ["KeyO"],
+  // The MFD's dials on the arrows: up / down pick a row, left / right change it (#561)
+  mfdUp: ["ArrowUp"],
+  mfdDown: ["ArrowDown"],
+  mfdPrev: ["ArrowLeft"],
+  mfdNext: ["ArrowRight"],
   hud: ["KeyH"],
   // Beside the HUD's own key, away from L (which restarts the lap)
   board: ["KeyJ"],
@@ -213,8 +265,18 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   headlightFlash: ["KeyY"],
   // iRacing's pit limiter key is A; here A steers, so the key beside the brackets
   pitLimiter: ["Backslash"],
+  // A tow to the pits for a car that cannot move, held for a second: T is the replay and every letter has a job, so
+  // Home, off the letter block where no driving hand rests
+  towToPit: ["Home"],
+  // Free roam's back on the road: every letter has a job, so the first of the number row neither layout uses, by W A S D
+  backOnRoad: ["Digit4"],
+  // Free roam's quick menu: beside it
+  quickMenu: ["Digit5"],
   // A visor tear-off (open cars, from the driver's eye): the dot, free while driving
   tearOff: ["Period"],
+  // The car's extra switches (a door, the bonnet, lamps): every letter has a job, so the number row's first two
+  extraA: ["Digit1"],
+  extraB: ["Digit2"],
   // A hybrid's or an electric car's next mode: every letter has a job, so the key beside L
   driveMode: ["Semicolon"],
   // Unbound by default: ready for custom hotkeys, button boxes or rotary MPS switches
@@ -227,6 +289,90 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
 
 /** Keys that cannot be bound: Esc opens the menu, "/" starts the /boost command */
 export const RESERVED_CODES: ReadonlySet<string> = new Set(["Escape", "Slash"]);
+
+/** The MFD's four dials on the keyboard, named as the pad's D-pad actions (HUD_TOGGLE_EVENT has an event for each) */
+export const MFD_DIAL_KEYS = ["mfdUp", "mfdDown", "mfdPrev", "mfdNext"] as const satisfies readonly KeyAction[];
+export type MfdDialKey = (typeof MFD_DIAL_KEYS)[number];
+const MFD_DIAL_KEY_SET: ReadonlySet<KeyAction> = new Set(MFD_DIAL_KEYS);
+export const isMfdDialKey = (action: KeyAction): action is MfdDialKey => MFD_DIAL_KEY_SET.has(action);
+
+/**
+ * Each dial's original key, and the characters the MFD read for it before its dials were bindings (#561): it matched
+ * the character typed (KeyboardEvent.key), shifted or not, on whatever key the player's layout prints it, alongside
+ * whatever else that key did ("." also tears the visor off). While a dial keeps its original key, that key is read
+ * the same way still (dialForCharacter, in the MFD), so nobody's dials move on an AZERTY or a QWERTZ keyboard; any
+ * other key a dial has is read by its position, as every other binding is, through the drive's key handler.
+ */
+export const ORIGINAL_MFD_DIALS: Record<MfdDialKey, { code: string; chars: readonly string[] }> = {
+  mfdUp: { code: "Equal", chars: ["=", "+"] },
+  mfdDown: { code: "Minus", chars: ["-", "_"] },
+  mfdPrev: { code: "Comma", chars: [",", "<"] },
+  mfdNext: { code: "Period", chars: [".", ">"] },
+};
+
+/** Whether a dial reads this key by its position: a key the dial has that is not its original one */
+const dialByCode = (keys: KeyBindings, dial: MfdDialKey, code: string) =>
+  code !== ORIGINAL_MFD_DIALS[dial].code && (keys[dial] ?? []).includes(code);
+
+/**
+ * The dial a typed character works: one whose original key it is, while that dial still has its original key. Null
+ * when the key pressed works a dial by its position already (the drive's key handler takes that one), so no press
+ * ever steps two dials or one twice.
+ */
+export function dialForCharacter(keys: KeyBindings, key: string, code: string): MfdDialKey | null {
+  if (MFD_DIAL_KEYS.some((dial) => dialByCode(keys, dial, code))) return null;
+  return MFD_DIAL_KEYS.find((dial) => ORIGINAL_MFD_DIALS[dial].chars.includes(key) && (keys[dial] ?? []).includes(ORIGINAL_MFD_DIALS[dial].code)) ?? null;
+}
+
+/** The character a dial's original key is shown as (it is read as that character, wherever the layout prints it) */
+export const originalDialLabel = (action: KeyAction, code: string): string | undefined =>
+  isMfdDialKey(action) && ORIGINAL_MFD_DIALS[action].code === code ? ORIGINAL_MFD_DIALS[action].chars[0] : undefined;
+
+/**
+ * The two keyboard layouts (#561), one per hand position, offered in Controls > Keyboard and in first-run setup.
+ * `wasd` (the default) drives on W A S D with the MFD under the right hand on the arrows; `arrows` drives on the arrows
+ * with the MFD under the left hand on W A S D. Everything else is in the same place in both, so moving between them
+ * changes only what the hands' places ask for:
+ *
+ * - The MFD's pages: Enter (and I) beside the arrows, R beside W A S D; never a Shift, as five quick taps of one bring
+ *   up Windows' Sticky Keys. Its open / close: O, or 3 above W A S D. Never Ctrl (with W under a hand, Ctrl + W closes
+ *   the tab), never Alt (Alt + a key moves the cockpit view), never a key the game keeps (Esc, /, [ ], − =, Page Up /
+ *   Down).
+ * - Arrows: the racing line leaves R for I (free once the MFD's pages leave it).
+ * - Gears (Q / E), half throttle and half brake (F / G), DRS (X), overtake (Z), the handbrake (Tab) and the boost
+ *   (Space, either Shift) stay under the left hand: on W A S D it drives with them under the same fingers, on the
+ *   arrows it has nothing else to do but them and the MFD.
+ */
+export type KeyLayout = "wasd" | "arrows";
+
+export const KEY_LAYOUTS: Record<KeyLayout, KeyBindings> = {
+  wasd: DEFAULT_KEY_BINDINGS,
+  arrows: {
+    ...DEFAULT_KEY_BINDINGS,
+    throttle: ["ArrowUp"],
+    brake: ["ArrowDown"],
+    steerLeft: ["ArrowLeft"],
+    steerRight: ["ArrowRight"],
+    racingLine: ["KeyI"],
+    mfdPage: ["KeyR"],
+    mfd: ["Digit3"],
+    mfdUp: ["KeyW"],
+    mfdDown: ["KeyS"],
+    mfdPrev: ["KeyA"],
+    mfdNext: ["KeyD"],
+  },
+};
+export const KEY_LAYOUT_IDS = Object.keys(KEY_LAYOUTS) as KeyLayout[];
+
+/** A layout's keys, as a copy the player's own rebinding can change */
+export const keyLayoutBindings = (layout: KeyLayout): KeyBindings => structuredClone(KEY_LAYOUTS[layout]);
+
+/** The ready-made layout these keys are, or null once the player has bound a key of their own */
+export function matchKeyLayout(keys: KeyBindings): KeyLayout | null {
+  return (
+    KEY_LAYOUT_IDS.find((id) => KEY_ACTIONS.every(({ id: action }) => (keys[action] ?? []).join() === KEY_LAYOUTS[id][action].join())) ?? null
+  );
+}
 
 /** Standard-mapping controller buttons (Xbox layout names) */
 export type PadButtonBindings = Record<PadAction, number | null>;
@@ -244,6 +390,8 @@ export const BUMPER_SHIFT_BUTTONS: PadButtonBindings = {
   shiftUp: 5, // RB
   // Gear up and gear down pressed together are neutral too, on every layout
   neutral: null,
+  // Every button has a job already: a player can give the handbrake one
+  handbrake: null,
   racingLine: null,
   restart: 8, // View
   flyingLap: null,
@@ -260,7 +408,16 @@ export const BUMPER_SHIFT_BUTTONS: PadButtonBindings = {
   headlights: null,
   headlightFlash: null,
   pitLimiter: null,
+  // No button is free on any layout: unbound, the Restart button held for a second tows the car while the recovery
+  // prompt offers it (drive-session.ts), and a player can give the tow a button of its own
+  towToPit: null,
+  // The same for free roam's back on the road: the Restart button held for half a second, until it has its own
+  backOnRoad: null,
+  // Unbound on every layout: in a city the button with nothing to do there opens it (quick-menu/pad.ts)
+  quickMenu: null,
   tearOff: null,
+  extraA: null,
+  extraB: null,
   driveMode: null,
   mpsPresetCycle: null,
   mpsPreset1: null,
@@ -281,6 +438,7 @@ export const GT_STYLE_BUTTONS: PadButtonBindings = {
   shiftDown: 2, // X (□)
   // Gear up and gear down pressed together are neutral too, on every layout
   neutral: null,
+  handbrake: null,
   boost: 11, // RS (R3)
   // Every button has a job: bind one, or let the assist use it (GT7 has one nitro / overtake button)
   overtake: null,
@@ -301,7 +459,12 @@ export const GT_STYLE_BUTTONS: PadButtonBindings = {
   board: null,
   headlightFlash: null,
   pitLimiter: null,
+  towToPit: null,
+  backOnRoad: null,
+  quickMenu: null,
   tearOff: null,
+  extraA: null,
+  extraB: null,
   driveMode: null,
   mpsPresetCycle: null,
   mpsPreset1: null,
@@ -359,10 +522,26 @@ export const PAD_PEDAL_LABELS: Record<PadPedal, string> = {
 };
 
 /**
- * Where one pedal is read on a standard-mapping controller: an analogue button's travel (a trigger), or one half of a
- * stick axis (sign −1 the up / left half, 1 the down / right half; Gamepad API axes are + right / down)
+ * Where one pedal is read on a standard-mapping controller: an analogue button's travel (a trigger), one half of a
+ * stick axis (sign −1 the up / left half, 1 the down / right half; Gamepad API axes are + right / down), or a whole
+ * stick: how far it is pushed, in any direction
  */
-export type PadPedalSource = { kind: "button"; button: number } | { kind: "axis"; axis: number; sign: -1 | 1 };
+export type PadPedalSource =
+  | { kind: "button"; button: number }
+  | { kind: "axis"; axis: number; sign: -1 | 1 }
+  | { kind: "stick"; stick: PadSteerStick };
+
+/** The stick a source is read from, or null for a button */
+export const pedalStick = (source: PadPedalSource | null): PadSteerStick | null =>
+  !source || source.kind === "button" ? null : source.kind === "stick" ? source.stick : source.axis < 2 ? "left" : "right";
+
+/** Two pedals can't share these: one of them takes a whole stick and the other reads the same stick */
+export const sharesWholeStick = (a: PadPedalSource | null, b: PadPedalSource | null): boolean =>
+  (a?.kind === "stick" || b?.kind === "stick") && pedalStick(a) !== null && pedalStick(a) === pedalStick(b);
+
+/** The same source, or two that can't both be read because one is a whole stick */
+const pedalSourcesClash = (a: PadPedalSource | null, b: PadPedalSource | null): boolean =>
+  a !== null && b !== null && (samePedalSource(a, b) || sharesWholeStick(a, b));
 
 /** Each pedal's source; null leaves that pedal off the controller (it reads 0) */
 export type PadPedalSources = Record<PadPedal, PadPedalSource | null>;
@@ -377,26 +556,181 @@ export const PAD_PEDAL_SETS: Record<PadPedalSet, Pick<PadPedalSources, "throttle
 export const PAD_PEDAL_SET_IDS = Object.keys(PAD_PEDAL_SETS) as PadPedalSet[];
 export const DEFAULT_PAD_PEDAL_SOURCES: PadPedalSources = { ...PAD_PEDAL_SETS.triggers, clutch: null };
 
+/**
+ * The stick that steers a standard-mapping controller (#342): the left by default, or the right. Gyro and phone tilt
+ * steer on their own; this only says which stick steers when a stick does
+ */
+export type PadSteerStick = "left" | "right";
+export const PAD_STEER_STICKS: readonly PadSteerStick[] = ["left", "right"];
+export const DEFAULT_PAD_STEER_STICK: PadSteerStick = "left";
+/** The x axis of the stick that steers (standard mapping: 0 the left stick's, 2 the right's) */
+export const padSteerAxis = (stick: PadSteerStick | undefined): number => (stick === "right" ? 2 : 0);
+/** Whether a standard-mapping axis is on the stick that steers */
+export const onSteerStick = (axis: number, stick: PadSteerStick | undefined): boolean =>
+  stick === "right" ? axis === 2 || axis === 3 : axis === 0 || axis === 1;
+/** The same axis on the other stick (0 ↔ 2, 1 ↔ 3) */
+const otherStickAxis = (axis: number) => (axis < 2 ? axis + 2 : axis - 2);
+const otherStick = (stick: PadSteerStick): PadSteerStick => (stick === "left" ? "right" : "left");
+/** Whether a source is read from the stick that steers */
+export const sourceOnSteerStick = (source: PadPedalSource | null, steer: PadSteerStick | undefined): boolean =>
+  pedalStick(source) === (steer ?? DEFAULT_PAD_STEER_STICK);
+
+/** A main pedal's trigger, or the other one's while the other main pedal is on its own */
+function freeTrigger(pedal: "throttle" | "brake", otherSource: PadPedalSource | null): PadPedalSource {
+  const own = PAD_PEDAL_SETS.triggers[pedal] as PadPedalSource;
+  return samePedalSource(own, otherSource) ? (PAD_PEDAL_SETS.triggers[pedal === "throttle" ? "brake" : "throttle"] as PadPedalSource) : own;
+}
+
+/**
+ * A ready-made set's throttle and brake with `steer` steering: the stick pedals go on the stick that doesn't steer
+ * (the right stick's vertical axis by default, the left's while the right stick steers)
+ */
+export function pedalSetSources(set: PadPedalSet, steer: PadSteerStick = DEFAULT_PAD_STEER_STICK): Pick<PadPedalSources, "throttle" | "brake"> {
+  const s = PAD_PEDAL_SETS[set];
+  if (steer !== "right") return s;
+  const move = (src: PadPedalSource | null) =>
+    src?.kind === "axis" && onSteerStick(src.axis, steer) ? { ...src, axis: otherStickAxis(src.axis) } : src;
+  return { throttle: move(s.throttle), brake: move(s.brake) };
+}
+
+/**
+ * The stick that steers, or null while phone tilt steers instead (so both sticks stay free for pedals). Gyro steering
+ * doesn't free it: the gyro adds to the steering stick rather than replacing it (`combineStickAndGyro`).
+ */
+export function activePadSteerStick(
+  steerStick: PadSteerStick | undefined,
+  opts?: { phoneTilt?: boolean },
+): PadSteerStick | null {
+  if (opts?.phoneTilt) return null;
+  return steerStick ?? DEFAULT_PAD_STEER_STICK;
+}
+
+/**
+ * `sources` with no pedal on the stick that steers: a pedal on a stick axis there moves to the same axis of the other
+ * stick (flipping to the opposite half if the other main pedal already sits on that half), and a whole-stick pedal to
+ * the other whole stick. A main pedal that would land on a stick another pedal has whole (or take whole a stick
+ * another pedal is on) goes back to its trigger; a clutch in that place comes off. A stick can't steer and work a
+ * pedal, so moving the steering to the right stick takes the stick pedals to the left one (and back). Passing `null`
+ * (when phone tilt steers instead of a stick) leaves `sources` untouched.
+ */
+export function pedalsOffSteerStick(sources: PadPedalSources, steer: PadSteerStick | null | undefined): PadPedalSources {
+  if (steer === null) return sources;
+  if (!PAD_PEDALS.some((p) => sourceOnSteerStick(sources[p], steer))) return sources;
+  const out = { ...sources };
+  for (const p of PAD_PEDALS) {
+    const s = out[p];
+    if (!s || s.kind === "button" || !sourceOnSteerStick(s, steer)) continue;
+    const moved: PadPedalSource = s.kind === "stick" ? { kind: "stick", stick: otherStick(s.stick) } : { ...s, axis: otherStickAxis(s.axis) };
+    if (p === "clutch") {
+      out.clutch = moved;
+      continue;
+    }
+    const other = p === "throttle" ? out.brake : out.throttle;
+    if (sharesWholeStick(moved, other)) out[p] = freeTrigger(p, other);
+    else if (moved.kind === "axis" && samePedalSource(moved, other)) out[p] = { ...moved, sign: (moved.sign === -1 ? 1 : -1) as -1 | 1 };
+    else out[p] = moved;
+  }
+  if (pedalSourcesClash(out.clutch, out.throttle) || pedalSourcesClash(out.clutch, out.brake)) out.clutch = null;
+  return out;
+}
+
+/**
+ * Keeps pedal axes off the steering stick whenever a stick steers; while phone tilt steers, pedals on either stick stay
+ * where the player mapped them.
+ */
+export function syncPedalsForSteerStick(
+  sources: PadPedalSources,
+  steerStick: PadSteerStick | undefined,
+  opts?: { phoneTilt?: boolean },
+): PadPedalSources {
+  return pedalsOffSteerStick(sources, activePadSteerStick(steerStick, opts));
+}
+
+export type RebindPadPedalResult =
+  | { kind: "bound"; pedalSources: PadPedalSources; padButtons: PadButtonBindings }
+  | { kind: "steerStick"; stick: PadSteerStick }
+  | { kind: "pedal"; pedal: "throttle" | "brake" };
+
+/**
+ * Maps one controller pedal (`throttle`, `brake`, or `clutch`) to a stick half-axis, a whole stick or a button.
+ * While a stick steers (`steerStick !== null`), that stick is refused. Binding throttle to brake's source (or vice
+ * versa) swaps them; binding either to clutch's source clears clutch; binding clutch to throttle or brake is refused.
+ * A whole stick holds one pedal only, so the same rules cover a whole stick and any other use of that stick: the other
+ * main pedal takes the source this one had (or its trigger, when that one is on the same stick too). Any button action
+ * on a newly assigned pedal button is unbound.
+ */
+export function rebindPadPedal(
+  sources: PadPedalSources,
+  bindings: PadButtonBindings,
+  pedal: PadPedal,
+  source: PadPedalSource,
+  steerStick: PadSteerStick | null,
+): RebindPadPedalResult {
+  if (steerStick !== null && sourceOnSteerStick(source, steerStick)) {
+    return { kind: "steerStick", stick: steerStick };
+  }
+  if (pedal === "clutch") {
+    if (pedalSourcesClash(source, sources.throttle)) return { kind: "pedal", pedal: "throttle" };
+    if (pedalSourcesClash(source, sources.brake)) return { kind: "pedal", pedal: "brake" };
+  }
+  const next: PadPedalSources = { ...sources };
+  if (pedal === "throttle" || pedal === "brake") {
+    const other = pedal === "throttle" ? "brake" : "throttle";
+    if (samePedalSource(source, sources[other])) next[other] = sources[pedal];
+    else if (sharesWholeStick(source, sources[other])) {
+      const had = sources[pedal];
+      next[other] = had && !sharesWholeStick(source, had) ? had : freeTrigger(other, source);
+    }
+    // (the clutch may be on the trigger the other pedal just went back to)
+    if (pedalSourcesClash(source, sources.clutch) || pedalSourcesClash(next.clutch, next[other])) next.clutch = null;
+  }
+  next[pedal] = source;
+  return { kind: "bound", pedalSources: next, padButtons: freePedalButtons(bindings, next) };
+}
+
+/**
+ * The other pedals a binding moved or took off because one stick couldn't hold both: the screen says so. Not one whose
+ * own source the bound pedal took (a swap, or a clutch losing its input, as before whole sticks).
+ */
+export const pedalsMovedForStick = (before: PadPedalSources, after: PadPedalSources, pedal: PadPedal): PadPedal[] =>
+  PAD_PEDALS.filter((p) => p !== pedal && !samePedalSource(before[p], after[p]) && !samePedalSource(before[p], after[pedal]));
+
+/**
+ * The controller screen's "Any direction" switch: the source that reads all of the stick `source` is on, or back to
+ * one half of it (the throttle up, the brake down, the clutch up). Null for a source that is on no stick.
+ */
+export function anyDirectionSource(pedal: PadPedal, source: PadPedalSource | null, on: boolean): PadPedalSource | null {
+  const stick = pedalStick(source);
+  if (stick === null) return null;
+  return on ? { kind: "stick", stick } : { kind: "axis", axis: stick === "left" ? 1 : 3, sign: pedal === "brake" ? 1 : -1 };
+}
+
 export const samePedalSource = (a: PadPedalSource | null, b: PadPedalSource | null): boolean =>
   a === null || b === null
     ? a === b
     : a.kind === "button"
       ? b.kind === "button" && a.button === b.button
-      : b.kind === "axis" && a.axis === b.axis && a.sign === b.sign;
+      : a.kind === "stick"
+        ? b.kind === "stick" && a.stick === b.stick
+        : b.kind === "axis" && a.axis === b.axis && a.sign === b.sign;
 
-/** The ready-made set the throttle and brake are on (other pedals are not part of a set), or null */
-export function matchPedalSet(sources: PadPedalSources): PadPedalSet | null {
+/** The ready-made set the throttle and brake are on (other pedals are not part of a set), or null; `steer`: the stick that steers */
+export function matchPedalSet(sources: PadPedalSources, steer: PadSteerStick = DEFAULT_PAD_STEER_STICK): PadPedalSet | null {
   return (
-    PAD_PEDAL_SET_IDS.find((id) =>
-      (Object.keys(PAD_PEDAL_SETS[id]) as (keyof (typeof PAD_PEDAL_SETS)[PadPedalSet])[]).every((p) =>
-        samePedalSource(sources[p], PAD_PEDAL_SETS[id][p]),
-      ),
-    ) ?? null
+    PAD_PEDAL_SET_IDS.find((id) => {
+      const set = pedalSetSources(id, steer);
+      return samePedalSource(sources.throttle, set.throttle) && samePedalSource(sources.brake, set.brake);
+    }) ?? null
   );
 }
 
-/** `sources` with a ready-made set's throttle and brake; any other pedal keeps its own */
-export const withPedalSet = (sources: PadPedalSources, set: PadPedalSet): PadPedalSources => ({ ...sources, ...PAD_PEDAL_SETS[set] });
+/** `sources` with a ready-made set's throttle and brake (its stick pedals off the stick that steers); any other pedal keeps its own */
+export function withPedalSet(sources: PadPedalSources, set: PadPedalSet, steer: PadSteerStick = DEFAULT_PAD_STEER_STICK): PadPedalSources {
+  const out = { ...sources, ...pedalSetSources(set, steer) };
+  // (a clutch with a whole stick the set's pedals are on)
+  if (sharesWholeStick(out.clutch, out.throttle) || sharesWholeStick(out.clutch, out.brake)) out.clutch = null;
+  return out;
+}
 
 /** The pedal a button drives, if any: a button that is a pedal can do nothing else */
 export const pedalOnButton = (sources: PadPedalSources, button: number): PadPedal | null =>
@@ -409,8 +743,8 @@ export const pedalOnButton = (sources: PadPedalSources, button: number): PadPeda
 export function pedalStickClicks(sources: PadPedalSources): number[] {
   const clicks = new Set<number>();
   for (const p of PAD_PEDALS) {
-    const s = sources[p];
-    if (s?.kind === "axis") clicks.add(s.axis < 2 ? PAD_LEFT_STICK_BUTTON : PAD_RIGHT_STICK_BUTTON);
+    const stick = pedalStick(sources[p]);
+    if (stick !== null) clicks.add(stick === "left" ? PAD_LEFT_STICK_BUTTON : PAD_RIGHT_STICK_BUTTON);
   }
   return [...clicks];
 }
@@ -419,13 +753,14 @@ export function pedalStickClicks(sources: PadPedalSources): number[] {
 export const pedalsOnTriggers = (sources: PadPedalSources): boolean =>
   pedalOnButton(sources, PAD_THROTTLE_BUTTON) === "throttle" && pedalOnButton(sources, PAD_BRAKE_BUTTON) === "brake";
 
-/** Where a pedal is read, in words: "trigger" (RT / LT), "right stick up", another button's name, or "not set" */
+/** Where a pedal is read, in words: "trigger" (RT / LT), "right stick up", "right stick, any direction", another button's name, or "not set" */
 export function pedalSourceText(source: PadPedalSource | null): string {
   const words = sourceWords();
   if (!source) return words.notSet;
   if (source.kind === "button") {
     return source.button === PAD_THROTTLE_BUTTON || source.button === PAD_BRAKE_BUTTON ? words.trigger : padButtonLabel(source.button);
   }
+  if (source.kind === "stick") return words.anyWay[source.stick];
   const { side, way } = stickWay(source);
   return words.stick[side][way];
 }
@@ -439,6 +774,7 @@ const sourceWords = perLanguage(() => ({
   notSet: t("game.pedals.notSet"),
   trigger: t("game.pedals.trigger"),
   stick: { left: stickWords("left"), right: stickWords("right") },
+  anyWay: { left: t("game.pedals.stickAny", { side: "left" }), right: t("game.pedals.stickAny", { side: "right" }) },
   clutchPedal: t("game.pedals.clutchPedal"),
 }));
 
@@ -449,13 +785,15 @@ function stickWay(source: Extract<PadPedalSource, { kind: "axis" }>): { side: "l
   return { side: source.axis < 2 ? "left" : "right", way };
 }
 
-/** How to press a pedal, for a prompt: "Hold RT", "Push the right stick up" */
+/** How to press a pedal, for a prompt: "Hold RT", "Push the right stick up", "Push the right stick any way" */
 export const pressPedalText = (source: PadPedalSource | null): string =>
   !source
     ? t("game.pedals.pressThrottle")
     : source.kind === "button"
       ? t("game.pedals.holdButton", { button: padButtonLabel(source.button) })
-      : t("game.pedals.pushStick", stickWay(source));
+      : source.kind === "stick"
+        ? t("game.pedals.pushStickAny", { side: source.stick })
+        : t("game.pedals.pushStick", stickWay(source));
 
 /** `bindings` with every action on a pedal's button unbound (the same object when there is none) */
 export function freePedalButtons(bindings: PadButtonBindings, sources: PadPedalSources): PadButtonBindings {
@@ -489,6 +827,7 @@ export const PAD_LAYOUTS: Record<PadLayout, { label: string; pedals: PadPedalSet
       shiftUp: 7, // RT (R2)
       shiftDown: 6, // LT (L2)
       neutral: null,
+      handbrake: null,
       boost: 0, // A (✕)
       overtake: null,
       camera: 5, // RB (R1)
@@ -508,7 +847,12 @@ export const PAD_LAYOUTS: Record<PadLayout, { label: string; pedals: PadPedalSet
       headlights: null,
       headlightFlash: null,
       pitLimiter: null,
+      towToPit: null,
+      backOnRoad: null,
+      quickMenu: null,
       tearOff: null,
+      extraA: null,
+      extraB: null,
       driveMode: null,
       mpsPresetCycle: null,
       mpsPreset1: null,
@@ -529,6 +873,7 @@ export const PAD_LAYOUTS: Record<PadLayout, { label: string; pedals: PadPedalSet
       shiftUp: 0, // A (✕)
       shiftDown: 2, // X (□)
       neutral: null,
+      handbrake: null,
       boost: 1, // B (○)
       overtake: 4, // LB (L1)
       aero: 3, // Y (△)
@@ -548,7 +893,12 @@ export const PAD_LAYOUTS: Record<PadLayout, { label: string; pedals: PadPedalSet
       headlights: null,
       headlightFlash: null,
       pitLimiter: null,
+      towToPit: null,
+      backOnRoad: null,
+      quickMenu: null,
       tearOff: null,
+      extraA: null,
+      extraB: null,
       driveMode: null,
       mpsPresetCycle: null,
       mpsPreset1: null,
@@ -568,6 +918,7 @@ export const PAD_LAYOUTS: Record<PadLayout, { label: string; pedals: PadPedalSet
       shiftUp: 1, // B (○)
       shiftDown: 2, // X (□)
       neutral: null,
+      handbrake: null,
       boost: 0, // A (✕)
       overtake: null,
       camera: 5, // RB (R1)
@@ -587,7 +938,12 @@ export const PAD_LAYOUTS: Record<PadLayout, { label: string; pedals: PadPedalSet
       headlights: null,
       headlightFlash: null,
       pitLimiter: null,
+      towToPit: null,
+      backOnRoad: null,
+      quickMenu: null,
       tearOff: null,
+      extraA: null,
+      extraB: null,
       driveMode: null,
       mpsPresetCycle: null,
       mpsPreset1: null,
@@ -615,8 +971,12 @@ export const RETIRED_FORMULA_STYLE_BUTTONS: PadButtonBindings = {
 };
 
 /** The ready-made layout these bindings and pedals are, or null once the player has rebound a button or moved the pedals */
-export function matchPadLayout(bindings: PadButtonBindings, sources: PadPedalSources = DEFAULT_PAD_PEDAL_SOURCES): PadLayout | null {
-  const set = matchPedalSet(sources);
+export function matchPadLayout(
+  bindings: PadButtonBindings,
+  sources: PadPedalSources = DEFAULT_PAD_PEDAL_SOURCES,
+  steer: PadSteerStick = DEFAULT_PAD_STEER_STICK,
+): PadLayout | null {
+  const set = matchPedalSet(sources, steer);
   return (
     PAD_LAYOUT_IDS.find(
       (id) =>
@@ -729,12 +1089,18 @@ export function keyLabel(code: string | undefined): string {
   return named[code] ?? code;
 }
 
-/** code → action lookup for the key handlers */
+/**
+ * code → action lookup for the key handlers. A key an MFD dial shares with another control (a save from before #561
+ * has "." for MFD right and the visor tear-off) is that control's here: the MFD reads its dial by the character typed (dialForCharacter)
+ */
 export function buildKeyLookup(bindings: KeyBindings): Map<string, KeyAction> {
   const map = new Map<string, KeyAction>();
-  for (const { id } of KEY_ACTIONS) {
-    for (const code of bindings[id] ?? []) {
-      if (code && !map.has(code)) map.set(code, id);
+  for (const dials of [false, true]) {
+    for (const { id } of KEY_ACTIONS) {
+      if (isMfdDialKey(id) !== dials) continue;
+      for (const code of bindings[id] ?? []) {
+        if (code && !map.has(code)) map.set(code, id);
+      }
     }
   }
   return map;
@@ -742,20 +1108,26 @@ export function buildKeyLookup(bindings: KeyBindings): Map<string, KeyAction> {
 
 /**
  * Binds `code` to `action`'s `slot`. A key already used elsewhere moves here, and the
- * binding it replaces moves to where that key was (a swap), so no action silently loses its key.
+ * binding it replaces moves to where that key was (a swap), so no action silently loses its key. A replaced key another
+ * action also has (the "." a save from before #561 shares between a dial and the tear-off) stays with that one instead of moving
+ * on, so the swap never leaves two controls on one key.
  */
 export function rebindKey(bindings: KeyBindings, action: KeyAction, slot: number, code: string): KeyBindings {
   if (RESERVED_CODES.has(code)) return bindings;
   const next: KeyBindings = Object.fromEntries(
     Object.entries(bindings).map(([k, v]) => [k, [...v]])
   ) as KeyBindings;
-  const previous = next[action][slot];
+  const held = next[action][slot];
+  let previous = held && !KEY_ACTIONS.some(({ id }) => id !== action && (bindings[id] ?? []).includes(held)) ? held : undefined;
   for (const { id } of KEY_ACTIONS) {
     const idx = next[id].indexOf(code);
     if (idx === -1) continue;
     if (id === action && idx === slot) return bindings;
-    if (previous) next[id][idx] = previous;
-    else next[id].splice(idx, 1);
+    // (the replaced key goes to one action only: a key two actions shared would otherwise leave them sharing the old one)
+    if (previous) {
+      next[id][idx] = previous;
+      previous = undefined;
+    } else next[id].splice(idx, 1);
   }
   while (next[action].length <= slot) next[action].push("");
   next[action][slot] = code;

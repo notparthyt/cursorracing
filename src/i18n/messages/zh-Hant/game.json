@@ -360,7 +360,17 @@
     "mpsPreset1": "MPS 預設組合 1（排位賽）",
     "mpsPreset2": "MPS 預設組合 2（正賽）",
     "mpsPreset3": "MPS 預設組合 3（出場圈）",
-    "mpsPreset4": "MPS 預設組合 4（雨戰／節能）"
+    "mpsPreset4": "MPS 預設組合 4（雨戰／節能）",
+    "handbrake": "Handbrake (hold)",
+    "mfdUp": "MFD up (previous row)",
+    "mfdDown": "MFD down (next row)",
+    "mfdPrev": "MFD left (value −)",
+    "mfdNext": "MFD right (value +)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "padActions": {
     "shiftUp": "升檔",
@@ -393,7 +403,13 @@
     "mpsPreset1": "MPS 預設組合 1（排位賽）",
     "mpsPreset2": "MPS 預設組合 2（正賽）",
     "mpsPreset3": "MPS 預設組合 3（出場圈）",
-    "mpsPreset4": "MPS 預設組合 4（雨戰／節能）"
+    "mpsPreset4": "MPS 預設組合 4（雨戰／節能）",
+    "handbrake": "Handbrake (hold)",
+    "towToPit": "Tow to pit (hold)",
+    "backOnRoad": "Back on the road (free roam)",
+    "quickMenu": "Quick menu (free roam)",
+    "extraA": "Extra switch A",
+    "extraB": "Extra switch B"
   },
   "pedals": {
     "throttle": "油門",
@@ -406,7 +422,9 @@
     "holdButton": "按住 {button}",
     "pushStick": "將{side, select, left {左} other {右}}搖桿{way, select, up {向上} down {向下} left {向左} other {向右}}推",
     "clutchPedal": "離合器踏板",
-    "button": "按鈕 {number}"
+    "button": "按鈕 {number}",
+    "stickAny": "{side, select, left {left} other {right}} stick, any direction",
+    "pushStickAny": "Push the {side, select, left {left} other {right}} stick any way"
   },
   "padLayouts": {
     "gt": "GT 風格",
