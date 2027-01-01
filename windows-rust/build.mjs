@@ -9,7 +9,6 @@ import { pipeline } from 'node:stream/promises';
 const desktop = process.argv.includes('--desktop');
 const skipChecks = process.argv.includes('--skip-checks');
 const targetTriple = process.argv.find(arg => arg.startsWith('--target='))?.slice('--target='.length) || null;
-const reuseShell = process.argv.find(arg => arg.startsWith('--reuse-shell='))?.slice('--reuse-shell='.length) || null;
 const args = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
 const root = resolve(args[0] ?? 'artifacts/native-game');
 const dest = resolve(args[1] ?? (desktop ? 'artifacts/CursorRacing.exe' : 'artifacts/CursorRacing-Rust.exe'));
@@ -66,20 +65,14 @@ if (!skipChecks) {
 }
 let shell = join(work,'shell.exe');
 if (desktop) {
-  if (reuseShell) {
-    shell = resolve(reuseShell);
-    if (!existsSync(shell)) throw Error('Prebuilt Rust shell not found: ' + shell);
-    console.log('Reusing unchanged Rust shell:', shell);
-  } else {
-    const cwd = import.meta.dirname;
-    const targetDir = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
-    const profile = process.argv.includes('--dev') ? 'debug' : 'release';
-    const flags = ['--locked', '--target-dir', targetDir];
-    if (targetTriple) flags.push('--target', targetTriple);
-    if (profile === 'release') flags.push('--release');
-    execFileSync('cargo', ['build', ...flags], { cwd, env, stdio: 'inherit' });
-    shell = join(targetDir, ...(targetTriple ? [targetTriple] : []), profile, 'CursorRacing.exe');
-  }
+  const cwd = import.meta.dirname;
+  const targetDir = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
+  const profile = process.argv.includes('--dev') ? 'debug' : 'release';
+  const flags = ['--locked', '--target-dir', targetDir];
+  if (targetTriple) flags.push('--target', targetTriple);
+  if (profile === 'release') flags.push('--release');
+  execFileSync('cargo', ['build', ...flags], { cwd, env, stdio: 'inherit' });
+  shell = join(targetDir, ...(targetTriple ? [targetTriple] : []), profile, 'CursorRacing.exe');
 } else {
   compile(shell,['-Copt-level=3','-Clto=fat','-Ccodegen-units=1','-Cpanic=abort','-Cstrip=symbols','-Ctarget-feature=+crt-static']);
 }
