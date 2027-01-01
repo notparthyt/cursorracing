@@ -301,7 +301,8 @@
     "permanent": "常設賽道",
     "street": "街道賽道",
     "oval": "橢圓賽道",
-    "hillclimb": "爬山賽"
+    "hillclimb": "爬山賽",
+    "freeroam": "Free roam"
   },
   "livery": {
     "grid2026": "2026 賽季塗裝",

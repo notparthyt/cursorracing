@@ -85,6 +85,9 @@ import { RACE_SCHEDULE_VERSION, START_GRID_MS } from '@/lib/net/race-schedule';
 import { parseScheduledRace, type ScheduledRaceInfo } from '@/lib/net/race-results';
 import { StateRelay } from '@/lib/net/state-relay';
 import { maxCarsOn } from '@/lib/net/grid-slots';
+import { isTrafficPacket, type CityHit } from '@/lib/net/traffic-codec';
+import type { TrafficPeer } from '@/lib/traffic/room-traffic';
+import type { TrafficGuest } from '@/lib/traffic/room-host';
 
 // What goes over the wire, and the checks on it, live in a module of their own (the race server reads them too)
 export { isVehicleAllowed, isVehicleRestricted, MP_QUALIFYING_MINUTES, sanitizePacket, vehicleClassOf, withLobbyDefaults };
@@ -582,6 +585,9 @@ export class MultiplayerSyncManager {
   private manualPendingPc: RTCPeerConnection | null = null;
 
   private peers = new Map<string, PeerSnapshotBuffer>();
+  /** Free Roam traffic is sent by the room host on the unreliable state channel, independently of race car packets. */
+  public onTraffic: ((bytes: Uint8Array) => void) | null = null;
+  public onCityHit: ((peerId: string, hit: CityHit) => void) | null = null;
   /** When the next state packet is due (ms, the clock `update` is given) */
   private nextSendDueMs = -Infinity;
   /** State packets per second over WebRTC P2P (STATE_SEND_HZ; the netcode bench tries others) */
@@ -747,6 +753,11 @@ export class MultiplayerSyncManager {
       try {
         this.channel = new BroadcastChannel('kigali_f1_sim_net_v1');
         this.channel.onmessage = (ev: MessageEvent<NetworkVehiclePacket | ControlEnvelope>) => {
+          const roomData = ev.data as unknown as { traffic?: unknown; to?: unknown };
+          if (roomData?.traffic instanceof Uint8Array && roomData.to === this.localPeerId) {
+            if (!this.isHost) this.onTraffic?.(roomData.traffic);
+            return;
+          }
           const data = ev.data as Partial<ControlEnvelope> & Partial<NetworkVehiclePacket>;
           // In a scheduled race only its server counts: another tab's lobby or cars would read as a second host
           if (!data || typeof data !== 'object' || this.inScheduledRace) return;
@@ -1586,6 +1597,10 @@ export class MultiplayerSyncManager {
     dc.onmessage = (ev) => {
       // Binary only: text is an older version's state, and its sender was refused at its hello
       if (!(ev.data instanceof ArrayBuffer) || ev.data.byteLength > MAX_BUNDLE_BYTES) return;
+      if (isTrafficPacket(ev.data)) {
+        if (!this.isHost) this.onTraffic?.(new Uint8Array(ev.data));
+        return;
+      }
       // A guest sends its own car, one packet at a time: a bundle is a relay's, which a guest never is
       if (this.isHost && isBundle(ev.data)) return;
       for (const bytes of statePacketsOf(ev.data)) this.takePeerState(remoteId, bytes);
@@ -2317,6 +2332,58 @@ export class MultiplayerSyncManager {
   /** The host's clock now (ms): the race timeline every client shares */
   public hostNowMs(localNowMs: number = this.clock()): number {
     return localNowMs + this.clockOffsetMs;
+  }
+
+  /** Delay applied to a room spectator, matching the same delayed view used by traffic snapshots. */
+  public get viewDelayMs(): number {
+    // This project build has no delayed spectator mode, so all traffic uses the live host clock.
+    return 0;
+  }
+
+  /** A guest whose host is gone. */
+  public get hostGone(): boolean {
+    return !this.isHost && this.status.mode === 'room_guest' && this.status.state === 'error';
+  }
+
+  /** Connected private-room members that can receive host-owned traffic snapshots. */
+  public trafficGuests(): TrafficGuest[] {
+    if (!this.isHost || this.inScheduledRace) return [];
+    const open = new Set<string>();
+    for (const entry of this.rtcPeers.values()) if (!entry.refused && entry.dc?.readyState === 'open' && entry.gamePeerId) open.add(entry.gamePeerId);
+    if (this.rtcPeers.size === 0 && this.status.mode === 'local') for (const id of this.members.keys()) if (id !== this.localPeerId) open.add(id);
+    return [...open].map((peerId) => ({ peerId, viaTurn: false }));
+  }
+
+  /** Host: send the same bounded traffic snapshot to one private-room guest. */
+  public sendTraffic(peerId: string, bytes: Uint8Array<ArrayBuffer>): void {
+    for (const entry of this.rtcPeers.values()) {
+      if (entry.gamePeerId !== peerId || entry.refused || entry.dc?.readyState !== 'open') continue;
+      if (entry.dc.bufferedAmount < 24_000) {
+        try { entry.dc.send(bytes); } catch { /* Peer left during send. */ }
+      }
+      return;
+    }
+    if (this.rtcPeers.size === 0 && this.status.mode === 'local') this.channel?.postMessage({ traffic: bytes, to: peerId });
+  }
+
+  /** City contacts are currently visual-only, so no guest-authored hit is accepted or forwarded. */
+  public sendCityHit(_hit: CityHit): void {}
+
+  /** Other room cars as seen by the traffic host, newest state extrapolated by the host's synchronized clock. */
+  public trafficPeers(): TrafficPeer[] {
+    const out: TrafficPeer[] = [];
+    const now = this.clock();
+    for (const buffer of this.peers.values()) {
+      const pkt = buffer.snapshots[buffer.snapshots.length - 1];
+      if (!pkt) continue;
+      const [x, y, z, w] = pkt.quat;
+      const fx = 2 * (x * z + w * y);
+      const fz = 1 - 2 * (x * x + y * y);
+      const length = Math.hypot(fx, fz) || 1;
+      const age = Math.min(Math.max(now - pkt.timestampMs, 0), 300) / 1000;
+      out.push({ peerId: buffer.peerId, trackId: pkt.trackId, x: pkt.pos[0] + pkt.linVel[0] * age, z: pkt.pos[2] + pkt.linVel[2] * age, dirX: fx / length, dirZ: fz / length, vx: pkt.linVel[0], vz: pkt.linVel[2], yawRate: pkt.angVel[1], vehicle: pkt.vehicle, flash: pkt.fl === true });
+    }
+    return out;
   }
 
   /** True once this guest has measured the host's clock (the host always has) */

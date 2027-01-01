@@ -989,7 +989,7 @@ export const TitleMenu: React.FC<TitleMenuProps> = (props) => {
     {
       id: "free-roam",
       label: "Free Roam",
-      detail: "Drive around TownBig",
+      detail: "Drive around Town13",
       icon: "car" as const,
       run: () => window.location.assign(withBasePath("/free-roam")),
     },

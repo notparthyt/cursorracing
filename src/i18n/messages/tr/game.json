@@ -301,7 +301,8 @@
     "permanent": "Kalıcı",
     "street": "Sokak",
     "oval": "Oval",
-    "hillclimb": "Tırmanma"
+    "hillclimb": "Tırmanma",
+    "freeroam": "Free roam"
   },
   "livery": {
     "grid2026": "2026 Gridi",

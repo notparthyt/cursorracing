@@ -7,6 +7,7 @@ import { applySceneryDetail, sceneryKind } from "@/lib/render/scenery-detail";
 import { leafShading } from "./leaf-shading";
 import { registerCutout } from "./alpha-coverage";
 import { traverseObjectCooperatively } from "./cooperative-traverse";
+import { attachCityScenery, isCityScenery, resetCityScenery } from "./city-scenery";
 
 /**
  * Trackside scenery that replaces some of a circuit's own (public/tracks/<id>/scenery/*.glb). Each file's root
@@ -104,6 +105,12 @@ export async function loadSceneryInstances(url: string): Promise<THREE.Object3D 
  * height (the stands stand between 20 and 90 m up the hill).
  */
 export async function attachSceneryInstances(trackRoot: THREE.Object3D, scenery: THREE.Object3D): Promise<void> {
+  // CARLA and other free-roam maps use the regular track scene and renderer. Their city meshes have a separate,
+  // camera-aware instancing path so the full city does not become tens of thousands of per-frame scene objects.
+  if (isCityScenery(scenery)) {
+    attachCityScenery(trackRoot, scenery);
+    return;
+  }
   let replaces: string[] = [];
   scenery.updateMatrixWorld(true);
   const box = new THREE.Box3();
@@ -599,4 +606,5 @@ export function resetSceneryInstances(): void {
   meshes.clear();
   tileLods.clear();
   farBatches.clear();
+  resetCityScenery();
 }

@@ -19,6 +19,7 @@ import {
 import type { RulePresetId, TrackLimitsChoice } from '../sim/race-rules';
 import type { DamageLevel } from '../sim/car-damage';
 import type { CarClassId } from '../cars/car-registry';
+import { TRAFFIC_LEVELS, type TrafficLevel } from '../traffic/level';
 
 // The car state packet travels in binary (state-codec.ts); everything else is JSON
 export {
@@ -227,6 +228,8 @@ export interface LobbySettings {
   aiDrivers?: number;
   /** Their skill (0-100, the AI races' scale); absent: the room's default (src/lib/sim/room-ai.ts) */
   aiSkill?: number;
+  /** Free Roam room traffic level; absent on older room hosts. */
+  traffic?: TrafficLevel;
 }
 
 /** A mod package as a room names it: enough to tell a guest what to install, and whether theirs is the same */
@@ -754,6 +757,7 @@ export function sanitizeLobbySettings(v: unknown, roomKind?: RoomKind): LobbySet
   const aiDrivers = roomKind === 'public' || rawAi === null ? undefined : Math.max(0, Math.min(MAX_ROOM_AI, Math.floor(rawAi)));
   const rawSkill = finite(st.aiSkill, -1e3, 1e3);
   const aiSkill = roomKind === 'public' || rawSkill === null ? undefined : Math.round(Math.max(0, Math.min(100, rawSkill)));
+  const traffic = TRAFFIC_LEVELS.includes(st.traffic as TrafficLevel) ? (st.traffic as TrafficLevel) : undefined;
   const out: LobbySettings = {
     trackId: clampStr(st.trackId, 64, FALLBACK_TRACK_ID),
     laps: Math.round(finite(st.laps, 1, 99) ?? 5),
@@ -771,6 +775,7 @@ export function sanitizeLobbySettings(v: unknown, roomKind?: RoomKind): LobbySet
   if (qualifyingMinutes !== undefined) out.qualifyingMinutes = qualifyingMinutes;
   if (aiDrivers !== undefined) out.aiDrivers = aiDrivers;
   if (aiSkill !== undefined) out.aiSkill = aiSkill;
+  if (traffic !== undefined && roomKind !== 'public') out.traffic = traffic;
   // Only the package the circuit comes from: a reference left from the room's last mod circuit (settings are merged
   // over the old ones) or one naming another package says nothing about this circuit
   const trackMod = asModRef(st.trackMod);

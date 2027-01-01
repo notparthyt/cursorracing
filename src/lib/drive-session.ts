@@ -7,7 +7,7 @@ import { SpotterEngine } from "@/lib/sim/spotter";
 import { FlagCues } from "@/lib/sim/flag-cues";
 import { text as tx } from "@/lib/text";
 import { perLanguage } from "@/lib/per-language";
-import { TURN_METADATA, inDeadZone, planCheckFor, resolveLivery, type BuiltTrackData } from "@/lib/track-data";
+import { TURN_METADATA, getActiveTrackSource, inDeadZone, planCheckFor, resolveLivery, type BuiltTrackData } from "@/lib/track-data";
 import { AUTOPILOT_REF_BASE, LINE_CHECK_REF_BASE, QualifyingSession } from "@/lib/sim/qualifying";
 import { F1Physics2026, type ControlInputs } from "@/lib/f1-physics-2026";
 import { trackColliders } from "@/lib/sim/track-colliders";
@@ -178,6 +178,8 @@ import { WindscreenWaterPass, type WaterMode } from "@/lib/render/windscreen-wat
 import { HeadlightCones } from "@/lib/render/headlight-cones";
 import { StormLightning } from "@/lib/render/storm-lightning";
 import { DETAIL_LAYER, DRIVER_HEAD_LAYER, OVERLAY_LAYER, VR_HUD_LAYER } from "@/lib/render/layers";
+import { updateCityScenery } from "@/lib/render/city-scenery";
+import { trafficLevel } from "@/lib/settings/traffic-level";
 import { KEY_BRAKE_FALL_S, KEY_THROTTLE_FALL_S, KeyboardPedalAssist, rampKeyPedal } from "@/lib/input/keyboard-pedals";
 import { MousePedals, mouseOffsetOf } from "@/lib/input/mouse-pedals";
 import { MouseButtons, mouseButtonUse } from "@/lib/input/mouse-buttons";
@@ -5825,6 +5827,32 @@ export class DriveSession {
     let warmupStarted = false;
     /** The warm-up has let the loading screen go: done, failed, or given up on by the watchdog */
     let warmupSettled = false;
+    /** Town traffic uses the same track payload and renderer as every other drive session. */
+    let cityTraffic: import("@/lib/render/city-traffic").CityTraffic | null = null;
+    let roomTraffic: import("@/lib/traffic/room-traffic").RoomTraffic | null = null;
+    const trafficNose = new THREE.Vector3();
+    const trafficLight = { lights: false, night: 0 };
+    const trafficFiles = getActiveTrackSource().raw.traffic;
+    if (trafficFiles && !new URLSearchParams(window.location.search).has("bare")) {
+      void import("@/lib/render/city-traffic")
+        .then((m) => m.loadCityTraffic(trafficFiles, (Math.random() * 2 ** 32) >>> 0))
+        .then(async (made) => {
+          if (!made) return;
+          if (disposed) {
+            made.dispose();
+            return;
+          }
+          const { RoomTraffic } = await import("@/lib/traffic/room-traffic");
+          if (disposed) {
+            made.dispose();
+            return;
+          }
+          scene.add(made.cars.group);
+          cityTraffic = made;
+          roomTraffic = new RoomTraffic(made.play, multiplayerSync);
+        })
+        .catch((err) => console.warn("[traffic] the streets stay empty:", err));
+    }
     /** The physical sky was started with the warm-up (startSkyForWarmUp) */
     let skyStarted = false;
     /**
@@ -8323,6 +8351,34 @@ export class DriveSession {
       peerWakeEmitters(track, samePeers, remoteWake);
       /** The host's clock for the frame: race control's stamps, the room's AI cars and the contact reports */
       const hostMs = multiplayerSync.hostNowMs();
+      if (cityTraffic && roomTraffic) {
+        const { player, eye } = cityTraffic.play.sim;
+        trafficNose.set(0, 0, 1).applyQuaternion(physics.worldQuaternion);
+        const flat = Math.hypot(trafficNose.x, trafficNose.z) || 1;
+        player.on = !inMenu && !replaying;
+        player.dirX = trafficNose.x / flat;
+        player.dirZ = trafficNose.z / flat;
+        player.x = livePos.x + player.dirX;
+        player.z = livePos.z + player.dirZ;
+        player.vx = liveVel.x;
+        player.vz = liveVel.z;
+        player.turnRate = physics.yawRateRadS;
+        player.halfLengthM = 2.4;
+        player.halfWidthM = 1.0;
+        player.flashes = playerFlashing;
+        eye.x = camera.matrixWorld.elements[12];
+        eye.z = camera.matrixWorld.elements[14];
+        const chosen = trafficLevel();
+        roomTraffic.step({
+          dtS: dtSeconds,
+          driveDtS: driving ? dtSeconds : 0,
+          chosen,
+          level: physics.aiAutopilot ? "off" : chosen,
+          hour: trackEnv.weather.clockH,
+          trackId,
+          inMenu,
+        });
+      }
       const activeCollisionMode = mpRace
         ? mpRace.start.collisions
         : (multiplayerSync.lobby?.settings.collisions ?? "on");
@@ -9995,6 +10051,12 @@ export class DriveSession {
           staticShadowFrame.mover = carRig.root;
           trackState.render(renderer, drawDtS);
           offroadMap?.render(renderer, drawDtS);
+          // City placements are selected once for this view before post effects, mirrors, and the main scene draw.
+          updateCityScenery(camera, screensNow !== null);
+          if (cityTraffic) {
+            trafficLight.night = nightShareOf(skyConditions.elevationDeg);
+            cityTraffic.cars.update(cityTraffic.play.sim, cityTraffic.play.alpha, camera, trafficLight, nowMs / 1000, drawDtS, replaying);
+          }
           const liveMirrors = liveMirrorsFrame === wingMirrors ? liveMirrorsFrame : null;
           liveMirrorsFrame = null;
           const unlive = liveMirrors?.showLiveForWarmUp();
@@ -10239,6 +10301,9 @@ export class DriveSession {
       wheelFfb.dispose();
       steeringRemote.dispose();
       wheelFfb.attachWorker(null);
+      roomTraffic?.dispose();
+      cityTraffic?.cars.group.removeFromParent();
+      cityTraffic?.dispose();
       simHost?.dispose();
       onlineTail = [];
       onlineTailOf = null;

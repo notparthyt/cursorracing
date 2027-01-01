@@ -301,7 +301,8 @@
     "permanent": "Permanent",
     "street": "Stadtkurs",
     "oval": "Oval",
-    "hillclimb": "Bergrennen"
+    "hillclimb": "Bergrennen",
+    "freeroam": "Free roam"
   },
   "livery": {
     "grid2026": "Grid 2026",

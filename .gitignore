@@ -195,3 +195,12 @@ public/tracks/*/*
 !/public/cars/bugatti-bolide/model/
 !/public/cars/bugatti-bolide/model/bugatti-bolide.glb
 !/public/cars/bugatti-bolide/thumb.webp
+
+# CARLA Town13 Free Roam assets: loaded through the standard track pipeline
+!/public/tracks/carla_town13_slice/
+!/public/tracks/carla_town13_slice/track_data.json
+!/public/tracks/carla_town13_slice/carla_town13_slice.glb
+!/public/tracks/carla_town13_slice/traffic.json
+!/public/tracks/carla_town13_slice/traffic-cars.ktx2.glb
+!/public/tracks/carla_town13_slice/scenery/
+!/public/tracks/carla_town13_slice/scenery/carla.ktx2.glb

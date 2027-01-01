@@ -451,3 +451,8 @@ It will be fixed or removed from the live site, usually within 7 days.
 
 * Bugatti Bolide 2024 — [source mod](https://www.assettoworld.com/car/bugatti-bolide-2024), used with permission. Converted with `scripts/cars/port_ac_car.py`.
 * Both cars use estimated physics based on the shared closed-wheel solver and substitute engine sounds. The project owner confirmed modification and public redistribution permission for both supplied archives.
+
+## CARLA Town13 Free Roam
+
+* `public/tracks/carla_town13_slice/` contains Town13 road and city assets and its prepared traffic network from the CARLA Team (Computer Vision Center, Universitat Autònoma de Barcelona), distributed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Source project: [CARLA](https://carla.org). The files are used through LibreCorsa's published Town13 conversion. Attribution and license terms apply to these assets.
+* CursorRacing loads the city scene and its authored level-of-detail instancing in Free Roam. The shared traffic simulation reads the published Town13 lane graph. Game code and CARLA assets retain separate licensing and attribution.

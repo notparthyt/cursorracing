@@ -124,13 +124,14 @@ export interface TrackInfo {
 }
 
 /** "hillclimb": a road from a start line to a finish line somewhere else, driven as one timed run */
-export type CircuitType = "permanent" | "street" | "oval" | "hillclimb";
-export const CIRCUIT_TYPES: readonly CircuitType[] = ["permanent", "street", "oval", "hillclimb"];
+export type CircuitType = "permanent" | "street" | "oval" | "hillclimb" | "freeroam";
+export const CIRCUIT_TYPES: readonly CircuitType[] = ["permanent", "street", "oval", "hillclimb", "freeroam"];
 export const CIRCUIT_TYPE_LABELS: Record<CircuitType, string> = {
   get permanent() { return tx("game.circuitType.permanent"); },
   get street() { return tx("game.circuitType.street"); },
   get oval() { return tx("game.circuitType.oval"); },
   get hillclimb() { return tx("game.circuitType.hillclimb"); },
+  get freeroam() { return tx("game.circuitType.freeroam"); },
 };
 
 export const circuitQualityMeta = (t: Pick<TrackInfo, "quality">): CircuitQualityMeta => CIRCUIT_QUALITY_META[t.quality];
@@ -252,6 +253,9 @@ const DEV_TRACKS: readonly TrackInfo[] =
  * Unlisted ones included: an id resolves wherever it comes from, and only the lists leave them out (`LISTED_TRACKS`).
  */
 export const TRACKS: TrackInfo[] = [...(trackIndex as TrackInfo[]).filter((t) => trackListed(t.id)), ...DEV_TRACKS];
+
+/** Free-roam venues are identified by their registry kind. */
+export const isFreeRoamMap = (trackId: string): boolean => TRACKS.some((track) => track.id === trackId && track.type === "freeroam");
 
 /** `?track=<id>`: the circuit a link opens. Read in the browser only, so the static pages (home) list without it */
 export const LINKED_TRACK_ID: string | null = (() => {

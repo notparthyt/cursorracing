@@ -1,3 +1,8 @@
+import type { StreetEventsJson } from "./street-events/data";
+import type { StreetsJson } from "./streets";
+
+export type TrackSignal = [x: number, y: number, z: number, lookDeg: number, junction: number, turn: number];
+
 /**
  * The layout of a circuit's `track_data.json`, which every circuit shares. Written out as the default circuit's file
  * (RISE Motordrome's short lap) reads, from when that file was bundled with the game and its JSON was the schema; every
@@ -26,6 +31,14 @@ type RawPlanCheck = {
 };
 
 export type RawTrackJson = {
+  /** Street network for an open-world map. */
+  streets?: StreetsJson;
+  /** Speed traps and sprint routes for an open-world map. */
+  streetEvents?: StreetEventsJson;
+  /** Prepared lane graph used by LibreCorsa's shared city traffic simulation. */
+  traffic?: { url: string; cars?: string };
+  /** Traffic-light heads generated from the city's OpenDRIVE junctions. */
+  signals?: TrackSignal[];
   metadata: {
     name: string;
     shortName: string;

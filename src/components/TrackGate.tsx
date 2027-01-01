@@ -156,7 +156,7 @@ function readCrashedTrackLoadOnce(store: Store): TrackLoadGuard | null {
  * Activates the chosen circuit before the simulator mounts, and remounts it (fresh scene, physics and
  * menus) when the player picks another one from the title menu.
  */
-export const TrackGate: React.FC = () => {
+export const TrackGate: React.FC<{ initialTrackId?: string }> = ({ initialTrackId }) => {
   // The live count on the title screen: a heartbeat a minute while this page is in view, across circuit reloads
   useLiveHeartbeat();
   const [trackId, setTrackId] = useState<string | null>(null);
@@ -223,8 +223,8 @@ export const TrackGate: React.FC = () => {
   /** The first circuit again, after it failed to load */
   const retryFirst = useCallback(() => {
     setNoCircuit(null);
-    void select(loadStoredTrackId());
-  }, [select]);
+    void select(initialTrackId ?? loadStoredTrackId());
+  }, [initialTrackId, select]);
 
   useEffect(() => {
     // Before anything loads: a browser without WebGL 2 or WebAssembly is told what's missing (#12)
@@ -286,9 +286,9 @@ export const TrackGate: React.FC = () => {
             setStartNotices((prev) => [...new Set([...prev, tr("game.trackGate.loadCrashedLow")])]);
           }
         }
-        return select(stored);
+        return select(initialTrackId ?? stored);
       });
-  }, [select]);
+  }, [initialTrackId, select]);
 
   // Clear the in-flight load marker on clean reload / tab close so only unexpected OS kills trigger crash recovery
   useEffect(() => {

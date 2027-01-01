@@ -30,6 +30,7 @@ export const REPO_CAR_IDS: ReadonlySet<string> = new Set(["hyper-rb22", "amg-gt3
 
 /** Circuits shipped by either side of this integration */
 export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([
+  "carla_town13_slice",
   "abu_dhabi_2024",
   "bahrain_2027",
   "cota_reboot_gp",

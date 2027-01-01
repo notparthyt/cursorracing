@@ -9,6 +9,7 @@ import { pipeline } from 'node:stream/promises';
 const desktop = process.argv.includes('--desktop');
 const skipChecks = process.argv.includes('--skip-checks');
 const targetTriple = process.argv.find(arg => arg.startsWith('--target='))?.slice('--target='.length) || null;
+const reuseShell = process.argv.find(arg => arg.startsWith('--reuse-shell='))?.slice('--reuse-shell='.length) || null;
 const args = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
 const root = resolve(args[0] ?? 'artifacts/native-game');
 const dest = resolve(args[1] ?? (desktop ? 'artifacts/CursorRacing.exe' : 'artifacts/CursorRacing-Rust.exe'));
@@ -23,7 +24,9 @@ for (const entry of readdirSync(root, {recursive:true,withFileTypes:true})) {
   if (entry.isSymbolicLink()) throw Error('Unexpected link');
   if (entry.isDirectory()) continue;
   const name = join(entry.parentPath,entry.name).slice(root.length+1).replaceAll('\\','/');
-  if (!entry.isFile() || !/^[A-Za-z0-9_/.-]+$/.test(name) || /(^|\/)\.|\.(map|tsx?|pem|key|pfx|jks|keystore)$/i.test(name))
+  const generatedSecurityRoute = /^_next\/static\/chunks\/app\/\.well-known\/security\.txt\/route-[A-Za-z0-9_-]+\.js$/.test(name);
+  const hiddenPath = /(^|\/)\./.test(name) && !generatedSecurityRoute;
+  if (!entry.isFile() || !/^[A-Za-z0-9_/.-]+$/.test(name) || hiddenPath || /\.(map|tsx?|pem|key|pfx|jks|keystore)$/i.test(name))
     throw Error('Unexpected asset ' + name);
   names.push(name);
 }
@@ -63,14 +66,20 @@ if (!skipChecks) {
 }
 let shell = join(work,'shell.exe');
 if (desktop) {
-  const cwd = import.meta.dirname;
-  const targetDir = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
-  const profile = process.argv.includes('--dev') ? 'debug' : 'release';
-  const flags = ['--locked', '--target-dir', targetDir];
-  if (targetTriple) flags.push('--target', targetTriple);
-  if (profile === 'release') flags.push('--release');
-  execFileSync('cargo', ['build', ...flags], { cwd, env, stdio: 'inherit' });
-  shell = join(targetDir, ...(targetTriple ? [targetTriple] : []), profile, 'CursorRacing.exe');
+  if (reuseShell) {
+    shell = resolve(reuseShell);
+    if (!existsSync(shell)) throw Error('Prebuilt Rust shell not found: ' + shell);
+    console.log('Reusing unchanged Rust shell:', shell);
+  } else {
+    const cwd = import.meta.dirname;
+    const targetDir = resolve(env.CARGO_TARGET_DIR || join(cwd, 'target'));
+    const profile = process.argv.includes('--dev') ? 'debug' : 'release';
+    const flags = ['--locked', '--target-dir', targetDir];
+    if (targetTriple) flags.push('--target', targetTriple);
+    if (profile === 'release') flags.push('--release');
+    execFileSync('cargo', ['build', ...flags], { cwd, env, stdio: 'inherit' });
+    shell = join(targetDir, ...(targetTriple ? [targetTriple] : []), profile, 'CursorRacing.exe');
+  }
 } else {
   compile(shell,['-Copt-level=3','-Clto=fat','-Ccodegen-units=1','-Cpanic=abort','-Cstrip=symbols','-Ctarget-feature=+crt-static']);
 }
@@ -87,8 +96,11 @@ const total = statSync(pending).size;
 if (total !== statSync(shell).size + size) throw Error('Truncated package');
 renameSync(pending,dest);
 if (desktop) {
-  const loader = join(dirname(shell), 'WebView2Loader.dll');
-  if (!existsSync(loader)) throw Error('Missing WebView2Loader.dll beside the desktop shell');
+  const loader = [
+    join(dirname(shell), 'WebView2Loader.dll'),
+    join(import.meta.dirname, '..', 'packages', 'WebView2Loader.dll'),
+  ].find(path => existsSync(path));
+  if (!loader) throw Error('Missing WebView2Loader.dll beside the desktop shell or in packages/');
   mkdirSync(dirname(dest), {recursive:true});
   copyFileSync(loader, join(dirname(dest), 'WebView2Loader.dll'));
 }

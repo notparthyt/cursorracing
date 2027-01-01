@@ -1794,5 +1794,28 @@
     "type": "street",
     "quality": "sim",
     "defaultTimeOfDay": "night"
+  },
+  {
+    "id": "carla_town13_slice",
+    "name": "Town13",
+    "layout": "Downtown free roam",
+    "country": "Spain",
+    "city": "Town13",
+    "lengthM": 5153.05,
+    "turns": 0,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/carla_town13_slice/track_data.json",
+    "credit": {
+      "title": "CARLA Town13",
+      "author": "CARLA Team (CVC, UAB)",
+      "url": "https://carla.org",
+      "short": "CARLA",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "note": "Town13 assets used under CC BY 4.0."
+    },
+    "type": "freeroam",
+    "unlisted": true,
+    "quality": "original"
   }
 ]

@@ -301,7 +301,8 @@
     "permanent": "Permanent",
     "street": "Street",
     "oval": "Oval",
-    "hillclimb": "Hill climb"
+    "hillclimb": "Hill climb",
+    "freeroam": "Free roam"
   },
   "livery": {
     "grid2026": "2026 Grid",
