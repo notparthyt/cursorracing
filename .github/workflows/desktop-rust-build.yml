@@ -43,7 +43,9 @@ jobs:
       - name: Build Rust desktop executable
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}\cursorracing-target
-        run: node windows-rust/build.mjs --desktop artifacts/native-game artifacts/desktop/CursorRacing.exe
+        run: |
+          New-Item -ItemType Directory -Force artifacts/desktop | Out-Null
+          node windows-rust/build.mjs --desktop artifacts/native-game artifacts/desktop/CursorRacing.exe
 
       - uses: actions/upload-artifact@v4
         with:
