@@ -76,7 +76,6 @@ export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([
 /** Tracks not uploaded to the hosted asset store remain available only in non-hosted builds. */
 const HOSTED_EXCLUDED_TRACK_IDS: ReadonlySet<string> = new Set([
   "singapore_2020",
-  "baku_f1_2022",
   "jeddah_f1_2024",
   "las_vegas",
   "monaco",

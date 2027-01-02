@@ -69,6 +69,16 @@ fn empty(stream: &mut TcpStream, status: &str) -> io::Result<()> {
     write!(stream, "HTTP/1.1 {status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n")
 }
 
+fn response_security_headers() -> String {
+    format!("Cache-Control: private, no-cache\r\n\
+        Cross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Embedder-Policy: require-corp\r\n\
+        Cross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\
+        Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; \
+        style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; \
+        worker-src 'self' blob:; connect-src 'self' blob: data: wss://0.peerjs.com {CONNECT}; \
+        object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n")
+}
+
 #[link(name="mswsock")]
 extern "system" {
     fn TransmitFile(socket: usize, file: *mut std::ffi::c_void, bytes: u32, chunk: u32,
@@ -116,7 +126,10 @@ fn serve(mut stream: TcpStream, file: &mut File, base: u64) -> io::Result<()> {
     let Some(a) = asset(path) else { return empty(&mut stream, "404 Not Found"); };
     let etag = format!("\"{}\"",a.etag);
     if validator == Some(etag.as_str()) {
-        return write!(stream, "HTTP/1.1 304 Not Modified\r\nETag: {etag}\r\nConnection: close\r\n\r\n");
+        // A 304 must refresh security headers too. Otherwise WebView2 can keep the old
+        // stricter CSP from its cached response and still block the Basis worker's eval.
+        return write!(stream, "HTTP/1.1 304 Not Modified\r\nETag: {etag}\r\n{}Connection: close\r\n\r\n",
+            response_security_headers());
     }
     let mut status = "200 OK".to_owned();
     let (start,end) = if let Some(value) = range {
@@ -126,19 +139,13 @@ fn serve(mut stream: TcpStream, file: &mut File, base: u64) -> io::Result<()> {
         status = format!("206 Partial Content\r\nContent-Range: bytes {from}-{}/{}",to-1,a.size);
         (from,to)
     } else { (0,a.size) };
-    // Stable per-build ETags let the app window keep large circuit models on disk between visits. `no-cache`
-    // forces a cheap ETag check against the new executable after updates, while avoiding repeated full GLB reads.
-    let cache = if a.name.starts_with("_next/static/") { "public, max-age=31536000, immutable" }
-        else { "private, no-cache" };
+    // The desktop app is served from a stable loopback origin across executable updates. Even Next's static chunk
+    // names can remain unchanged when a shared chunk changes, so immutable browser caching can pair old JS with the
+    // new embedded payload. Revalidate every response against this executable before reuse. Large GLBs still use
+    // ETags and byte ranges, so unchanged assets avoid a full transfer and can be read efficiently from disk.
     let headers = format!("HTTP/1.1 {status}\r\nContent-Type: {}\r\nContent-Length: {}\r\n\
-        Cache-Control: {cache}\r\nETag: {etag}\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\
-        Cross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Embedder-Policy: require-corp\r\n\
-        Cross-Origin-Resource-Policy: same-origin\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\
-        Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; \
-        style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; \
-        worker-src 'self' blob:; connect-src 'self' blob: data: wss://0.peerjs.com {CONNECT}; \
-        object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'\r\n\r\n",
-        mime(a.name),end-start);
+        {}ETag: {etag}\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\r\n",
+        mime(a.name),end-start,response_security_headers());
     stream.write_all(headers.as_bytes())?;
     if method == "HEAD" { return Ok(()); }
     if range.is_none() && a.size < 65536 {

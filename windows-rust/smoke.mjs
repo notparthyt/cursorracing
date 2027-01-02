@@ -28,12 +28,18 @@ try {
   assert.equal(await page.text() === play, true, "packaged page differs from staged page");
   assert.equal(page.headers.get("cross-origin-opener-policy"), "same-origin");
   assert.equal(page.headers.get("cross-origin-embedder-policy"), "require-corp");
+  assert.match(page.headers.get("content-security-policy"), /script-src[^;]*'unsafe-eval'/,
+    "Three.js KTX2 Basis worker needs eval permission to initialize its bundled transcoder");
   const freeRoam = await get("/free-roam");
   assert.equal(freeRoam.status, 200, "Free Roam route is not available in the packaged app");
   const freeRoamHtml = await freeRoam.text();
   assert.match(freeRoamHtml, /CursorRacing Free Roam/i, "Free Roam page did not render");
   assert.match(freeRoamHtml, /app\/free-roam\/page-/, "Free Roam client bundle is missing");
-  assert.equal((await get("/play", { headers: { "If-None-Match": page.headers.get("etag") } })).status, 304);
+  const revalidated = await get("/play", { headers: { "If-None-Match": page.headers.get("etag") } });
+  assert.equal(revalidated.status, 304);
+  assert.match(revalidated.headers.get("content-security-policy"), /script-src[^;]*'unsafe-eval'/,
+    "a revalidated WebView cache must receive the KTX2 worker CSP too");
+  assert.equal(revalidated.headers.get("cross-origin-embedder-policy"), "require-corp");
   assert.equal((await get("/play", { method: "POST" })).status, 405);
   assert.equal((await get("/play", { headers: { Origin: "https://other.invalid" } })).status, 403);
   assert.equal((await get("/api")).status, 404);
@@ -51,7 +57,8 @@ try {
     const r = await get(path, { method: "HEAD" });
     assert.equal(r.status, 200, path);
     assert.match(r.headers.get("content-type"), /javascript/);
-    assert.match(r.headers.get("cache-control"), /immutable/);
+    assert.equal(r.headers.get("cache-control"), "private, no-cache", path);
+    assert.equal((await get(path, { headers: { "If-None-Match": r.headers.get("etag") } })).status, 304, path);
   }
   const files = readdirSync(stage,{recursive:true,withFileTypes:true}).filter(e=>e.isFile())
     .map(e=>join(e.parentPath,e.name).slice(stage.length).replaceAll("\\","/"));

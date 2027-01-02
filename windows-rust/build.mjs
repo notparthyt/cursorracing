@@ -91,6 +91,7 @@ renameSync(pending,dest);
 if (desktop) {
   const loader = [
     join(dirname(shell), 'WebView2Loader.dll'),
+    join(dirname(dest), 'WebView2Loader.dll'),
     join(import.meta.dirname, '..', 'packages', 'WebView2Loader.dll'),
     ...(process.env.CARGO_TARGET_DIR
       ? (() => {

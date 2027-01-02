@@ -257,14 +257,19 @@
       "modification": true,
       "redistribution": true,
       "evidence": "Project owner confirmed author permission to modify and redistribute the supplied Zandvoort archive."
+    },
+    "baku_f1_2022": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirms permission to modify and publicly redistribute the supplied Baku F1 2022 archive."
+    },
+    "carla_town13_slice": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "CARLA Town13 conversion assets are licensed CC BY 4.0 with attribution recorded in CREDITS.md; project owner requests public inclusion."
     }
   },
-  "blockedTracks": {
-    "zandvoort_euroracers": "Not specified in archive; local conversion only",
-    "baku_f1_2022": "Source licence unverified; local conversion only",
-    "madrid_2026": "Source licence unverified; local conversion only",
-    "monza_f1_2023": "Source licence unverified; local conversion only"
-  },
+  "blockedTracks": {},
   "additionalAssets": {
     "tracks/carla_town13_slice/track_data.json": {
       "modification": true,

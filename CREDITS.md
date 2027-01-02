@@ -229,14 +229,14 @@ Latin, Latin Extended and Vietnamese subsets bundled locally, each under the [SI
 
 ### Optional circuits (`public/tracks/<id>/`)
 
-#### Monza, Madrid, and Zandvoort supplied archives
+#### Baku, Monza, Madrid, and Zandvoort supplied archives
 
-The project owner confirms author permission for modification and redistribution of these supplied layouts in CursorRacing.
+The project owner confirms permission to modify and redistribute these supplied layouts in CursorRacing.
 
+* **Baku F1 2022** (`baku_f1_2022`) — the archive credits **Pyyer** for the 2022 event update. The underlying track author is not named. [Pyyer](https://www.patreon.com/pyyer)
 * **Monza F1 2023** (`monza_f1_2023`) — the archive credits **Pyyer** for the 2023 extension. The underlying track author is not named in the archive. [Pyyer](https://www.patreon.com/pyyer)
 * **Madrid 2026** (`madrid_2026`) — archive credits **Nukedrop**. [Nukedrop](https://www.patreon.com/nukedrop)
 * **Zandvoort** (`zandvoort_euroracers`) — the archive credits the **EuroRacers** community and lists no individual creator.
-
 
 #### Monaco 2022 ASW conversion
 
