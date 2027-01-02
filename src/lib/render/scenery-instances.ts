@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { setStaticShadowLevelSource } from "./static-shadow-epoch";
 import { withBasePath } from "@/lib/base-path";
 import { createGltfLoader } from "@/lib/render/gltf-loader";
+import { acquireKtx2Loader, ktx2Ready, releaseKtx2Loader } from "@/lib/render/ktx2";
 import { DETAIL_LAYER, SHADOW_PROXY_LAYER } from "@/lib/render/layers";
 import { applySceneryDetail, sceneryKind } from "@/lib/render/scenery-detail";
 import { leafShading } from "./leaf-shading";
@@ -89,12 +90,20 @@ export function setSceneryReach(scale: number): void {
  * meshopt-compresses the props and stands (scripts/tracks/compress-track-glb.mjs), so the loader takes both kinds.
  */
 export async function loadSceneryInstances(url: string): Promise<THREE.Object3D | null> {
+  // Side-scene GLBs can use KTX2 even when the primary circuit uses ordinary embedded textures.
+  // Hold the shared transcoder while parsing those files so createGltfLoader can attach it.
+  const needsKtx2 = /\.ktx2\.glb(?:$|[?#])/i.test(url);
+  const ktx2 = needsKtx2 ? acquireKtx2Loader() : null;
   try {
-    const gltf = await createGltfLoader().loadAsync(withBasePath(url));
+    if (needsKtx2 && !ktx2) throw new Error("KTX2 scenery is unavailable on this graphics device.");
+    const loading = createGltfLoader().loadAsync(withBasePath(url));
+    const gltf = ktx2 ? (await Promise.all([loading, ktx2Ready()]))[0] : await loading;
     return gltf.scene;
   } catch (err) {
     console.warn("[scenery] %s did not load; keeping the circuit's own scenery it replaces:", url, err);
     return null;
+  } finally {
+    if (ktx2) releaseKtx2Loader();
   }
 }
 
