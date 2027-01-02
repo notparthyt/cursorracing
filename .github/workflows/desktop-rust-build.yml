@@ -1,0 +1,54 @@
+name: Build CursorRacing desktop EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["performance/cursorracing-publication"]
+    paths:
+      - ".github/workflows/desktop-rust-build.yml"
+      - "src/**"
+      - "windows-rust/**"
+      - "scripts/site/build-cursorracing-local.mjs"
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - run: npm ci
+
+      - name: Build offline game payload
+        env:
+          CURSORRACING_ROOM_API: https://cursorracing-multiplayer.cursorracing.workers.dev/api
+          NEXT_PUBLIC_BUILD: ${{ github.sha }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: node scripts/site/build-cursorracing-local.mjs
+
+      - name: Build Rust desktop executable
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}\cursorracing-target
+        run: node windows-rust/build.mjs --desktop artifacts/native-game artifacts/desktop/CursorRacing.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorRacing-Windows-Rust
+          path: |
+            artifacts/desktop/CursorRacing.exe
+            artifacts/desktop/WebView2Loader.dll
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
