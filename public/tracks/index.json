@@ -1117,9 +1117,9 @@
       "author": "EuroRacers (archive author unspecified)",
       "url": "https://www.overtake.gg/downloads/categories/ac-tracks.8/",
       "short": "OverTake.gg AC Tracks",
-      "license": "Not specified in archive; local conversion only",
+      "license": "Used with permission",
       "licenseUrl": "",
-      "note": "The supplied archive names EuroRacers in its description but lists no author or source URL. Kept local pending confirmation; not redistributed."
+      "note": "Project owner confirms permission for modification and redistribution of this supplied archive. Archive credits the EuroRacers community but names no individual author."
     },
     "pitStopsAvailable": true,
     "quality": "sim"
@@ -1185,9 +1185,9 @@
       "title": "Madrid 2026",
       "author": "Nukedrop",
       "url": "https://www.patreon.com/nukedrop",
-      "license": "Source licence unverified; local conversion only",
+      "license": "Used with permission",
       "licenseUrl": "",
-      "note": "The archive lists Nukedrop as its author. Redistribution rights are unverified; kept local."
+      "note": "Project owner confirms permission for modification and redistribution of this supplied archive. Archive credits Nukedrop."
     },
     "pitStopsAvailable": true,
     "type": "street",
@@ -1208,9 +1208,9 @@
       "author": "Original track author unverified; 2023 update by Pyyer",
       "authorUrl": "https://www.patreon.com/pyyer",
       "url": "https://www.patreon.com/pyyer",
-      "license": "Source licence unverified; local conversion only",
+      "license": "Used with permission",
       "licenseUrl": "",
-      "note": "The archive identifies Pyyer as the 2023 update author but does not identify the underlying track author or state redistribution rights. Kept local pending confirmation; not redistributed."
+      "note": "Project owner confirms permission for modification and redistribution of this supplied archive. Archive identifies Pyyer as the 2023 update author but does not identify the underlying track author."
     },
     "pitStopsAvailable": true,
     "quality": "sim"

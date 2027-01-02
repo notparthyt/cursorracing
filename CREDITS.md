@@ -229,6 +229,15 @@ Latin, Latin Extended and Vietnamese subsets bundled locally, each under the [SI
 
 ### Optional circuits (`public/tracks/<id>/`)
 
+#### Monza, Madrid, and Zandvoort supplied archives
+
+The project owner confirms author permission for modification and redistribution of these supplied layouts in CursorRacing.
+
+* **Monza F1 2023** (`monza_f1_2023`) — the archive credits **Pyyer** for the 2023 extension. The underlying track author is not named in the archive. [Pyyer](https://www.patreon.com/pyyer)
+* **Madrid 2026** (`madrid_2026`) — archive credits **Nukedrop**. [Nukedrop](https://www.patreon.com/nukedrop)
+* **Zandvoort** (`zandvoort_euroracers`) — the archive credits the **EuroRacers** community and lists no individual creator.
+
+
 #### Monaco 2022 ASW conversion
 
 * `"2022 Monaco F1 Grand Prix"` by **Pyyer** ([mod source](https://www.patreon.com/pyyer)); the archive README also credits [Blackcelica](https://www.gtplanet.net/forum/threads/assetto-corsa-pc-mods-general-discussion.307899/page-2492#post-13414482) (2021 skins), [KevenK2](https://www.gtplanet.net/forum/threads/assetto-corsa-pc-mods-general-discussion.307899/page-2494#post-13414783) and [TheRealCeeBee](https://www.gtplanet.net/forum/threads/assetto-corsa-pc-mods-general-discussion.307899/page-2494#post-13414811) (extensions), and [Cozy61](https://www.racedepartment.com/downloads/instructions-for-f1-monaco-with-rss-fh-2021-data-acd-safe-hairpin-and-chicanes-100-ai-strength.41151/) (AI instructions). Converted under AssettoCorsaOfficial's non-commercial permission; the original Monaco entry by Mitja Bonca remains separate.

@@ -242,6 +242,21 @@
       "modification": true,
       "redistribution": true,
       "evidence": "Project owner confirmed explicit permission for modification and redistribution in this session."
+    },
+    "monza_f1_2023": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed author permission to modify and redistribute the supplied Monza F1 2023 archive."
+    },
+    "madrid_2026": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed author permission to modify and redistribute the supplied Madrid 2026 archive."
+    },
+    "zandvoort_euroracers": {
+      "modification": true,
+      "redistribution": true,
+      "evidence": "Project owner confirmed author permission to modify and redistribute the supplied Zandvoort archive."
     }
   },
   "blockedTracks": {
