@@ -2,7 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 const tracked = new Set(execFileSync("git", ["ls-files", "public"], {encoding:"utf8"})
   .trim().split(/\r?\n/).map(name => name.slice("public/".length)));
@@ -37,9 +37,17 @@ const defaultTrack = "nurburgring_gp_2016";
 if (!circuits.includes(defaultTrack)) throw new Error("Missing default track");
 const api = process.env.CURSORRACING_ROOM_API?.replace(/\/+$/, "") || "";
 if (api && !/^https:\/\/[a-z0-9.-]+(?:\/[a-z0-9_-]+)*$/i.test(api)) throw new Error("Expected HTTPS room API");
-const stage = process.env.CURSORRACING_NATIVE_STAGE || "artifacts/native-game";
-if (!/^artifacts\/native-game(?:-[A-Za-z0-9_-]+)?$/.test(stage)) {
-  throw new Error("CURSORRACING_NATIVE_STAGE must stay under artifacts/native-game");
+const stageSetting = process.env.CURSORRACING_NATIVE_STAGE || "artifacts/native-game";
+const stage = resolve(stageSetting);
+const stageRootSetting = process.env.CURSORRACING_NATIVE_STAGE_ROOT;
+if (stageRootSetting) {
+  const stageRoot = resolve(stageRootSetting);
+  const withinRoot = relative(stageRoot, stage);
+  if (!withinRoot || withinRoot === ".." || withinRoot.startsWith(`..${sep}`) || isAbsolute(withinRoot)) {
+    throw new Error("CURSORRACING_NATIVE_STAGE must be a child of CURSORRACING_NATIVE_STAGE_ROOT");
+  }
+} else if (!/^artifacts[\\/]native-game(?:-[A-Za-z0-9_-]+)?$/.test(stageSetting)) {
+  throw new Error("CURSORRACING_NATIVE_STAGE must stay under artifacts/native-game unless an explicit stage root is set");
 }
 // Resolve identical skin maps before decoding. A changed atlas automatically
 // gets its own URL on the next export, even when its filename stays the same.
