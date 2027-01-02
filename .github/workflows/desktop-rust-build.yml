@@ -8,7 +8,9 @@ on:
       - ".github/workflows/desktop-rust-build.yml"
       - "src/**"
       - "windows-rust/**"
+      - "public/**"
       - "scripts/site/build-cursorracing-local.mjs"
+      - "scripts/site/asset-clearance.json"
 
 permissions:
   contents: read
