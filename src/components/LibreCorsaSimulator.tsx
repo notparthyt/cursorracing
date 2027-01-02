@@ -3550,7 +3550,9 @@ export const LibreCorsaSimulator: React.FC<LibreCorsaSimulatorProps> = ({
     // The bug report: what the game knows when it opens, and a picture of the scene from the pause menu
     reportFacts,
     captureScreen: session ? session.captureFrame : undefined,
-    captureStillPhoto: session ? session.captureStillPhoto : undefined,
+    startFilmCapture: session ? session.startFilmCapture : undefined,
+    stopFilmCapture: session ? session.stopFilmCapture : undefined,
+    isFilmCapturing: session ? session.isFilmCapturing : undefined,
     keyNames,
     // The lap board while driving, with an online board only
     onChangeBoardWidget: boardOn ? handleChangeBoardWidget : undefined,

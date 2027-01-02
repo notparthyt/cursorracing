@@ -242,9 +242,9 @@ console.log("\n== Night lighting & headlights");
     "Manual headlight toggle ON allocates real SpotLights even in a clear daytime session",
     headlightSpotCountFor(dayClear, "high", false) === 0 &&
       headlightSpotCountFor(dayClear, "high", true) === 2 &&
-      headlightSpotCountFor(dayClear, "medium", true) === 1 &&
-      headlightSpotCountFor(dayClear, "low", true) === 1,
-    "autoDay=0, manualOn high=2/med=1/low=1"
+      headlightSpotCountFor(dayClear, "medium", true) === 2 &&
+      headlightSpotCountFor(dayClear, "low", true) === 2,
+    "autoDay=0, manualOn high/med/low=2"
   );
 
   // HeadlightButton & FlashTimer toggle/flash flow

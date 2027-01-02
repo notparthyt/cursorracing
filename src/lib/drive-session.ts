@@ -43,7 +43,6 @@ import {
   type HeadlightBeam,
   type HeadlightMode,
   type HeadlightSpotCount,
-  type HeadlightSpotParams,
   HEADLIGHT_BEAM_DECAY,
 } from "@/lib/render/car-headlights";
 import { heldShadows } from "@/lib/render/shadow-hold";
@@ -1137,6 +1136,10 @@ export class DriveSession {
    */
   readonly captureFrame: (maxWidth?: number) => Promise<Blob | null>;
   readonly captureStillPhoto: import("@/lib/render/still-photo").StillPhoto;
+  /** Starts/stops a short, downloadable recording of the rendered game view. */
+  readonly startFilmCapture: () => boolean;
+  readonly stopFilmCapture: () => void;
+  readonly isFilmCapturing: () => boolean;
   /** Online race reports (cloudflare/api/reports.ts): the moments this car touched another in the race under way */
   readonly reportMoments: () => ReportMoment[];
   /** A clip of the replay around `markReplayS` (the replay's clock; the last minute when null), for a report */
@@ -2496,6 +2499,59 @@ export class DriveSession {
       if (disposed) throw new Error("Session ended");
       return renderStillPhoto(scene, camera, renderer.domElement.width, renderer.domElement.height, progress, signal);
     };
+    let filmRecorder: MediaRecorder | null = null;
+    let filmStream: MediaStream | null = null;
+    let filmChunks: Blob[] = [];
+    let filmLimit: ReturnType<typeof setTimeout> | null = null;
+    this.startFilmCapture = () => {
+      if (disposed || renderer.xr.isPresenting || filmRecorder?.state === "recording") return false;
+      const canvas = renderer.domElement;
+      if (typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") return false;
+      try {
+        filmStream = canvas.captureStream(30);
+        const types = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+        const mimeType = types.find((type) => MediaRecorder.isTypeSupported(type));
+        filmRecorder = new MediaRecorder(filmStream, mimeType ? { mimeType, videoBitsPerSecond: 16_000_000 } : undefined);
+        filmChunks = [];
+        const recorder = filmRecorder;
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) filmChunks.push(event.data);
+        };
+        recorder.onstop = () => {
+          if (filmLimit) clearTimeout(filmLimit);
+          filmLimit = null;
+          filmStream?.getTracks().forEach((track) => track.stop());
+          filmStream = null;
+          const chunks = filmChunks;
+          filmChunks = [];
+          filmRecorder = null;
+          if (!chunks.length) return;
+          const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `CursorRacing-film-${new Date().toISOString().replace(/[:.]/g, "-")}.webm`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        };
+        recorder.start(1000);
+        // Keep capture memory bounded if the player forgets to stop it.
+        filmLimit = setTimeout(() => this.stopFilmCapture(), 60_000);
+        return true;
+      } catch (error) {
+        filmStream?.getTracks().forEach((track) => track.stop());
+        filmStream = null;
+        filmRecorder = null;
+        console.warn("Film capture is unavailable in this renderer", error);
+        return false;
+      }
+    };
+    this.stopFilmCapture = () => {
+      if (filmLimit) clearTimeout(filmLimit);
+      filmLimit = null;
+      if (filmRecorder?.state === "recording") filmRecorder.stop();
+    };
+    this.isFilmCapturing = () => filmRecorder?.state === "recording";
     this.captureFrame = (maxWidth = 1280) => {
       if (disposed) return Promise.resolve(null);
       if (capturePending) return capturePending;
@@ -3149,23 +3205,9 @@ export class DriveSession {
       ? getTrackEnv().weather.conditions
       : settings.conditions;
     let headlightMode: HeadlightMode = "auto";
+    let headlightPlanReady = false;
     // (a car without headlights, an F1 car, has no beam to build)
-    /**
-     * Ultra's shaped, shadowed headlight (the plan's `beams`): one merged spot from the kit, for a session that starts
-     * with it. The rung switches its shadow off and keeps the light (another light would rebuild every lit material)
-     */
-    let beamsSession: boolean | null = null;
-    const shapedBeams = () => beamsSession === true;
-    /**
-     * WebGPU: the shaped headlight's spot, one per session, made once Ultra's first plan wants the beams on a session
-     * that can get dark, whatever the car. three keys every lit material's shaders on the scene's lights by identity
-     * (each light's id, its shadow): a spot made with a car and dropped with it rebuilt every lit material of the
-     * circuit on the draw path when a car with headlights came in or left (seconds of frozen page on a switch to a GT3
-     * from an F1 car at night). So it lives outside the car, in a holder that follows the player's chassis, kept dark
-     * (its shadow not drawn) under a car without headlights, and every view of the scene has it: the reflection probe
-     * and the mirrors, which leave the car out, see the same lights as the main view and share its shaders
-     */
-    let headlightSlot: THREE.SpotLight | null = null;
+    /** Twin spots stay attached to the actual left and right lamp positions, including on Ultra. */
     const headlightHost = new THREE.Group();
     headlightHost.name = "PlayerHeadlightSpot";
     headlightHost.matrixAutoUpdate = false;
@@ -3182,39 +3224,12 @@ export class DriveSession {
       followChassis();
       if (updateChildren) for (const child of this.children) child.updateWorldMatrix(false, true);
     };
-    /** The session's spot for the shaped beam (made by the first call), set to the car's profile */
-    const takeHeadlightSlot = (p: HeadlightSpotParams): THREE.SpotLight => {
-      if (!headlightSlot) {
-        headlightSlot = webgpuKit!.makeShapedHeadlight(p);
-        headlightSlot.shadow.autoUpdate = false;
-        // Off-screen views (the probe, the mirrors) see it too: they reuse the shadow the main view drew
-        heldShadows.add(headlightSlot.shadow);
-        if (!headlightHost.parent) scene.add(headlightHost);
-      }
-      const spot = headlightSlot;
-      spot.color.set(p.color);
-      spot.intensity = p.intensity;
-      spot.distance = p.distance;
-      spot.angle = p.angle;
-      spot.penumbra = p.penumbra;
-      spot.decay = p.decay;
-      spot.shadow.camera.far = p.distance;
-      spot.shadow.camera.updateProjectionMatrix();
-      return spot;
-    };
-    /** The session's shaped spot while it draws a shadow, for the car precompiles' shadow passes (pass-precompile.ts) */
-    const headlightShadowLights = (): THREE.Light[] => (headlightSlot?.castShadow ? [headlightSlot] : []);
-    /** Makes the session's spot now, dark, when the session can have it: before anything lit compiles */
-    const ensureHeadlightSlot = () => {
-      if (headlightSlot || !webgpuKit || !shapedBeams() || !canSessionGetDark(getTrackEnv().weather.conditions)) return;
-      const spot = takeHeadlightSlot({ color: 0xffffff, intensity: 0, distance: 100, angle: 0.6, penumbra: 0.7, decay: HEADLIGHT_BEAM_DECAY });
-      headlightHost.add(spot, spot.target);
-    };
+    const headlightShadowLights = (): THREE.Light[] => [];
     const desiredHeadlightSpots = (): HeadlightSpotCount => {
       const n = carHasHeadlights(carRigCar)
         ? headlightSpotCountFor(getTrackEnv().weather.conditions, currentGraphicsQuality(), headlightMode === "on")
         : 0;
-      return n > 0 && shapedBeams() ? 1 : n;
+      return n;
     };
     /**
      * WebGL: the spots live in the holder too (hostAllSpots), counted but dark in the views that leave the car out (the
@@ -3228,7 +3243,6 @@ export class DriveSession {
     const makeHeadlights = (car: CarId, spotCount: HeadlightSpotCount): CarHeadlights => {
       const made = new CarHeadlights(car, {
         spotCount,
-        spotFactory: spotCount === 1 && shapedBeams() ? takeHeadlightSlot : undefined,
         spotHost: headlightHost,
         hostAllSpots: hostSpots,
         shapeSpot: webgpuKit?.shapeHeadlightSpot,
@@ -3244,7 +3258,7 @@ export class DriveSession {
       h.group.traverse((o) => {
         const light = o as THREE.SpotLight;
         // (the session's own spot stays held: it outlives the car)
-        if (light.isSpotLight && light !== headlightSlot) heldShadows.delete(light.shadow);
+        if (light.isSpotLight) heldShadows.delete(light.shadow);
       });
       for (const spot of h.spotLights) forgetOffscreen(spot);
       h.dispose();
@@ -3289,7 +3303,7 @@ export class DriveSession {
     let extFxHeadlightsFor: object | null = null;
     const syncHeadlightSpots = () => {
       const wanted = desiredHeadlightSpots();
-      if (wanted !== carHeadlights.spotCount || (wanted === 1 && carHeadlights.shaped !== shapedBeams())) {
+      if (wanted !== carHeadlights.spotCount) {
         dropHeadlights(carHeadlights);
         carHeadlights = makeHeadlights(carRigCar, wanted);
         carHeadlights.attach(carRig.chassisGroup);
@@ -3780,10 +3794,9 @@ export class DriveSession {
       };
       applyGraphicsQuality(renderer, postFx, env, plan);
       planNow = plan;
-      // Ultra's shaped headlight: decided by the session's first plan
-      if (beamsSession === null) {
-        beamsSession = webgpuKit !== null && plan.beams === true;
-        ensureHeadlightSlot();
+      // Reconcile the two lamp-mounted spots once the renderer's effective quality is known.
+      if (!headlightPlanReady) {
+        headlightPlanReady = true;
         syncHeadlightSpots();
       }
       // Ultra draws High's look in the effects that have no Ultra of their own (the tables below have an Ultra entry)
@@ -10359,6 +10372,8 @@ export class DriveSession {
 
     this.teardown = () => {
       endClipNow?.(false);
+      // Finish any in-progress user film cleanly before the renderer goes away.
+      this.stopFilmCapture();
       disposed = true;
       window.removeEventListener("cr:sample", desktopStats);
       // The sheet's uploader holds this session's renderer
@@ -10461,10 +10476,6 @@ export class DriveSession {
       flagPanels?.dispose();
       nightLights?.dispose();
       headlightHost.removeFromParent();
-      if (headlightSlot) {
-        heldShadows.delete(headlightSlot.shadow);
-        headlightSlot.dispose();
-      }
       stormLightning?.dispose();
       circuitScreens?.dispose();
       opponentBeams?.dispose();

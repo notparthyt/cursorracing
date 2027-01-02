@@ -58,9 +58,9 @@ export interface CarHeadlightsOptions {
   shapeSpot?: (spot: THREE.SpotLight) => void;
   /**
    * Number of SpotLights to allocate for forward road beams:
-   * - `0`: flares + emissive lenses only (Low quality, daytime-only sessions, or `lightsOnly` opponent rigs)
-   * - `1`: single merged centre SpotLight (Medium quality)
-   * - `2`: twin left/right SpotLights (High quality; default when not `lightsOnly`)
+   * - `0`: emissive lenses only (daytime-only sessions or `lightsOnly` opponent rigs)
+   * - `1`: legacy single merged centre SpotLight
+   * - `2`: twin left/right SpotLights at the lamp positions (all active quality tiers)
    */
   spotCount?: HeadlightSpotCount;
   /** Shorthand for `spotCount: 0` (opponent rigs: front/rear flares + cloned emissive lenses, zero SpotLights) */
@@ -95,6 +95,8 @@ const _wetLampSum = new THREE.Vector3();
 /** Lens glow of the headlight materials: low beam, high beam */
 const LENS_GLOW_LOW = 4.5;
 const LENS_GLOW_HIGH = 10;
+/** Authored lamp meshes carry the visible glow; additive sprite discs were rendering as detached red/white dots. */
+const LAMP_BLOOM_SPRITES = false;
 
 /** Sun elevation below which automatic headlights switch on (deg; covers dawn, dusk, night) */
 export const AUTO_HEADLIGHT_SUN_DEG = 6;
@@ -626,18 +628,16 @@ export function canSessionRain(conditions: SessionConditions): boolean {
 }
 
 /**
- * SpotLight budget for the player's car headlights: three.js iterates every SpotLight in the scene on every lit
- * fragment even at intensity 0, so daytime-only sessions skip SpotLights entirely (keeping flares and emissive lenses
- * only). Low and Medium use 1 merged centre SpotLight, High 2 twin SpotLights. Low used to have none, and an unlit
- * circuit at night was then undrivable on it: one light is a few ALU ops a fragment.
+ * SpotLight budget for the player's car headlights: daytime-only sessions skip SpotLights entirely. Every active
+ * quality tier uses a left/right pair located at the authored lamp positions so neither beam comes from the centre.
  */
 export function headlightSpotCountFor(
   conditions: SessionConditions,
-  quality: GraphicsQuality,
+  _quality: GraphicsQuality,
   manualOn = false
 ): HeadlightSpotCount {
   if (!manualOn && !canSessionGetDark(conditions)) return 0;
-  return quality === "high" || quality === "ultra" ? 2 : 1;
+  return 2;
 }
 
 let sharedFlareTexture: THREE.CanvasTexture | null = null;
@@ -1189,7 +1189,7 @@ export class CarHeadlights {
       const rear = this.pooled ? new THREE.Object3D() : new THREE.Sprite(this.rearMat);
       rear.position.set(lamp.x, lamp.y, lamp.z);
       rear.scale.setScalar(size * scaleMult);
-      rear.visible = this.rearActive;
+      rear.visible = LAMP_BLOOM_SPRITES && this.rearActive;
       this.rearFlares.push(rear);
       this.rearFlareBaseSizes.push(size);
       this.group.add(rear);
@@ -1289,9 +1289,9 @@ export class CarHeadlights {
       if (child === this.group) continue;
       child.traverse((obj) => {
         if (!(obj instanceof THREE.Mesh)) return;
-        // Never treat interior steering-wheel meshes (e.g. LC-LMDH `light_004` LCD) as exterior headlights
+        // Never treat steering-wheel or cockpit meshes (including imported naming variants) as exterior headlights.
         for (let p: THREE.Object3D | null = obj; p && p !== root; p = p.parent) {
-          if (p.name === "STEER" || p.name === "STEER_BASE") return;
+          if (/steer|steering|cockpit|dashboard|(^|[_\s-])dash([_\s-]|$)/i.test(p.name)) return;
         }
         const geo = obj.geometry;
         let hasBox = false;
@@ -1473,7 +1473,7 @@ export class CarHeadlights {
       for (let i = 0; i < this.frontFlares.length; i++) {
         const f = this.frontFlares[i];
         f.scale.setScalar((this.frontFlareBaseSizes[i] ?? this.profile.flareSizeM) * flareScale);
-        f.visible = level > 0 && !hideFrontFlares;
+        f.visible = LAMP_BLOOM_SPRITES && level > 0 && !hideFrontFlares;
       }
       this.applyFrontBoost(level);
     }
@@ -1529,10 +1529,10 @@ export class CarHeadlights {
           }
           const alongFwd = _toCam.dot(_carFwd);
           const vis = alongFwd > 0.1 ? THREE.MathUtils.smoothstep(alongFwd / Math.sqrt(lenSq), 0.12, 0.55) : 0;
-          f.visible = vis > 0.01;
+          f.visible = LAMP_BLOOM_SPRITES && vis > 0.01;
           if (vis > maxFrontVis) maxFrontVis = vis;
         }
-        this.frontMat.opacity = frontOpacity * maxFrontVis;
+        this.frontMat.opacity = LAMP_BLOOM_SPRITES ? frontOpacity * maxFrontVis : 0;
       }
 
       if (rearActive) {
@@ -1547,19 +1547,19 @@ export class CarHeadlights {
           }
           const alongBack = -_toCam.dot(_carFwd);
           const vis = alongBack > 0.1 ? THREE.MathUtils.smoothstep(alongBack / Math.sqrt(lenSq), 0.05, 0.45) : 0;
-          r.visible = vis > 0.01;
+          r.visible = LAMP_BLOOM_SPRITES && vis > 0.01;
           if (vis > maxRearVis) maxRearVis = vis;
         }
-        this.rearMat.opacity = baseRearOpacity * maxRearVis;
+        this.rearMat.opacity = LAMP_BLOOM_SPRITES ? baseRearOpacity * maxRearVis : 0;
       }
     } else {
       if (lit) {
-        this.frontMat.opacity = hideFrontFlares ? 0 : frontOpacity;
-        for (const f of this.frontFlares) f.visible = !hideFrontFlares;
+        this.frontMat.opacity = LAMP_BLOOM_SPRITES && !hideFrontFlares ? frontOpacity : 0;
+        for (const f of this.frontFlares) f.visible = LAMP_BLOOM_SPRITES && !hideFrontFlares;
       }
       if (rearActive) {
-        this.rearMat.opacity = baseRearOpacity;
-        for (const r of this.rearFlares) r.visible = true;
+        this.rearMat.opacity = LAMP_BLOOM_SPRITES ? baseRearOpacity : 0;
+        for (const r of this.rearFlares) r.visible = LAMP_BLOOM_SPRITES;
       }
     }
   }

@@ -214,7 +214,10 @@ export interface PauseMenuProps extends MultiplayerPanelProps {
   reportFacts?: (fromDrive: boolean) => ReportFacts;
   /** The scene's next frame as a picture for a bug report */
   captureScreen?: (maxWidth?: number) => Promise<Blob | null>;
-  captureStillPhoto?: import("@/lib/render/still-photo").StillPhoto;
+  /** Starts/stops the current drive's short downloadable film recording. */
+  startFilmCapture?: () => boolean;
+  stopFilmCapture?: () => void;
+  isFilmCapturing?: () => boolean;
   /** Tilt steering is on: Recentre tilt saves how the screen is held now as straight ahead (touch-input.ts) */
   onCalibrateTilt?: (zeroDeg: number) => void;
   /** What the Settings screen's rows read and change: the Quick settings tab draws the same rows */
@@ -229,42 +232,28 @@ export interface PauseMenuProps extends MultiplayerPanelProps {
  */
 type Panel = "settings" | "race" | "conditions" | "setup" | "corners" | "multiplayer" | "leaderboard" | "report";
 
-function StillPhotoControl({ capture }: { capture: import("@/lib/render/still-photo").StillPhoto }) {
-  const active = useRef<AbortController | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [samples, setSamples] = useState(0);
+function FilmControl({ start, stop, isRecording }: { start: () => boolean; stop: () => void; isRecording: () => boolean }) {
+  const [recording, setRecording] = useState(isRecording);
   const [status, setStatus] = useState("");
-  useEffect(() => () => active.current?.abort(), []);
-  const takePhoto = async () => {
-    if (active.current) return;
-    const controller = new AbortController();
-    active.current = controller;
-    setBusy(true);
-    setSamples(0);
-    setStatus("");
-    try {
-      const blob = await capture(setSamples, controller.signal);
-      if (controller.signal.aborted) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "CursorRacing-photo.png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setStatus("Photo saved.");
-    } catch {
-      if (!controller.signal.aborted) setStatus("Photo rendering failed. Your driving session is unchanged.");
-    } finally {
-      active.current = null;
-      if (!controller.signal.aborted) setBusy(false);
-      else setBusy(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setRecording(isRecording()), 500);
+    return () => window.clearInterval(timer);
+  }, [isRecording]);
+  const toggle = () => {
+    if (isRecording()) {
+      stop();
+      setRecording(false);
+      setStatus("Film saved as a WebM video.");
+    } else if (start()) {
+      setRecording(true);
+      setStatus("Recording the game view. Resume to drive, then pause and save. Use the existing camera controls for angle changes.");
+    } else {
+      setStatus("Video capture is unavailable in this renderer.");
     }
   };
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button onClick={() => busy ? active.current?.abort() : void takePhoto()}>
-        {busy ? `Cancel photo · ${samples} samples` : "Render still photo"}
-      </Button>
+      <Button onClick={toggle}>{recording ? "Stop & save film" : "Film"}</Button>
       <span role="status" className="text-sm text-lc-chalk">{status}</span>
     </div>
   );
@@ -728,7 +717,9 @@ export const PauseMenu: React.FC<PauseMenuProps> = (props) => {
               <div key={panel}>
                 {panel === "settings" ? (
                   <div className="flex flex-col gap-3">
-                    {props.captureStillPhoto ? <StillPhotoControl capture={props.captureStillPhoto} /> : null}
+                    {props.startFilmCapture && props.stopFilmCapture && props.isFilmCapturing ? (
+                      <FilmControl start={props.startFilmCapture} stop={props.stopFilmCapture} isRecording={props.isFilmCapturing} />
+                    ) : null}
                     {props.perfReport ? <PerfReportCard report={props.perfReport} /> : null}
                     {props.settingsEnv ? (
                       <QuickSettings

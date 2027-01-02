@@ -188,14 +188,14 @@ console.log('\n== Weather & time of day');
     'auto/on/off',
   );
   check(
-    'SpotLight budget skips daytime-only sessions, uses 1 on Low and Medium and 2 on High',
+    'SpotLight budget skips daytime-only sessions and uses twin lamp-position spots on every tier',
     headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'noon', weather: 'clear', timeScale: 0 }, 'high') === 0 &&
-      headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'night' }, 'low') === 1 &&
-      headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'night' }, 'medium') === 1 &&
+      headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'night' }, 'low') === 2 &&
+      headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'night' }, 'medium') === 2 &&
       headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'night' }, 'high') === 2 &&
-      headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'noon', timeScale: 10 }, 'medium') === 1 &&
+      headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'noon', timeScale: 10 }, 'medium') === 2 &&
       headlightSpotCountFor({ ...DEFAULT_SESSION_CONDITIONS, timeOfDay: 'noon', weather: 'light_rain' }, 'high') === 2,
-    'day=0, low=1, med=1, high=2',
+    'day=0, low/med/high=2',
   );
   const hlRoot = new THREE.Group();
   const placeholder = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshStandardMaterial({ name: 'placeholder' }));
